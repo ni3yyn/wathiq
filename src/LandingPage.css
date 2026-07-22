@@ -366,6 +366,42 @@ body {
   }
 }
 
+.hero-benefits-list {
+  list-style: none;
+  margin: 0 0 2.5rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  text-align: start;
+}
+
+.hero-benefits-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.1rem;
+  color: #cbd5e1;
+}
+
+.hero-benefits-list .benefit-icon {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .hero-benefits-list {
+    align-items: center;
+    max-width: 450px;
+    margin: 0 auto 2.5rem;
+  }
+  .hero-benefits-list li {
+    text-align: start;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
 /* CTA Buttons */
 .cta-group {
   display: flex;
@@ -2160,4 +2196,246 @@ body {
 .marquee-blog-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* =========================================
+   7. LANDING CITATIONS SECTION (AEO/SEO)
+   ========================================= */
+.landing-citations-section {
+  padding: 5rem 0;
+  position: relative;
+  z-index: 10;
+}
+
+.citations-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.citations-icon {
+  color: var(--primary);
+}
+
+.citations-list {
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.citations-list li {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: #f1f5f9;
+  text-align: start;
+}
+
+.citation-link {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid rgba(16, 185, 129, 0.3);
+  transition: all 0.2s ease;
+}
+
+.citation-link:hover {
+  color: #34d399;
+  border-bottom-color: #34d399;
+}
+
+.citation-desc {
+  color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+  .citations-list li {
+    font-size: 1rem;
+  }
+}
+
+/* =========================================
+   8. WATHIQ MULTI-COLUMN FOOTER
+   ========================================= */
+.wathiq-footer-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.1), transparent);
+  margin: 4rem 0 3rem;
+}
+
+.wathiq-footer-nav {
+  width: 100%;
+  text-align: start;
+}
+
+.footer-nav-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.5fr;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+
+.footer-nav-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.footer-logo-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-logo {
+  height: 36px;
+  width: auto;
+}
+
+.footer-title {
+  font-family: var(--font-main);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.footer-about-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+
+.footer-col-title {
+  font-family: var(--font-main);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 0.5rem;
+}
+
+.footer-links-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.footer-links-list a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s ease, padding-left 0.2s ease, padding-right 0.2s ease;
+}
+
+.footer-links-list a:hover {
+  color: var(--primary);
+}
+
+.footer-contact-text {
+  font-size: 0.95rem;
+  color: #cbd5e1;
+  margin: 0;
+}
+
+.footer-contact-email {
+  margin: 0;
+}
+
+.email-link {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 1rem;
+  border-bottom: 1px dashed rgba(16, 185, 129, 0.4);
+  transition: all 0.2s ease;
+}
+
+.email-link:hover {
+  color: #34d399;
+  border-bottom-color: #34d399;
+}
+
+.footer-social-links {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.social-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  transition: all 0.2s ease;
+}
+
+.social-icon:hover {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.footer-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 2rem;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-author-text {
+  opacity: 0.8;
+}
+
+.footer-copyright-text {
+  opacity: 0.8;
+}
+
+/* RTL direction overrides for animations and lists */
+[dir="rtl"] .footer-links-list a:hover {
+  padding-right: 4px;
+}
+[dir="ltr"] .footer-links-list a:hover {
+  padding-left: 4px;
+}
+
+@media (max-width: 992px) {
+  .footer-nav-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+  .about-col {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 576px) {
+  .footer-nav-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .about-col {
+    grid-column: span 1;
+  }
+  .footer-bottom-row {
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+  }
 }

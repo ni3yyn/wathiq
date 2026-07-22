@@ -8,6 +8,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import wathiqLogo from '../../assets/wathiq-logo.png';
 import '../../LandingPage.css';
 import './Blog.css';
+import WathiqFooter from '../WathiqFooter';
 
 // Article imports
 import articlesAr from '../../data/articles/ar/index';
@@ -359,14 +360,8 @@ const BlogHome = () => {
             </>
           )}
 
-          {/* ── Footer nav ── */}
-          <nav className="blog-footer-nav" aria-label="روابط سريعة">
-            <Link to="/">الرئيسية</Link>
-            <Link to="/how-it-works">كيف يعمل وثيق؟</Link>
-            <Link to="/research">الأبحاث</Link>
-            <Link to="/faq">الأسئلة الشائعة</Link>
-          </nav>
         </main>
+        <WathiqFooter />
       </div>
     </>
   );

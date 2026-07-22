@@ -4,6 +4,7 @@ import { ShieldCheck, ArrowRight, Mail, Globe, Lock, ShieldAlert, Camera, MapPin
 import { useNavigate, Link } from 'react-router-dom';
 import wathiqLogo from '../assets/wathiq-logo.png';
 import SEO from './SEO';
+import WathiqFooter from './WathiqFooter';
 
 const PrivacyPolicy = () => {
   const navigate = useNavigate();
@@ -35,8 +36,9 @@ const PrivacyPolicy = () => {
       </nav>
 
       {/* Content Section */}
-      <section className="section-padding" style={{ paddingTop: '120px' }}>
-        <div className="container" style={{ maxWidth: '900px', margin: '0 auto', direction: 'ltr', textAlign: 'left' }}>
+      <main>
+        <section className="section-padding" style={{ paddingTop: '120px' }}>
+          <div className="container" style={{ maxWidth: '900px', margin: '0 auto', direction: 'ltr', textAlign: 'left' }}>
           <motion.div 
             initial={{ opacity: 0, y: 20 }} 
             animate={{ opacity: 1, y: 0 }}
@@ -135,7 +137,9 @@ const PrivacyPolicy = () => {
             </div>
           </motion.div>
         </div>
-      </section>
+        </section>
+      </main>
+      <WathiqFooter />
     </div>
   );
 };

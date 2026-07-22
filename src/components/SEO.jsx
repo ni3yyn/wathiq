@@ -2,7 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLang } from '../context/LangContext';
 
-const SEO = ({ title, description, keywords, image, schema, lastUpdated, lang }) => {
+const SEO = ({ title, description, keywords, image, schema, lastUpdated, lang, author, publishedAt }) => {
     const { lang: contextLang } = useLang();
     const currentLang = lang || contextLang || 'ar';
 
@@ -10,22 +10,22 @@ const SEO = ({ title, description, keywords, image, schema, lastUpdated, lang })
 
     // Homepage descriptions per language
     const defaultDescriptions = {
-        ar: "تطبيق وثيق: المنصة الجزائرية الأولى لتحليل مكونات مستحضرات التجميل، مقارنة المنتجات، وبناء روتين العناية المثالي بالذكاء الاصطناعي. حمّله مجاناً على Play Store.",
-        fr: "Wathiq: La première plateforme algérienne pour analyser les ingrédients cosmétiques, comparer les produits et créer la routine de soin parfaite grâce à l'IA. Téléchargez gratuitement sur Play Store.",
-        en: "Wathiq: The first Algerian platform to analyze cosmetic ingredients, compare products, and build the perfect skincare routine with AI. Download it for free on Play Store."
+        ar: "تطبيق وثيق: المنصة الجزائرية الأولى لتحليل مكونات مستحضرات التجميل، مقارنة المنتجات، وبناء روتين العناية المثالي عبر محرك قواعد علمي دقيق. حمّله مجاناً على Play Store.",
+        fr: "Wathiq: La première plateforme algérienne pour analyser les ingrédients cosmétiques, comparer les produits et créer la routine de soin parfaite avec un moteur de règles scientifiques. Téléchargez gratuitement sur Play Store.",
+        en: "Wathiq: The first Algerian platform to analyze cosmetic ingredients, compare products, and build the perfect skincare routine with a scientific rule engine. Download it for free on Play Store."
     };
 
     const defaultKeywordsList = {
-        ar: "تطبيق وثيق, وثيق, Wathiq, تحليل مكونات التجميل, عناية بالبشرة, ذكاء اصطناعي, الجزائر, روتين شعر, بشرة, محلل مكونات",
-        fr: "Wathiq, Wathiq app, analyse ingrédients cosmétiques, soins de la peau, intelligence artificielle, Algérie, routine cheveux, peau, analyseur de composants",
-        en: "Wathiq, Wathiq app, cosmetic ingredients analysis, skincare, artificial intelligence, Algeria, hair routine, skin, ingredient analyzer"
+        ar: "تطبيق وثيق, وثيق, Wathiq, تحليل مكونات التجميل, عناية بالبشرة, محرك قواعد علمية, الجزائر, روتين شعر, بشرة, محلل مكونات",
+        fr: "Wathiq, Wathiq app, analyse ingrédients cosmétiques, soins de la peau, moteur de règles scientifique, Algérie, routine cheveux, peau, analyseur de composants",
+        en: "Wathiq, Wathiq app, cosmetic ingredients analysis, skincare, scientific rule engine, Algeria, hair routine, skin, ingredient analyzer"
     };
 
     const defaultTitle = currentLang === 'ar'
-        ? "وثيق | محلل مكونات التجميل بالذكاء الاصطناعي"
+        ? "وثيق | محلل مكونات التجميل ودليل البشرة العلمي"
         : currentLang === 'fr'
-        ? "Wathiq | Votre Analyste Cosmétique"
-        : "Wathiq | Your Cosmetic Analyst";
+        ? "Wathiq | Votre Analyste Cosmétique Scientifique"
+        : "Wathiq | Your Scientific Cosmetic Analyst";
 
     const defaultDesc = defaultDescriptions[currentLang] || defaultDescriptions.ar;
     const defaultKeywords = defaultKeywordsList[currentLang] || defaultKeywordsList.ar;
@@ -34,13 +34,24 @@ const SEO = ({ title, description, keywords, image, schema, lastUpdated, lang })
 
     const getCanonicalUrl = () => {
         if (typeof window === 'undefined') return "https://wathiq.web.app/";
-        const { hostname, pathname, search } = window.location;
-        if (hostname === 'localhost' || hostname === '127.0.0.1') {
-            return `https://wathiq.web.app${pathname}${search}`;
-        }
-        return window.location.href;
+        const { pathname, search } = window.location;
+        const cleanPathname = pathname === '/' ? '' : pathname;
+        
+        // Only keep language query parameter in the canonical to allow indexing of translation variants
+        const params = new URLSearchParams(search);
+        const langParam = params.get('lang');
+        const searchString = langParam ? `?lang=${langParam}` : '';
+        
+        return `https://wathiq.web.app${cleanPathname}${searchString}`;
     };
     const currentUrl = getCanonicalUrl();
+
+    const getLocalizedHref = (targetLang) => {
+        if (typeof window === 'undefined') return `https://wathiq.web.app/?lang=${targetLang}`;
+        const { pathname } = window.location;
+        const cleanPathname = pathname === '/' ? '' : pathname;
+        return `https://wathiq.web.app${cleanPathname}?lang=${targetLang}`;
+    };
 
     // Standardize all titles to: "وثيق | xxxxx" or "Wathiq | xxxxx"
     let fullTitle = '';
@@ -67,14 +78,16 @@ const SEO = ({ title, description, keywords, image, schema, lastUpdated, lang })
             <title>{fullTitle}</title>
             <meta name="description" content={description || defaultDesc} />
             <meta name="keywords" content={keywords || defaultKeywords} />
+            <meta name="author" content={author || (currentLang === 'ar' ? 'فريق وثيق' : 'Wathiq Team')} />
+            <meta name="publisher" content={currentLang === 'ar' ? 'منصة وثيق' : 'Wathiq Platform'} />
             <meta name="theme-color" content={themeColor} />
             <link rel="canonical" href={currentUrl} />
 
             {/* Hreflang Tags for Multilingual SEO/AEO */}
-            <link rel="alternate" hreflang="ar" href="https://wathiq.web.app/?lang=ar" />
-            <link rel="alternate" hreflang="fr" href="https://wathiq.web.app/?lang=fr" />
-            <link rel="alternate" hreflang="en" href="https://wathiq.web.app/?lang=en" />
-            <link rel="alternate" hreflang="x-default" href="https://wathiq.web.app/?lang=ar" />
+            <link rel="alternate" hreflang="ar" href={getLocalizedHref('ar')} />
+            <link rel="alternate" hreflang="fr" href={getLocalizedHref('fr')} />
+            <link rel="alternate" hreflang="en" href={getLocalizedHref('en')} />
+            <link rel="alternate" hreflang="x-default" href={getLocalizedHref('ar')} />
 
             {/* Open Graph / Facebook / WhatsApp */}
             <meta property="og:type" content="website" />
@@ -88,6 +101,9 @@ const SEO = ({ title, description, keywords, image, schema, lastUpdated, lang })
             <meta property="og:url" content={currentUrl} />
             
             {/* Freshness Signals for AI SEO */}
+            {publishedAt && <meta name="publish-date" content={publishedAt} />}
+            {lastUpdated && <meta name="last-modified" content={lastUpdated} />}
+            {publishedAt && <meta property="article:published_time" content={publishedAt} />}
             {lastUpdated && <meta property="article:modified_time" content={lastUpdated} />}
 
             {/* Twitter */}

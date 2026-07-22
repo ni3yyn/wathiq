@@ -4,6 +4,7 @@ import { ArrowRight, Mail, Globe, AlertTriangle, FileText, UserCheck, Shield, Ed
 import { useNavigate, Link } from 'react-router-dom';
 import wathiqLogo from '../assets/wathiq-logo.png';
 import SEO from './SEO';
+import WathiqFooter from './WathiqFooter';
 
 const TermsOfUse = () => {
   const navigate = useNavigate();
@@ -35,8 +36,9 @@ const TermsOfUse = () => {
       </nav>
 
       {/* Content Section */}
-      <section className="section-padding" style={{ paddingTop: '120px' }}>
-        <div className="container" style={{ maxWidth: '900px', margin: '0 auto', direction: 'rtl', textAlign: 'right' }}>
+      <main>
+        <section className="section-padding" style={{ paddingTop: '120px' }}>
+          <div className="container" style={{ maxWidth: '900px', margin: '0 auto', direction: 'rtl', textAlign: 'right' }}>
           <motion.div 
             initial={{ opacity: 0, y: 20 }} 
             animate={{ opacity: 1, y: 0 }}
@@ -96,7 +98,9 @@ const TermsOfUse = () => {
             </div>
           </motion.div>
         </div>
-      </section>
+        </section>
+      </main>
+      <WathiqFooter />
     </div>
   );
 };

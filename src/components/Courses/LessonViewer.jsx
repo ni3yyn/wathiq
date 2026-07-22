@@ -127,6 +127,16 @@ const LessonViewer = () => {
   };
 
   const handleStartQuiz = () => {
+    if (!lesson.quiz) {
+      ProgressTracker.completeLesson(course.slug, lesson.slug);
+      setIsCompleted(true);
+      setTimeout(() => {
+        if (nextBtnRef.current) {
+          nextBtnRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 300);
+      return;
+    }
     setQuizActive(true);
     setTimeout(() => {
       if (quizRef.current) {
@@ -215,7 +225,7 @@ const LessonViewer = () => {
                   whileTap={{ scale: 0.98 }}
                 >
                   <CheckCircle2 size={18} />
-                  <span>{uiTexts.completeAndQuiz}</span>
+                  <span>{lesson.quiz ? uiTexts.completeAndQuiz : (lang === 'fr' ? 'Marquer comme lu' : lang === 'en' ? 'Mark as read' : 'أكملت قراءة الدرس')}</span>
                 </motion.button>
               </motion.div>
             )}

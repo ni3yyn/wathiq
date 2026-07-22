@@ -25,6 +25,8 @@ import BlogArticle from './components/Blog/BlogArticle';
 import CoursesHome from './components/Courses/CoursesHome';
 import CourseSyllabus from './components/Courses/CourseSyllabus';
 import LessonViewer from './components/Courses/LessonViewer';
+import ApiLandingPage from './components/ApiLandingPage';
+
 
 // --- LAZY ROUTE IMPORTS (Loaded On-Demand for Performance) ---
 const AuthenticationPage = lazy(() => import('./components/AuthenticationPage'));
@@ -281,7 +283,7 @@ const WathiqRoutes = () => {
   const appHomeRoute = isProfileComplete ? "/oil-guard" : "/welcome";
 
   // Determine if WathiqHeader should be shown (public web routes)
-  const showHeaderRoutes = ['/privacy', '/terms', '/faq', '/how-it-works', '/research', '/blog', '/courses'];
+  const showHeaderRoutes = ['/privacy', '/terms', '/faq', '/how-it-works', '/research', '/blog', '/courses', '/api'];
   const showHeader = !isNative && (location.pathname === '/' || showHeaderRoutes.some(path => location.pathname.startsWith(path)));
 
   // Native Splash Guard
@@ -315,6 +317,7 @@ const WathiqRoutes = () => {
           <Route path="/courses" element={<CoursesHome />} />
           <Route path="/courses/:courseSlug" element={<CourseSyllabus />} />
           <Route path="/courses/:courseSlug/:lessonSlug" element={<LessonViewer />} />
+          <Route path="/api" element={<ApiLandingPage />} />
               {/* 
                  ------------------------------------
                  1. WEB BROWSER (LANDING PAGE)
@@ -401,6 +404,8 @@ const WathiqRoutes = () => {
   );
 };
 
+import { ReactLenis } from 'lenis/react';
+
 // =============================================================================
 // APP WRAPPER
 // =============================================================================
@@ -411,7 +416,9 @@ function App() {
         <Router>
           <LangProvider>
             <AppProvider>
-              <WathiqRoutes />
+              <ReactLenis root>
+                <WathiqRoutes />
+              </ReactLenis>
             </AppProvider>
           </LangProvider>
         </Router>

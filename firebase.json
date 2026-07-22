@@ -29,11 +29,20 @@
         ]
       },
       {
-        "source": "**/*.@(js|css|svg|png|jpg|jpeg|gif|ico|json|webp|xml)",
+        "source": "/assets/**/*.@(js|css|svg|png|jpg|jpeg|gif|ico|json|webp)",
         "headers": [
           {
             "key": "Cache-Control",
             "value": "max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/@(sitemap.xml|robots.txt|manifest.webmanifest)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
           }
         ]
       }

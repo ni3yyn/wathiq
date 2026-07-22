@@ -1,0 +1,72 @@
+{% comment %}
+  wathiq-widget.liquid
+  ────────────────────
+  Renders the Wathiq trust widget on a Shopify product page.
+
+  Requires two product metafields per product:
+    custom.wathiq_ingredients   (Single line text) — comma-separated INCI list
+    custom.wathiq_product_type  (Single line text) — e.g. "skin_serum"
+
+  Requires two shop metafields:
+    custom.wathiq_proxy_url     (Single line text) — your proxy URL, OR use the
+                                                     direct engine URL for now:
+                                                     https://oilguard-backend.vercel.app/api/evaluate.js
+    custom.wathiq_store_id      (Single line text) — store ID (future proxy field)
+
+  Render in main-product.liquid (near the Add to Cart button):
+    {% render 'wathiq-widget', product: product %}
+
+  If either product metafield is missing, the widget silently skips rendering.
+{% endcomment %}
+
+{% assign wathiq_ingredients   = product.metafields.custom.wathiq_ingredients.value %}
+{% assign wathiq_product_type  = product.metafields.custom.wathiq_product_type.value %}
+{% assign wathiq_proxy_url     = shop.metafields.custom.wathiq_proxy_url.value %}
+{% assign wathiq_store_id      = shop.metafields.custom.wathiq_store_id.value %}
+
+{% if wathiq_ingredients != blank and wathiq_product_type != blank %}
+
+<div
+  id="wathiq-trust-widget"
+  data-wathiq-ingredients="{{ wathiq_ingredients | escape }}"
+  data-wathiq-product-type="{{ wathiq_product_type | escape }}"
+  data-wathiq-api-url="{{ wathiq_proxy_url | default: 'https://oilguard-backend.vercel.app/api/evaluate.js' | escape }}"
+  data-wathiq-store-id="{{ wathiq_store_id | escape }}"
+  style="margin: 1rem 0;"
+></div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var container = document.getElementById('wathiq-trust-widget');
+    if (!container || typeof WathiqWidget === 'undefined') return;
+
+    var rawIngredients = container.dataset.wathiqIngredients || '';
+    var ingredientsList = rawIngredients.split(',').map(function (i) { return i.trim(); }).filter(Boolean);
+    var productType     = container.dataset.wathiqProductType || 'other';
+    var apiUrl          = container.dataset.wathiqApiUrl;
+    var storeId         = container.dataset.wathiqStoreId || undefined;
+
+    WathiqWidget.init({
+      target:      '#wathiq-trust-widget',
+      apiUrl:      apiUrl,
+      storeId:     storeId,
+      productType: productType,
+      ingredients: ingredientsList,
+      userProfile: {
+        skinType:  'normal',
+        scalpType: 'normal',
+        allergies:  [],
+        conditions: [],
+      },
+      autoRun: true,
+    });
+  });
+</script>
+
+{% comment %}
+  The widget script must be loaded as a theme asset.
+  Add this once to your theme.liquid <head> (or just above </body>):
+    <script src="{{ 'wathiq-widget.js' | asset_url }}" defer></script>
+{% endcomment %}
+
+{% endif %}

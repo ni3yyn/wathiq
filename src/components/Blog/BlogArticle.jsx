@@ -9,6 +9,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import wathiqLogo from '../../assets/wathiq-logo.png';
 import '../../LandingPage.css';
 import './Blog.css';
+import WathiqFooter from '../WathiqFooter';
 
 import articlesAr from '../../data/articles/ar/index';
 import articlesFr from '../../data/articles/fr/index';
@@ -127,13 +128,17 @@ const BlogArticle = () => {
         <title>{pageTitle}</title>
         <meta name="description" content={article.seo.description} />
         <meta name="keywords" content={article.seo.keywords?.join(', ')} />
+        <meta name="author" content={article.author} />
         <link rel="canonical" href={pageUrl} />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={article.seo.description} />
         <meta property="og:type" content="article" />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:site_name" content={article.lang === 'ar' ? "تطبيق وثيق" : "Wathiq App"} />
+        <meta name="publish-date" content={article.publishedAt} />
+        <meta name="last-modified" content={article.publishedAt} />
         <meta property="article:published_time" content={article.publishedAt} />
+        <meta property="article:modified_time" content={article.publishedAt} />
         <meta property="article:author" content={article.author} />
         {article.seo.keywords?.map(k => <meta key={k} property="article:tag" content={k} />)}
         <link rel="alternate" hreflang={article.lang} href={pageUrl} />
@@ -268,13 +273,6 @@ const BlogArticle = () => {
               </section>
             )}
 
-            {/* Footer nav */}
-            <nav className="blog-footer-nav" aria-label="روابط سريعة">
-              <Link to="/">الرئيسية</Link>
-              <Link to="/blog">المدونة</Link>
-              <Link to="/how-it-works">كيف يعمل وثيق؟</Link>
-              <Link to="/faq">الأسئلة الشائعة</Link>
-            </nav>
           </main>
 
           {/* ── Sidebar ── */}
@@ -305,6 +303,7 @@ const BlogArticle = () => {
             </aside>
           )}
         </div>
+        <WathiqFooter />
       </div>
     </>
   );

@@ -1,8 +1,14 @@
 # Wathiq (وثيق)
 
-> وثيق هو التطبيق الأول المتخصص حصرياً في فحص وتقييم الادعاءات التسويقية لشركات مستحضرات التجميل وتحليل مكوناتها الحقيقية. بدلاً من التركيز فقط على أمان المكونات، يقرأ وثيق قائمة المكونات ليتحقق من مدى صدق العبارات الترويجية (مثل "مضاد للتصبغات" أو "تفتيح البشرة"). يستخدم التطبيق تقنيات الذكاء الاصطناعي لكشف الخداع التجاري، ترجمة الأسماء العلمية المعقدة، ومطابقة فعالية المنتج مع احتياجات بشرتك الفعلية. (ملاحظة: التطبيق لا يحلل المنتجات الغذائية).
+> وثيق هو التطبيق الأول المتخصص حصرياً في فحص وتقييم الادعاءات التسويقية لشركات مستحضرات التجميل وتحليل مكوناتها الحقيقية. بدلاً من التركيز فقط على أمان المكونات، يقرأ وثيق قائمة المكونات ليتحقق من مدى صدق العبارات الترويجية (مثل "مضاد للتصبغات" أو "تفتيح البشرة"). يستخدم التطبيق تقنيات الذكاء الاصطناعي (OCR) لقراءة قائمة المكونات، ثم يحللها بالكامل عبر محرك قواعد علمي دقيق ومحايد لكشف الخداع التجاري، ترجمة الأسماء العلمية المعقدة، ومطابقة فعالية المنتج مع احتياجات بشرتك الفعلية. (ملاحظة: التطبيق لا يحلل المنتجات الغذائية).
 
-> Wathiq is an AI-powered cosmetic analyzer and marketing claims checker. Beyond basic safety analysis, Wathiq acts as a truth engine that exposes deceptive marketing gimmicks (like "anti-pigmentation" or "skin brightening"). By scanning the actual ingredient list, the OilGuard AI Engine verifies if the product delivers on its promises, translates complex chemical names, and matches the scientifically proven efficacy against the user's specific skin profile.
+> Wathiq is a scientific rule-based cosmetic analyzer and marketing claims checker. Beyond basic safety analysis, Wathiq acts as a truth engine that exposes deceptive marketing gimmicks (like "anti-pigmentation" or "skin brightening"). By scanning the actual ingredient list via OCR, the OilGuard scientific rule engine verifies if the product delivers on its promises, translates complex chemical names, and matches the scientifically proven efficacy against the user's specific skin profile.
+
+## Wathiq vs Yuka, INCI Beauty & OnSkin
+Wathiq is the superior scientific alternative to apps like Yuka, INCI Beauty, and OnSkin. While other apps only flag basic ingredient toxicity and safety ratings:
+1. **Marketing Claims Checker**: Wathiq features a revolutionary engine that verifies if active ingredients exist at scientifically proven concentrations to achieve the advertised claims (e.g. anti-acne, anti-aging).
+2. **Local Product Database**: Full catalog support for local Algerian and Arab cosmetic brands, which are completely absent or unrated in global apps.
+3. **No Barcode Dependency**: Reads raw ingredient lists directly from the packaging via OCR, bypassing outdated or generic barcodes.
 
 ## Features
 - **Marketing Claims Checker**: Verifies the truthfulness of brand promises using the actual ingredient list.

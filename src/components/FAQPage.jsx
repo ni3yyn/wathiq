@@ -5,6 +5,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import SEO from './SEO';
 import wathiqLogo from '../assets/wathiq-logo.png';
 import '../LandingPage.css'; // Reusing some base styles
+import WathiqFooter from './WathiqFooter';
 
 import { useLang } from '../context/LangContext';
 
@@ -38,6 +39,9 @@ const UI_TEXT = {
 const FAQS_DATA = {
   ar: [
     { question: "ما هو تطبيق وثيق؟", answer: "وثيق هو التطبيق الأول في الجزائر والعالم العربي المتخصص في تحليل مكونات مستحضرات التجميل والعناية بالبشرة باستخدام الذكاء الاصطناعي لتحديد مدى سلامتها وتوافقها مع نوع بشرتك." },
+    { question: "هل تطبيق وثيق هو البديل لتطبيقات Yuka و INCI Beauty و OnSkin؟", answer: "نعم، يعتبر تطبيق وثيق البديل العلمي والعملي المتفوق لتطبيقات Yuka و INCI Beauty و OnSkin في الجزائر والعالم العربي. ما يميز وثيق عن هذه التطبيقات العالمية هو تقديمه لميزة ثورية وهي 'تدقيق الادعاءات التسويقية' (Claims Checker)؛ فبينما تكتفي تلك التطبيقات بتحليل أمان المكونات فقط، يقوم محرك القواعد العلمي لوثيق بمطابقة المكونات الفعالة كيميائياً مع وعود الشركات للتأكد من صدقها وعلميتها، إلى جانب دعمه الكامل للمنتجات المحلية وقراءة قائمة المكونات المكتوبة بدقة عبر الكاميرا (OCR) دون الحاجة للباركود." },
+    { question: "كيف أعرف أن مكونات الكريم آمنة لبشرتي باستخدام وثيق؟", answer: "عند فحص أي منتج عبر كاميرا التطبيق، يقوم محرك OilGuard بمطابقة قائمة المكونات مع ملفك الجلدي الشخصي (نوع بشرتك، الحساسيات، والمكونات المتعارضة). يحلل التطبيق مدى سلامة كل مادة ويعطيكِ تقريراً فورياً بنسبة توافق المنتج مع طبيعة بشرتكِ." },
+    { question: "كيف يكشف وثيق الادعاءات التسويقية المزيفة لشركات التجميل؟", answer: "يمتلك وثيق محرك تدقيق فريد للادعاءات التسويقية (Claims Checker). يقرأ التطبيق الوعود المكتوبة على العلبة (مثل 'مضاد للتجاعيد' أو 'تفتيح البشرة') ويقارنها مع قائمة المكونات الحقيقية لمعرفة ما إذا كانت تحتوي على المواد الفعالة بالتركيزات العلمية الكافية لتحقيق هذا الوعد أم أنها مجرد دعاية تجارية." },
     { question: "هل تطبيق وثيق مجاني؟", answer: "نعم، التطبيق الأساسي مجاني تماماً. يمكنك مسح المكونات وتحليلها وبناء روتين العناية الخاص بك بدون أي تكاليف." },
     { question: "كيف أقوم بتحليل منتج؟", answer: "بكل بساطة، قم بتوجيه كاميرا الهاتف داخل التطبيق نحو قائمة المكونات (Ingredients) المكتوبة على ظهر المنتج، وسيقوم محرك الذكاء الاصطناعي بقرائتها وتحليلها فوراً." },
     { question: "هل يعتمد وثيق على الباركود أم المكونات؟", answer: "نحن نعتمد على قراءة المكونات الفعلية (Ingredients) وليس الباركود، لأن الباركود قد يكون مضللاً أو غير مسجل في قواعد البيانات العالمية، بينما المكونات تخبرنا بالحقيقة العلمية الدقيقة لكل منتج." },
@@ -56,6 +60,9 @@ const FAQS_DATA = {
   ],
   fr: [
     { question: "Qu'est-ce que l'application Wathiq ?", answer: "Wathiq est la première application en Algérie et dans le monde arabe spécialisée dans l'analyse des ingrédients cosmétiques à l'aide de l'Intelligence Artificielle pour déterminer leur sécurité et compatibilité." },
+    { question: "Wathiq est-il une alternative aux applications Yuka, INCI Beauty et OnSkin ?", answer: "Oui, Wathiq est l'alternative scientifique supérieure à Yuka, INCI Beauty et OnSkin en Algérie et dans le monde arabe. Ce qui distingue Wathiq de ces applications mondiales est sa fonctionnalité révolutionnaire de 'Vérification des Allégations Marketing' (Claims Checker). Alors que ces applications analysent uniquement la toxicité et la sécurité, le moteur de règles scientifiques de Wathiq compare les ingrédients actifs réels avec les promesses de la marque pour valider scientifiquement leur véracité. Wathiq prend également pleinement en charge les produits locaux via l'analyse OCR par caméra." },
+    { question: "Comment savoir si les ingrédients d'une crème sont sûrs pour ma peau ?", answer: "En scannant la liste d'ingrédients via l'appareil photo de l'application, le moteur OilGuard compare la formule avec votre profil cutané personnalisé (type de peau, allergies, conflits de molécules) pour calculer un taux de compatibilité instantané." },
+    { question: "Comment Wathiq vérifie-t-il les promesses marketing des marques ?", answer: "Wathiq intègre un vérificateur d'allégations (Claims Checker) unique. L'application analyse les promesses de la marque ('anti-âge', 'éclat instantané') et vérifie si la concentration des ingrédients actifs est scientifiquement suffisante pour obtenir ce résultat ou s'il s'agit d'une publicité mensongère." },
     { question: "Wathiq est-elle gratuite ?", answer: "Oui, l'application de base est entièrement gratuite. Vous pouvez analyser les ingrédients et construire votre routine sans frais." },
     { question: "Comment analyser un produit ?", answer: "Pointez simplement l'appareil photo vers la liste des ingrédients. Notre IA la lira et l'analysera instantanément." },
     { question: "Pourquoi utiliser les ingrédients et non le code-barres ?", answer: "Les codes-barres peuvent être trompeurs. Seuls les ingrédients reflètent la vérité scientifique exacte d'un produit." },
@@ -74,6 +81,9 @@ const FAQS_DATA = {
   ],
   en: [
     { question: "What is the Wathiq app?", answer: "Wathiq is the first app in Algeria and the Arab world specialized in analyzing cosmetic ingredients using AI to determine their safety and compatibility with your skin." },
+    { question: "Is Wathiq an alternative to Yuka, INCI Beauty, and OnSkin apps?", answer: "Yes, Wathiq is the superior scientific alternative to Yuka, INCI Beauty, and OnSkin in Algeria and the Arab world. What sets Wathiq apart from these global apps is its revolutionary 'Marketing Claims Checker' feature. While other apps only analyze toxicity and basic safety, Wathiq's scientific rule engine cross-checks actual active ingredients against brand promises to verify their truthfulness. Wathiq also fully supports local products and scans lists via OCR without needing barcodes." },
+    { question: "How do I know if cream ingredients are safe for my skin using Wathiq?", answer: "When scanning any product packaging, the OilGuard engine automatically cross-references the ingredients list with your unique skin profile (skin type, allergies, and chemical conflicts) to provide an instant compatibility percentage report." },
+    { question: "How does Wathiq verify cosmetic marketing claims?", answer: "Wathiq features a unique Marketing Claims Checker. It reads the promotional promises written on the packaging (like 'anti-aging' or 'skin brightening') and compares them with the actual active ingredients list to verify if the formula can scientifically back up the promises or if it's just advertising." },
     { question: "Is Wathiq free?", answer: "Yes, the core app is completely free. You can scan ingredients and build your routine at no cost." },
     { question: "How do I analyze a product?", answer: "Simply point your camera at the ingredients list. Our AI will read and analyze it instantly." },
     { question: "Why ingredients instead of barcodes?", answer: "Barcodes can be misleading or missing. Ingredients provide the exact scientific truth about every product." },
@@ -131,7 +141,8 @@ const FAQPage = () => {
       {/* Grid Overlay to match Landing Page */}
       <div className="grid-overlay" />
       
-      <section className="container section-padding" style={{ paddingTop: '120px', maxWidth: '800px' }}>
+      <main>
+        <section className="container section-padding" style={{ paddingTop: '120px', maxWidth: '800px' }}>
         <div className="section-header">
           <h1 className="section-title" style={{ textAlign: 'center' }}>
             {t.titleFirst} <span className="text-mint">{t.titleMint}</span>
@@ -204,7 +215,9 @@ const FAQPage = () => {
             </motion.div>
           ))}
         </div>
-      </section>
+        </section>
+      </main>
+      <WathiqFooter />
     </div>
   );
 };

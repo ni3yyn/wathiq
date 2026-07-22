@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import SEO from './SEO';
 import wathiqLogo from '../assets/wathiq-logo.png';
+import WathiqFooter from './WathiqFooter';
 import '../LandingPage.css';
 import './ResearchCitations.css';
 
@@ -1092,11 +1093,12 @@ const ResearchCitations = () => {
             ))
           )}
         </div>
-        </div>
+      </div>
+    </main>
 
-        {/* CTA Page Bottom */}
-        <section className="footer-cta" aria-labelledby="cta-heading" style={{ marginTop: '2rem' }}>
-          <div className="top-fade" />
+      {/* CTA Page Bottom */}
+      <section className="footer-cta" aria-labelledby="cta-heading" style={{ marginTop: '2rem' }}>
+        <div className="top-fade" />
           <div className="brand-logo-large">
             <img src={wathiqLogo} alt="شعار تطبيق وثيق" />
           </div>
@@ -1127,15 +1129,8 @@ const ResearchCitations = () => {
               مجاني تماماً
             </span>
           </div>
-          <nav className="hiw-footer-nav" aria-label="روابط سفلية">
-            <Link to="/how-it-works">كيف يعمل؟</Link>
-            <Link to="/faq">الأسئلة الشائعة</Link>
-            <Link to="/privacy">سياسة الخصوصية</Link>
-            <Link to="/terms">شروط الاستخدام</Link>
-          </nav>
-          <p className="copyright">© {new Date().getFullYear()} تطبيق وثيق. جميع الحقوق محفوظة.</p>
-        </section>
-      </main>
+          <WathiqFooter />
+      </section>
     </div>
   );
 };

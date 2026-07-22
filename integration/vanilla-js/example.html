@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wathiq Widget — مثال استخدام Vanilla JS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .demo-card {
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 520px;
+      width: 100%;
+      border: 1px solid #334155;
+      position: relative;
+      overflow: hidden;
+    }
+    h1 { font-size: 1.4rem; margin-bottom: 0.4rem; color: #5A9C84; }
+    p  { font-size: 0.88rem; color: #94a3b8; margin-bottom: 1.5rem; line-height: 1.6; }
+
+    label { display: block; font-size: 0.82rem; color: #94a3b8; margin-bottom: 4px; }
+    select, textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+      outline: none;
+    }
+    select:focus, textarea:focus { border-color: #5A9C84; }
+    textarea { resize: vertical; min-height: 90px; }
+
+    .row { display: flex; gap: 0.75rem; }
+    .row select { flex: 1; }
+
+    button {
+      width: 100%;
+      background: #5A9C84;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+      transition: background 0.2s;
+    }
+    button:hover { background: #4a8a72; }
+    button:disabled { background: #334155; cursor: not-allowed; }
+
+    #wathiq-widget { min-height: 60px; }
+  </style>
+</head>
+<body>
+
+<div class="demo-card">
+  <h1>🔍 محاكي وثيق — Vanilla JS</h1>
+  <p>مثال حقيقي على تضمين ويدجت وثيق في أي صفحة HTML بدون أي مكتبة إضافية.</p>
+
+  <!-- Product type -->
+  <label>نوع المنتج</label>
+  <select id="product-type">
+    <option value="cleanser">غسول</option>
+    <option value="skin_serum" selected>سيروم بشرة</option>
+    <option value="lotion_cream">كريم / لوشن</option>
+    <option value="sunscreen">واقي شمس</option>
+    <option value="toner">تونر</option>
+    <option value="eye_cream">كريم عين</option>
+    <option value="mask">ماسك بشرة</option>
+    <option value="scrub">مقشر (سكراب)</option>
+    <option value="body_wash">غسول جسم</option>
+    <option value="shampoo">شامبو</option>
+    <option value="conditioner">بلسم (Conditioner)</option>
+    <option value="hair_mask">ماسك شعر</option>
+    <option value="hair_serum">سيروم شعر</option>
+    <option value="oil_replacement">بديل الزيت</option>
+    <option value="oil_blend">خلطة زيوت</option>
+    <option value="other">منتج آخر</option>
+  </select>
+
+  <!-- Ingredients -->
+  <label>مكونات INCI (مفصولة بفاصلة)</label>
+  <textarea id="ingredients">Aqua, Niacinamide, Pentylene Glycol, Zinc PCA, Tamarindus Indica Seed Gum, Xanthan Gum, Isoceteth-20, Ethoxydiglycol, Phenoxyethanol, Chlorphenesin</textarea>
+
+  <!-- Skin & Scalp -->
+  <div class="row">
+    <div style="flex:1">
+      <label>نوع البشرة</label>
+      <select id="skin-type">
+        <option value="normal">عادية</option>
+        <option value="oily" selected>دهنية</option>
+        <option value="dry">جافة</option>
+        <option value="combo">مختلطة</option>
+      </select>
+    </div>
+    <div style="flex:1">
+      <label>نوع الفروة</label>
+      <select id="scalp-type">
+        <option value="normal" selected>عادية</option>
+        <option value="oily">دهنية</option>
+        <option value="dry">جافة</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Conditions -->
+  <label>الحالات الصحية (اختياري)</label>
+  <select id="conditions" multiple style="height:90px; margin-bottom:1rem;">
+    <option value="acne_prone">حب الشباب</option>
+    <option value="sensitive_skin">بشرة حساسة</option>
+    <option value="rosacea_prone">الوردية</option>
+    <option value="eczema">الأكزيما</option>
+    <option value="sensitive_scalp">فروة رأس حساسة</option>
+    <option value="dandruff">قشرة الرأس</option>
+    <option value="pregnancy_nursing">الحمل والرضاعة</option>
+    <option value="high_blood_pressure">ضغط دم مرتفع</option>
+  </select>
+
+  <!-- Allergies -->
+  <label>الحساسيات (اختياري)</label>
+  <select id="allergies" multiple style="height:80px; margin-bottom:1rem;">
+    <option value="nuts">حساسية المكسرات</option>
+    <option value="soy">حساسية الصويا</option>
+    <option value="fragrance">حساسية العطور</option>
+    <option value="salicylates">حساسية الساليسيلات</option>
+    <option value="gluten">حساسية الغلوتين</option>
+    <option value="bees">حساسية منتجات النحل</option>
+  </select>
+
+  <button id="run-btn">تشغيل محرك وثيق</button>
+
+  <!-- Widget renders here -->
+  <div id="wathiq-widget"></div>
+</div>
+
+<!-- Load the widget script -->
+<script src="wathiq-widget.js"></script>
+<script>
+  // Formulas matching ApiLandingPage REAL_DEFAULT_FORMULAS
+  const FORMULAS = {
+    cleanser:      'Aqua, Glycerin, Cetearyl Alcohol, Ceramide NP, Ceramide AP, Ceramide EOP, Hyaluronic Acid, Cholesterol, Phenoxyethanol, Xanthan Gum, Coco-Betaine',
+    skin_serum:    'Aqua, Niacinamide, Pentylene Glycol, Zinc PCA, Tamarindus Indica Seed Gum, Xanthan Gum, Isoceteth-20, Ethoxydiglycol, Phenoxyethanol, Chlorphenesin',
+    lotion_cream:  'Aqua, Glycerin, Caprylic/Capric Triglyceride, Niacinamide, Cetearyl Alcohol, Ceramide NP, Ceramide AP, Ceramide EOP, Hyaluronic Acid, Cholesterol, Xanthan Gum',
+    sunscreen:     'Aqua, Diisopropyl Sebacate, Alcohol Denat., Ethylhexyl Salicylate, Ethylhexyl Triazone, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Butyl Methoxydibenzoylmethane, Glycerin, Silica, Tocopherol',
+    toner:         'Aqua, Glycolic Acid, Sodium Hydroxide, Glycerin, Aloe Barbadensis Leaf Juice, Panax Ginseng Root Extract, Fructose, Glucose, Hexyl Nicotinate, Caramel, Phenoxyethanol',
+    eye_cream:     'Aqua, Butyrospermum Parkii Butter, Persea Gratissima Oil, Glycerin, Propylene Glycol, Squalane, PEG-100 Stearate, Glyceryl Stearate, Tocopheryl Acetate, Phenoxyethanol',
+    mask:          'Aqua, Kaolin, Glycerin, Glyceryl Stearate, Zea Mays Starch, Decyl Glucoside, Charcoal Powder, Polyglycerin-10, Citric Acid, Phenoxyethanol',
+    scrub:         'Aqua, Juglans Regia Shell Powder, Glycerin, Glyceryl Stearate, Cetearyl Alcohol, Zea Mays Kernel Meal, Cocamidopropyl Betaine, Prunus Armeniaca Fruit Extract, Phenoxyethanol',
+    body_wash:     'Aqua, Cocamidopropyl Betaine, Sodium Hydroxypropyl Starch Phosphate, Lauric Acid, Sodium Lauroyl Glycinate, Sodium Chloride, Glycerin',
+    shampoo:       'Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Zinc Pyrithione, Sodium Chloride, Parfum, Dimethicone, Salicylic Acid, Prunus Amygdalus Dulcis Oil, Sodium Benzoate',
+    conditioner:   'Aqua, Cetearyl Alcohol, Behentrimonium Chloride, Cetyl Esters, Prunus Amygdalus Dulcis Oil, Salicylic Acid, Isopropyl Alcohol, Glycerin, Citric Acid, Phenoxyethanol',
+    hair_mask:     'Aqua, Cetearyl Alcohol, Stearamidopropyl Dimethylamine, Isopropyl Myristate, Musa Paradisiaca Fruit Juice, Glycine Soja Oil, Helianthus Annuus Seed Oil, Salicylic Acid',
+    hair_serum:    'Cyclopentasiloxane, Dimethiconol, Chamomilla Recutita Flower Extract, Cocos Nucifera Oil, Helianthus Annuus Seed Oil, Nelumbo Nucifera Flower Extract, Tocopherol',
+    oil_replacement:'Aqua, Dimethicone, Stearamidopropyl Dimethylamine, Cetyl Alcohol, Quaternium-18, Stearyl Alcohol, PEG-2M, Isopropyl Alcohol, Citric Acid',
+    oil_blend:     'Prunus Amygdalus Dulcis Oil, Ricinus Communis Seed Oil, Argania Spinosa Kernel Oil, Simmondsia Chinensis Seed Oil, Tocheryl Acetate, Rosmarinus Officinalis Leaf Oil',
+    other:         'Aqua, Glycerin, Propylene Glycol, Phenoxyethanol, Ethylhexylglycerin',
+  };
+
+  const productTypeEl = document.getElementById('product-type');
+  const ingredientsEl = document.getElementById('ingredients');
+  const skinTypeEl    = document.getElementById('skin-type');
+  const scalpTypeEl   = document.getElementById('scalp-type');
+  const conditionsEl  = document.getElementById('conditions');
+  const allergiesEl   = document.getElementById('allergies');
+  const runBtn        = document.getElementById('run-btn');
+
+  // Auto-swap formula when product type changes
+  productTypeEl.addEventListener('change', () => {
+    ingredientsEl.value = FORMULAS[productTypeEl.value] || FORMULAS.other;
+  });
+
+  function getMultiSelected(selectEl) {
+    return Array.from(selectEl.selectedOptions).map((o) => o.value);
+  }
+
+  // Init widget (not auto-running — user clicks the button)
+  const widget = WathiqWidget.init({
+    target: '#wathiq-widget',
+    apiUrl: 'https://oilguard-backend.vercel.app/api/evaluate.js',
+    productType: productTypeEl.value,
+    ingredients: ingredientsEl.value.split(',').map((i) => i.trim()).filter(Boolean),
+    userProfile: { skinType: skinTypeEl.value, scalpType: scalpTypeEl.value, allergies: [], conditions: [] },
+    autoRun: false,
+  });
+
+  runBtn.addEventListener('click', () => {
+    runBtn.disabled = true;
+    runBtn.textContent = 'جاري التحليل…';
+
+    widget.run({
+      apiUrl: 'https://oilguard-backend.vercel.app/api/evaluate.js',
+      productType: productTypeEl.value,
+      ingredients: ingredientsEl.value.split(',').map((i) => i.trim()).filter(Boolean),
+      userProfile: {
+        skinType:  skinTypeEl.value,
+        scalpType: scalpTypeEl.value,
+        allergies:  getMultiSelected(allergiesEl),
+        conditions: getMultiSelected(conditionsEl),
+      },
+    });
+
+    // Re-enable after a short delay (the widget handles loading state internally)
+    setTimeout(() => {
+      runBtn.disabled = false;
+      runBtn.textContent = 'تشغيل محرك وثيق';
+    }, 9500);
+  });
+</script>
+
+</body>
+</html>

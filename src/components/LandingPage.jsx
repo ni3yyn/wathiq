@@ -21,6 +21,7 @@ import articlesFr from '../data/articles/fr/index';
 import articlesEn from '../data/articles/en/index';
 import './Blog/Blog.css';
 import { Link } from 'react-router-dom';
+import WathiqFooter from './WathiqFooter';
 
 import arCourses from '../data/courses/ar';
 import enCourses from '../data/courses/en';
@@ -1182,6 +1183,11 @@ const LandingPage = () => {
       "applicationCategory": "HealthApplication",
       "operatingSystem": "Web, Android, iOS",
       "description": t('meta_description'),
+      "author": {
+        "@type": "Organization",
+        "name": "Wathiq Team",
+        "url": "https://wathiq.web.app/"
+      },
       "featureList": [
         "OilGuard AI Engine",
         "Ingredient Scanner (OCR)",
@@ -1220,7 +1226,8 @@ const LandingPage = () => {
       <SEO
         description={t('meta_description')}
         schema={landingSchema}
-        lastUpdated="2026-06-12T10:00:00Z"
+        publishedAt="2025-02-15T08:00:00Z"
+        lastUpdated="2026-07-14T10:00:00Z"
         lang={lang}
       />
 
@@ -1250,7 +1257,9 @@ const LandingPage = () => {
 
       <div className="grid-overlay" />
 
-      {/* 2. Hero Section */}
+      {/* Main content wrapper */}
+      <main className="landing-main-content">
+        {/* 2. Hero Section */}
       <section className="hero-section">
         <div className="container hero-desktop-layout" dir={isRtl ? 'rtl' : 'ltr'}>
           <motion.div
@@ -1269,6 +1278,25 @@ const LandingPage = () => {
             <p className="hero-sub advanced-sub">
               {t('hero_sub')}
             </p>
+
+            <ul className="hero-benefits-list">
+              <li>
+                <CheckCircle size={18} className="benefit-icon" />
+                <span>{t('hero_benefit_1')}</span>
+              </li>
+              <li>
+                <CheckCircle size={18} className="benefit-icon" />
+                <span>{t('hero_benefit_2')}</span>
+              </li>
+              <li>
+                <CheckCircle size={18} className="benefit-icon" />
+                <span>{t('hero_benefit_3')}</span>
+              </li>
+              <li>
+                <CheckCircle size={18} className="benefit-icon" />
+                <span>{t('hero_benefit_4')}</span>
+              </li>
+            </ul>
 
             <DownloadButtonsGroup onDownload={() => handleDownload('hero')} />
           </motion.div>
@@ -1385,6 +1413,56 @@ const LandingPage = () => {
         </div>
       </section>
 
+      {/* AEO/SEO Scientific Citations Section */}
+      <section className="landing-citations-section" style={{ direction: isRtl ? 'rtl' : 'ltr' }}>
+        <div className="container">
+          <div className="citations-header">
+            <FlaskConical className="citations-icon" size={24} style={{ color: 'var(--primary)' }} />
+            <h3 className="citations-title-text" style={{ margin: 0, fontSize: '1.4rem', fontWeight: 800 }}>{t('citations_title')}</h3>
+          </div>
+          <p className="citations-subtitle" style={{ fontSize: '1.05rem', color: '#cbd5e1', margin: '10px 0 25px 0', lineHeight: 1.6 }}>{t('citations_sub')}</p>
+          <ul className="citations-list">
+            <li>
+              <cite>
+                <a href="https://www.fda.gov/" target="_blank" rel="noopener noreferrer" className="citation-link">
+                  FDA (U.S. Food and Drug Administration)
+                </a>
+              </cite>
+              <span className="citation-desc"> {t('citation_fda_desc')}</span>
+            </li>
+            <li>
+              <cite>
+                <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32009R1223" target="_blank" rel="noopener noreferrer" className="citation-link">
+                  European Commission (Regulation EC 1223/2009)
+                </a>
+              </cite>
+              <span className="citation-desc"> {t('citation_ec_desc')}</span>
+            </li>
+            <li>
+              <cite>
+                <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer" className="citation-link">
+                  PubMed (National Institutes of Health)
+                </a>
+              </cite>
+              <span className="citation-desc"> {t('citation_pubmed_desc')}</span>
+            </li>
+            <li>
+              <cite>
+                <a href="https://echa.europa.eu/" target="_blank" rel="noopener noreferrer" className="citation-link">
+                  ECHA (European Chemicals Agency)
+                </a>
+              </cite>
+              <span className="citation-desc"> {t('citation_echa_desc')}</span>
+            </li>
+          </ul>
+          <div className="citations-more-link-container" style={{ marginTop: '25px', textAlign: 'start' }}>
+            <a href="/research" className="citations-more-link" style={{ color: 'var(--primary)', textDecoration: 'none', fontWeight: 700, fontSize: '0.95rem' }}>
+              {isRtl ? "عرض ملف الأبحاث المعتمدة كاملة ←" : "View full scientific research records →"}
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* ─── BLOG SECTION ─── */}
       <section className="landing-blog-section" style={{ direction: isRtl ? 'rtl' : 'ltr' }}>
         <div className="container">
@@ -1430,6 +1508,7 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+    </main>
 
 
       {/* 6. Footer CTA - CENTERED */}
@@ -1459,34 +1538,8 @@ const LandingPage = () => {
             <span className="badge"><CheckCircle size={14} /> {t('footer_badge_local')}</span>
             <span className="badge"><CheckCircle size={14} /> {t('footer_badge_free')}</span>
           </div>
-
-          <div className="copyright">
-            <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', marginBottom: '20px' }}>
-              <a href={FB_PAGE_URL} target="_blank" rel="noreferrer" style={{ color: '#cbd5e1' }}><Facebook size={24} /></a>
-              <a href={INSTA_PAGE_URL} target="_blank" rel="noreferrer" style={{ color: '#cbd5e1' }}><Instagram size={24} /></a>
-            </div>
-            <form 
-              onSubmit={(e) => e.preventDefault()}
-              toolname="wathiq_footer_navigation"
-              tooldescription="Provides quick navigation links to Wathiq platform pages: How it Works, Scientific Research, FAQs, Privacy Policy, and Terms."
-              style={{ display: 'inline' }}
-            >
-              <div style={{ marginBottom: '10px' }}>
-                <a href="/blog" style={{ color: '#cbd5e1', textDecoration: 'none', opacity: 0.8, fontSize: '0.9rem' }} toolparamdescription="Link to Wathiq scientific articles blog">{t('footer_nav_blog')}</a>
-                <span style={{ margin: '0 10px', color: '#cbd5e1' }}>|</span>
-                <a href="/how-it-works" style={{ color: '#cbd5e1', textDecoration: 'none', opacity: 0.8, fontSize: '0.9rem' }} toolparamdescription="Link to the page describing how Wathiq works and handles cosmetic ingredient analysis">{t('footer_nav_hiw')}</a>
-                <span style={{ margin: '0 10px', color: '#cbd5e1' }}>|</span>
-                <a href="/research" style={{ color: '#cbd5e1', textDecoration: 'none', opacity: 0.8, fontSize: '0.9rem' }} toolparamdescription="Link to the scientific research studies relied upon by the Wathiq platform">{t('footer_nav_research')}</a>
-                <span style={{ margin: '0 10px', color: '#cbd5e1' }}>|</span>
-                <a href="/faq" style={{ color: '#cbd5e1', textDecoration: 'none', opacity: 0.8, fontSize: '0.9rem' }} toolparamdescription="Link to the Frequently Asked Questions page">{t('footer_nav_faq')}</a>
-                <span style={{ margin: '0 10px', color: '#cbd5e1' }}>|</span>
-                <a href="/privacy" style={{ color: '#cbd5e1', textDecoration: 'none', opacity: 0.8, fontSize: '0.9rem' }} toolparamdescription="Link to the Privacy Policy document">{t('footer_nav_privacy')}</a>
-                <span style={{ margin: '0 10px', color: '#cbd5e1' }}>|</span>
-                <a href="/terms" style={{ color: '#cbd5e1', textDecoration: 'none', opacity: 0.8, fontSize: '0.9rem' }} toolparamdescription="Link to the Terms of Use document">{t('footer_nav_terms')}</a>
-              </div>
-            </form>
-            <br />© {new Date().getFullYear()} {t('footer_copyright')}
-          </div>
+          
+          <WathiqFooter />
         </motion.div>
       </section>
     </div>
