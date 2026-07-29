@@ -11,31 +11,40 @@ export default defineConfig({
   build: {
     minify: 'esbuild',
     sourcemap: false, // Disabled to prevent source code exposure in DevTools
-    cssCodeSplit: true, // Splits CSS per chunk for faster stylesheet loading
-    chunkSizeWarningLimit: 1000, // Lower warning limit now that chunks are optimized
+    cssCodeSplit: true,
+    chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
         manualChunks(id) {
-          // 1. Keep your large custom databases separate (Safe)
+          // 1. Keep your large custom databases separate
           if (id.includes('alloilsdb') || id.includes('marketingclaimsdb')) {
             return 'db-assets';
           }
 
-          // 2. Third-Party Vendor Chunking (Eliminates the 2.2MB monolith)
+          // 2. Strict Vendor Chunking
           if (id.includes('node_modules')) {
-            if (id.includes('react') || id.includes('react-dom') || id.includes('react-router')) {
-              return 'vendor-react';
+            // Core React Ecosystem + UI Icons (Must stay together to prevent createContext errors)
+            if (
+              id.includes('/node_modules/react/') ||
+              id.includes('/node_modules/react-dom/') ||
+              id.includes('/node_modules/scheduler/') ||
+              id.includes('/node_modules/lucide-react/')
+            ) {
+              return 'vendor-core';
             }
-            if (id.includes('lucide-react')) {
-              return 'vendor-lucide';
-            }
+
+            // Firebase SDK
             if (id.includes('firebase')) {
               return 'vendor-firebase';
             }
+
+            // Export & Canvas Tools
             if (id.includes('html2canvas') || id.includes('dompurify') || id.includes('purify')) {
               return 'vendor-export';
             }
-            return 'vendor-libs'; // All other small npm packages
+
+            // All other third-party libraries
+            return 'vendor-libs';
           }
         }
       }
