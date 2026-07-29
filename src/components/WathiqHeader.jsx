@@ -15,6 +15,8 @@ const NAV_LINKS = [
   { path: '/how-it-works', ar: 'كيف يعمل؟', fr: 'Comment ça marche', en: 'How it Works' },
   { path: '/research', ar: 'الأبحاث العلمية', fr: 'Recherches', en: 'Research' },
   { path: '/faq', ar: 'الأسئلة الشائعة', fr: 'FAQ', en: 'FAQ' },
+  { path: '/app', ar: 'تطبيق وثيق', fr: 'Application Wathiq', en: 'Wathiq App' },
+  
 ];
 
 const AnimatedText = ({ text }) => (

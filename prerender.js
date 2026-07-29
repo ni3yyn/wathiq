@@ -40,7 +40,8 @@ const routesToPrerender = [
   '/courses/skin-science-101',
   '/courses/ingredient-mastery',
   '/courses/formulation-basics',
-  '/courses/build-your-brand'
+  '/courses/build-your-brand',
+  '/app'
 ];
 
 const app = express();

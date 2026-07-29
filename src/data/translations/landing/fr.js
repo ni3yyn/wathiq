@@ -101,7 +101,7 @@ const frLanding = {
   hiw_step2_d1: "Classification fonctionnelle",
   hiw_step2_d2: "Détection des substances préoccupantes",
   hiw_step2_d3: "Mesure de la concentration",
-  hiw_step3_title: "Analyse des revendications",
+  hiw_step3_title: "Avoire les résultats",
   hiw_step3_subtitle: "La promesse correspond-elle à la réalité ?",
   hiw_step3_body: 'Wathiq vérifie les expressions comme "Anti-âge" ou "Anti-acné" en les comparant aux ingrédients réels.',
   hiw_step3_d1: "Base de 200+ phrases marketing",

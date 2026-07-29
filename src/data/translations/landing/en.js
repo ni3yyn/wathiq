@@ -101,7 +101,7 @@ const enLanding = {
   hiw_step2_d1: "Functional classification",
   hiw_step2_d2: "Detection of harmful chemicals",
   hiw_step2_d3: "Concentration measurement",
-  hiw_step3_title: "Marketing Claims Check",
+  hiw_step3_title: "Get results",
   hiw_step3_subtitle: "Does the promise match reality?",
   hiw_step3_body: 'Wathiq verifies claims like "Anti-aging" by cross-referencing the actual active ingredients.',
   hiw_step3_d1: "Database of 200+ marketing phrases",

@@ -14,6 +14,7 @@ import analytics from './services/analytics'; // FIXED: Import the service insta
 
 // --- CORE STATIC IMPORTS (Instant Load for Landing Page) ---
 import LandingPage from './components/LandingPage';
+import SearchHomePage from './components/SearchHomePage';
 
 import PrivacyPolicy from './components/PrivacyPolicy';
 import TermsOfUse from './components/TermsOfUse';
@@ -283,7 +284,7 @@ const WathiqRoutes = () => {
   const appHomeRoute = isProfileComplete ? "/oil-guard" : "/welcome";
 
   // Determine if WathiqHeader should be shown (public web routes)
-  const showHeaderRoutes = ['/privacy', '/terms', '/faq', '/how-it-works', '/research', '/blog', '/courses', '/api'];
+  const showHeaderRoutes = ['/privacy', '/terms', '/faq', '/how-it-works', '/research', '/blog', '/courses', '/api', '/app'];
   const showHeader = !isNative && (location.pathname === '/' || showHeaderRoutes.some(path => location.pathname.startsWith(path)));
 
   // Native Splash Guard
@@ -320,15 +321,23 @@ const WathiqRoutes = () => {
           <Route path="/api" element={<ApiLandingPage />} />
               {/* 
                  ------------------------------------
-                 1. WEB BROWSER (LANDING PAGE)
+                 1. WEB BROWSER (SEARCH-FIRST ENGINE HOMEPAGE)
                  ------------------------------------
               */}
               {!isNative && (
-                <Route 
-                    path="/" 
-                    element={<LandingPage downloadLink={apkLink} />} 
-                />
-              )}
+  <>
+    <Route 
+        path="/" 
+        element={<SearchHomePage downloadLink={apkLink} />} 
+    />
+  </>
+)}
+
+{/* app Landing page - available on all platforms */}
+<Route 
+    path="/app" 
+    element={<LandingPage downloadLink={apkLink} />} 
+/>
 
               {/* 
                  ------------------------------------
