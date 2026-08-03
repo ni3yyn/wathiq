@@ -469,6 +469,7 @@ export default function SearchHomePage() {
 
   // Search Tool State
   const [catalog, setCatalog] = useState(POPULAR_PRODUCTS);
+  const [loadingCatalog, setLoadingCatalog] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -533,8 +534,9 @@ export default function SearchHomePage() {
 
   useEffect(() => {
     const fetchCatalogData = async () => {
+      const safeSetLoadingCatalog = typeof setLoadingCatalog === 'function' ? setLoadingCatalog : () => {};
       try {
-        setLoadingCatalog(true);
+        safeSetLoadingCatalog(true);
         const res = await fetch(CATALOG_URL);
         if (res.ok) {
           const data = await res.json();
@@ -545,7 +547,7 @@ export default function SearchHomePage() {
       } catch (err) {
         console.warn("Using offline fallback catalog:", err);
       } finally {
-        setLoadingCatalog(false);
+        safeSetLoadingCatalog(false);
       }
     };
     fetchCatalogData();
@@ -840,7 +842,7 @@ export default function SearchHomePage() {
 
         <SearchHomepageOrchestrator
           isAr={isAr}
-          popularProducts={POPULAR_PRODUCTS}
+          popularProducts={catalog}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           isDropdownOpen={isDropdownOpen}
@@ -862,7 +864,7 @@ export default function SearchHomePage() {
           <div className="qt-marquee-wrapper">
             {/* Render 2 identical sets of products to create a seamless infinite loop */}
             <div className={`qt-marquee-track ${isRtl ? 'rtl-track' : 'ltr-track'}`}>
-              {[...POPULAR_PRODUCTS, ...POPULAR_PRODUCTS].map((p, index) => (
+              {[...catalog.slice(0, 6), ...catalog.slice(0, 6)].map((p, index) => (
                 <button 
                   key={`${p.id}-${index}`} 
                   className="quick-try-card" 
