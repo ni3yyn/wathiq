@@ -32,7 +32,7 @@ const frLanding = {
 
   bento_title_1: "Un Dermatologue dans ",
   bento_title_gold: "Votre Poche",
-  bento_subtitle: "Nous avons analysé plus de 2500 ingrédients avec une précision scientifique. Toutes les interfaces ci-dessous sont de vraies captures de l'application.",
+  bento_subtitle: "Nous avons analysé plus de 3500 ingrédients avec une précision scientifique. Toutes les interfaces ci-dessous sont de vraies captures de l'application.",
 
   card1_badge: "Fonctionnalité Exclusive",
   card1_title: "Analyse des Revendications",
@@ -203,6 +203,10 @@ const frLanding = {
   footer_col_about_org: "Plateforme Numérique Wathiq • Tipaza, Algérie",
   footer_col_contact_email: "Support Technique : ni3yyn@gmail.com",
   footer_col_connect: "Rejoignez-nous",
+  error_server_connection: "Impossible de se connecter au serveur. Veuillez réessayer.",
+  error_analysis_failed: "Impossible d'analyser le produit pour l'instant. Veuillez réessayer.",
+  error_image_read_failed: "Impossible de lire les ingrédients sur l'image. Veuillez essayer une photo plus nette.",
+  error_image_front_label: "Nous avons détecté l'étiquette frontale au lieu de la liste des ingrédients. Veuillez scanner le texte réel des ingrédients.",
 
   demo_scan_hint: "Pointez l'appareil photo vers les Ingrédients",
   demo_scan_analyzing: "Analyse en cours",

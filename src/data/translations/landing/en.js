@@ -32,7 +32,7 @@ const enLanding = {
 
   bento_title_1: "A Dermatologist in ",
   bento_title_gold: "Your Pocket",
-  bento_subtitle: "We analyzed over 2500 ingredients with scientific precision. All interactions and interfaces shown below are real snippets taken directly from inside the real app.",
+  bento_subtitle: "We analyzed over 3500 ingredients with scientific precision. All interactions and interfaces shown below are real snippets taken directly from inside the real app.",
 
   card1_badge: "Exclusive Feature",
   card1_title: "Marketing Claims Analysis",
@@ -203,6 +203,10 @@ const enLanding = {
   footer_col_about_org: "Wathiq Digital Platform • Tipaza, Algeria",
   footer_col_contact_email: "Technical Support: ni3yyn@gmail.com",
   footer_col_connect: "Connect",
+  error_server_connection: "Unable to connect to the server. Please try again.",
+  error_analysis_failed: "We couldn't analyze the product right now. Please try again.",
+  error_image_read_failed: "We couldn't read the ingredients from the image. Please try a clearer photo.",
+  error_image_front_label: "We detected the front label instead of the ingredient list. Please scan the actual ingredients text.",
 
   demo_scan_hint: "Point the camera at the Ingredients",
   demo_scan_analyzing: "Analyzing",

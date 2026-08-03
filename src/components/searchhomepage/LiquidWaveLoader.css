@@ -1,0 +1,174 @@
+/* ══════════════════════════════════════════════════════════════
+   LiquidWaveLoader.css
+   ══════════════════════════════════════════════════════════════ */
+
+.analyzing-state-container { 
+  padding: 3rem 0; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  text-align: center; 
+  width: 100%;
+}
+
+.liquid-circle-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.liquid-circle-bg {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: #0d1a17;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+}
+
+.liquid-mask {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 2;
+  background: rgba(6, 78, 59, 0.25);
+  transform: translateZ(0);
+}
+
+.liquid-wave {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 40%;
+  left: -42px;
+  will-change: transform;
+}
+
+.liquid-wave.wave-back {
+  background: #064e3b;
+  top: -28px;
+  opacity: 0.85;
+  animation: liquid-spin-reverse 6s linear infinite;
+}
+
+.liquid-wave.wave-middle {
+  background: #059669;
+  top: -20px;
+  opacity: 0.75;
+  animation: liquid-spin 4.5s linear infinite;
+}
+
+.liquid-wave.wave-front {
+  background: #10b981;
+  top: -12px;
+  opacity: 0.95;
+  animation: liquid-spin 3.2s linear infinite;
+}
+
+.liquid-bubble {
+  position: absolute;
+  bottom: 0px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  z-index: 5;
+  will-change: transform, opacity;
+  animation: rise-bubble 2.2s ease-in-out infinite;
+}
+
+.liquid-bubble.b1 { width: 5px; height: 5px; left: 24px; animation-delay: 0s; }
+.liquid-bubble.b2 { width: 4px; height: 4px; left: 44px; animation-delay: 0.4s; }
+.liquid-bubble.b3 { width: 6px; height: 6px; left: 64px; animation-delay: 0.9s; }
+.liquid-bubble.b4 { width: 3px; height: 3px; left: 34px; animation-delay: 1.3s; }
+.liquid-bubble.b5 { width: 5px; height: 5px; left: 54px; animation-delay: 1.8s; }
+
+.liquid-icon-layer {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+}
+
+.liquid-outer-ring {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+  z-index: 1;
+}
+
+.analyzing-text-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 55px;
+}
+
+.analyzing-title { 
+  font-size: 1.25rem; 
+  font-weight: 800; 
+  color: #ffffff; 
+  margin-bottom: 6px; 
+}
+
+.analyzing-sub { 
+  font-size: 0.92rem; 
+  color: #10b981; 
+  margin: 0; 
+  font-weight: 600;
+}
+
+/* Keyframe Animations */
+@keyframes liquid-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes liquid-spin-reverse {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+@keyframes rise-bubble {
+  0% { transform: translateY(0) scale(0.4); opacity: 0; }
+  25% { opacity: 0.9; }
+  75% { opacity: 0.9; }
+  100% { transform: translateY(-80px) scale(1.2); opacity: 0; }
+}
+
+@keyframes flask-bounce {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes bubble-rise-1 {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translate3d(0, -30px, 0); opacity: 0; }
+}
+
+@keyframes bubble-rise-2 {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translate3d(0, -40px, 0); opacity: 0; }
+}
+
+.flask-bounce-anim {
+  animation: flask-bounce 2s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+  will-change: transform;
+}
+
+.flask-bubble.animated.b1 { animation: bubble-rise-1 1.5s linear infinite; animation-delay: 0.2s; will-change: transform, opacity; }
+.flask-bubble.animated.b2 { animation: bubble-rise-2 2s linear infinite; animation-delay: 0.8s; will-change: transform, opacity; }

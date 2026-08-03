@@ -1,0 +1,104 @@
+/* ══════════════════════════════════════════════════════════════
+   TreasureMapSection.css
+   ══════════════════════════════════════════════════════════════ */
+
+.treasure-map-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  margin: 3rem 0;
+  gap: 20px;
+}
+
+.treasure-node {
+  flex: 1;
+  background: rgba(255, 255, 255, 0);
+  border-radius: 20px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.treasure-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.treasure-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.treasure-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.map-arrow-desktop {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+}
+
+.map-arrow-mobile {
+  display: none;
+}
+
+/* Drawing animations */
+@keyframes drawArrowPath1 {
+  0% { stroke-dashoffset: 260; opacity: 0; }
+  15% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes drawArrowPath2 {
+  0% { stroke-dashoffset: 260; opacity: 0; }
+  15% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes drawArrowPathMob {
+  0% { stroke-dashoffset: 320; opacity: 0; }
+  15% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.pure-css-draw-arrow-1 { stroke-dasharray: 260; stroke-dashoffset: 260; opacity: 0; }
+.pure-css-draw-arrow-1.animate-active { animation: drawArrowPath1 2s cubic-bezier(0.16, 1, 0.3, 1) forwards; will-change: stroke-dashoffset, opacity; }
+
+.pure-css-draw-arrow-2 { stroke-dasharray: 260; stroke-dashoffset: 260; opacity: 0; }
+.pure-css-draw-arrow-2.animate-active { animation: drawArrowPath2 2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards; will-change: stroke-dashoffset, opacity; }
+
+.pure-css-draw-arrow-mob { stroke-dasharray: 320; stroke-dashoffset: 320; opacity: 0; }
+.pure-css-draw-arrow-mob.animate-active { animation: drawArrowPathMob 2s cubic-bezier(0.16, 1, 0.3, 1) forwards; will-change: stroke-dashoffset, opacity; }
+
+/* Responsive adjustments */
+@media (max-width: 850px) {
+  .treasure-map-container {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .map-arrow-desktop {
+    display: none;
+  }
+  .map-arrow-mobile {
+    display: block;
+    width: 200px;
+    height: 50px;
+    margin: -10px auto;
+  }
+  .treasure-node {
+    width: 100%;
+  }
+}

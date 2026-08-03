@@ -1,0 +1,77 @@
+/* ══════════════════════════════════════════════════════════════
+   ScientificCitationsSection.css
+   ══════════════════════════════════════════════════════════════ */
+
+.landing-citations-section {
+  padding: 3rem 0;
+  background: rgba(255, 255, 255, 0.015);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.citations-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.citations-icon {
+  flex-shrink: 0;
+}
+
+.citations-title-text {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.citations-subtitle {
+  font-size: 1.05rem;
+  color: #cbd5e1;
+  margin: 10px 0 25px 0;
+  line-height: 1.6;
+}
+
+.citations-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.citations-list li {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #cbd5e1;
+  position: relative;
+  padding-inline-start: 18px;
+}
+
+.citations-list li::before {
+  content: "•";
+  position: absolute;
+  inset-inline-start: 0;
+  color: #10b981;
+  font-weight: bold;
+}
+
+.citation-link {
+  color: #34d399;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.citation-link:hover,
+.citation-link:focus-visible {
+  color: #6ee7b7;
+  text-decoration: underline;
+}
+
+.citation-desc {
+  color: #94a3b8;
+}
