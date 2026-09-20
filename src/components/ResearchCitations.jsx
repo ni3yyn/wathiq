@@ -1004,7 +1004,7 @@ const ResearchCitations = () => {
 
           <div className="rc-hero-stats">
             <div className="rc-stat">
-              <span className="rc-stat-num text-mint">2,500</span>
+              <span className="rc-stat-num text-mint">6000+</span>
               <span className="rc-stat-label">مكوّن في قاعدة البيانات</span>
             </div>
             <div className="rc-stat-divider" />

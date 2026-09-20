@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 const distPath = path.join(__dirname, 'dist');
 
 const routesToPrerender = [
-  '/',
+  // Skip '/' to preserve dist/index.html as the clean SPA fallback shell for dynamic/auth/admin routes
   '/faq',
   '/privacy',
   '/terms',
@@ -74,11 +74,21 @@ const server = app.listen(PORT, async () => {
       
       // Save the generated HTML
       const routeDir = path.join(distPath, route);
+
+      // CRITICAL: Never overwrite dist/index.html (the SPA fallback).
+      // Overwriting it with prerendered homepage content breaks all dynamic
+      // routes (/login, /admin, /contributions, etc.) on production hosting.
+      const outputFile = path.join(routeDir, 'index.html');
+      if (outputFile === path.join(distPath, 'index.html')) {
+        console.log(`[Prerender] Skipping ${route} — would overwrite dist/index.html (SPA fallback). Use a route like /home instead.`);
+        continue;
+      }
+
       if (!fs.existsSync(routeDir)) {
         fs.mkdirSync(routeDir, { recursive: true });
       }
       
-      fs.writeFileSync(path.join(routeDir, 'index.html'), html);
+      fs.writeFileSync(outputFile, html);
       console.log(`[Prerender] Saved ${routeDir}/index.html`);
     }
     

@@ -90,6 +90,9 @@ const REAL_DEFAULT_FORMULAS = {
 const ApiLandingPage = () => {
   const { lang } = useLang();
   
+  // ─── Mode selector: 'retailer' or 'brand' ───
+  const [demoMode, setDemoMode] = useState('retailer');
+  
   const [activeTab, setActiveTab] = useState('vanilla');
   const [productType, setProductType] = useState('skin_serum');
   const [demoIngredients, setDemoIngredients] = useState(REAL_DEFAULT_FORMULAS.skin_serum);
@@ -100,11 +103,9 @@ const ApiLandingPage = () => {
   const [activeSelectModal, setActiveSelectModal] = useState(null); 
   const [isWidgetActivated, setIsWidgetActivated] = useState(false);
 
-  
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [demoResult, setDemoResult] = useState(null);
   const [apiError, setApiError] = useState(null);
-
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
@@ -118,6 +119,7 @@ const ApiLandingPage = () => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isModalOpen, activeSelectModal]);
+
   const selectedProductCategory = PRODUCT_TYPES.find(pt => pt.id === productType)?.category || 'skin';
   const showSkinType = selectedProductCategory === 'skin' || selectedProductCategory === 'global';
   const showScalpType = selectedProductCategory === 'hair' || selectedProductCategory === 'global';
@@ -165,8 +167,14 @@ const ApiLandingPage = () => {
     const payload = {
       ingredients_list: ingredientsArray,
       product_type: productType,
-      user_profile: { skinType, scalpType, allergies: selectedAllergies, conditions: selectedConditions },
+      user_profile: { 
+        skinType, 
+        scalpType, 
+        allergies: selectedAllergies, 
+        conditions: selectedConditions 
+      },
       selected_claims: [],
+      mode: demoMode, // ← Pass mode to backend
     };
 
     let lastError;
@@ -194,7 +202,7 @@ const ApiLandingPage = () => {
 
         const data = await response.json();
 
-        // ⏱️ زمن تحميل سلس لمدة 0.4 ثانية (400ms) لإبراز حركة الفحص بشكل مريح
+        // ⏱️ زمن تحميل سلس (400ms)
         const elapsedTime = Date.now() - startTime;
         if (elapsedTime < 400) {
           await sleep(400 - elapsedTime);
@@ -204,6 +212,7 @@ const ApiLandingPage = () => {
           safetyScore: data.safety?.score || 0,
           matchStatus: data.personalMatch?.status || 'unknown',
           alerts: data.user_specific_alerts || [],
+          finalVerdict: data.finalVerdict || '',
         });
         setIsAnalyzing(false);
         return;
@@ -267,10 +276,18 @@ const ApiLandingPage = () => {
             حوّل متجرك الإلكتروني إلى "مستشار جمال" ذكي. دع وثيق يحلل المكونات بصمت ويؤكد للعميل مدى أمان وملاءمة المنتج لبشرته قبل إضافته للسلة.
           </p>
           <div className="api-hero-actions">
-            <a href="#demo" className="btn-primary large cta-btn-glow" style={{ textDecoration: 'none' }}>
+            <button 
+              onClick={() => {
+                setIsWidgetActivated(true);
+                setIsModalOpen(true);
+                runDemoAnalysis();
+              }}
+              className="btn-primary large cta-btn-glow" 
+              style={{ textDecoration: 'none', cursor: 'pointer' }}
+            >
               <span className="shine-effect" />
               جرب المحرك الحي (API)
-            </a>
+            </button>
             <a href="#docs" className="btn-secondary large" style={{ textDecoration: 'none' }}>
               <Layers size={18} style={{marginLeft: '8px'}} />
               كيف يعمل الربط؟
@@ -300,13 +317,59 @@ const ApiLandingPage = () => {
         <section id="demo" className="container section-padding">
           <div className="section-header-center" style={{marginBottom: '3rem'}}>
             <h2 className="section-title">محاكي <span className="text-mint">الواجهة البرمجية (Playground)</span></h2>
-            <p className="section-subtitle" style={{color: '#A3B1AC'}}>اختر نوع المنتج، لتشاهد كيف يتكيف المحرك ويغير التركيبة ومقاييس البشرة والفروة تلقائياً.</p>
+            <p className="section-subtitle" style={{color: '#A3B1AC'}}>اختر نوع المنتج والوضع (متجر أو براند)، لتشاهد كيف يتكيف المحرك.</p>
           </div>
+
+          {/* ─── Mode Selector ─── */}
+          <div style={{ marginBottom: '2rem', display: 'flex', gap: '1rem', justifyContent: 'center' }}>
+            <button
+              onClick={() => { setDemoMode('retailer'); setDemoResult(null); }}
+              className={`btn-${demoMode === 'retailer' ? 'primary' : 'secondary'}`}
+              style={{ cursor: 'pointer' }}
+            >
+              <ShoppingCart size={16} style={{marginRight: '8px'}} />
+              وضع المتجر (Retailer)
+            </button>
+            <button
+              onClick={() => { setDemoMode('brand'); setDemoResult(null); }}
+              className={`btn-${demoMode === 'brand' ? 'primary' : 'secondary'}`}
+              style={{ cursor: 'pointer' }}
+            >
+              <ShieldCheck size={16} style={{marginRight: '8px'}} />
+              وضع البراند (Brand)
+            </button>
+          </div>
+
+          {/* ─── Mode Description ─── */}
+          <motion.div 
+            key={demoMode}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            style={{ 
+              marginBottom: '2rem', 
+              padding: '1rem', 
+              background: demoMode === 'retailer' ? 'rgba(16, 185, 129, 0.08)' : 'rgba(34, 197, 94, 0.08)',
+              borderRadius: '0.75rem',
+              border: `1px solid ${demoMode === 'retailer' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(34, 197, 94, 0.2)'}`,
+              color: '#D1D5DB'
+            }}
+          >
+            {demoMode === 'retailer' ? (
+              <>
+                <strong>وضع المتجر (Retailer Mode):</strong> فحص كامل — ملاءمة شخصية + تحقق من الادعاءات التسويقية + تحذيرات الأمان. مناسب للمتاجر الشاملة التي تبيع ماركات متعددة.
+              </>
+            ) : (
+              <>
+                <strong>وضع البراند (Brand Mode):</strong> ملاءمة شخصية فقط — لا يتم فحص الادعاءات التسويقية، لكن تحذيرات الأمان والملاءمة (حساسية، حمل، نوع بشرة) تبقى فعالة دائماً. مناسب للعلامات التجارية المباشرة (DTC).
+              </>
+            )}
+          </motion.div>
 
           <div className="api-demo-container">
             <div className="api-demo-grid">
               
-              {/* ── القسم الأيمن: لوحة المطور والتاجر (Developer Console) ── */}
+              {/* ── القسم الأيمن: لوحة المطور والتاجر ── */}
               <div className="api-demo-input-section">
                 
                 <div className="api-engine-group">
@@ -317,14 +380,14 @@ const ApiLandingPage = () => {
                     <span className="docs-ref-tag" style={{fontSize: '0.72rem'}}>جهة المتجر</span>
                   </div>
                   
-                  <label style={{fontSize: '0.82rem', color: '#A3B1AC', marginTop: '4px'}}>نوع المنتج المقترح في المتجر:</label>
+                  <label style={{fontSize: '0.82rem', color: '#A3B1AC', marginTop: '4px'}}>نوع المنتج:</label>
                   <select className="api-select" value={productType} onChange={handleProductTypeChange}>
                     {PRODUCT_TYPES.map(pt => (
                       <option key={pt.id} value={pt.id}>{pt.labelAr}</option>
                     ))}
                   </select>
 
-                  <label style={{fontSize: '0.82rem', color: '#A3B1AC', marginTop: '8px'}}>قائمة المكونات الكيميائية (INCI Ingredients):</label>
+                  <label style={{fontSize: '0.82rem', color: '#A3B1AC', marginTop: '8px'}}>قائمة المكونات (INCI):</label>
                   <textarea 
                     className="api-textarea"
                     value={demoIngredients}
@@ -339,13 +402,14 @@ const ApiLandingPage = () => {
 
                 <div className="api-engine-divider" />
 
-                {/* معاينة طلب الـ API الفعلي (JSON Payload) */}
+                {/* معاينة الـ Payload */}
                 <div className="api-engine-group">
                   <div className="api-engine-label">
-                    <Terminal size={15} className="text-mint"/> طلب الـ API المرسل (API Payload)
+                    <Terminal size={15} className="text-mint"/> طلب الـ API المرسل
                   </div>
                   <div className="docs-code-block" style={{fontSize: '0.78rem', background: '#0d1713', padding: '1rem', maxHeight: '180px', overflowY: 'auto'}} dir="ltr">
                     <pre><code>{JSON.stringify({
+                      mode: demoMode,
                       product_type: productType,
                       ingredients_list: demoIngredients.split(',').map(i => i.trim()).filter(Boolean).slice(0, 4).concat(['...']),
                       user_profile: {
@@ -362,6 +426,7 @@ const ApiLandingPage = () => {
                   className="btn-primary api-submit-btn" 
                   onClick={runDemoAnalysis}
                   disabled={isAnalyzing}
+                  style={{ cursor: 'pointer' }}
                 >
                   {isAnalyzing ? <div className="spinner-small"></div> : <Zap size={18} />}
                   {isAnalyzing ? 'جاري الاستعلام...' : 'إرسال طلب تجريبي (Test API)'}
@@ -370,15 +435,15 @@ const ApiLandingPage = () => {
                 {apiError && <div className="api-error-message mt-3"><AlertTriangle size={16}/> {apiError}</div>}
               </div>
 
-              {/* ── القسم الأيسر: محاكاة تجربة المشتري ── */}
+              {/* ── القسم الأيسر: معاينة الزائر ── */}
               <div className="api-demo-output-section">
                 <div className="api-demo-header" style={{justifyContent: 'center', color: '#A3B1AC', fontSize: '0.9rem'}}>
-                  <ShoppingCart size={16} /> معاينة حية: تجربة الزائر على صفحة المنتج
+                  <ShoppingCart size={16} /> معاينة حية: تجربة {demoMode === 'retailer' ? 'الزائر' : 'البراند'} على صفحة المنتج
                 </div>
                 
                 <div className="store-mockup-wrapper">
                   <div className="store-header-mock">
-                    <span className="store-logo-mock">BEAUTY STORE</span>
+                    <span className="store-logo-mock">{demoMode === 'retailer' ? 'BEAUTY STORE' : 'BRAND OFFICIAL'}</span>
                     <div className="store-nav-mock"><div/><div/><div/></div>
                   </div>
 
@@ -398,7 +463,7 @@ const ApiLandingPage = () => {
                       }</span>
                     </div>
                     <div className="store-product-details">
-                      <div className="store-brand-name">Cosmetics Lab</div>
+                      <div className="store-brand-name">{demoMode === 'retailer' ? 'Cosmetics Lab' : 'OUR PREMIUM BRAND'}</div>
                       <div className="store-product-title">
                          {PRODUCT_TYPES.find(p => p.id === productType)?.labelAr || 'منتج عناية'}
                       </div>
@@ -409,25 +474,24 @@ const ApiLandingPage = () => {
                     </div>
                   </div>
 
-                  {/* ── الويدجت الفاخر الجديد ── */}
-                  {/* ── الحاوية الثابتة الدائمة (Zero Snapping & Fixed Dimensions) ── */}
+                  {/* ── الويدجت ── */}
                   <div className="wathiq-realistic-widget-container">
                     
-                    {/* 1. الزر الأولي (قبل النقر الأول) */}
+                    {/* 1. الزر الأولي */}
                     {!isWidgetActivated && (
                       <div className="shopper-trigger-wrapper">
                         <button
                           type="button"
                           className="shopper-scan-trigger-btn"
                           onClick={() => {
-                            setIsWidgetActivated(true); // تفعيل الحاوية الثابتة دائمياً
-                            setIsModalOpen(true);       // فتح النافذة المنبثقة
+                            setIsWidgetActivated(true);
+                            setIsModalOpen(true);
                           }}
                         >
                           <div className="sst-content">
                             <div className="sst-text">
                               <span className="sst-title">افحص الملاءمة مع وثيق</span>
-                              <span className="sst-subtitle">هل هذا المنتج يناسب بشرتك؟</span>
+                              <span className="sst-subtitle">هل هذا المنتج يناسب {demoMode === 'retailer' ? 'بشرتك' : 'احتياجاتك'}؟</span>
                             </div>
                             <img src={wathiqLogo} alt="وثيق" className="sst-logo" />
                           </div>
@@ -435,34 +499,34 @@ const ApiLandingPage = () => {
                       </div>
                     )}
 
-                    {/* 2. الحاوية الرئيسية الثابتة (تتحمل كل الحالات: الانتظار -> التحميل -> النتيجة بنفس الحجم) */}
+                    {/* 2. الحاوية الرئيسية */}
                     {isWidgetActivated && (
                       <div className="wathiq-fixed-card">
                         <AnimatePresence mode="wait">
                           
-                          {/* حالة أ: جاري التحميل (Inside Fixed Card) */}
+                          {/* حالة أ: التحميل */}
                           {isAnalyzing && (
                             <motion.div
                               key="loading"
                               initial={{ opacity: 0, y: 8 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: -8 }}
-                              transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                              transition={{ duration: 0.28 }}
                               className="wtb-loading-state"
                             >
                               <div className="spinner-green" />
-                              <span>جاري فحص الملاءمة والمكونات...</span>
+                              <span>جاري فحص {demoMode === 'retailer' ? 'الملاءمة والمكونات' : 'الملاءمة الشخصية'}...</span>
                             </motion.div>
                           )}
 
-                          {/* حالة ب: في انتظار الفحص / فتح النافذة المنبثقة */}
+                          {/* حالة ب: الانتظار */}
                           {!demoResult && !isAnalyzing && (
                             <motion.div
                               key="waiting"
                               initial={{ opacity: 0, y: 8 }}
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, y: -8 }}
-                              transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                              transition={{ duration: 0.28 }}
                               className="wtb-state-wrapper"
                             >
                               <div className="wtb-header">
@@ -470,7 +534,7 @@ const ApiLandingPage = () => {
                                   <img style={{ width: '100px', height: 'auto' }} src={wathiqLogo} alt="وثيق" />
                                   <span>محلل بواسطة وثيق</span>
                                 </div>
-                                <span className="wtb-status-pill">في انتظار الفحص</span>
+                                <span className="wtb-status-pill">{demoMode === 'retailer' ? 'الفحص الشامل' : 'فحص الملاءمة'}</span>
                               </div>
 
                               <div className="wtb-waiting-body">
@@ -482,7 +546,7 @@ const ApiLandingPage = () => {
                             </motion.div>
                           )}
 
-                          {/* حالة ج: عرض النتيجة النهائي (Inside Fixed Card) */}
+                          {/* حالة ج: النتيجة */}
                           {demoResult && !isAnalyzing && (() => {
                             const theme = getWidgetTheme(demoResult.safetyScore, demoResult.matchStatus);
                             const ThemeIcon = theme.Icon;
@@ -492,7 +556,7 @@ const ApiLandingPage = () => {
                                 initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -8 }}
-                                transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                                transition={{ duration: 0.28 }}
                                 className="wtb-state-wrapper"
                               >
                                 <div className="wtb-header">
@@ -501,40 +565,41 @@ const ApiLandingPage = () => {
                                     <span>محلل بواسطة وثيق</span>
                                   </div>
                                   
-                                  {/* حلقة نسبة الأمان */}
-                                  <div className={`wtb-ring-container ${theme.class}`}>
-                                    <svg className="wtb-ring-svg" viewBox="0 0 36 36">
-                                      <path
-                                        className="wtb-ring-bg"
-                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                      />
-                                      <motion.path
-                                        className="wtb-ring-fill"
-                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                        initial={{ strokeDasharray: '0, 100' }}
-                                        animate={{ strokeDasharray: `${demoResult.safetyScore ?? 0}, 100` }}
-                                        transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
-                                      />
-                                    </svg>
-                                    <div className="wtb-ring-val">{demoResult.safetyScore ?? 0}%</div>
-                                  </div>
+                                  {demoMode === 'retailer' && (
+                                    <div className={`wtb-ring-container ${theme.class}`}>
+                                      <svg className="wtb-ring-svg" viewBox="0 0 36 36">
+                                        <path
+                                          className="wtb-ring-bg"
+                                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                        />
+                                        <motion.path
+                                          className="wtb-ring-fill"
+                                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                          initial={{ strokeDasharray: '0, 100' }}
+                                          animate={{ strokeDasharray: `${demoResult.safetyScore ?? 0}, 100` }}
+                                          transition={{ duration: 0.8 }}
+                                        />
+                                      </svg>
+                                      <div className="wtb-ring-val">{demoResult.safetyScore ?? 0}%</div>
+                                    </div>
+                                  )}
                                 </div>
 
-                                {/* Verdict — always fixed position right under header */}
+                                {/* Verdict */}
                                 <div className="wtb-verdict-row">
                                   <ThemeIcon size={17} className="wtb-verdict-icon" />
-                                  <span className="wtb-verdict-text">{theme.title}</span>
+                                  <span className="wtb-verdict-text">{demoResult.finalVerdict || theme.title}</span>
                                 </div>
 
-                                {/* Alerts — flexible, grows/shrinks based on count */}
+                                {/* Alerts */}
                                 <div className="wtb-alerts">
-                                  {demoResult.alerts.length > 0 ? (
+                                  {demoResult.alerts && demoResult.alerts.length > 0 ? (
                                     demoResult.alerts.slice(0, 3).map((alert, i) => (
                                       <motion.div
                                         key={i}
                                         initial={{ opacity: 0, x: -6 }}
                                         animate={{ opacity: 1, x: 0 }}
-                                        transition={{ duration: 0.25, delay: i * 0.08, ease: [0.4, 0, 0.2, 1] }}
+                                        transition={{ duration: 0.25, delay: i * 0.08 }}
                                         className={`wtb-alert-item ${alert.type}`}
                                       >
                                         {alert.type === 'good' ? <Check size={14} className="alert-icon" /> : 
@@ -556,7 +621,7 @@ const ApiLandingPage = () => {
                                   )}
                                 </div>
 
-                                {/* Edit button — always at bottom */}
+                                {/* Edit button */}
                                 <button type="button" className="swc-edit-profile-btn" onClick={() => setIsModalOpen(true)}>
                                   ⚙️ تعديل التفضيلات
                                 </button>
@@ -570,7 +635,7 @@ const ApiLandingPage = () => {
 
                   </div>
 
-                  {/* ── النافذة المنبثقة مع التوسع الدائري للخيارات ── */}
+                  {/* ── النافذة المنبثقة ── */}
                   <AnimatePresence>
                     {isModalOpen && (
                       <div className="wathiq-modal-overlay" onClick={() => { setIsModalOpen(false); setActiveSelectModal(null); }}>
@@ -593,7 +658,7 @@ const ApiLandingPage = () => {
                             </button>
                           </div>
 
-                          {/* محتوى النماذج بنمط السطر السفلي */}
+                          {/* محتوى النماذج */}
                           <div className="wathiq-modal-body">
                             
                             {/* نوع البشرة */}
@@ -697,7 +762,7 @@ const ApiLandingPage = () => {
 
                           </div>
 
-                          {/* 🔴 التوسع الدائري الحركي للخيارات (Circular Options Expansion) */}
+                          {/* التوسع الدائري للخيارات */}
                           <AnimatePresence>
                             {activeSelectModal && (
                               <motion.div
@@ -705,7 +770,7 @@ const ApiLandingPage = () => {
                                 initial={{ clipPath: 'circle(0% at 50% 50%)', opacity: 0 }}
                                 animate={{ clipPath: 'circle(150% at 50% 50%)', opacity: 1 }}
                                 exit={{ clipPath: 'circle(0% at 50% 50%)', opacity: 0 }}
-                                transition={{ duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
+                                transition={{ duration: 0.32 }}
                                 className="custom-options-circular-overlay"
                               >
                                 <div className="cso-header">
@@ -713,7 +778,7 @@ const ApiLandingPage = () => {
                                     {activeSelectModal === 'skinType' && 'اختر نوع بشرتك'}
                                     {activeSelectModal === 'scalpType' && 'اختر نوع فروة رأسك'}
                                     {activeSelectModal === 'conditions' && 'اختر الحالات الصحية'}
-                                    {activeSelectModal === 'allergies' && 'اختر الحساسيات الكيميائية'}
+                                    {activeSelectModal === 'allergies' && 'اختر الحساسيات'}
                                   </span>
                                   <button type="button" className="cso-close-btn" onClick={() => setActiveSelectModal(null)}>تم ✕</button>
                                 </div>
@@ -752,7 +817,7 @@ const ApiLandingPage = () => {
                                         className={`cso-item ${isSelected ? 'active' : ''}`}
                                         onClick={() => {
                                           toggleSelection(c.id, selectedConditions, setSelectedConditions);
-                                          setActiveSelectModal(null); // إغلاق القائمة فوراً بنقرة واحدة
+                                          setActiveSelectModal(null);
                                         }}
                                       >
                                         <span>{c.name.ar}</span>
@@ -761,7 +826,6 @@ const ApiLandingPage = () => {
                                     );
                                   })}
 
-                                  {/* الحساسيات - اختيار وإغلاق بنقرة واحدة */}
                                   {activeSelectModal === 'allergies' && commonAllergies.map(a => {
                                     const isSelected = selectedAllergies.includes(a.id);
                                     return (
@@ -771,7 +835,7 @@ const ApiLandingPage = () => {
                                         className={`cso-item ${isSelected ? 'active' : ''}`}
                                         onClick={() => {
                                           toggleSelection(a.id, selectedAllergies, setSelectedAllergies);
-                                          setActiveSelectModal(null); // إغلاق القائمة فوراً بنقرة واحدة
+                                          setActiveSelectModal(null);
                                         }}
                                       >
                                         <span>{a.name.ar}</span>
@@ -784,7 +848,7 @@ const ApiLandingPage = () => {
                             )}
                           </AnimatePresence>
 
-                          {/* الفوتر الثابت */}
+                          {/* الفوتر */}
                           <div className="wathiq-modal-sticky-footer">
                             <button 
                               type="button" 
@@ -819,28 +883,30 @@ const ApiLandingPage = () => {
         <section className="container section-padding">
           <div className="section-header-center">
             <h2 className="section-title">صُمم ليتوافق مع <span className="text-mint">نموذج عملك</span></h2>
-            <p className="section-subtitle">نعلم أن أهداف البراندات الخاصة تختلف عن أهداف المتاجر الشاملة، لذا يوفر محركنا وضعين للعمل.</p>
+            <p className="section-subtitle">نعلم أن أهداف البراندات الخاصة تختلف عن أهداف المتاجر الشاملة.</p>
           </div>
           
           <div className="api-modes-grid" style={{marginTop: '3rem'}}>
             
             <div className="bento-card mode-card brand-mode">
-              <div className="mode-badge">للبراندات الخاصة (DTC Brands)</div>
+              <div className="mode-badge">للعلامات التجارية (DTC Brands)</div>
               <h3>المُوفِّق الذكي (The Matchmaker)</h3>
-              <p className="bento-desc">نحن لا نُخيف عملاءك أبداً. يتم إيقاف تحذيرات الخطورة الصارمة، ويركز المحرك فقط على <strong>"تأكيد الاختيار" (Validation)</strong>. يخبر العميل بأن هذا المنتج هو ما تبحث عنه بشرته بالضبط، مما يزيل التردد تماماً ويزيد نسبة التحويل للمنتجات المناسبة.</p>
+              <p className="bento-desc">لا نخفي الحقيقة — نركز فقط على <strong>ملاءمة المنتج لك</strong>. يتم تخطي فحص الادعاءات التسويقية (تثق بأن منتجك يدعمها)، لكن تحذيرات الأمان والملاءمة الشخصية (حساسية، حمل، نوع بشرة) تبقى فعالة دائماً. يخبر العميل بأن هذا المنتج هو ما تبحث عنه بشرته بالضبط، ويقترح بدائل إذا لم يناسب.</p>
               <ul className="mode-features">
-                <li><CheckCircle2 size={16} className="text-mint"/> إخفاء التحذيرات السلبية.</li>
-                <li><CheckCircle2 size={16} className="text-mint"/> إبراز المكونات المفيدة وتأثيرها.</li>
+                <li><CheckCircle2 size={16} className="text-mint"/> فحص ملاءمة شخصية كامل.</li>
+                <li><CheckCircle2 size={16} className="text-mint"/> تحذيرات الأمان والحساسية فعالة دائماً.</li>
+                <li><CheckCircle2 size={16} className="text-mint"/> اقتراح بدائل من نفس البراند (optional).</li>
               </ul>
             </div>
 
             <div className="bento-card mode-card retail-mode">
               <div className="mode-badge retailer">للمتاجر والصيدليات (Retailers)</div>
               <h3>المستشار الموثوق (Trusted Advisor)</h3>
-              <p className="bento-desc">لأنك تبيع ماركات متعددة، يهمك حماية المشتري وتقليل المرتجعات. يدمج وثيق بين الملاءمة و<strong>تحذيرات الأمان الكيميائي</strong>. إذا اختار العميل منتجاً يضره، ينبهه المحرك ويقترح عليه فوراً منتجاً بديلاً من مخزونك.</p>
+              <p className="bento-desc">لأنك تبيع ماركات متعددة، يهمك حماية المشتري وتقليل المرتجعات. يدمج وثيق بين الملاءمة الشخصية <strong>وتحقق من الادعاءات التسويقية وتحذيرات الأمان الكيميائي</strong>. إذا اختار العميل منتجاً يضره، ينبهه المحرك ويقترح عليه فوراً منتجاً بديلاً من مخزونك.</p>
               <ul className="mode-features">
-                <li><CheckCircle2 size={16} className="text-mint"/> تفعيل تحذيرات الأمان وحساسية المكونات.</li>
-                <li><CheckCircle2 size={16} className="text-mint"/> اقتراح بدائل آمنة من نفس المتجر (Upselling).</li>
+                <li><CheckCircle2 size={16} className="text-mint"/> فحص شامل (ملاءمة + ادعاءات + أمان).</li>
+                <li><CheckCircle2 size={16} className="text-mint"/> تحذيرات الأمان والحساسية فعالة بكامل قوتها.</li>
+                <li><CheckCircle2 size={16} className="text-mint"/> اقتراح بدائل آمنة من نفس المتجر.</li>
               </ul>
             </div>
 
@@ -852,7 +918,7 @@ const ApiLandingPage = () => {
           <div className="section-header-center" style={{marginBottom: '3rem'}}>
             <h2 className="section-title">ابدأ الربط في <span className="text-mint">دقائق</span></h2>
             <p className="section-subtitle" style={{color: '#A3B1AC'}}>
-              اختر المنصة التي يعمل عليها متجرك. كل الكود جاهز للنسخ واللصق مباشرةً.
+              اختر المنصة التي يعمل عليها متجرك. كل الكود جاهز للنسخ واللصق.
             </p>
           </div>
 
@@ -889,7 +955,6 @@ const ApiLandingPage = () => {
                     <div className="docs-step-num">1</div>
                     <div className="docs-step-body">
                       <div className="docs-step-title">أضف السكريبت لصفحة المنتج</div>
-                      <div className="docs-step-sub">ملف واحد، لا توجد تبعيات، يعمل على أي موقع HTML.</div>
                       <div className="docs-code-block" dir="ltr">
                         <pre><code>{`<script src="wathiq-widget.js"></script>`}</code></pre>
                       </div>
@@ -898,7 +963,7 @@ const ApiLandingPage = () => {
                   <div className="docs-step">
                     <div className="docs-step-num">2</div>
                     <div className="docs-step-body">
-                      <div className="docs-step-title">أضف حاوية الويدجت وشغّله</div>
+                      <div className="docs-step-title">أضف الويدجت وشغّله</div>
                       <div className="docs-code-block" dir="ltr">
                         <pre><code>{`<div id="wathiq-widget"></div>
 
@@ -906,26 +971,11 @@ const ApiLandingPage = () => {
   WathiqWidget.init({
     target:      '#wathiq-widget',
     apiUrl:      'https://oilguard-backend.vercel.app/api/evaluate.js',
+    mode:        'retailer',  // أو 'brand'
     productType: 'skin_serum',
     ingredients: ['Aqua', 'Niacinamide', 'Glycerin'],
-    userProfile: {
-      skinType:   'oily',
-      scalpType:  'normal',
-      allergies:  [],
-      conditions: [],
-    },
-    autoRun: true,
   });
 </script>`}</code></pre>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="docs-step">
-                    <div className="docs-step-num">3</div>
-                    <div className="docs-step-body">
-                      <div className="docs-step-title">يتولى الويدجت الباقي</div>
-                      <div className="docs-step-sub">
-                        يعرض تلقائياً حالات التحميل، الخطأ مع زر "حاول مرة أخرى"، والنتيجة بثيم الأمان المناسب.
                       </div>
                     </div>
                   </div>
@@ -938,53 +988,23 @@ const ApiLandingPage = () => {
                   <div className="docs-step">
                     <div className="docs-step-num">1</div>
                     <div className="docs-step-body">
-                      <div className="docs-step-title">انسخ ملفين فقط لمشروعك</div>
-                      <div className="docs-step-sub">بدون npm install. ضع الملفين في أي مجلد داخل مشروعك.</div>
+                      <div className="docs-step-title">انسخ مكونات React</div>
                       <div className="docs-code-block" dir="ltr">
-                        <pre><code>{`useWathiqAnalysis.js      ← the fetch hook
-WathiqTrustWidget.jsx     ← the ready-made component`}</code></pre>
+                        <pre><code>{`import WathiqTrustWidget from './WathiqTrustWidget';`}</code></pre>
                       </div>
                     </div>
                   </div>
                   <div className="docs-step">
                     <div className="docs-step-num">2</div>
                     <div className="docs-step-body">
-                      <div className="docs-step-title">ضع الكومبوننت في صفحة المنتج</div>
+                      <div className="docs-step-title">استخدم الكومبوننت</div>
                       <div className="docs-code-block" dir="ltr">
-                        <pre><code>{`import WathiqTrustWidget from './WathiqTrustWidget';
-
-<WathiqTrustWidget
+                        <pre><code>{`<WathiqTrustWidget
   apiUrl="https://oilguard-backend.vercel.app/api/evaluate.js"
+  mode="retailer"
   productType="skin_serum"
   ingredients={['Aqua', 'Niacinamide', 'Glycerin']}
-  userProfile={{
-    skinType:   'oily',
-    scalpType:  'normal',
-    allergies:  [],
-    conditions: [],
-  }}
-  autoRun
 />`}</code></pre>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="docs-step">
-                    <div className="docs-step-num">3</div>
-                    <div className="docs-step-body">
-                      <div className="docs-step-title">أو استخدم الـ Hook مباشرةً للتحكم الكامل</div>
-                      <div className="docs-step-sub">مناسب إن أردت بناء واجهتك الخاصة بالكامل.</div>
-                      <div className="docs-code-block" dir="ltr">
-                        <pre><code>{`import { useWathiqAnalysis } from './useWathiqAnalysis';
-
-const { run, retry, cancel, isLoading, result, error } =
-  useWathiqAnalysis({
-    apiUrl: 'https://oilguard-backend.vercel.app/api/evaluate.js',
-  });
-
-// شغّل التحليل عند اختيار المنتج:
-useEffect(() => {
-  run({ ingredients, productType, userProfile });
-}, [productType]);`}</code></pre>
                       </div>
                     </div>
                   </div>
@@ -998,9 +1018,6 @@ useEffect(() => {
                     <div className="docs-step-num">1</div>
                     <div className="docs-step-body">
                       <div className="docs-step-title">ارفع السكريبت كـ Theme Asset</div>
-                      <div className="docs-step-sub">
-                        Shopify Admin → Online Store → Themes → Edit code → Assets → Add new asset → ارفع <code>wathiq-widget.js</code>
-                      </div>
                       <div className="docs-code-block" dir="ltr">
                         <pre><code>{`<!-- في layout/theme.liquid قبل </body> -->
 <script src="{{ 'wathiq-widget.js' | asset_url }}" defer></script>`}</code></pre>
@@ -1010,72 +1027,16 @@ useEffect(() => {
                   <div className="docs-step">
                     <div className="docs-step-num">2</div>
                     <div className="docs-step-body">
-                      <div className="docs-step-title">أضف Metafields لكل منتج</div>
-                      <div className="docs-step-sub">Settings → Custom data → Products → Add definition (أضف الاثنين):</div>
-                      <div className="docs-table-wrapper">
-                        <table className="docs-table">
-                          <thead>
-                            <tr><th>Namespace.key</th><th>Type</th><th>مثال</th></tr>
-                          </thead>
-                          <tbody>
-                            <tr>
-                              <td><code>custom.wathiq_ingredients</code></td>
-                              <td>Single line text</td>
-                              <td><code>Aqua, Niacinamide, Glycerin</code></td>
-                            </tr>
-                            <tr>
-                              <td><code>custom.wathiq_product_type</code></td>
-                              <td>Single line text</td>
-                              <td><code>skin_serum</code></td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="docs-step">
-                    <div className="docs-step-num">3</div>
-                    <div className="docs-step-body">
-                      <div className="docs-step-title">أضف الـ Snippet في قالب المنتج</div>
-                      <div className="docs-step-sub">
-                        ارفع <code>wathiq-widget.liquid</code> إلى مجلد Snippets، ثم أضف سطراً واحداً في <code>sections/main-product.liquid</code> قرب زر الإضافة للسلة:
-                      </div>
+                      <div className="docs-step-title">أضف Metafields للمنتجات</div>
                       <div className="docs-code-block" dir="ltr">
-                        <pre><code>{`{% render 'wathiq-widget', product: product %}`}</code></pre>
+                        <pre><code>{`custom.wathiq_ingredients (text)
+custom.wathiq_product_type (text)
+custom.wathiq_mode (text)  // 'retailer' أو 'brand'`}</code></pre>
                       </div>
                     </div>
                   </div>
                 </div>
               )}
-
-              <div className="docs-payload-ref">
-                <div className="docs-payload-title">
-                  <Terminal size={15} />
-                  مرجع الـ API — جميع الخيارات المتاحة
-                </div>
-                <div className="docs-payload-grid">
-                  <div className="docs-ref-col">
-                    <div className="docs-ref-label">نوع البشرة <code>skinType</code></div>
-                    <div className="docs-ref-tags">
-                      {['normal','oily','dry','combo'].map(v => <span key={v} className="docs-ref-tag">{v}</span>)}
-                    </div>
-                    <div className="docs-ref-label" style={{marginTop:'0.75rem'}}>نوع الفروة <code>scalpType</code></div>
-                    <div className="docs-ref-tags">
-                      {['normal','oily','dry'].map(v => <span key={v} className="docs-ref-tag">{v}</span>)}
-                    </div>
-                  </div>
-                  <div className="docs-ref-col">
-                    <div className="docs-ref-label">الحساسيات <code>allergies[]</code></div>
-                    <div className="docs-ref-tags">
-                      {['nuts','soy','fragrance','salicylates','gluten','bees'].map(v => <span key={v} className="docs-ref-tag danger">{v}</span>)}
-                    </div>
-                    <div className="docs-ref-label" style={{marginTop:'0.75rem'}}>الحالات الصحية <code>conditions[]</code></div>
-                    <div className="docs-ref-tags">
-                      {['acne_prone','sensitive_skin','rosacea_prone','eczema','sensitive_scalp','dandruff','pregnancy_nursing','high_blood_pressure'].map(v => <span key={v} className="docs-ref-tag warning">{v}</span>)}
-                    </div>
-                  </div>
-                </div>
-              </div>
             </motion.div>
           </AnimatePresence>
         </section>
@@ -1088,7 +1049,11 @@ useEffect(() => {
         <h2 className="cta-headline">مستعد لدمج ذكاء وثيق؟</h2>
         <p className="cta-sub">نحن في مرحلة الإطلاق التجريبي الخاص (Closed Beta) للمتاجر والماركات المختارة.</p>
         <div className="cta-group-modern" style={{ justifyContent: 'center' }}>
-          <button className="btn-primary large cta-btn-glow" onClick={() => alert('تواصل معنا عبر الإيميل لطلب مفتاح الـ API الخاص بك.')}>
+          <button 
+            className="btn-primary large cta-btn-glow" 
+            onClick={() => alert('تواصل معنا عبر البريد الإلكتروني لطلب مفتاح الـ API الخاص بك: contact@wathiq.ai')}
+            style={{ cursor: 'pointer' }}
+          >
             <span className="shine-effect" />
             احجز مقعدك في المرحلة التجريبية
             <ArrowLeft size={18} style={{marginRight: '8px'}} />

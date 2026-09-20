@@ -1,6 +1,6 @@
 # Wathiq (وثيق)
 
-> وثيق هو التطبيق الأول المتخصص حصرياً في فحص وتقييم الادعاءات التسويقية لشركات مستحضرات التجميل وتحليل مكوناتها الحقيقية. بدلاً من التركيز فقط على أمان المكونات، يقرأ وثيق قائمة المكونات ليتحقق من مدى صدق العبارات الترويجية (مثل "مضاد للتصبغات" أو "تفتيح البشرة"). يستخدم التطبيق تقنيات الذكاء الاصطناعي (OCR) لقراءة قائمة المكونات، ثم يحللها بالكامل عبر محرك قواعد علمي دقيق ومحايد لكشف الخداع التجاري، ترجمة الأسماء العلمية المعقدة، ومطابقة فعالية المنتج مع احتياجات بشرتك الفعلية. (ملاحظة: التطبيق لا يحلل المنتجات الغذائية).
+> وثيق هو التطبيق الأول المتخصص حصرياً في فحص وتقييم الادعاءات التسويقية لشركات مستحضرات التجميل وتحليل مكوناتها الحقيقية. بدلاً من التركيز فقط على أمان المكونات، يقرأ وثيق قائمة المكونات ليتحقق من مدى صدق العبارات الترويجية (مثل "مضاد للتصبغات" أو "تفتيح البشرة"). يستخدم التطبيق خوارزميات خاصة (OCR) لقراءة قائمة المكونات، ثم يحللها بالكامل عبر محرك قواعد علمي دقيق ومحايد لكشف الخداع التجاري، ترجمة الأسماء العلمية المعقدة، ومطابقة فعالية المنتج مع احتياجات بشرتك الفعلية. (ملاحظة: التطبيق لا يحلل المنتجات الغذائية).
 
 > Wathiq is a scientific rule-based cosmetic analyzer and marketing claims checker. Beyond basic safety analysis, Wathiq acts as a truth engine that exposes deceptive marketing gimmicks (like "anti-pigmentation" or "skin brightening"). By scanning the actual ingredient list via OCR, the OilGuard scientific rule engine verifies if the product delivers on its promises, translates complex chemical names, and matches the scientifically proven efficacy against the user's specific skin profile.
 

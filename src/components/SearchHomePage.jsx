@@ -804,7 +804,7 @@ export default function SearchHomePage() {
   return (
     <div className="search-home-wrapper" dir={isAr ? 'rtl' : 'ltr'}>
       <SEO
-        title={isAr ? "وثيق | محرك بحث وفاعلية المنتجات التجميلية" : "Wathiq | Cosmetic Product Efficacy Search Engine"}
+        title={isAr ? "وثيق | التحقق من ادعاءات المنتجات التجميلية" : "Wathiq | Cosmetic Product Efficacy Search Engine"}
         description={isAr ? "ابحثي عن أي منتج تجميلي واكتشف فاعليته وأمانه الحقيقي قبل الشراء مع محرك وثيق العلمي." : "Search any cosmetic product and discover whether it is truly worth buying."}
       />
       <script

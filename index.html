@@ -2,42 +2,363 @@
 <html lang="ar" dir="rtl">
 
 <head>
-  <meta charset="UTF-8" />
-  <link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
-<link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
-<link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
-<link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png">
-<link rel="apple-touch-icon" sizes="114x114" href="/apple-icon-114x114.png">
-<link rel="apple-touch-icon" sizes="120x120" href="/apple-icon-120x120.png">
-<link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
-<link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
-<link rel="icon" type="image/png" sizes="192x192"  href="/android-icon-192x192.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="manifest" href="/manifest.json">
-<meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
+  <meta charset="UTF-8">
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="EUJ8Zpzv5e_JRpQ9fNtA5O6Z1-Ic5PRgHUf2PQHf_j8" />
-  <title data-rh="true">تطبيق وثيق | محلل مكونات التجميل بالذكاء الاصطناعي</title>
+  <!-- =========================================================
+       CORE
+       ========================================================= -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="theme-color"
+    content="#10b981"
+  >
+
+  <meta
+    name="color-scheme"
+    content="light"
+  >
+
+  <meta
+    name="google-site-verification"
+    content="EUJ8Zpzv5e_JRpQ9fNtA5O6Z1-Ic5PRgHUf2PQHf_j8"
+  >
+
+  <!-- =========================================================
+       SEARCH ENGINE DIRECTIVES
+       ========================================================= -->
+
+  <meta
+    name="robots"
+    content="index, follow, max-snippet:150, max-image-preview:large, max-video-preview:-1"
+  >
+
+  <!-- =========================================================
+       PRIMARY PAGE IDENTITY
+       ========================================================= -->
+
+  <title>
+    وثيق | التحقق من ادعاءات وفعالية المنتجات التجميلية
+  </title>
+
+  <meta
+    name="description"
+    content="حلّل منتجات التجميل وتحقق من ادعاءاتها التسويقية. يقرأ وثيق قائمة المكونات ويقيّم مدى دعم التركيبة للوعود المتعلقة بالفعالية."
+  >
+
+  <!-- =========================================================
+       BRAND
+       ========================================================= -->
+
+  <meta
+    name="author"
+    content="فريق وثيق"
+  >
+
+  <meta
+    name="publisher"
+    content="منصة وثيق"
+  >
+
+  <!-- =========================================================
+       CANONICAL
+       ========================================================= -->
+
+  <link
+    rel="canonical"
+    href="https://wathiq.web.app/"
+  >
+
+  <!-- =========================================================
+       HREFLANG
+       ========================================================= -->
+
+  <link
+    rel="alternate"
+    hreflang="ar"
+    href="https://wathiq.web.app/?lang=ar"
+  >
+
+  <link
+    rel="alternate"
+    hreflang="fr"
+    href="https://wathiq.web.app/?lang=fr"
+  >
+
+  <link
+    rel="alternate"
+    hreflang="en"
+    href="https://wathiq.web.app/?lang=en"
+  >
+
+  <link
+    rel="alternate"
+    hreflang="x-default"
+    href="https://wathiq.web.app/"
+  >
+
+  <!-- =========================================================
+       APP / PWA
+       ========================================================= -->
+
+  <meta
+    name="mobile-web-app-capable"
+    content="yes"
+  >
+
+  <meta
+    name="apple-mobile-web-app-capable"
+    content="yes"
+  >
+
+  <meta
+    name="apple-mobile-web-app-title"
+    content="وثيق"
+  >
+
+  <meta
+    name="apple-mobile-web-app-status-bar-style"
+    content="black-translucent"
+  >
+
+  <meta
+    name="msapplication-TileColor"
+    content="#10b981"
+  >
+
+  <!-- =========================================================
+       ICONS
+       ========================================================= -->
+
+  <link
+    rel="apple-touch-icon"
+    sizes="57x57"
+    href="/apple-icon-57x57.png"
+  >
+
+  <link
+    rel="apple-touch-icon"
+    sizes="60x60"
+    href="/apple-icon-60x60.png"
+  >
+
+  <link
+    rel="apple-touch-icon"
+    sizes="72x72"
+    href="/apple-icon-72x72.png"
+  >
+
+  <link
+    rel="apple-touch-icon"
+    sizes="76x76"
+    href="/apple-icon-76x76.png"
+  >
+
+  <link
+    rel="apple-touch-icon"
+    sizes="114x114"
+    href="/apple-icon-114x114.png"
+  >
+
+  <link
+    rel="apple-touch-icon"
+    sizes="120x120"
+    href="/apple-icon-120x120.png"
+  >
+
+  <link
+    rel="apple-touch-icon"
+    sizes="144x144"
+    href="/apple-icon-144x144.png"
+  >
+
+  <link
+    rel="apple-touch-icon"
+    sizes="152x152"
+    href="/apple-icon-152x152.png"
+  >
+
+  <link
+    rel="apple-touch-icon"
+    sizes="180x180"
+    href="/apple-icon-180x180.png"
+  >
+
+  <link
+    rel="icon"
+    type="image/png"
+    sizes="192x192"
+    href="/android-icon-192x192.png"
+  >
+
+  <link
+    rel="icon"
+    type="image/png"
+    sizes="32x32"
+    href="/favicon-32x32.png"
+  >
+
+  <link
+    rel="icon"
+    type="image/png"
+    sizes="96x96"
+    href="/favicon-96x96.png"
+  >
+
+  <link
+    rel="icon"
+    type="image/png"
+    sizes="16x16"
+    href="/favicon-16x16.png"
+  >
+
+  <link
+    rel="manifest"
+    href="/manifest.json"
+  >
+
+  <meta
+    name="msapplication-TileImage"
+    content="/ms-icon-144x144.png"
+  >
+
+  <!-- =========================================================
+       OPEN GRAPH
+       ========================================================= -->
+
+  <meta
+    property="og:type"
+    content="website"
+  >
+
+  <meta
+    property="og:site_name"
+    content="وثيق"
+  >
+
+  <meta
+    property="og:locale"
+    content="ar_AR"
+  >
+
+  <meta
+    property="og:locale:alternate"
+    content="fr_DZ"
+  >
+
+  <meta
+    property="og:locale:alternate"
+    content="en_US"
+  >
+
+  <meta
+    property="og:title"
+    content="وثيق | التحقق من ادعاءات وفعالية المنتجات التجميلية"
+  >
+
+  <meta
+    property="og:description"
+    content="حلّل منتجك التجميلي وتحقق من مدى دعم مكوناته وتركيبته للادعاءات التسويقية المتعلقة بفعاليته."
+  >
+
+  <meta
+    property="og:url"
+    content="https://wathiq.web.app/"
+  >
+
+  <meta
+    property="og:image"
+    content="https://wathiq.web.app/og-image-compressed.jpg"
+  >
+
+  <meta
+    property="og:image:width"
+    content="1200"
+  >
+
+  <meta
+    property="og:image:height"
+    content="630"
+  >
+
+  <meta
+    property="og:image:type"
+    content="image/jpeg"
+  >
+
+  <meta
+    property="og:image:alt"
+    content="وثيق — تحليل المنتجات التجميلية والتحقق من ادعاءاتها"
+  >
+
+  <!-- =========================================================
+       X / TWITTER
+       ========================================================= -->
+
+  <meta
+    name="twitter:card"
+    content="summary_large_image"
+  >
+
+  <meta
+    name="twitter:title"
+    content="وثيق | التحقق من ادعاءات وفعالية المنتجات التجميلية"
+  >
+
+  <meta
+    name="twitter:description"
+    content="حلّل مكونات مستحضرات التجميل وتحقق من مدى دعم التركيبة للادعاءات المتعلقة بفعاليتها."
+  >
+
+  <meta
+    name="twitter:image"
+    content="https://wathiq.web.app/og-image-compressed.jpg"
+  >
+
+  <meta
+    name="twitter:image:alt"
+    content="وثيق — تحليل المنتجات التجميلية والتحقق من ادعاءاتها"
+  >
+
+  <!-- =========================================================
+       STRUCTURED DATA
+       ========================================================= -->
 
   <script type="application/ld+json">
-    [
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+
       {
-        "@context": "https://schema.org",
         "@type": "WebSite",
+        "@id": "https://wathiq.web.app/#website",
         "name": "وثيق",
-        "alternateName": ["تطبيق وثيق", "Wathiq", "Wathiq App"],
-        "url": "https://wathiq.web.app/"
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "تطبيق وثيق",
+        "alternateName": [
+          "Wathiq",
+          "وثيق لتحليل المنتجات التجميلية"
+        ],
         "url": "https://wathiq.web.app/",
-        "logo": "https://wathiq.web.app/wathiq-logo-512.png",
+        "inLanguage": "ar",
+        "description": "منصة لتحليل المنتجات التجميلية والتحقق من ادعاءاتها التسويقية ومدى دعم مكوناتها وتركيباتها للوعود المتعلقة بالفعالية.",
+        "publisher": {
+          "@id": "https://wathiq.web.app/#organization"
+        }
+      },
+
+      {
+        "@type": "Organization",
+        "@id": "https://wathiq.web.app/#organization",
+        "name": "منصة وثيق",
+        "alternateName": [
+          "وثيق",
+          "Wathiq"
+        ],
+        "url": "https://wathiq.web.app/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://wathiq.web.app/wathiq-logo-512.png"
+        },
         "image": "https://wathiq.web.app/og-image-compressed.jpg",
         "sameAs": [
           "https://www.facebook.com/wathiqai",
@@ -45,11 +366,30 @@
           "https://play.google.com/store/apps/details?id=com.wathiq.app"
         ]
       }
+
     ]
+  }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- =========================================================
+       FONTS
+       ========================================================= -->
+
+  <link
+    rel="preconnect"
+    href="https://fonts.googleapis.com"
+  >
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800;900&display=swap"
+    rel="stylesheet"
+  >
 
   <script type="module" src="/src/main.jsx"></script>
 </head>
