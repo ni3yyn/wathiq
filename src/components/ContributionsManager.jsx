@@ -1,52 +1,59 @@
-// src/pages/ContributionsManager.jsx
-
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, memo } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../firebase';
 import { 
     collection, query, where, orderBy, onSnapshot, doc, 
-    updateDoc, writeBatch, getDoc 
+    updateDoc, writeBatch, getDoc, addDoc, serverTimestamp, Timestamp 
 } from 'firebase/firestore';
-import { 
-    FaCheck, FaTimes, FaSpinner, FaBoxOpen, FaClock, FaArrowRight, 
-    FaFilter, FaCheckDouble, FaHistory, FaFlask, FaMoneyBillWave, 
-    FaShieldAlt, FaExclamationTriangle, FaExchangeAlt, FaImage, FaStar, 
-    FaRuler, FaUsers, FaEdit, FaSave, FaSearchPlus, FaBolt, FaCopy, FaMagic, FaCheckCircle
+import {
+    FaCheck, FaTimes, FaSpinner, FaBoxOpen, FaImage, FaStar,
+    FaClock, FaArrowRight, FaFilter, FaCheckDouble, FaHistory,
+    FaFlask, FaMoneyBillWave, FaShieldAlt, FaExchangeAlt, FaRuler,
+    FaUsers, FaEdit, FaSave, FaBell, FaBarcode, FaPaperPlane,
 } from 'react-icons/fa';
-import { motion, AnimatePresence } from 'framer-motion';
+import './ContributionsManager.css';
 
 const CATALOG_URL = "https://cdn.jsdelivr.net/gh/ni3yyn/prdcts@main/finalcatalog506.json";
 
-// ── 1. EXACT MAPPINGS FROM product add.html ──────────────────────────────────
+// ─── Image upload ───────────────────────────────────────────────────────────
+// Replace the body of this function with your actual upload pipeline.
+// Expected: takes a File object, returns a public URL string (or null on fail).
+const CLOUDINARY_CLOUD_NAME = 'ddezg61vu';        // ← replace
+const CLOUDINARY_UPLOAD_PRESET = 'community'; // ← replace
+
+const uploadImage = async (file) => {
+    if (!file) return null;
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+    const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+        { method: 'POST', body: formData }
+    );
+    if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
+    const data = await res.json();
+    return data.secure_url || null;
+};
+
+// ─── Static config ──────────────────────────────────────────────────────────
 const idCountryMap = {
-    "Algeria": "DZ",
-    "France": "FR",
-    "Korea": "KR",
-    "USA": "US",
-    "Turkey": "TR",
-    "Other": "OT"
+    "Algeria": "DZ", "France": "FR", "Korea": "KR",
+    "USA": "US", "Turkey": "TR", "Other": "OT"
 };
 
 const idCategoryMap = {
-    "cleanser": "CLE",
-    "lotion_cream": "LOT",
-    "shampoo": "SHA",
-    "body_wash": "BWA",
-    "sunscreen": "SUN",
-    "skin_serum": "SSE",
-    "hair_serum": "HSE",
-    "conditioner": "CON",
-    "hair_mask": "HMA",
-    "mask": "MSK",
-    "eye_cream": "EYE",
-    "oil_blend": "OIB",
-    "oil_replacement": "ORE",
-    "toner": "TON",
-    "scrub": "SCR",
+    "cleanser": "CLE", "lotion_cream": "LOT", "shampoo": "SHA",
+    "body_wash": "BWA", "sunscreen": "SUN", "skin_serum": "SSE",
+    "hair_serum": "HSE", "conditioner": "CON", "hair_mask": "HMA",
+    "mask": "MSK", "eye_cream": "EYE", "oil_blend": "OIB",
+    "oil_replacement": "ORE", "toner": "TON", "scrub": "SCR",
     "other": "OTH"
 };
 
-const categoryMap = {
+const CATEGORIES_MAP = {
     "cleanser": { label: "غسول وجه", icon: "soap" },
     "lotion_cream": { label: "مرطب", icon: "hand-holding-water" },
     "shampoo": { label: "شامبو", icon: "spa" },
@@ -65,47 +72,45 @@ const categoryMap = {
     "other": { label: "آخر", icon: "shopping-bag" }
 };
 
-const countryBrands = {
-    "Algeria": ["Venus", "Swalis", "Eleis", "Bivéa", "Abusaad", "Casbah", "Pharmalliance", "Calliderm"],
-    "France": ["ACM Laboratoire", "Yves Rocher", "Vichy", "La Roche-Posay", "Bioderma", "L'Oréal", "Garnier", "Uriage", "Avène", "Ducray", "Aroma-Zone"],
-    "USA": ["CeraVe", "Neutrogena", "Paula's Choice", "Kiehl's", "The Ordinary"],
-    "Korea": ["COSRX", "Beauty of Joseon", "Laneige", "Some By Mi"],
-    "Turkey": ["Farmasi", "Hobby", "Flormar"],
-    "Other": ["Nivea"]
-};
+const CATEGORY_ENTRIES = Object.entries(CATEGORIES_MAP);
 
-const skinTargetValues = [
-    "بشرة جافة", "بشرة دهنية", "بشرة مختلطة", "بشرة عادية", "بشرة حساسة", "بشرة معرضة للحبوب"
-];
-const hairTargetValues = [
-    "شعر جاف", "شعر دهني", "شعر عادي", "شعر تالف", "شعر مجعد", "فروة حساسة"
+const COUNTRIES_LIST = [
+    { id: "Algeria", label: "الجزائر" },
+    { id: "France", label: "فرنسا" },
+    { id: "Korea", label: "كوريا" },
+    { id: "USA", label: "أمريكا" },
+    { id: "Turkey", label: "تركيا" },
+    { id: "Other", label: "أخرى / مجهول" }
 ];
 
-const claimsGroups = {
-    skin1: {
-        title: "✨ تفتيح وتجاعيد",
-        items: ["تفتيح البشرة", "توحيد لون البشرة", "تفتيح البقع الداكنة", "مكافحة التجاعيد", "شد البشرة", "تحفيز الكولاجين", "تفتيح تحت العين", "مضاد للأكسدة"]
-    },
-    skin2: {
-        title: "💧 حب شباب وتوازن",
-        items: ["مضاد لحب الشباب", "مضاد للرؤوس السوداء", "تنقية المسام", "توازن الدهون والزيوت", "مرطب للبشرة", "مهدئ", "مضاد للالتهابات", "تهدئة البشرة", "قابض للمسام"]
-    },
-    cleansing: {
-        title: "🧼 تنظيف وتقشير",
-        items: ["تقشير لطيف", "تنظيف عميق", "تنظيف لطيف", "إزالة المكياج", "توازن الحموضة", "تقشير", "تنقية عميقة"]
-    },
-    body: {
-        title: "🛡️ حماية وجسم",
-        items: ["حماية من الشمس", "حماية واسعة الطيف", "مقاوم للماء", "إزالة السيلوليت", "شد الجسم"]
-    },
-    hair: {
-        title: "💆‍♀️ شعر",
-        items: ["مضاد لتساقط الشعر", "تعزيز النمو", "تكثيف الشعر", "مرطب للشعر", "مضاد للقشرة", "مكافحة التجعد", "إصلاح الشعر المتضرر", "حماية من الحرارة", "تغذية الشعر", "تلميع ولمعان", "حماية اللون"]
-    }
-};
+const TARGET_TYPES_LIST = [
+    "بشرة جافة", "بشرة دهنية", "بشرة مختلطة", "بشرة عادية",
+    "بشرة حساسة", "بشرة معرضة للحبوب", "شعر جاف", "شعر دهني",
+    "شعر عادي", "شعر تالف", "شعر مجعد", "فروة حساسة"
+];
 
-// ── 2. SMART ID GENERATOR ───────────────────────────────────────────────────
-function getUniqueBrandCode(brand, allProducts = []) {
+const MARKETING_CLAIMS_LIST = [
+    "مضاد لتساقط الشعر", "تعزيز النمو", "تكثيف الشعر", "فك التشابك", "مرطب للشعر", "تغذية الشعر",
+    "ترطيب مكثف", "مضاد للقشرة", "مكافحة التجعد", "إصلاح الشعر المتضرر", "تقوية الشعر",
+    "حماية من الحرارة", "تلميع ولمعان", "تنعيم الشعر", "حماية اللون", "تفتيح البشرة",
+    "توحيد لون البشرة", "تفتيح البقع الداكنة", "تفتيح تحت العين", "مكافحة التجاعيد", "شد البشرة",
+    "تحفيز الكولاجين", "مضاد للأكسدة", "مضاد لحب الشباب", "مضاد للرؤوس السوداء", "تنقية المسام",
+    "قابض للمسام", "تنقية عميقة", "توازن الدهون والزيوت", "مرطب للبشرة", "مهدئ",
+    "مضاد للالتهابات", "تهدئة البشرة", "تقشير لطيف", "تقشير", "تنظيف عميق", "تنظيف لطيف",
+    "إزالة المكياج", "توازن الحموضة", "حماية من الشمس", "حماية واسعة الطيف", "مقاوم للماء",
+    "إزالة السيلوليت", "شد الجسم"
+];
+
+const QUICK_REJECTION_REASONS = [
+    "صورة المكونات (INCI) غير واضحة أو مقطوعة",
+    "المنتج مكرر وموجود بالفعل في الكتالوج",
+    "السعر المقترح غير دقيق أو غير واقعي",
+    "البيانات المدخلة ناقصة أو تحتوي على أخطاء واضحة",
+    "صورة واجهة المنتج منخفضة الجودة أو غير مناسبة"
+];
+
+// ─── Helpers ────────────────────────────────────────────────────────────────
+const getUniqueBrandCode = (brand, allProducts, excludeId = null) => {
     if (!brand) return "XXX";
     let clean = brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
     if (clean.length < 3) clean = clean.padEnd(3, 'X');
@@ -115,10 +120,11 @@ function getUniqueBrandCode(brand, allProducts = []) {
     let iteration = 0;
     while (conflict && iteration < 20) {
         conflict = false;
-        for (let p of allProducts) {
-            let pCleanBrand = (p.brand || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-            let parts = p.id ? p.id.split('-') : [];
-            let pBrandCode = parts.length >= 4 ? parts[2] : ""; 
+        for (const p of allProducts) {
+            if (excludeId && p.id === excludeId) continue;
+            const pCleanBrand = (p.brand || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            const parts = p.id ? p.id.split('-') : [];
+            const pBrandCode = parts.length >= 4 ? parts[2] : "";
             if (pBrandCode === code && pCleanBrand !== clean) {
                 conflict = true;
                 break;
@@ -135,26 +141,26 @@ function getUniqueBrandCode(brand, allProducts = []) {
         iteration++;
     }
     return code;
-}
+};
 
-function generateSmartId(country = 'Algeria', categoryId = 'cleanser', brand = '', allProducts = []) {
-    let countryCode = idCountryMap[country] || "OT";
-    let catCode = idCategoryMap[categoryId] || "XXX";
-    let brandCode = getUniqueBrandCode(brand, allProducts);
-    let prefix = `${countryCode}-${catCode}-${brandCode}-`;
+const generateSmartId = (country, categoryId, brand, allProducts, currentId = null) => {
+    const countryCode = idCountryMap[country] || "OT";
+    const catCode = idCategoryMap[categoryId] || "XXX";
+    const brandCode = getUniqueBrandCode(brand, allProducts, currentId);
+    const prefix = `${countryCode}-${catCode}-${brandCode}-`;
     let maxNum = 0;
-    
-    allProducts.forEach((p) => {
+
+    for (const p of allProducts) {
+        if (currentId && p.id === currentId) continue;
         if (p.id && p.id.startsWith(prefix)) {
-            let numPart = p.id.substring(prefix.length);
-            let num = parseInt(numPart, 10);
-            if (!isNaN(num) && num > maxNum) { maxNum = num; }
+            const num = parseInt(p.id.substring(prefix.length), 10);
+            if (!isNaN(num) && num > maxNum) maxNum = num;
         }
-    });
-    
-    let nextNum = (maxNum + 1).toString().padStart(3, '0');
+    }
+
+    const nextNum = (maxNum + 1).toString().padStart(3, '0');
     return prefix + nextNum;
-}
+};
 
 const getUserLevel = (points = 0) => {
     if (points >= 1000) return { name: 'سفير وثيق', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)', icon: '💎' };
@@ -163,66 +169,445 @@ const getUserLevel = (points = 0) => {
     return { name: 'مبتدئ', color: '#b45309', bg: 'rgba(180, 83, 9, 0.15)', icon: '🥉' };
 };
 
+const getFieldMeta = (field) => {
+    switch (field) {
+        case 'new_product':     return { icon: <FaBoxOpen />,       color: '#ec4899', label: '✨ منتج جديد',      bg: 'rgba(236, 72, 153, 0.1)' };
+        case 'ingredients':     return { icon: <FaFlask />,         color: '#10b981', label: '🧪 مكونات',        bg: 'rgba(16, 185, 129, 0.1)' };
+        case 'price':           return { icon: <FaMoneyBillWave />, color: '#f59e0b', label: '💰 سعر',           bg: 'rgba(245, 158, 11, 0.1)' };
+        case 'marketingClaims': return { icon: <FaShieldAlt />,     color: '#8b5cf6', label: '🛡️ مميزات',        bg: 'rgba(139, 92, 246, 0.1)' };
+        case 'targetTypes':     return { icon: <FaUsers />,         color: '#0ea5e9', label: '🎯 فئة مستهدفة',   bg: 'rgba(14, 165, 233, 0.1)' };
+        case 'quantity':        return { icon: <FaRuler />,         color: '#f97316', label: '📦 حجم',           bg: 'rgba(249, 115, 22, 0.1)' };
+        default:                return { icon: <FaBoxOpen />,       color: '#64748b', label: 'تحديث',            bg: 'rgba(100, 116, 139, 0.1)' };
+    }
+};
+
+const formatValue = (val) => {
+    if (!val) return '❓ غير متوفر';
+    if (Array.isArray(val)) {
+        if (val.length === 0) return '❌ لا يوجد';
+        return val.map(v => `✨ ${v}`).join('، ');
+    }
+    if (typeof val === 'object') {
+        if (val.min !== undefined || val.max !== undefined) {
+            return `${val.min || '?'} - ${val.max || '?'} ${val.currency || 'DZD'}`;
+        }
+        if (val.label) return val.label;
+        return JSON.stringify(val, null, 2);
+    }
+    return String(val);
+};
+
+// ─── Body scroll lock hook ──────────────────────────────────────────────────
+const useBodyScrollLock = (locked) => {
+    useEffect(() => {
+        if (!locked) return;
+        const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        const body = document.body;
+        const prev = {
+            position: body.style.position,
+            top: body.style.top,
+            left: body.style.left,
+            right: body.style.right,
+            width: body.style.width,
+            overflow: body.style.overflow,
+        };
+
+        body.style.position = 'fixed';
+        body.style.top = `-${scrollY}px`;
+        body.style.left = '0';
+        body.style.right = '0';
+        body.style.width = '100%';
+        body.style.overflow = 'hidden';
+
+        return () => {
+            body.style.position = prev.position;
+            body.style.top = prev.top;
+            body.style.left = prev.left;
+            body.style.right = prev.right;
+            body.style.width = prev.width;
+            body.style.overflow = prev.overflow;
+            window.scrollTo(0, scrollY);
+        };
+    }, [locked]);
+};
+
+// ─── ESC key hook ───────────────────────────────────────────────────────────
+const useEscapeKey = (active, onEscape) => {
+    useEffect(() => {
+        if (!active) return;
+        const handler = (e) => { if (e.key === 'Escape') onEscape(); };
+        window.addEventListener('keydown', handler);
+        return () => window.removeEventListener('keydown', handler);
+    }, [active, onEscape]);
+};
+
+// ─── Modal shell (portal + backdrop + escape + scroll lock) ─────────────────
+const Modal = ({ open, onClose, children, size = 'default', closeOnBackdrop = true }) => {
+    useBodyScrollLock(open);
+    useEscapeKey(open, onClose);
+
+    if (!open) return null;
+
+    const sizeClass = size === 'narrow' ? 'is-narrow' : size === 'wide' ? 'is-wide' : '';
+
+    return createPortal(
+        <div className="cm-modal-root" role="dialog" aria-modal="true">
+            <div
+                className="cm-modal-backdrop"
+                onClick={closeOnBackdrop ? onClose : undefined}
+            />
+            <div className={`cm-modal-shell ${sizeClass}`}>
+                {children}
+            </div>
+        </div>,
+        document.body
+    );
+};
+
+const ModalHeader = ({ icon, iconTone = 'primary', title, subtitle, onClose }) => (
+    <div className="cm-modal-header">
+        {icon && (
+            <div className={`cm-modal-header-icon ${iconTone}`}>{icon}</div>
+        )}
+        <div className="cm-modal-header-text">
+            <h3>{title}</h3>
+            {subtitle && <p>{subtitle}</p>}
+        </div>
+        <button
+            type="button"
+            className="cm-modal-close"
+            onClick={onClose}
+            aria-label="إغلاق"
+        >
+            <FaTimes />
+        </button>
+    </div>
+);
+
+// ─── Diff / preview components ──────────────────────────────────────────────
+const NewProductViewer = memo(({ productData, smartId, onImageClick, onRequestUpload }) => {
+    if (!productData) return null;
+    const isFastMode = productData.submissionType === 'photos_only' || productData.inciImage;
+
+    const frontImg = productData.frontImage || productData.image;
+    const inciImg = productData.inciImage;
+    const hasAnyImage = Boolean(frontImg || inciImg);
+
+    return (
+        <div className="new-product-card-viewer">
+            <div className="viewer-header">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <FaBoxOpen /> {isFastMode ? "اقتراح منتج جديد (الوضع السريع)" : "منتج جديد مقترح"}
+                </div>
+                {smartId && (
+                    <span className="cm-smart-id-pill" title="المعرف الذكي المحسوب تلقائياً">
+                        <FaBarcode /> {smartId}
+                    </span>
+                )}
+            </div>
+
+            {hasAnyImage ? (
+                <div className="viewer-images">
+                    {frontImg && (
+                        <div className="viewer-image-wrapper" onClick={() => onImageClick(frontImg)}>
+                            <img src={frontImg} alt="Front" loading="lazy" />
+                            <div className="viewer-image-badge">صورة الواجهة</div>
+                        </div>
+                    )}
+                    {inciImg && (
+                        <div className="viewer-image-wrapper" onClick={() => onImageClick(inciImg)}>
+                            <img src={inciImg} alt="INCI" loading="lazy" />
+                            <div className="viewer-image-badge">صورة المكونات</div>
+                        </div>
+                    )}
+                </div>
+            ) : (
+                <div className="viewer-empty-images">
+                    <div className="viewer-empty-icon"><FaImage /></div>
+                    <div className="viewer-empty-text">لا توجد صورة لهذا المنتج</div>
+                    {onRequestUpload && (
+                        <button
+                            type="button"
+                            className="viewer-empty-upload-btn"
+                            onClick={onRequestUpload}
+                        >
+                            <FaImage /> رفع صورة
+                        </button>
+                    )}
+                </div>
+            )}
+
+            <div className="viewer-grid">
+                <div className="viewer-field"><span className="viewer-label">🏷️ الماركة</span><span className="viewer-value">{productData.brand || '❌ غير محدد'}</span></div>
+                <div className="viewer-field"><span className="viewer-label">📝 الاسم</span><span className="viewer-value">{productData.name || '❌ غير محدد'}</span></div>
+                <div className="viewer-field"><span className="viewer-label">📂 الفئة</span><span className="viewer-value">{productData.category?.label || (CATEGORIES_MAP[productData.category]?.label) || '❌ غير محدد'}</span></div>
+                <div className="viewer-field">
+                    <span className="viewer-label">💰 السعر المقترح</span>
+                    <span className="viewer-value highlight">
+                        {typeof productData.price === 'object' && productData.price !== null
+                            ? `${productData.price.min ?? '?'}${productData.price.max ? ` - ${productData.price.max}` : ''} ${productData.price.currency || 'DZD'}`
+                            : (productData.price ? `${productData.price} DZD` : 'غير محدد')}
+                    </span>
+                </div>
+            </div>
+
+            {productData.quantity && (
+                <div className="viewer-field" style={{ marginBottom: '10px' }}>
+                    <span className="viewer-label">📦 الحجم / الكمية</span>
+                    <span className="viewer-value">{productData.quantity}</span>
+                </div>
+            )}
+
+            {productData.ingredients && (
+                <div className="viewer-long-field">
+                    <span className="viewer-label">🧪 المكونات (INCI)</span>
+                    <div className="viewer-text-content">
+                        {productData.ingredients.length > 150 ? `${productData.ingredients.substring(0, 150)}...` : productData.ingredients}
+                    </div>
+                </div>
+            )}
+
+            {(productData.targetTypes?.length > 0 || productData.marketingClaims?.length > 0) && (
+                <div className="viewer-tags">
+                    {productData.targetTypes?.map(t => <span key={t} className="tag tag-blue">🎯 {t}</span>)}
+                    {productData.marketingClaims?.map(c => <span key={c} className="tag tag-purple">🛡️ {c}</span>)}
+                </div>
+            )}
+        </div>
+    );
+});
+NewProductViewer.displayName = 'NewProductViewer';
+
+const DiffViewer = memo(({ oldValue, newValue, field, productData, smartId, onImageClick, onRequestUpload }) => {
+    if (field === 'new_product') {
+        return (
+            <NewProductViewer
+                productData={productData}
+                smartId={smartId}
+                onImageClick={onImageClick}
+                onRequestUpload={onRequestUpload}
+            />
+        );
+    }
+
+    const oldStr = formatValue(oldValue);
+    const newStr = formatValue(newValue);
+
+    if (!oldValue || oldStr === '❓ غير متوفر' || oldStr === '') {
+        return (
+            <div className="diff-add">
+                <div className="diff-title"><FaCheck /> إضافة بيانات جديدة:</div>
+                <div className="diff-content">{newStr}</div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="diff-compare">
+            <div className="diff-remove">
+                <div className="diff-title"><FaTimes /> القيمة الحالية (ستُحذف):</div>
+                <div className="diff-content strike">{oldStr}</div>
+            </div>
+            <div className="diff-icon"><FaExchangeAlt /></div>
+            <div className="diff-add">
+                <div className="diff-title"><FaCheck /> القيمة المقترحة (ستُعتمد):</div>
+                <div className="diff-content">{newStr}</div>
+            </div>
+        </div>
+    );
+});
+DiffViewer.displayName = 'DiffViewer';
+
+// ─── Card ───────────────────────────────────────────────────────────────────
+const ContributionCard = memo(({ 
+    item, product, user, isProcessing, 
+    onApprove, onEdit, onRefuse, onImageClick, onRequestUpload, onNotify 
+}) => {
+    const meta = getFieldMeta(item.field);
+    const userName = user?.settings?.name || 'مستخدم مجهول';
+    const userPoints = user?.points || 0;
+    const levelData = getUserLevel(userPoints);
+    const hasToken = Boolean(user?.fcmToken || user?.expoPushToken);
+
+    return (
+        <div className="cm-card fade-in" style={{ borderColor: `${meta.color}40` }}>
+            {isProcessing && (
+                <div className="cm-card-overlay">
+                    <FaSpinner className="spinning" size={30} />
+                    <span>جاري التنفيذ...</span>
+                </div>
+            )}
+
+            <div className="cm-card-header" style={{ background: meta.bg, borderBottomColor: `${meta.color}30` }}>
+                <div className="cm-card-title" style={{ color: meta.color }}>
+                    {meta.icon} {meta.label}
+                </div>
+                <div className="cm-card-time">
+                    <FaClock /> {item.createdAt?.toDate ? item.createdAt.toDate().toLocaleString('ar-DZ', { hour: '2-digit', minute: '2-digit' }) : 'الآن'}
+                </div>
+            </div>
+
+            <div className="cm-card-body">
+                {item.field !== 'new_product' && (
+                    <div className="cm-product-context">
+                        <div className="img-box">
+                            {product?.image ? <img src={product.image} alt="" loading="lazy" /> : <FaImage />}
+                        </div>
+                        <div className="info">
+                            <div className="brand">{product?.brand || 'علامة غير معروفة'}</div>
+                            <div className="name">{product?.name || 'منتج غير معروف'}</div>
+                            <div className="pid">ID: {item.productId}</div>
+                        </div>
+                    </div>
+                )}
+
+                <div className="cm-diff-section">
+                    <div className="cm-diff-title"><FaExchangeAlt /> مراجعة البيانات:</div>
+                    <DiffViewer
+                        oldValue={product ? product[item.field] : null}
+                        newValue={item.proposedValue}
+                        field={item.field}
+                        productData={item.field === 'new_product' ? item.proposedValue : null}
+                        smartId={null}
+                        onImageClick={onImageClick}
+                        onRequestUpload={() => onRequestUpload(item)}
+                    />
+                </div>
+            </div>
+
+            <div className="cm-card-footer">
+                <div className="cm-user-info">
+                    <div className="cm-user-avatar">{userName.charAt(0).toUpperCase()}</div>
+                    <div className="cm-user-details">
+                        <div className="name">{userName}</div>
+                        <div className="badges">
+                            <span className="points"><FaStar /> {userPoints} نقطة</span>
+                            <span className="level" style={{ background: levelData.bg, color: levelData.color }}>
+                                {levelData.icon} {levelData.name}
+                            </span>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        className={`cm-notify-btn ${hasToken ? '' : 'is-disabled'}`}
+                        onClick={() => onNotify(item)}
+                        disabled={!hasToken}
+                        title={hasToken ? 'إرسال إشعار فوري للمساهم' : 'لا يوجد رمز إشعار لهذا المستخدم'}
+                    >
+                        <FaPaperPlane size={12} />
+                    </button>
+                </div>
+
+                <div className="cm-actions">
+                    <button className="cm-action-btn decline" onClick={() => onRefuse(item)}><FaTimes /> رفض</button>
+                    <button className="cm-action-btn edit" onClick={() => onEdit(item)}><FaEdit /> تعديل</button>
+                    <button className="cm-action-btn approve" onClick={() => onApprove(item)}><FaCheck /> اعتماد</button>
+                </div>
+            </div>
+        </div>
+    );
+});
+ContributionCard.displayName = 'ContributionCard';
+
+// ─── Main component ─────────────────────────────────────────────────────────
 const ContributionsManager = () => {
     const navigate = useNavigate();
-    
-    // States
+
     const [contributions, setContributions] = useState([]);
-    const [catalogList, setCatalogList] = useState([]); 
-    const [catalog, setCatalog] = useState({}); 
+    const [catalog, setCatalog] = useState({});
     const [usersData, setUsersData] = useState({});
     const [loadingFirebase, setLoadingFirebase] = useState(true);
     const [loadingCatalog, setLoadingCatalog] = useState(true);
-    const [processingIds, setProcessingIds] = useState(new Set()); 
+    const [processingIds, setProcessingIds] = useState(() => new Set());
 
-    // 1. Simple Edit Modal State (For old & simple contributions)
+    // Edit modal
     const [editingItem, setEditingItem] = useState(null);
-    const [editedValue, setEditedValue] = useState("");
-    const [editError, setEditError] = useState("");
+    const [editedValue, setEditedValue] = useState(null);
+    const [qtyVal, setQtyVal] = useState('');
+    const [qtyUnit, setQtyUnit] = useState('ml');
+    const [priceMinVal, setPriceMinVal] = useState('');
+    const [priceMaxVal, setPriceMaxVal] = useState('');
+    const [editError, setEditError] = useState('');
+    const [isSmartParsing, setIsSmartParsing] = useState(false);
+    const [isUploadingImage, setIsUploadingImage] = useState(false);
+const [imageUploadError, setImageUploadError] = useState('');
 
-    // 2. Data Processing Studio State (For new products & photos mode)
-    const [studioItem, setStudioItem] = useState(null);
-    const [studioProduct, setStudioProduct] = useState(null);
-    const [activeStudioImage, setActiveStudioImage] = useState(null);
-    const [activeClaimTab, setActiveClaimTab] = useState('skin1');
-    const [copySuccess, setCopySuccess] = useState(false);
+    // Refuse modal
+    const [refusingItem, setRefusingItem] = useState(null);
+    const [refuseReason, setRefuseReason] = useState('');
+    const [refuseError, setRefuseError] = useState('');
 
-    // Lightbox / Image Zoom State
-    const [previewImage, setPreviewImage] = useState(null);
-    
+    // Instant notification modal
+const [notifyingItem, setNotifyingItem] = useState(null);
+const [notifData, setNotifData] = useState({ title: '', body: '' });
+const [sendingNotif, setSendingNotif] = useState(false);
+const [notifError, setNotifError] = useState('');
+
+    // Lightbox
+    const [viewerImage, setViewerImage] = useState(null);
+
     // Filters
     const [filterField, setFilterField] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
 
-    const fetchedUserIds = useRef(new Set());
+    const catalogArray = useMemo(() => Object.values(catalog), [catalog]);
 
-    // Fetch Catalog
+    // Merge AI-returned claims that aren't in the standard list so they
+// render as toggleable pills. Unknown ones get flagged.
+const mergedClaimsList = useMemo(() => {
+    if (!editedValue) return MARKETING_CLAIMS_LIST.map(c => ({ value: c, known: true }));
+    const known = new Set(MARKETING_CLAIMS_LIST);
+    const extras = (editedValue.marketingClaims || []).filter(
+        c => typeof c === 'string' && c.trim() && !known.has(c)
+    );
+    const uniqueExtras = Array.from(new Set(extras));
+    return [
+        ...uniqueExtras.map(v => ({ value: v, known: false })),
+        ...MARKETING_CLAIMS_LIST.map(v => ({ value: v, known: true })),
+    ];
+}, [editedValue?.marketingClaims]);
+
+const mergedTargetsList = useMemo(() => {
+    if (!editedValue) return TARGET_TYPES_LIST.map(t => ({ value: t, known: true }));
+    const known = new Set(TARGET_TYPES_LIST);
+    const extras = (editedValue.targetTypes || []).filter(
+        t => typeof t === 'string' && t.trim() && !known.has(t)
+    );
+    const uniqueExtras = Array.from(new Set(extras));
+    return [
+        ...uniqueExtras.map(v => ({ value: v, known: false })),
+        ...TARGET_TYPES_LIST.map(v => ({ value: v, known: true })),
+    ];
+}, [editedValue?.targetTypes]);
+
+    // 1. Fetch catalog
     useEffect(() => {
+        let cancelled = false;
         const fetchCatalog = async () => {
             try {
                 const response = await fetch(`${CATALOG_URL}?t=${Date.now()}`);
                 const data = await response.json();
-                setCatalogList(data);
+                if (cancelled) return;
                 const catalogMap = {};
                 data.forEach(product => { catalogMap[product.id] = product; });
                 setCatalog(catalogMap);
             } catch (error) {
                 console.error("❌ فشل جلب الكتالوج:", error);
             } finally {
-                setLoadingCatalog(false);
+                if (!cancelled) setLoadingCatalog(false);
             }
         };
         fetchCatalog();
+        return () => { cancelled = true; };
     }, []);
 
-    // Fetch Contributions
+    // 2. Contributions listener
     useEffect(() => {
         const q = query(
             collection(db, 'contributions'),
             where('status', '==', 'pending'),
             orderBy('createdAt', 'desc')
         );
-
         const unsubscribe = onSnapshot(q, (snapshot) => {
             const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             setContributions(data);
@@ -231,500 +616,572 @@ const ContributionsManager = () => {
         return () => unsubscribe();
     }, []);
 
-    // Fetch User Profiles
+    // 3. Users — keyed on stable user-id string
+    const userIdsKey = useMemo(() => {
+        const ids = new Set();
+        for (const c of contributions) if (c.userId) ids.add(c.userId);
+        return Array.from(ids).sort().join(',');
+    }, [contributions]);
+
     useEffect(() => {
+        if (!userIdsKey) return;
+        const uniqueUserIds = userIdsKey.split(',');
+        const missingIds = uniqueUserIds.filter(uid => !usersData[uid]);
+        if (missingIds.length === 0) return;
+
+        let cancelled = false;
         const fetchMissingUsers = async () => {
-            if (contributions.length === 0) return;
-            const uniqueUserIds = [...new Set(contributions.map(c => c.userId).filter(Boolean))];
-            const missingIds = uniqueUserIds.filter(uid => !fetchedUserIds.current.has(uid));
-            if (missingIds.length === 0) return;
-
-            missingIds.forEach(uid => fetchedUserIds.current.add(uid));
-
             try {
                 const fetchedDocs = await Promise.all(
                     missingIds.map(uid => getDoc(doc(db, 'profiles', uid)))
                 );
-
+                if (cancelled) return;
                 const newUsers = {};
                 fetchedDocs.forEach(snap => {
-                    if (snap.exists()) {
-                        newUsers[snap.id] = snap.data();
-                    } else {
-                        newUsers[snap.id] = { settings: { name: 'مستخدم مسجل' }, points: 0 };
-                    }
+                    newUsers[snap.id] = snap.exists()
+                        ? snap.data()
+                        : { settings: { name: 'مستخدم محذوف/مجهول' }, points: 0 };
                 });
-
                 setUsersData(prev => ({ ...prev, ...newUsers }));
             } catch (error) {
                 console.error("خطأ في جلب بيانات المستخدمين:", error);
             }
         };
-
         fetchMissingUsers();
-    }, [contributions]);
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [userIdsKey]);
 
-    // Metrics
     const stats = useMemo(() => {
-        const newProducts = contributions.filter(c => c.field === 'new_product' || c.submissionType === 'photos_only').length;
-        const ingredients = contributions.filter(c => c.field === 'ingredients').length;
-        const prices = contributions.filter(c => c.field === 'price').length;
-        const claims = contributions.filter(c => c.field === 'marketingClaims').length;
-        const targetTypes = contributions.filter(c => c.field === 'targetTypes').length;
-        const quantity = contributions.filter(c => c.field === 'quantity').length;
-        
-        return {
-            total: contributions.length,
-            newProducts,
-            ingredients,
-            prices,
-            claims,
-            targetTypes,
-            quantity
-        };
+        let newProducts = 0, ingredients = 0, prices = 0;
+        for (const c of contributions) {
+            if (c.field === 'new_product') newProducts++;
+            else if (c.field === 'ingredients') ingredients++;
+            else if (c.field === 'price') prices++;
+        }
+        return { total: contributions.length, newProducts, ingredients, prices };
     }, [contributions]);
 
-    // Approve / Decline Action
-    const handleAction = async (id, newStatus, customPayload = null) => {
-        setProcessingIds(prev => new Set(prev).add(id));
+    const filteredContributions = useMemo(() => {
+        const term = searchTerm.trim().toLowerCase();
+        return contributions.filter(c => {
+            if (filterField !== 'all' && c.field !== filterField) return false;
+            if (!term) return true;
+            const product = catalog[c.productId] || {};
+            const user = usersData[c.userId] || {};
+            const userName = user.settings?.name || '';
+            return (
+                (c.productId && c.productId.toLowerCase().includes(term)) ||
+                (userName && userName.toLowerCase().includes(term)) ||
+                (product.name && product.name.toLowerCase().includes(term)) ||
+                (product.brand && product.brand.toLowerCase().includes(term)) ||
+                (c.proposedValue?.name && c.proposedValue.name.toLowerCase().includes(term)) ||
+                (c.proposedValue?.brand && c.proposedValue.brand.toLowerCase().includes(term))
+            );
+        });
+    }, [contributions, catalog, usersData, filterField, searchTerm]);
+
+    // ─── Handlers ───────────────────────────────────────────────────────────
+    const handleApprove = useCallback(async (item) => {
+        setProcessingIds(prev => new Set(prev).add(item.id));
         try {
-            const updateData = { 
-                status: newStatus,
-                reviewedAt: new Date()
-            };
-            if (customPayload) {
-                updateData.proposedValue = customPayload;
+            if (item.field === 'new_product') {
+                const pVal = item.proposedValue || {};
+                const catId = pVal.category?.id || (typeof pVal.category === 'string' ? pVal.category : 'cleanser');
+                const catMeta = CATEGORIES_MAP[catId] || { label: 'غير معروف', icon: 'box' };
+                const finalSmartId = pVal.id || generateSmartId(
+                    pVal.country || 'Algeria', catId, pVal.brand || '', catalogArray
+                );
+
+                const finalPayload = {
+                    ...pVal,
+                    id: finalSmartId,
+                    brand: (pVal.brand || '').trim(),
+                    name: (pVal.name || '').trim(),
+                    country: pVal.country || 'Algeria',
+                    category: { id: catId, label: catMeta.label, icon: catMeta.icon },
+                    quantity: pVal.quantity || null,
+                    ingredients: pVal.ingredients ? pVal.ingredients.trim() : null,
+                    image: pVal.image || pVal.frontImage || null,
+                    marketingClaims: (pVal.marketingClaims || []).slice(0, 4),
+                    targetTypes: pVal.targetTypes || [],
+                    price: pVal.price || null
+                };
+
+                await updateDoc(doc(db, 'contributions', item.id), {
+                    status: 'approved',
+                    proposedValue: finalPayload,
+                    reviewedAt: new Date()
+                });
+            } else {
+                await updateDoc(doc(db, 'contributions', item.id), {
+                    status: 'approved',
+                    reviewedAt: new Date()
+                });
             }
-            await updateDoc(doc(db, 'contributions', id), updateData);
         } catch (error) {
-            alert("خطأ: " + error.message);
+            alert('خطأ أثناء الاعتماد: ' + error.message);
+        } finally {
+            setProcessingIds(prev => {
+                const s = new Set(prev);
+                s.delete(item.id);
+                return s;
+            });
         }
-        setProcessingIds(prev => {
-            const newSet = new Set(prev);
-            newSet.delete(id);
-            return newSet;
-        });
-    };
+    }, [catalogArray]);
 
-    // ── 3. STUDIO PROCESSING OPENER ──────────────────────────────────────────
-    const openStudioModal = (item) => {
-        setStudioItem(item);
-        const p = item.proposedValue || {};
-        const brand = p.brand || '';
-        const country = p.country && p.country !== 'Unknown' ? p.country : 'Algeria';
-        
-        let catId = p.category?.id || 'cleanser';
-        if (!categoryMap[catId]) catId = 'cleanser';
-        const catObj = {
-            id: catId,
-            label: categoryMap[catId].label,
-            icon: categoryMap[catId].icon
+    const openNotifyModal = useCallback((item) => {
+    setNotifyingItem(item);
+    setNotifData({ title: '', body: '' });
+    setNotifError('');
+}, []);
+
+const closeNotifyModal = useCallback(() => {
+    setNotifyingItem(null);
+    setNotifData({ title: '', body: '' });
+    setNotifError('');
+}, []);
+
+const handleSendInstantNotification = useCallback(async () => {
+    if (!notifyingItem) return;
+
+    const title = notifData.title.trim();
+    const body = notifData.body.trim();
+
+    if (!title || !body) {
+        setNotifError('يرجى كتابة العنوان والرسالة.');
+        return;
+    }
+
+    const user = usersData[notifyingItem.userId];
+    if (!user) {
+        setNotifError('تعذر العثور على بيانات المستخدم.');
+        return;
+    }
+
+    const fcmToken = user.fcmToken;
+    const expoPushToken = user.expoPushToken;
+
+    if (!fcmToken && !expoPushToken) {
+        setNotifError('لا يوجد رمز إشعار صالح لهذا المستخدم.');
+        return;
+    }
+
+    setSendingNotif(true);
+    setNotifError('');
+    try {
+        // Push to the same pipeline your WathiqAdmin uses.
+        // `mail_queue` → picked up by the notifier worker.
+        // Include BOTH tokens so whichever pipeline consumes it
+        // (FCM or Expo) can use the right one.
+        const payload = {
+            notification: { title, body },
+            status: 'pending',
+            createdAt: Timestamp.now(),
+            type: 'SINGLE',
+            source: 'contributions_manager',
+            to: fcmToken || null,
+            expoPushToken: expoPushToken || null,
+            toUid: notifyingItem.userId,
+            contributionId: notifyingItem.id,
+            field: notifyingItem.field,
+            productId: notifyingItem.productId || 'new_product',
         };
 
-        let rawQty = p.quantity || "null";
-        let parsedQtyVal = '';
-        let parsedQtyUnit = 'ml';
-        let parsedIsNull = false;
+        await addDoc(collection(db, 'mail_queue'), payload);
 
-        if (rawQty === "null" || !rawQty) {
-            parsedIsNull = true;
-        } else {
-            const parts = String(rawQty).split(' ');
-            parsedQtyVal = parts[0] || '';
-            parsedQtyUnit = parts[1] || 'ml';
-        }
-
-        const smartId = p.id || generateSmartId(country, catId, brand, catalogList);
-        const priceVal = typeof p.price === 'object' ? (p.price.min || '') : (p.price || '');
-
-        setStudioProduct({
-            id: smartId,
-            brand: brand,
-            name: p.name || '',
-            country: country,
-            category: catObj,
-            qtyVal: parsedQtyVal,
-            qtyUnit: parsedQtyUnit,
-            isQtyNull: parsedIsNull,
-            ingredients: p.ingredients || "",
-            image: p.frontImage || p.image || "",
-            inciImage: p.inciImage || null,
-            marketingClaims: Array.isArray(p.marketingClaims) ? p.marketingClaims.slice(0, 4) : [],
-            price: {
-                min: priceVal,
-                max: p.price?.max || priceVal,
-                currency: "DZD"
-            },
-            targetTypes: Array.isArray(p.targetTypes) ? p.targetTypes : []
+        // Also mirror the notification into the user's in-app inbox
+        // so it shows up even if push delivery fails.
+        await addDoc(collection(db, 'notifications'), {
+            userId: notifyingItem.userId,
+            type: 'admin_message',
+            title,
+            message: body,
+            contributionId: notifyingItem.id,
+            createdAt: serverTimestamp(),
+            read: false,
         });
 
-        setActiveStudioImage(p.inciImage || p.frontImage || p.image);
-    };
+        closeNotifyModal();
+        alert('✅ تم إرسال الإشعار فوراً.');
+    } catch (err) {
+        setNotifError('فشل الإرسال: ' + err.message);
+    } finally {
+        setSendingNotif(false);
+    }
+}, [notifyingItem, notifData, usersData, closeNotifyModal]);
 
-    // Helper to build pristine catalog JSON
-    const buildStudioPayload = () => {
-        if (!studioProduct) return null;
-        const qty = studioProduct.isQtyNull ? "null" : (studioProduct.qtyVal ? `${studioProduct.qtyVal} ${studioProduct.qtyUnit}` : "null");
-        return {
-            id: studioProduct.id,
-            brand: (studioProduct.brand || '').trim(),
-            name: (studioProduct.name || '').trim(),
-            country: studioProduct.country,
-            category: studioProduct.category,
-            quantity: qty,
-            ingredients: (studioProduct.ingredients || '').trim(),
-            image: studioProduct.image || null,
-            marketingClaims: studioProduct.marketingClaims || [],
-            price: {
-                min: Number(studioProduct.price?.min) || null,
-                max: Number(studioProduct.price?.max) || Number(studioProduct.price?.min) || null,
-                currency: "DZD"
-            },
-            targetTypes: studioProduct.targetTypes || []
-        };
-    };
-
-    const handleCopyStudioJson = () => {
-        const payload = buildStudioPayload();
-        if (!payload) return;
-        navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
-        setCopySuccess(true);
-        setTimeout(() => setCopySuccess(false), 2000);
-    };
-
-    const handleSaveStudio = async () => {
-        const payload = buildStudioPayload();
-        if (!payload) return;
-        await handleAction(studioItem.id, 'pending', payload);
-        setStudioItem(null);
-    };
-
-    const handleApproveStudio = async () => {
-        const payload = buildStudioPayload();
-        if (!payload) return;
-        await handleAction(studioItem.id, 'approved', payload);
-        setStudioItem(null);
-    };
-
-    // ── 4. SIMPLE EDIT MODAL (For simple field updates) ──────────────────────
-    const openSimpleEditModal = (item) => {
+    const openEditModal = useCallback((item) => {
         setEditingItem(item);
+        setEditError('');
+        setIsUploadingImage(false);
+setImageUploadError('');
         if (typeof item.proposedValue === 'object' && item.proposedValue !== null) {
-            setEditedValue(JSON.parse(JSON.stringify(item.proposedValue)));
+            const copy = JSON.parse(JSON.stringify(item.proposedValue));
+
+            if (copy.quantity && typeof copy.quantity === 'string') {
+                const parts = copy.quantity.trim().split(' ');
+                setQtyVal(parts[0] || '');
+                setQtyUnit(parts[1] || 'ml');
+            } else {
+                setQtyVal('');
+                setQtyUnit('ml');
+            }
+
+            if (copy.price && typeof copy.price === 'object') {
+                setPriceMinVal(copy.price.min || '');
+                setPriceMaxVal(copy.price.max || '');
+            } else if (typeof copy.price === 'number') {
+                setPriceMinVal(copy.price);
+                setPriceMaxVal('');
+            } else {
+                setPriceMinVal('');
+                setPriceMaxVal('');
+            }
+
+            if (item.field === 'new_product') {
+                const catId = copy.category?.id || (typeof copy.category === 'string' ? copy.category : 'cleanser');
+                copy.category = { id: catId, ...(CATEGORIES_MAP[catId] || CATEGORIES_MAP.cleanser) };
+                copy.country = copy.country && idCountryMap[copy.country] ? copy.country : 'Algeria';
+            }
+
+            setEditedValue(copy);
         } else {
             setEditedValue(item.proposedValue);
         }
-        setEditError("");
-    };
+    }, []);
 
-    const saveSimpleEdit = async () => {
+    const closeEditModal = useCallback(() => {
+        setEditingItem(null);
+        setEditedValue(null);
+        setEditError('');
+    }, []);
+
+    const openRefuseModal = useCallback((item) => {
+        setRefusingItem(item);
+        setRefuseReason('');
+        setRefuseError('');
+        setIsUploadingImage(false);
+setImageUploadError('');
+    }, []);
+
+    const closeRefuseModal = useCallback(() => {
+        setRefusingItem(null);
+        setRefuseReason('');
+        setRefuseError('');
+    }, []);
+
+    const handleConfirmRefuse = useCallback(async () => {
+        if (!refuseReason.trim()) {
+            setRefuseError('يرجى كتابة أو تحديد سبب الرفض لتوضيحه للمستخدم.');
+            return;
+        }
+
+        const item = refusingItem;
+        setProcessingIds(prev => new Set(prev).add(item.id));
         try {
-            await updateDoc(doc(db, 'contributions', editingItem.id), {
-                proposedValue: editedValue
+            await updateDoc(doc(db, 'contributions', item.id), {
+                status: 'declined',
+                rejectionReason: refuseReason.trim(),
+                reviewedAt: new Date()
             });
-            setEditingItem(null);
-        } catch (e) {
-            setEditError("حدث خطأ أثناء الحفظ: " + e.message);
+
+            if (item.userId) {
+                const productTitle = item.proposedValue?.name || item.productId || 'المنتج';
+                await addDoc(collection(db, 'notifications'), {
+                    userId: item.userId,
+                    type: 'contribution_declined',
+                    title: 'تحديث بشأن مساهمتك',
+                    message: `تم رفض مساهمتك بخصوص (${productTitle}). السبب: ${refuseReason.trim()}`,
+                    contributionId: item.id,
+                    rejectionReason: refuseReason.trim(),
+                    createdAt: serverTimestamp(),
+                    read: false
+                });
+            }
+
+            closeRefuseModal();
+        } catch (error) {
+            setRefuseError('حدث خطأ أثناء رفض المساهمة: ' + error.message);
+        } finally {
+            setProcessingIds(prev => {
+                const s = new Set(prev);
+                s.delete(item.id);
+                return s;
+            });
+        }
+    }, [refusingItem, refuseReason, closeRefuseModal]);
+
+    const currentModalSmartId = useMemo(() => {
+        if (!editingItem || editingItem.field !== 'new_product' || !editedValue) return '';
+        const catId = editedValue.category?.id || 'cleanser';
+        return generateSmartId(
+            editedValue.country || 'Algeria',
+            catId,
+            editedValue.brand || '',
+            catalogArray,
+            editedValue.id || null
+        );
+    }, [editingItem, editedValue, catalogArray]);
+
+    const handleSmartParse = async () => {
+        if (!editedValue.frontImage && !editedValue.image && !editedValue.inciImage) {
+            alert("لا توجد صور كافية للتحليل.");
+            return;
+        }
+
+        setIsSmartParsing(true);
+        try {
+            const apiUrl = 'https://wathiqai-m2w9.onrender.com/api/parse-contribution';
+            
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    frontImage: editedValue.frontImage || editedValue.image,
+                    inciImage: editedValue.inciImage,
+                    brand: editedValue.brand,
+                    name: editedValue.name
+                })
+            });
+
+            const resData = await response.json();
+
+            // If server returned an error (400 or 500), display the actual detail!
+            if (!response.ok) {
+                throw new Error(resData.details || resData.error || "فشل التحليل من الخادم.");
+            }
+
+            const aiData = resData;
+            
+            let qVal = qtyVal, qUnit = qtyUnit;
+            if (aiData.quantity) {
+                const parts = aiData.quantity.trim().split(' ');
+                if (parts[0]) qVal = parts[0];
+                if (parts[1]) qUnit = parts[1];
+            }
+
+            setQtyVal(qVal);
+            setQtyUnit(qUnit);
+            setEditedValue({
+                ...editedValue,
+                brand: aiData.brand || editedValue.brand,
+                name: aiData.name || editedValue.name,
+                category: { id: aiData.category, ...CATEGORIES_MAP[aiData.category] },
+                ingredients: aiData.ingredients || editedValue.ingredients,
+                targetTypes: aiData.targetTypes || editedValue.targetTypes,
+                marketingClaims: aiData.marketingClaims || editedValue.marketingClaims
+            });
+
+        } catch (error) {
+            alert("تنبيه: " + error.message);
+        } finally {
+            setIsSmartParsing(false);
         }
     };
 
-    // Bulk Approve
-    const handleBulkApprove = async () => {
+    const handleImageFileChange = useCallback(async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setImageUploadError('');
+    setIsUploadingImage(true);
+    try {
+        const url = await uploadImage(file);
+        if (!url) throw new Error('لم يتم استلام رابط الصورة');
+        setEditedValue(prev => ({
+            ...prev,
+            image: url,
+            frontImage: url,
+        }));
+    } catch (err) {
+        setImageUploadError('فشل رفع الصورة: ' + err.message);
+    } finally {
+        setIsUploadingImage(false);
+        // Reset the input so picking the same file again re-triggers onChange
+        e.target.value = '';
+    }
+}, []);
+
+    const saveEdit = useCallback(async () => {
+        try {
+            let finalProposed = editedValue;
+
+            if (editingItem.field === 'new_product') {
+                const combinedQty = qtyVal.trim() ? `${qtyVal.trim()} ${qtyUnit}` : null;
+
+                let finalPrice = null;
+                if (priceMinVal || priceMaxVal) {
+                    finalPrice = {
+                        min: priceMinVal ? parseFloat(priceMinVal) : null,
+                        max: priceMaxVal ? parseFloat(priceMaxVal) : null,
+                        currency: 'DZD'
+                    };
+                }
+
+                const catId = editedValue.category?.id || 'cleanser';
+                const catMeta = CATEGORIES_MAP[catId] || CATEGORIES_MAP.cleanser;
+
+                finalProposed = {
+                    ...editedValue,
+                    id: currentModalSmartId,
+                    country: editedValue.country || 'Algeria',
+                    category: { id: catId, label: catMeta.label, icon: catMeta.icon },
+                    quantity: combinedQty,
+                    price: finalPrice,
+                    marketingClaims: (editedValue.marketingClaims || []).slice(0, 4)
+                };
+            }
+
+            await updateDoc(doc(db, 'contributions', editingItem.id), {
+                proposedValue: finalProposed
+            });
+            closeEditModal();
+        } catch (e) {
+            setEditError('حدث خطأ أثناء الحفظ: ' + e.message);
+        }
+    }, [editedValue, editingItem, qtyVal, qtyUnit, priceMinVal, priceMaxVal, currentModalSmartId, closeEditModal]);
+
+    const toggleTarget = useCallback((target) => {
+        setEditedValue(prev => {
+            const current = prev.targetTypes || [];
+            if (current.includes(target)) {
+                return { ...prev, targetTypes: current.filter(t => t !== target) };
+            }
+            return { ...prev, targetTypes: [...current, target] };
+        });
+    }, []);
+
+    const toggleClaim = useCallback((claim) => {
+        setEditedValue(prev => {
+            const current = prev.marketingClaims || [];
+            if (current.includes(claim)) {
+                setEditError('');
+                return { ...prev, marketingClaims: current.filter(c => c !== claim) };
+            }
+            if (current.length >= 4) {
+                setEditError('تنبيه الكتالوج: الحد الأقصى المسموح به هو 4 ادعاءات فقط.');
+                return prev;
+            }
+            setEditError('');
+            return { ...prev, marketingClaims: [...current, claim] };
+        });
+    }, []);
+
+    const handleBulkApprove = useCallback(async () => {
         if (filteredContributions.length === 0) return;
         if (!window.confirm(`هل أنت متأكد من قبول ${filteredContributions.length} مساهمة فوراً؟`)) return;
 
         const batch = writeBatch(db);
         const idsToProcess = filteredContributions.map(c => c.id);
-        setProcessingIds(new Set([...processingIds, ...idsToProcess]));
+        setProcessingIds(prev => new Set([...prev, ...idsToProcess]));
 
-        filteredContributions.forEach(c => {
-            batch.update(doc(db, 'contributions', c.id), { status: 'approved', reviewedAt: new Date() });
+        filteredContributions.forEach(item => {
+            if (item.field === 'new_product') {
+                const pVal = item.proposedValue || {};
+                const catId = pVal.category?.id || (typeof pVal.category === 'string' ? pVal.category : 'cleanser');
+                const catMeta = CATEGORIES_MAP[catId] || { label: 'غير معروف', icon: 'box' };
+                const finalSmartId = pVal.id || generateSmartId(pVal.country || 'Algeria', catId, pVal.brand || '', catalogArray);
+
+                const finalPayload = {
+                    ...pVal,
+                    id: finalSmartId,
+                    brand: (pVal.brand || '').trim(),
+                    name: (pVal.name || '').trim(),
+                    country: pVal.country || 'Algeria',
+                    category: { id: catId, label: catMeta.label, icon: catMeta.icon },
+                    quantity: pVal.quantity || null,
+                    ingredients: pVal.ingredients ? pVal.ingredients.trim() : null,
+                    image: pVal.image || pVal.frontImage || null,
+                    marketingClaims: (pVal.marketingClaims || []).slice(0, 4),
+                    targetTypes: pVal.targetTypes || [],
+                    price: pVal.price || null
+                };
+
+                batch.update(doc(db, 'contributions', item.id), {
+                    status: 'approved',
+                    proposedValue: finalPayload,
+                    reviewedAt: new Date()
+                });
+            } else {
+                batch.update(doc(db, 'contributions', item.id), {
+                    status: 'approved',
+                    reviewedAt: new Date()
+                });
+            }
         });
 
         await batch.commit();
         setProcessingIds(new Set());
-    };
+    }, [filteredContributions, catalogArray]);
 
-    // Filter Logic
-    const filteredContributions = useMemo(() => {
-        return contributions.filter(c => {
-            const product = catalog[c.productId] || {};
-            const user = usersData[c.userId] || {};
-            const userName = user.settings?.name || '';
+    const handleImageClick = useCallback((src) => setViewerImage(src), []);
+    const closeViewer = useCallback(() => setViewerImage(null), []);
 
-            const matchField = filterField === 'all' || c.field === filterField;
-            const matchSearch = 
-                c.productId?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                (product.name && product.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-                (product.brand && product.brand.toLowerCase().includes(searchTerm.toLowerCase())) ||
-                (c.proposedValue?.name && String(c.proposedValue.name).toLowerCase().includes(searchTerm.toLowerCase())) ||
-                (c.proposedValue?.brand && String(c.proposedValue.brand).toLowerCase().includes(searchTerm.toLowerCase())) ||
-                (c.proposedValue?.id && String(c.proposedValue.id).toLowerCase().includes(searchTerm.toLowerCase()));
-            
-            return matchField && matchSearch;
-        });
-    }, [contributions, catalog, usersData, filterField, searchTerm]);
-
-    const getFieldMeta = (field, item) => {
-        const isQuick = item?.submissionType === 'photos_only' || item?.proposedValue?.submissionType === 'photos_only' || !!item?.proposedValue?.inciImage;
-
-        switch(field) {
-            case 'new_product': 
-                return { 
-                    icon: isQuick ? <FaBolt /> : <FaBoxOpen />, 
-                    color: isQuick ? '#8b5cf6' : '#ec4899', 
-                    label: isQuick ? '⚡ منتج جديد (بالصور)' : '✨ منتج جديد كلياً', 
-                    bg: isQuick ? 'rgba(139, 92, 246, 0.1)' : 'rgba(236, 72, 153, 0.1)',
-                };
-            case 'ingredients': 
-                return { icon: <FaFlask />, color: '#10b981', label: '🧪 المكونات (INCI)', bg: 'rgba(16, 185, 129, 0.1)' };
-            case 'price': 
-                return { icon: <FaMoneyBillWave />, color: '#f59e0b', label: '💰 السعر', bg: 'rgba(245, 158, 11, 0.1)' };
-            case 'marketingClaims': 
-                return { icon: <FaShieldAlt />, color: '#8b5cf6', label: '🛡️ المميزات (Claims)', bg: 'rgba(139, 92, 246, 0.1)' };
-            case 'targetTypes': 
-                return { icon: <FaUsers />, color: '#0ea5e9', label: '🎯 الفئة المستهدفة', bg: 'rgba(14, 165, 233, 0.1)' };
-            case 'quantity': 
-                return { icon: <FaRuler />, color: '#f97316', label: '📦 الحجم/الكمية', bg: 'rgba(249, 115, 22, 0.1)' };
-            default: 
-                return { icon: <FaBoxOpen />, color: '#64748b', label: 'تحديث بيانات', bg: 'rgba(100, 116, 139, 0.1)' };
-        }
-    };
-
-    // Safe Formatter: Prevents React Child Object Crash
-    const formatValue = (val) => {
-        if (val === null || val === undefined) return '❓ غير متوفر';
-        if (Array.isArray(val)) {
-            if (val.length === 0) return '❌ لا يوجد';
-            return val.map(v => `✨ ${v}`).join('، ');
-        }
-        if (typeof val === 'object') {
-            if (val.min !== undefined || val.max !== undefined) {
-                const min = val.min ?? '?';
-                const max = val.max ?? '?';
-                const currency = val.currency || 'DZD';
-                if (min === max || max === '?') return `${min} ${currency}`;
-                return `${min} - ${max} ${currency}`;
-            }
-            if (val.label) return val.label;
-            return JSON.stringify(val);
-        }
-        return String(val);
-    };
-
-    // New Product Card Component (Supports Photos Mode)
-    const NewProductViewer = ({ productData }) => {
-        if (!productData) return null;
-        const isPhotosOnly = productData.submissionType === 'photos_only' || !!productData.inciImage;
-        
-        return (
-            <div style={{ 
-                background: isPhotosOnly ? 'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(16, 185, 129, 0.08) 100%)' : 'linear-gradient(135deg, rgba(236, 72, 153, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%)', 
-                border: `1px solid ${isPhotosOnly ? 'rgba(139, 92, 246, 0.35)' : 'rgba(236, 72, 153, 0.3)'}`, 
-                borderRadius: '16px', 
-                padding: '16px' 
-            }}>
-                <div style={{ color: isPhotosOnly ? '#a78bfa' : '#ec4899', fontWeight: 'bold', marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        {isPhotosOnly ? <FaBolt /> : <FaBoxOpen />} {isPhotosOnly ? 'منتج مقترح (وضع الصور السريع)' : 'منتج جديد مقترح'}
-                    </span>
-                    {productData.id && (
-                        <span style={{ fontSize: '0.7rem', color: '#38bdf8', fontFamily: 'monospace' }}>ID: {productData.id}</span>
-                    )}
-                </div>
-                
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '12px' }}>
-                    <div style={{ background: 'rgba(0,0,0,0.2)', padding: '8px', borderRadius: '8px' }}>
-                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginBottom: '4px' }}>🏷️ البراند</div>
-                        <div style={{ color: '#f8fafc', fontWeight: 'bold' }}>{productData.brand || '❌ غير محدد'}</div>
-                    </div>
-                    <div style={{ background: 'rgba(0,0,0,0.2)', padding: '8px', borderRadius: '8px' }}>
-                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginBottom: '4px' }}>📝 الاسم</div>
-                        <div style={{ color: '#f8fafc', fontWeight: 'bold' }}>{productData.name || '❌ غير محدد'}</div>
-                    </div>
-                    <div style={{ background: 'rgba(0,0,0,0.2)', padding: '8px', borderRadius: '8px' }}>
-                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginBottom: '4px' }}>📂 الفئة</div>
-                        <div style={{ color: '#f8fafc' }}>{productData.category?.label || '❌ غير محدد'}</div>
-                    </div>
-                    <div style={{ background: 'rgba(0,0,0,0.2)', padding: '8px', borderRadius: '8px' }}>
-                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginBottom: '4px' }}>🌍 بلد المنشأ</div>
-                        <div style={{ color: '#f8fafc' }}>{productData.country || '❌ غير محدد'}</div>
-                    </div>
-                    <div style={{ background: 'rgba(0,0,0,0.2)', padding: '8px', borderRadius: '8px' }}>
-                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginBottom: '4px' }}>💰 السعر</div>
-                        <div style={{ color: '#f59e0b', fontWeight: 'bold' }}>{formatValue(productData.price)}</div>
-                    </div>
-                    <div style={{ background: 'rgba(0,0,0,0.2)', padding: '8px', borderRadius: '8px' }}>
-                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginBottom: '4px' }}>📦 الحجم</div>
-                        <div style={{ color: '#f8fafc' }}>{productData.quantity || '❌ غير محدد'}</div>
-                    </div>
-                </div>
-
-                {/* Dual Photos for Fast Mode */}
-                {isPhotosOnly && (
-                    <div style={{ marginBottom: '12px' }}>
-                        <div style={{ fontSize: '0.7rem', color: '#cbd5e1', fontWeight: 'bold', marginBottom: '6px' }}>
-                            📸 الصور المرفوعة (اضغط لتكبير الصورة):
-                        </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                            <div 
-                                onClick={() => (productData.frontImage || productData.image) && setPreviewImage(productData.frontImage || productData.image)}
-                                style={{ background: 'rgba(0,0,0,0.3)', border: '1px solid #334155', borderRadius: '8px', padding: '6px', textAlign: 'center', cursor: 'pointer' }}
-                            >
-                                <div style={{ fontSize: '0.65rem', color: '#10b981', marginBottom: '4px', fontWeight: 'bold' }}>1. واجهة المنتج</div>
-                                {(productData.frontImage || productData.image) ? (
-                                    <img src={productData.frontImage || productData.image} alt="Front" style={{ width: '100%', height: '80px', objectFit: 'cover', borderRadius: '6px' }} />
-                                ) : <span style={{ color: '#64748b', fontSize: '0.7rem' }}>لا توجد صورة</span>}
-                            </div>
-                            <div 
-                                onClick={() => productData.inciImage && setPreviewImage(productData.inciImage)}
-                                style={{ background: 'rgba(0,0,0,0.3)', border: '1px solid #334155', borderRadius: '8px', padding: '6px', textAlign: 'center', cursor: 'pointer' }}
-                            >
-                                <div style={{ fontSize: '0.65rem', color: '#a78bfa', marginBottom: '4px', fontWeight: 'bold' }}>2. قائمة المكونات (INCI)</div>
-                                {productData.inciImage ? (
-                                    <img src={productData.inciImage} alt="INCI" style={{ width: '100%', height: '80px', objectFit: 'cover', borderRadius: '6px' }} />
-                                ) : <span style={{ color: '#64748b', fontSize: '0.7rem' }}>لا توجد صورة</span>}
-                            </div>
-                        </div>
-                    </div>
-                )}
-                
-                {productData.ingredients ? (
-                    <div style={{ marginTop: '10px', padding: '10px', background: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
-                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginBottom: '4px' }}>🧪 المكونات (INCI)</div>
-                        <div style={{ color: '#cbd5e1', fontSize: '0.8rem', lineHeight: '1.4', maxHeight: '70px', overflow: 'auto' }}>
-                            {productData.ingredients}
-                        </div>
-                    </div>
-                ) : isPhotosOnly ? (
-                    <div style={{ marginTop: '8px', padding: '8px', background: 'rgba(245, 158, 11, 0.1)', borderRadius: '6px', fontSize: '0.7rem', color: '#fde68a' }}>
-                        ⚠️ المكونات متوفرة في صورة INCI أعلاه. اضغط على <b>"استوديو المعالجة ⚡"</b> لتفريغها وتوليد الـ ID.
-                    </div>
-                ) : null}
-            </div>
-        );
-    };
-
-    // Diff Viewer
-    const DiffViewer = ({ oldValue, newValue, field, productData }) => {
-        if (field === 'new_product' || productData?.submissionType === 'photos_only') {
-            return <NewProductViewer productData={productData || newValue} />;
-        }
-
-        const oldStr = formatValue(oldValue);
-        const newStr = formatValue(newValue);
-
-        return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <div style={{ background: 'rgba(239, 68, 68, 0.05)', border: '1px solid rgba(239, 68, 68, 0.2)', padding: '10px', borderRadius: '10px' }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '0.75rem', color: '#ef4444' }}>القيمة الحالية:</div>
-                    <div style={{ color: '#fca5a5', fontSize: '0.85rem', textDecoration: 'line-through' }}>{oldStr}</div>
-                </div>
-                <div style={{ alignSelf: 'center', color: '#64748b' }}><FaExchangeAlt size={12} /></div>
-                <div style={{ background: 'rgba(16, 185, 129, 0.05)', border: '1px solid rgba(16, 185, 129, 0.2)', padding: '10px', borderRadius: '10px' }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '0.75rem', color: '#10b981' }}>القيمة المقترحة:</div>
-                    <div style={{ color: '#6ee7b7', fontSize: '0.85rem' }}>{newStr}</div>
-                </div>
-            </div>
-        );
-    };
-    
+    // ─── Render ─────────────────────────────────────────────────────────────
     if (loadingFirebase || loadingCatalog) {
         return (
-            <div style={{ height: '100vh', background: '#0f172a', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-                <FaSpinner className="spinning" size={45} color="#34d399"/>
-                <span style={{ marginTop: '15px', color: '#94a3b8' }}>تهيئة معمل المراجعة...</span>
+            <div className="cm-loading-screen">
+                <FaSpinner className="spinning" size={50} color="#34d399" />
+                <span>تهيئة محرك المراجعة المتطابق مع الكتالوج...</span>
             </div>
         );
     }
 
     return (
-        <div style={{ padding: '20px', background: '#0f172a', minHeight: '100vh', fontFamily: 'Tajawal, sans-serif', color: '#f8fafc' }}>
-            <style>{`
-                button, input, textarea, select { font-family: inherit; }
-                ::-webkit-scrollbar { width: 6px; height: 6px; }
-                ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-            `}</style>
-            
-            {/* Header */}
-            <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '25px', flexWrap: 'wrap', gap: '15px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                    <button 
-                        onClick={() => navigate('/wathiq-admin')} 
-                        style={{ background: '#1e293b', border: '1px solid #334155', color: '#f8fafc', padding: '10px 15px', borderRadius: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
-                    >
+        <div className="cm-container">
+            <header className="cm-header">
+                <div className="cm-header-left">
+                    <button className="cm-btn cm-btn-back" onClick={() => navigate('/wathiq-admin')}>
                         <FaArrowRight /> رجوع
                     </button>
                     <div>
-                        <h1 style={{ margin: 0, color: '#f8fafc', fontSize: '1.6rem', fontWeight: 'bold' }}>معمل مراجعة البيانات</h1>
-                        <p style={{ margin: '5px 0 0 0', color: '#94a3b8', fontSize: '0.85rem' }}>راجع، قارن، وعالج مساهمات المجتمع وفق معيار JSON الكتالوج الرسمي.</p>
+                        <h1>معمل مراجعة البيانات</h1>
+                        <p>نظام التوليد الذكي للمعرفات والمطابقة مع معايير الكتالوج الرسمي.</p>
                     </div>
                 </div>
             </header>
 
-            {/* Stats Row */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '14px', marginBottom: '22px' }}>
-                <div style={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '16px', padding: '14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6', width: 42, height: 42, borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}><FaHistory /></div>
-                    <div>
-                        <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{stats.total}</div>
-                        <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>إجمالي المعلق</div>
-                    </div>
+            <div className="cm-stats-grid">
+                <div className="cm-stat-card">
+                    <div className="cm-stat-icon blue"><FaHistory /></div>
+                    <div className="cm-stat-info"><strong>{stats.total}</strong><span>إجمالي المعلق</span></div>
                 </div>
-                <div style={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '16px', padding: '14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ background: 'rgba(236, 72, 153, 0.1)', color: '#ec4899', width: 42, height: 42, borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}><FaBoxOpen /></div>
-                    <div>
-                        <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{stats.newProducts}</div>
-                        <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>منتجات جديدة</div>
-                    </div>
+                <div className="cm-stat-card">
+                    <div className="cm-stat-icon pink"><FaBoxOpen /></div>
+                    <div className="cm-stat-info"><strong>{stats.newProducts}</strong><span>منتجات جديدة</span></div>
                 </div>
-                <div style={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '16px', padding: '14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', width: 42, height: 42, borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}><FaFlask /></div>
-                    <div>
-                        <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{stats.ingredients}</div>
-                        <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>مكونات</div>
-                    </div>
+                <div className="cm-stat-card">
+                    <div className="cm-stat-icon green"><FaFlask /></div>
+                    <div className="cm-stat-info"><strong>{stats.ingredients}</strong><span>مكونات</span></div>
                 </div>
-                <div style={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '16px', padding: '14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b', width: 42, height: 42, borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}><FaMoneyBillWave /></div>
-                    <div>
-                        <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{stats.prices}</div>
-                        <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>تحديثات أسعار</div>
-                    </div>
+                <div className="cm-stat-card">
+                    <div className="cm-stat-icon orange"><FaMoneyBillWave /></div>
+                    <div className="cm-stat-info"><strong>{stats.prices}</strong><span>أسعار</span></div>
                 </div>
             </div>
 
-            {/* Smart Toolbar */}
-            <div style={{ background: '#1e293b', border: '1px solid #334155', padding: '14px 18px', borderRadius: '16px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', marginBottom: '22px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 2, background: '#0f172a', border: '1px solid #334155', padding: '10px 14px', borderRadius: '12px' }}>
-                    <FaFilter color="#64748b" />
-                    <input 
-                        style={{ background: 'transparent', border: 'none', outline: 'none', color: '#f8fafc', width: '100%', fontSize: '0.9rem' }}
-                        placeholder="ابحث باسم المنتج، الماركة، المعرف الذكي، أو المساهم..." 
+            <div className="cm-toolbar">
+                <div className="cm-search-box">
+                    <FaFilter className="icon" />
+                    <input
+                        placeholder="ابحث باسم المنتج، الماركة، المعرف الذكي..."
                         value={searchTerm}
                         onChange={e => setSearchTerm(e.target.value)}
                     />
                 </div>
-                
-                <div style={{ display: 'flex', gap: '10px', flex: 1, minWidth: '250px' }}>
-                    <select 
-                        style={{ flex: 1, background: '#0f172a', border: '1px solid #334155', color: '#f8fafc', padding: '10px 14px', borderRadius: '12px', outline: 'none', cursor: 'pointer' }}
-                        value={filterField}
-                        onChange={e => setFilterField(e.target.value)}
-                    >
+                <div className="cm-filters">
+                    <select value={filterField} onChange={e => setFilterField(e.target.value)}>
                         <option value="all">🌐 عرض كل الحقول</option>
-                        <option value="new_product">✨ منتجات جديدة (بالصور والمفصلة)</option>
+                        <option value="new_product">✨ منتجات جديدة</option>
                         <option value="ingredients">🧪 المكونات</option>
                         <option value="price">💰 الأسعار</option>
                         <option value="marketingClaims">🛡️ المميزات</option>
                         <option value="targetTypes">🎯 الفئة المستهدفة</option>
-                        <option value="quantity">📦 الحجم</option>
                     </select>
-
-                    <button 
+                    <button
+                        className="cm-btn cm-btn-approve-all"
                         onClick={handleBulkApprove}
-                        style={{ background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', color: 'white', border: 'none', padding: '0 20px', borderRadius: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold', opacity: filteredContributions.length === 0 ? 0.5 : 1 }}
                         disabled={filteredContributions.length === 0}
                     >
                         <FaCheckDouble /> قبول الكل ({filteredContributions.length})
@@ -732,375 +1189,260 @@ const ContributionsManager = () => {
                 </div>
             </div>
 
-            {/* Contributions Grid */}
             {filteredContributions.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '60px 20px', border: '1px dashed #334155', borderRadius: '20px' }}>
-                    <FaBoxOpen size={60} color="#334155" style={{ marginBottom: '15px' }} />
-                    <h3 style={{ color: '#94a3b8', margin: 0 }}>صندوق الوارد فارغ</h3>
-                    <p style={{ color: '#64748b', fontSize: '0.9rem', marginTop: '10px' }}>لا توجد مساهمات تطابق شروط الفلترة الحالية.</p>
+                <div className="cm-empty-state">
+                    <FaBoxOpen size={60} />
+                    <h3>صندوق الوارد فارغ</h3>
+                    <p>لا توجد مساهمات تتطابق مع شروط البحث الحالية.</p>
                 </div>
             ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))', gap: '20px' }}>
-                    <AnimatePresence>
-                        {filteredContributions.map(item => {
-                            const meta = getFieldMeta(item.field, item);
-                            const product = catalog[item.productId];
-                            const isProcessing = processingIds.has(item.id);
-                            
-                            const user = usersData[item.userId] || {};
-                            const userName = user.settings?.name || 'مستخدم مسجل';
-                            const userPoints = user.points || 0;
-                            const levelData = getUserLevel(userPoints);
-
-                            const isProduct = item.field === 'new_product' || item.submissionType === 'photos_only' || typeof item.proposedValue === 'object';
-
-                            return (
-                                <motion.div 
-                                    key={item.id} 
-                                    initial={{ opacity: 0, y: 20 }} 
-                                    animate={{ opacity: 1, y: 0 }} 
-                                    exit={{ opacity: 0, scale: 0.9 }}
-                                    style={{ 
-                                        background: '#1e293b', 
-                                        border: `1px solid ${meta.color}40`, 
-                                        borderRadius: '20px', 
-                                        overflow: 'hidden',
-                                        position: 'relative',
-                                        boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
-                                        display: 'flex', 
-                                        flexDirection: 'column'
-                                    }}
-                                >
-                                    {/* Loading Overlay */}
-                                    {isProcessing && (
-                                        <div style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.9)', zIndex: 10, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', backdropFilter: 'blur(4px)' }}>
-                                            <FaSpinner className="spinning" color="#10b981" size={30} />
-                                            <span style={{ color: '#10b981', marginTop: '10px', fontSize: '0.9rem', fontWeight: 'bold' }}>جاري الحفظ...</span>
-                                        </div>
-                                    )}
-
-                                    {/* Card Header */}
-                                    <div style={{ background: meta.bg, padding: '14px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${meta.color}30` }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: meta.color, fontWeight: 'bold', fontSize: '0.9rem' }}>
-                                            {meta.icon} {meta.label}
-                                        </div>
-                                        <div style={{ fontSize: '0.7rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                            <FaClock /> {item.createdAt?.toDate ? item.createdAt.toDate().toLocaleString('ar-DZ', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : 'الآن'}
-                                        </div>
-                                    </div>
-
-                                    {/* Product Context Area */}
-                                    <div style={{ padding: '18px', flex: 1 }}>
-                                        {item.field !== 'new_product' && !item.submissionType && (
-                                            <div style={{ display: 'flex', gap: '12px', marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px dashed #334155' }}>
-                                                <div style={{ width: 55, height: 55, background: '#0f172a', borderRadius: '12px', border: '1px solid #334155', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
-                                                    {product?.image ? (
-                                                        <img src={product.image} alt="" style={{ width: '80%', height: '80%', objectFit: 'contain' }} />
-                                                    ) : (
-                                                        <FaImage color="#64748b" size={22} />
-                                                    )}
-                                                </div>
-                                                <div style={{ flex: 1, overflow: 'hidden' }}>
-                                                    <div style={{ color: '#3b82f6', fontSize: '0.7rem', fontWeight: 'bold', textTransform: 'uppercase', marginBottom: '4px' }}>
-                                                        {product?.brand || 'علامة تجارية غير معروفة'}
-                                                    </div>
-                                                    <div style={{ color: '#f8fafc', fontSize: '0.9rem', fontWeight: 'bold', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
-                                                        {product?.name || 'منتج غير معروف'}
-                                                    </div>
-                                                    <div style={{ color: '#64748b', fontSize: '0.65rem', marginTop: '4px', fontFamily: 'monospace' }}>
-                                                        ID: {item.productId}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {/* Diff / New Product Viewer */}
-                                        <div>
-                                            <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                <FaExchangeAlt size={10} /> بيانات المساهمة:
-                                            </div>
-                                            <DiffViewer 
-                                                oldValue={product ? product[item.field] : null} 
-                                                newValue={item.proposedValue} 
-                                                field={item.field}
-                                                productData={item.field === 'new_product' ? item.proposedValue : null}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* User Profile Footer & Actions */}
-                                    <div style={{ background: '#0f172a', padding: '14px 18px', borderTop: '1px solid #334155' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                                <div style={{ width: 36, height: 36, background: '#1e293b', borderRadius: '10px', display: 'flex', justifyContent: 'center', alignItems: 'center', color: '#cbd5e1', border: '1px solid #334155', fontSize: '0.95rem', fontWeight: 'bold' }}>
-                                                    {userName.charAt(0).toUpperCase()}
-                                                </div>
-                                                <div>
-                                                    <div style={{ color: '#f8fafc', fontSize: '0.85rem', fontWeight: 'bold' }}>{userName}</div>
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '3px' }}>
-                                                        <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>
-                                                            <FaStar style={{ color: '#f59e0b', marginRight: '2px' }} /> {userPoints} نقطة
-                                                        </span>
-                                                        <span style={{ fontSize: '0.6rem', background: levelData.bg, color: levelData.color, padding: '2px 6px', borderRadius: '6px', fontWeight: 'bold' }}>
-                                                            {levelData.icon} {levelData.name}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Action Buttons */}
-                                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                                            <button 
-                                                onClick={() => handleAction(item.id, 'declined')}
-                                                style={{ flex: 1, minWidth: '70px', background: 'transparent', border: '1px solid #ef4444', color: '#ef4444', padding: '9px', borderRadius: '10px', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 'bold' }}
-                                            >
-                                                <FaTimes /> رفض
-                                            </button>
-
-                                            {/* If it's a new product -> Open Studio. If simple update -> Open simple edit */}
-                                            {isProduct ? (
-                                                <button 
-                                                    onClick={() => openStudioModal(item)}
-                                                    style={{ flex: 1.5, minWidth: '110px', background: '#3b82f6', border: 'none', color: '#fff', padding: '9px', borderRadius: '10px', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 'bold' }}
-                                                >
-                                                    <FaBolt /> استوديو المعالجة ⚡
-                                                </button>
-                                            ) : (
-                                                <button 
-                                                    onClick={() => openSimpleEditModal(item)}
-                                                    style={{ flex: 1, minWidth: '70px', background: 'transparent', border: '1px solid #3b82f6', color: '#3b82f6', padding: '9px', borderRadius: '10px', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 'bold' }}
-                                                >
-                                                    <FaEdit /> تعديل
-                                                </button>
-                                            )}
-
-                                            <button 
-                                                onClick={() => handleAction(item.id, 'approved')}
-                                                style={{ flex: 1.5, minWidth: '90px', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', border: 'none', color: '#fff', padding: '9px', borderRadius: '10px', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 'bold' }}
-                                            >
-                                                <FaCheck /> اعتماد
-                                            </button>
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            );
-                        })}
-                    </AnimatePresence>
+                <div className="cm-grid">
+                    {filteredContributions.map(item => (
+                        <ContributionCard
+                            key={item.id}
+                            item={item}
+                            product={catalog[item.productId]}
+                            user={usersData[item.userId]}
+                            isProcessing={processingIds.has(item.id)}
+                            onApprove={handleApprove}
+                            onEdit={openEditModal}
+                            onRefuse={openRefuseModal}
+                            onImageClick={handleImageClick}
+                            onNotify={openNotifyModal}
+                            onRequestUpload={openEditModal}
+                        />
+                    ))}
                 </div>
             )}
 
-            {/* ── MODAL 1: THE DATA PROCESSING STUDIO (FOR NEW PRODUCTS & PHOTOS) ── */}
-            <AnimatePresence>
-                {studioItem && studioProduct && (
-                    <motion.div 
-                        initial={{ opacity: 0 }} 
-                        animate={{ opacity: 1 }} 
-                        exit={{ opacity: 0 }}
-                        style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.85)', backdropFilter: 'blur(6px)', zIndex: 1000, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '16px' }}
-                    >
-                        <motion.div 
-                            initial={{ y: 25, scale: 0.98 }} 
-                            animate={{ y: 0, scale: 1 }} 
-                            exit={{ y: 25, scale: 0.98 }}
-                            style={{ 
-                                background: '#1e293b', 
-                                border: '1px solid #334155', 
-                                borderRadius: '18px', 
-                                width: '100%', 
-                                maxWidth: '1160px', 
-                                maxHeight: '94vh', 
-                                display: 'flex', 
-                                flexDirection: 'column', 
-                                overflow: 'hidden', 
-                                boxShadow: '0 25px 50px rgba(0,0,0,0.5)' 
-                            }}
-                        >
-                            {/* Studio Header */}
-                            <div style={{ padding: '14px 20px', borderBottom: '1px solid #334155', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#0f172a' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <FaBolt color="#a78bfa" size={18} />
-                                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 'bold', color: '#f8fafc' }}>
-                                        استوديو معالجة وتدقيق بيانات المنتج (JSON Studio)
-                                    </h3>
-                                </div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <button 
-                                        onClick={handleCopyStudioJson}
-                                        style={{ background: copySuccess ? '#10b981' : '#334155', border: 'none', color: '#fff', padding: '6px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}
-                                    >
-                                        {copySuccess ? <FaCheckCircle /> : <FaCopy />}
-                                        {copySuccess ? 'تم النسخ!' : 'نسخ كـ JSON جاهز'}
-                                    </button>
-                                    <button 
-                                        onClick={() => setStudioItem(null)} 
-                                        style={{ background: 'transparent', border: 'none', color: '#94a3b8', fontSize: '1.2rem', cursor: 'pointer' }}
-                                    >
-                                        ✕
-                                    </button>
+            {/* ─── Instant Notification Modal ─────────────────────────────── */}
+<Modal open={Boolean(notifyingItem)} onClose={closeNotifyModal} size="narrow">
+    {notifyingItem && (
+        <>
+            <ModalHeader
+                icon={<FaBell />}
+                iconTone="primary"
+                title="إرسال إشعار فوري للمساهم"
+                subtitle="يُرسل مباشرة عبر البريد/الإشعار دون انتظار مزامنة الكتالوج."
+                onClose={closeNotifyModal}
+            />
+
+            <div className="cm-modal-body">
+                {(() => {
+                    const u = usersData[notifyingItem.userId];
+                    const name = u?.settings?.name || 'مستخدم مجهول';
+                    return (
+                        <div className="cm-notify-recipient">
+                            <div className="cm-notify-recipient-avatar">
+                                {name.charAt(0).toUpperCase()}
+                            </div>
+                            <div className="cm-notify-recipient-info">
+                                <div className="name">{name}</div>
+                                <div className="sub">
+                                    {u?.email || 'لا يوجد بريد'}
                                 </div>
                             </div>
+                        </div>
+                    );
+                })()}
 
-                            {/* Studio 2-Column Workspace */}
-                            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(330px, 420px) 1fr', flex: 1, overflow: 'hidden' }}>
-                                
-                                {/* Left Column: Photo Workspace with INCI Zoom */}
-                                <div style={{ background: '#0f172a', borderLeft: '1px solid #334155', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px', overflowY: 'auto' }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                        <span style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#94a3b8' }}>🔍 معاينة الصور للمطابقة والتفريغ:</span>
-                                        <div style={{ display: 'flex', gap: '6px' }}>
-                                            {studioProduct.inciImage && (
-                                                <button 
-                                                    onClick={() => setActiveStudioImage(studioProduct.inciImage)}
-                                                    style={{ background: activeStudioImage === studioProduct.inciImage ? '#8b5cf6' : '#1e293b', border: '1px solid #334155', color: '#fff', fontSize: '0.7rem', padding: '4px 8px', borderRadius: '6px', cursor: 'pointer' }}
-                                                >
-                                                    المكونات (INCI)
-                                                </button>
-                                            )}
-                                            {studioProduct.image && (
-                                                <button 
-                                                    onClick={() => setActiveStudioImage(studioProduct.image)}
-                                                    style={{ background: activeStudioImage === studioProduct.image ? '#38bdf8' : '#1e293b', border: '1px solid #334155', color: '#fff', fontSize: '0.7rem', padding: '4px 8px', borderRadius: '6px', cursor: 'pointer' }}
-                                                >
-                                                    الواجهة
-                                                </button>
-                                            )}
-                                        </div>
+                <div className="form-group" style={{ marginTop: '16px' }}>
+                    <label>عنوان الإشعار</label>
+                    <input
+                        className="cm-input"
+                        placeholder="مثال: مساهمتك تحتاج تعديلاً بسيطاً"
+                        value={notifData.title}
+                        onChange={e => setNotifData(prev => ({ ...prev, title: e.target.value }))}
+                        maxLength={80}
+                    />
+                </div>
+
+                <div className="form-group" style={{ marginTop: '12px' }}>
+                    <label>نص الرسالة</label>
+                    <textarea
+                        className="cm-textarea"
+                        rows="4"
+                        placeholder="اكتب رسالتك بوضوح للمستخدم..."
+                        value={notifData.body}
+                        onChange={e => setNotifData(prev => ({ ...prev, body: e.target.value }))}
+                        maxLength={400}
+                    />
+                    <div className="cm-notify-counter">
+                        {notifData.body.length} / 400
+                    </div>
+                </div>
+
+                {notifError && <div className="cm-error-msg">{notifError}</div>}
+            </div>
+
+            <div className="cm-modal-footer">
+                <button type="button" className="cm-btn cm-btn-ghost" onClick={closeNotifyModal}>
+                    إلغاء
+                </button>
+                <button
+                    type="button"
+                    className="cm-btn cm-btn-primary"
+                    onClick={handleSendInstantNotification}
+                    disabled={sendingNotif || !notifData.title.trim() || !notifData.body.trim()}
+                >
+                    {sendingNotif ? (
+                        <><FaSpinner className="spinning" /> جاري الإرسال...</>
+                    ) : (
+                        <><FaPaperPlane /> إرسال الآن</>
+                    )}
+                </button>
+            </div>
+        </>
+    )}
+</Modal>
+
+            {/* ─── Edit Modal ─────────────────────────────────────────────── */}
+            <Modal open={Boolean(editingItem)} onClose={closeEditModal} size="wide">
+                {editingItem && (
+                    <>
+                        <ModalHeader
+                            icon={<FaEdit />}
+                            iconTone="primary"
+                            title="مراجعة وتعديل المساهمة"
+                            subtitle="يتم التحقق من الحقول ومطابقتها التامة مع متطلبات الكتالوج."
+                            onClose={closeEditModal}
+                        />
+
+                        <div className="cm-modal-body">
+                            {editingItem.field === 'new_product' ? (
+                                <div className="new-product-editor">
+                                    <div className="cm-smart-id-banner">
+                                        <div className="id-title"><FaBarcode /> المعرف الذكي المقترح (توليد مباشر):</div>
+                                        <div className="id-value">{currentModalSmartId}</div>
+                                        <div className="id-hint">يتحدث هذا المعرف آلياً مع تعديل الدولة، الفئة، أو العلامة التجارية.</div>
                                     </div>
 
-                                    <div style={{ flex: 1, minHeight: '320px', background: '#020617', borderRadius: '12px', border: '1px solid #1e293b', overflow: 'hidden', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                        {activeStudioImage ? (
-                                            <img 
-                                                src={activeStudioImage} 
-                                                alt="Inspector" 
-                                                style={{ width: '100%', height: '100%', objectFit: 'contain', cursor: 'zoom-in' }} 
-                                                onClick={() => setPreviewImage(activeStudioImage)}
-                                            />
+                                    <button
+                                        type="button"
+                                        className="cm-btn cm-btn-ai"
+                                        onClick={handleSmartParse}
+                                        disabled={isSmartParsing}
+                                    >
+                                        {isSmartParsing ? (
+                                            <><FaSpinner className="spinning" /> جاري تحليل الصور واستخراج البيانات مع وثيق...</>
                                         ) : (
-                                            <span style={{ color: '#64748b', fontSize: '0.8rem' }}>لا توجد صورة محددة</span>
+                                            <><FaFlask /> ✨ فحص وتعبئة البيانات ذكياً (Wathiq AI)</>
+                                        )}
+                                    </button>
+
+                                    <div className="editor-images-row">
+                                        {(editedValue.frontImage || editedValue.image) && (
+                                            <div className="edit-image-box" onClick={() => setViewerImage(editedValue.frontImage || editedValue.image)}>
+                                                <img src={editedValue.frontImage || editedValue.image} alt="Front" />
+                                                <span>صورة الواجهة</span>
+                                            </div>
+                                        )}
+                                        {editedValue.inciImage && (
+                                            <div className="edit-image-box" onClick={() => setViewerImage(editedValue.inciImage)}>
+                                                <img src={editedValue.inciImage} alt="INCI" />
+                                                <span>صورة المكونات (INCI)</span>
+                                            </div>
                                         )}
                                     </div>
-                                    <span style={{ fontSize: '0.7rem', color: '#64748b', textAlign: 'center' }}>اضغط على الصورة لتكبيرها وفحص النص الصغير</span>
-                                </div>
 
-                                {/* Right Column: Structured Data Form */}
-                                <div style={{ padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                                    
-                                    {/* Row 1: Smart ID, Country, Brand, Name */}
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.9fr 1.1fr 1.4fr', gap: '10px' }}>
-                                        <div>
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                <label style={{ fontSize: '0.75rem', color: '#94a3b8' }}>المعرف الذكي (Smart ID)</label>
-                                                <button 
-                                                    onClick={() => setStudioProduct(prev => ({ ...prev, id: generateSmartId(prev.country, prev.category?.id, prev.brand, catalogList) }))}
-                                                    style={{ background: 'transparent', border: 'none', color: '#38bdf8', fontSize: '0.7rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '2px' }}
-                                                >
-                                                    <FaMagic size={9} /> توليد
-                                                </button>
-                                            </div>
-                                            <input 
-                                                value={studioProduct.id} 
-                                                onChange={e => setStudioProduct({ ...studioProduct, id: e.target.value })}
-                                                style={{ width: '100%', background: '#0f172a', border: '1px solid #c7d2fe', borderRadius: '8px', padding: '8px 10px', color: '#818cf8', fontWeight: 'bold', fontSize: '0.85rem', direction: 'ltr', textAlign: 'left' }}
+                                    <div className="form-group" style={{ marginTop: '4px' }}>
+    <label>صورة المنتج</label>
+    <div className="image-upload-row">
+        <label className={`image-upload-btn ${isUploadingImage ? 'is-loading' : ''}`}>
+            {isUploadingImage ? (
+                <><FaSpinner className="spinning" /> جاري الرفع...</>
+            ) : (
+                <><FaImage /> {(editedValue.image || editedValue.frontImage) ? 'استبدال الصورة' : 'رفع صورة'}</>
+            )}
+            <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageFileChange}
+                disabled={isUploadingImage}
+                style={{ display: 'none' }}
+            />
+        </label>
+        {(editedValue.image || editedValue.frontImage) && (
+            <button
+                type="button"
+                className="image-remove-btn"
+                onClick={() => setEditedValue(prev => ({ ...prev, image: null, frontImage: null }))}
+                disabled={isUploadingImage}
+            >
+                <FaTimes /> إزالة
+            </button>
+        )}
+    </div>
+    {imageUploadError && <div className="cm-error-msg" style={{ marginTop: '10px' }}>{imageUploadError}</div>}
+</div>
+
+                                    <div className="form-grid">
+                                        <div className="form-group">
+                                            <label>الماركة التجارية *</label>
+                                            <input
+                                                className="cm-input"
+                                                value={editedValue.brand || ''}
+                                                onChange={e => setEditedValue(prev => ({ ...prev, brand: e.target.value }))}
                                             />
                                         </div>
 
-                                        <div>
-                                            <label style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '4px' }}>البلد (Country)</label>
-                                            <select 
-                                                value={studioProduct.country} 
-                                                onChange={e => {
-                                                    const newCountry = e.target.value;
-                                                    const newId = generateSmartId(newCountry, studioProduct.category?.id, studioProduct.brand, catalogList);
-                                                    setStudioProduct(prev => ({ ...prev, country: newCountry, id: newId }));
-                                                }}
-                                                style={{ width: '100%', background: '#0f172a', border: '1px solid #334155', borderRadius: '8px', padding: '8px 10px', color: '#f8fafc', fontSize: '0.85rem' }}
+                                        <div className="form-group">
+                                            <label>اسم المنتج *</label>
+                                            <input
+                                                className="cm-input"
+                                                value={editedValue.name || ''}
+                                                onChange={e => setEditedValue(prev => ({ ...prev, name: e.target.value }))}
+                                            />
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label>بلد المنشأ</label>
+                                            <select
+                                                className="cm-select"
+                                                value={editedValue.country || 'Algeria'}
+                                                onChange={e => setEditedValue(prev => ({ ...prev, country: e.target.value }))}
                                             >
-                                                {Object.keys(idCountryMap).map(c => (
-                                                    <option key={c} value={c}>{c === 'Algeria' ? 'الجزائر (DZ)' : c === 'France' ? 'فرنسا (FR)' : c === 'Korea' ? 'كوريا (KR)' : c === 'USA' ? 'أمريكا (US)' : c === 'Turkey' ? 'تركيا (TR)' : 'أخرى (OT)'}</option>
+                                                {COUNTRIES_LIST.map(c => (
+                                                    <option key={c.id} value={c.id}>{c.label}</option>
                                                 ))}
                                             </select>
                                         </div>
 
-                                        <div>
-                                            <label style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '4px' }}>البراند (Brand)</label>
-                                            <input 
-                                                value={studioProduct.brand} 
-                                                list="studioBrandsList"
+                                        <div className="form-group">
+                                            <label>الفئة الرسمية (16 فئة معتمدة)</label>
+                                            <select
+                                                className="cm-select"
+                                                value={editedValue.category?.id || 'cleanser'}
                                                 onChange={e => {
-                                                    const newBrand = e.target.value;
-                                                    const newId = generateSmartId(studioProduct.country, studioProduct.category?.id, newBrand, catalogList);
-                                                    setStudioProduct(prev => ({ ...prev, brand: newBrand, id: newId }));
+                                                    const catId = e.target.value;
+                                                    const meta = CATEGORIES_MAP[catId] || CATEGORIES_MAP.cleanser;
+                                                    setEditedValue(prev => ({
+                                                        ...prev,
+                                                        category: { id: catId, label: meta.label, icon: meta.icon }
+                                                    }));
                                                 }}
-                                                placeholder="العلامة التجارية..."
-                                                style={{ width: '100%', background: '#0f172a', border: '1px solid #334155', borderRadius: '8px', padding: '8px 10px', color: '#f8fafc', fontSize: '0.85rem', fontWeight: 'bold' }}
-                                            />
-                                            <datalist id="studioBrandsList">
-                                                {(countryBrands[studioProduct.country] || []).map(b => (
-                                                    <option key={b} value={b} />
-                                                ))}
-                                            </datalist>
-                                        </div>
-
-                                        <div>
-                                            <label style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '4px' }}>اسم المنتج (Name)</label>
-                                            <input 
-                                                value={studioProduct.name} 
-                                                onChange={e => setStudioProduct({ ...studioProduct, name: e.target.value })}
-                                                placeholder="مثال: قناع الطين الاخضر"
-                                                style={{ width: '100%', background: '#0f172a', border: '1px solid #334155', borderRadius: '8px', padding: '8px 10px', color: '#f8fafc', fontSize: '0.85rem', fontWeight: 'bold' }}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Row 2: Category, Quantity, Price */}
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1.3fr 1.2fr', gap: '10px' }}>
-                                        <div>
-                                            <label style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '4px' }}>الفئة (Category)</label>
-                                            <select 
-                                                value={studioProduct.category?.id} 
-                                                onChange={e => {
-                                                    const newCatId = e.target.value;
-                                                    const newCat = { id: newCatId, label: categoryMap[newCatId].label, icon: categoryMap[newCatId].icon };
-                                                    const newId = generateSmartId(studioProduct.country, newCatId, studioProduct.brand, catalogList);
-                                                    setStudioProduct(prev => ({ ...prev, category: newCat, id: newId }));
-                                                }}
-                                                style={{ width: '100%', background: '#0f172a', border: '1px solid #334155', borderRadius: '8px', padding: '8px 10px', color: '#f8fafc', fontSize: '0.85rem' }}
                                             >
-                                                {Object.entries(categoryMap).map(([id, cat]) => (
-                                                    <option key={id} value={id}>
-                                                        {cat.label} ({idCategoryMap[id]})
-                                                    </option>
+                                                {CATEGORY_ENTRIES.map(([id, meta]) => (
+                                                    <option key={id} value={id}>{meta.label} ({id})</option>
                                                 ))}
                                             </select>
                                         </div>
 
-                                        <div>
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                <label style={{ fontSize: '0.75rem', color: '#94a3b8' }}>الكمية/الحجم (Quantity)</label>
-                                                <label style={{ fontSize: '0.7rem', color: '#94a3b8', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                                    <input 
-                                                        type="checkbox" 
-                                                        checked={studioProduct.isQtyNull} 
-                                                        onChange={e => setStudioProduct(prev => ({ ...prev, isQtyNull: e.target.checked }))} 
-                                                    />
-                                                    بدون كمية (null)
-                                                </label>
-                                            </div>
-                                            <div style={{ display: 'flex', gap: '6px' }}>
-                                                <input 
+                                        <div className="form-group">
+                                            <label>الكمية والحجم</label>
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <input
+                                                    className="cm-input"
                                                     type="number"
-                                                    value={studioProduct.qtyVal}
-                                                    disabled={studioProduct.isQtyNull}
-                                                    onChange={e => setStudioProduct(prev => ({ ...prev, qtyVal: e.target.value }))}
-                                                    placeholder="200"
-                                                    style={{ flex: 1, background: studioProduct.isQtyNull ? '#1e293b' : '#0f172a', border: '1px solid #334155', borderRadius: '8px', padding: '8px 10px', color: '#f8fafc', fontSize: '0.85rem' }}
+                                                    placeholder="مثال: 60"
+                                                    value={qtyVal}
+                                                    onChange={e => setQtyVal(e.target.value)}
                                                 />
-                                                <select 
-                                                    value={studioProduct.qtyUnit}
-                                                    disabled={studioProduct.isQtyNull}
-                                                    onChange={e => setStudioProduct(prev => ({ ...prev, qtyUnit: e.target.value }))}
-                                                    style={{ width: '65px', background: studioProduct.isQtyNull ? '#1e293b' : '#0f172a', border: '1px solid #334155', borderRadius: '8px', padding: '8px 4px', color: '#f8fafc', fontSize: '0.85rem' }}
+                                                <select
+                                                    className="cm-select"
+                                                    style={{ width: '90px' }}
+                                                    value={qtyUnit}
+                                                    onChange={e => setQtyUnit(e.target.value)}
                                                 >
                                                     <option value="ml">ml</option>
                                                     <option value="g">g</option>
@@ -1109,305 +1451,187 @@ const ContributionsManager = () => {
                                             </div>
                                         </div>
 
-                                        <div>
-                                            <label style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '4px' }}>السعر التقريبي DZD (Price)</label>
-                                            <div style={{ display: 'flex', gap: '6px' }}>
-                                                <input 
+                                        <div className="form-group">
+                                            <label>السعر بالدينار (DZD)</label>
+                                            <div style={{ display: 'flex', gap: '8px' }}>
+                                                <input
+                                                    className="cm-input"
                                                     type="number"
-                                                    value={studioProduct.price?.min ?? ''} 
-                                                    onChange={e => {
-                                                        const val = e.target.value;
-                                                        setStudioProduct({ 
-                                                            ...studioProduct, 
-                                                            price: { min: val, max: studioProduct.price?.max || val, currency: "DZD" } 
-                                                        });
-                                                    }}
-                                                    placeholder="أدنى"
-                                                    style={{ flex: 1, background: '#0f172a', border: '1px solid #334155', borderRadius: '8px', padding: '8px 10px', color: '#34d399', fontWeight: 'bold', fontSize: '0.85rem' }}
+                                                    placeholder="الأدنى"
+                                                    value={priceMinVal}
+                                                    onChange={e => setPriceMinVal(e.target.value)}
                                                 />
-                                                <input 
+                                                <input
+                                                    className="cm-input"
                                                     type="number"
-                                                    value={studioProduct.price?.max ?? ''} 
-                                                    onChange={e => {
-                                                        const val = e.target.value;
-                                                        setStudioProduct({ 
-                                                            ...studioProduct, 
-                                                            price: { min: studioProduct.price?.min || val, max: val, currency: "DZD" } 
-                                                        });
-                                                    }}
-                                                    placeholder="أقصى"
-                                                    style={{ flex: 1, background: '#0f172a', border: '1px solid #334155', borderRadius: '8px', padding: '8px 10px', color: '#34d399', fontWeight: 'bold', fontSize: '0.85rem' }}
+                                                    placeholder="الأقصى"
+                                                    value={priceMaxVal}
+                                                    onChange={e => setPriceMaxVal(e.target.value)}
                                                 />
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Row 3: Ingredients Textarea with Clean Button */}
-                                    <div>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                            <label style={{ fontSize: '0.75rem', color: '#94a3b8' }}>🧪 قائمة المكونات كاملة (Ingredients INCI)</label>
-                                            <button 
-                                                onClick={() => {
-                                                    if (!studioProduct.ingredients) return;
-                                                    const cleaned = studioProduct.ingredients.replace(/[\n\r]+/g, ', ').replace(/\s*,\s*/g, ', ').replace(/\.{2,}/g, '.').trim();
-                                                    setStudioProduct(prev => ({ ...prev, ingredients: cleaned }));
-                                                }}
-                                                style={{ background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.3)', color: '#38bdf8', padding: '2px 8px', borderRadius: '6px', fontSize: '0.7rem', cursor: 'pointer' }}
-                                            >
-                                                ✨ تنظيف الفواصل والمسافات
-                                            </button>
-                                        </div>
-                                        <textarea 
-                                            value={studioProduct.ingredients} 
-                                            onChange={e => setStudioProduct({ ...studioProduct, ingredients: e.target.value })}
-                                            placeholder="Aqua, Glycerin, Niacinamide, Kaolin..."
-                                            style={{ width: '100%', minHeight: '85px', background: '#0f172a', border: '1px solid #334155', borderRadius: '8px', padding: '10px', color: '#f8fafc', fontSize: '0.85rem', lineHeight: '1.5', resize: 'vertical', direction: 'ltr', textAlign: 'left' }}
+                                    <div className="form-group">
+                                        <label>المكونات (INCI List)</label>
+                                        <textarea
+                                            className="cm-textarea"
+                                            rows="4"
+                                            placeholder="Aqua, Glycerin, Niacinamide..."
+                                            value={editedValue.ingredients || ''}
+                                            onChange={e => setEditedValue(prev => ({ ...prev, ingredients: e.target.value }))}
                                         />
                                     </div>
 
-                                    {/* Row 4: Target Types */}
-                                    <div>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                                            <label style={{ fontSize: '0.75rem', color: '#94a3b8' }}>🎯 الفئة المستهدفة (Target Types):</label>
-                                            <div style={{ display: 'flex', gap: '6px' }}>
-                                                <button 
-                                                    onClick={() => {
-                                                        const current = studioProduct.targetTypes || [];
-                                                        const allSelected = skinTargetValues.every(val => current.includes(val));
-                                                        setStudioProduct(prev => ({
-                                                            ...prev,
-                                                            targetTypes: allSelected ? current.filter(val => !skinTargetValues.includes(val)) : [...current, ...skinTargetValues.filter(v => !current.includes(v))]
-                                                        }));
-                                                    }}
-                                                    style={{ background: '#0f172a', border: '1px solid #0284c7', color: '#38bdf8', fontSize: '0.65rem', padding: '2px 8px', borderRadius: '6px', cursor: 'pointer' }}
-                                                >
-                                                    كل أنواع البشرة
-                                                </button>
-                                                <button 
-                                                    onClick={() => {
-                                                        const current = studioProduct.targetTypes || [];
-                                                        const allSelected = hairTargetValues.every(val => current.includes(val));
-                                                        setStudioProduct(prev => ({
-                                                            ...prev,
-                                                            targetTypes: allSelected ? current.filter(val => !hairTargetValues.includes(val)) : [...current, ...hairTargetValues.filter(v => !current.includes(v))]
-                                                        }));
-                                                    }}
-                                                    style={{ background: '#0f172a', border: '1px solid #0284c7', color: '#38bdf8', fontSize: '0.65rem', padding: '2px 8px', borderRadius: '6px', cursor: 'pointer' }}
-                                                >
-                                                    كل أنواع الشعر
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                            {[...skinTargetValues, ...hairTargetValues].map(t => {
-                                                const active = studioProduct.targetTypes?.includes(t);
-                                                return (
-                                                    <button 
-                                                        key={t}
-                                                        onClick={() => {
-                                                            const arr = studioProduct.targetTypes || [];
-                                                            setStudioProduct({
-                                                                ...studioProduct,
-                                                                targetTypes: arr.includes(t) ? arr.filter(i => i !== t) : [...arr, t]
-                                                            });
-                                                        }}
-                                                        style={{ 
-                                                            background: active ? '#0284c7' : '#0f172a', 
-                                                            color: active ? '#fff' : '#94a3b8', 
-                                                            border: `1px solid ${active ? '#38bdf8' : '#334155'}`, 
-                                                            padding: '4px 10px', 
-                                                            borderRadius: '6px', 
-                                                            fontSize: '0.75rem', 
-                                                            cursor: 'pointer' 
-                                                        }}
-                                                    >
-                                                        {active ? '✓ ' : '+ '}{t}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
+                                    <div className="form-group">
+                                        <label>الفئة المستهدفة (Target Types)</label>
+                                        <div className="tags-selector">
+    {mergedTargetsList.map(({ value: t, known }) => {
+        const isSelected = (editedValue.targetTypes || []).includes(t);
+        return (
+            <div
+                key={t}
+                className={`selector-tag ${isSelected ? 'active target' : ''} ${!known ? 'is-unknown' : ''}`}
+                onClick={() => toggleTarget(t)}
+                title={!known ? 'قيمة غير معيارية (من التحليل الذكي)' : undefined}
+            >
+                {!known && <span className="selector-tag-warn">⚠</span>}
+                {t}
+            </div>
+        );
+    })}
+</div>
                                     </div>
 
-                                    {/* Row 5: Grouped Marketing Claims */}
-                                    <div>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                                            <label style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                                                🛡️ الادعاءات التسويقية (Marketing Claims) - {studioProduct.marketingClaims?.length || 0}/4 مختارة:
-                                            </label>
+                                    <div className="form-group">
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                            <label style={{ margin: 0 }}>الادعاءات التسويقية (Marketing Claims)</label>
+                                            <span style={{ fontSize: '0.75rem', color: (editedValue.marketingClaims || []).length >= 4 ? 'var(--warning)' : 'var(--text-muted)' }}>
+                                                المختار: {(editedValue.marketingClaims || []).length} من 4
+                                            </span>
                                         </div>
-
-                                        <div style={{ display: 'flex', gap: '4px', background: '#0f172a', padding: '3px', borderRadius: '8px', marginBottom: '8px' }}>
-                                            {Object.entries(claimsGroups).map(([key, group]) => (
-                                                <button 
-                                                    key={key}
-                                                    onClick={() => setActiveClaimTab(key)}
-                                                    style={{ 
-                                                        flex: 1, 
-                                                        background: activeClaimTab === key ? '#1e293b' : 'transparent', 
-                                                        border: 'none', 
-                                                        color: activeClaimTab === key ? '#38bdf8' : '#64748b', 
-                                                        padding: '5px 8px', 
-                                                        borderRadius: '6px', 
-                                                        fontSize: '0.75rem', 
-                                                        fontWeight: 'bold', 
-                                                        cursor: 'pointer' 
-                                                    }}
-                                                >
-                                                    {group.title}
-                                                </button>
-                                            ))}
-                                        </div>
-
-                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                            {claimsGroups[activeClaimTab].items.map(claim => {
-                                                const active = studioProduct.marketingClaims?.includes(claim);
-                                                return (
-                                                    <button 
-                                                        key={claim}
-                                                        onClick={() => {
-                                                            const arr = studioProduct.marketingClaims || [];
-                                                            if (arr.includes(claim)) {
-                                                                setStudioProduct({ ...studioProduct, marketingClaims: arr.filter(c => c !== claim) });
-                                                            } else {
-                                                                if (arr.length >= 4) {
-                                                                    alert("الحد الأقصى هو 4 ادعاءات تسويقية للمنتج الواحد.");
-                                                                    return;
-                                                                }
-                                                                setStudioProduct({ ...studioProduct, marketingClaims: [...arr, claim] });
-                                                            }
-                                                        }}
-                                                        style={{ 
-                                                            background: active ? '#8b5cf6' : '#0f172a', 
-                                                            color: active ? '#fff' : '#94a3b8', 
-                                                            border: `1px solid ${active ? '#c4b5fd' : '#334155'}`, 
-                                                            padding: '4px 10px', 
-                                                            borderRadius: '6px', 
-                                                            fontSize: '0.75rem', 
-                                                            cursor: 'pointer' 
-                                                        }}
-                                                    >
-                                                        {active ? '✓ ' : '+ '}{claim}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
+                                        <div className="tags-selector">
+    {mergedClaimsList.map(({ value: c, known }) => {
+        const isSelected = (editedValue.marketingClaims || []).includes(c);
+        return (
+            <div
+                key={c}
+                className={`selector-tag ${isSelected ? 'active claim' : ''} ${!known ? 'is-unknown' : ''}`}
+                onClick={() => toggleClaim(c)}
+                title={!known ? 'قيمة غير معيارية (من التحليل الذكي)' : undefined}
+            >
+                {!known && <span className="selector-tag-warn">⚠</span>}
+                {c}
+            </div>
+        );
+    })}
+</div>
                                     </div>
-
                                 </div>
-                            </div>
-
-                            {/* Studio Footer */}
-                            <div style={{ padding: '14px 20px', borderTop: '1px solid #334155', background: '#0f172a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                                    يتم التحقق من مطابقة معيار JSON الخاص بكتالوج التطبيق تلقائياً.
-                                </div>
-                                <div style={{ display: 'flex', gap: '10px' }}>
-                                    <button 
-                                        onClick={() => setStudioItem(null)}
-                                        style={{ background: 'transparent', border: '1px solid #64748b', color: '#94a3b8', padding: '8px 18px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem' }}
-                                    >
-                                        إلغاء
-                                    </button>
-                                    <button 
-                                        onClick={handleSaveStudio}
-                                        style={{ background: '#3b82f6', border: 'none', color: '#fff', padding: '8px 18px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}
-                                    >
-                                        <FaSave /> حفظ في المعلقات
-                                    </button>
-                                    <button 
-                                        onClick={handleApproveStudio}
-                                        style={{ background: '#10b981', border: 'none', color: '#fff', padding: '8px 22px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}
-                                    >
-                                        <FaCheck /> حفظ واعتماد فوري للكتالوج
-                                    </button>
-                                </div>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* ── MODAL 2: SIMPLE QUICK EDIT MODAL (FOR OLD / SIMPLE CONTRIBUTIONS) ── */}
-            <AnimatePresence>
-                {editingItem && (
-                    <motion.div 
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(5px)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000, padding: '20px' }}
-                    >
-                        <motion.div 
-                            initial={{ y: 40, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            exit={{ y: 40, opacity: 0 }}
-                            style={{ background: '#1e293b', border: '1px solid #334155', borderRadius: '20px', padding: '25px', width: '100%', maxWidth: '520px', boxShadow: '0 20px 40px rgba(0,0,0,0.3)' }}
-                        >
-                            <h3 style={{ margin: '0 0 15px 0', color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <FaEdit color="#3b82f6" /> تعديل المساهمة
-                            </h3>
-                            
-                            <div style={{ marginBottom: '15px' }}>
-                                <label style={{ color: '#94a3b8', fontSize: '0.8rem', fontWeight: 'bold' }}>{editingItem.field}:</label>
-                                <textarea 
-                                    value={typeof editedValue === 'object' ? JSON.stringify(editedValue, null, 2) : editedValue}
-                                    onChange={e => {
-                                        try {
-                                            setEditedValue(JSON.parse(e.target.value));
-                                        } catch {
-                                            setEditedValue(e.target.value);
-                                        }
-                                    }}
-                                    style={{ width: '100%', minHeight: '120px', background: '#0f172a', border: '1px solid #334155', borderRadius: '12px', padding: '15px', color: '#f8fafc', fontSize: '0.9rem', outline: 'none', resize: 'vertical', marginTop: '6px' }}
-                                />
-                            </div>
-                            
-                            {editError && (
-                                <div style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', padding: '10px', borderRadius: '8px', fontSize: '0.8rem', marginBottom: '15px' }}>
-                                    {editError}
+                            ) : (
+                                <div className="form-group">
+                                    <label>{editingItem.field}</label>
+                                    {typeof editedValue === 'object' ? (
+                                        <textarea
+                                            className="cm-textarea"
+                                            rows="5"
+                                            value={JSON.stringify(editedValue, null, 2)}
+                                            onChange={e => {
+                                                try {
+                                                    setEditedValue(JSON.parse(e.target.value));
+                                                    setEditError('');
+                                                } catch {
+                                                    setEditError('صيغة JSON غير صحيحة');
+                                                }
+                                            }}
+                                        />
+                                    ) : (
+                                        <textarea
+                                            className="cm-textarea"
+                                            rows="4"
+                                            value={editedValue}
+                                            onChange={e => setEditedValue(e.target.value)}
+                                        />
+                                    )}
                                 </div>
                             )}
 
-                            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '10px' }}>
-                                <button 
-                                    onClick={() => setEditingItem(null)}
-                                    style={{ background: 'transparent', border: '1px solid #64748b', color: '#94a3b8', padding: '10px 20px', borderRadius: '10px', cursor: 'pointer', fontWeight: 'bold' }}
-                                >
-                                    إلغاء
-                                </button>
-                                <button 
-                                    onClick={saveSimpleEdit}
-                                    style={{ background: '#3b82f6', border: 'none', color: '#fff', padding: '10px 20px', borderRadius: '10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 'bold' }}
-                                >
-                                    <FaSave /> حفظ التعديل
-                                </button>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                            {editError && <div className="cm-error-msg">{editError}</div>}
+                        </div>
 
-            {/* ── MODAL 3: FULL LIGHTBOX MODAL ── */}
-            <AnimatePresence>
-                {previewImage && (
-                    <motion.div 
-                        initial={{ opacity: 0 }} 
-                        animate={{ opacity: 1 }} 
-                        exit={{ opacity: 0 }}
-                        onClick={() => setPreviewImage(null)}
-                        style={{ position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.92)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 2000, padding: '20px', cursor: 'zoom-out' }}
-                    >
-                        <div style={{ position: 'relative', maxWidth: '90vw', maxHeight: '90vh' }}>
-                            <img src={previewImage} alt="Full Preview" style={{ maxWidth: '100%', maxHeight: '85vh', borderRadius: '12px', border: '2px solid #334155' }} />
-                            <button 
-                                onClick={() => setPreviewImage(null)}
-                                style={{ position: 'absolute', top: '-15px', right: '-15px', background: '#ef4444', border: 'none', color: '#fff', width: '32px', height: '32px', borderRadius: '16px', cursor: 'pointer', fontWeight: 'bold' }}
-                            >
-                                ✕
+                        <div className="cm-modal-footer">
+                            <button type="button" className="cm-btn cm-btn-ghost" onClick={closeEditModal}>إلغاء</button>
+                            <button type="button" className="cm-btn cm-btn-primary" onClick={saveEdit}>
+                                <FaSave /> حفظ التعديل
                             </button>
                         </div>
-                    </motion.div>
+                    </>
                 )}
-            </AnimatePresence>
+            </Modal>
+
+            {/* ─── Refuse Modal ───────────────────────────────────────────── */}
+            <Modal open={Boolean(refusingItem)} onClose={closeRefuseModal} size="narrow">
+                <ModalHeader
+                    icon={<FaTimes />}
+                    iconTone="danger"
+                    title="رفض المساهمة وإرسال إشعار"
+                    subtitle="حدد سبب الرفض ليتم تسجيله في الوثيقة وإرساله في إشعار للمساهم."
+                    onClose={closeRefuseModal}
+                />
+
+                <div className="cm-modal-body">
+                    <div className="form-group">
+                        <label>أسباب شائعة للاختيار السريع:</label>
+                        <div className="quick-reasons-list">
+                            {QUICK_REJECTION_REASONS.map((reason, idx) => (
+                                <div
+                                    key={idx}
+                                    className={`quick-reason-item ${refuseReason === reason ? 'selected' : ''}`}
+                                    onClick={() => setRefuseReason(reason)}
+                                >
+                                    {reason}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="form-group" style={{ marginTop: '15px' }}>
+                        <label>نص التوضيح المرسل للمستخدم:</label>
+                        <textarea
+                            className="cm-textarea"
+                            rows="3"
+                            placeholder="اكتب التوضيح بدقة..."
+                            value={refuseReason}
+                            onChange={e => setRefuseReason(e.target.value)}
+                        />
+                    </div>
+
+                    {refuseError && <div className="cm-error-msg">{refuseError}</div>}
+                </div>
+
+                <div className="cm-modal-footer">
+                    <button type="button" className="cm-btn cm-btn-ghost" onClick={closeRefuseModal}>إلغاء</button>
+                    <button type="button" className="cm-btn cm-btn-danger" onClick={handleConfirmRefuse}>
+                        <FaBell /> تأكيد الرفض والإشعار
+                    </button>
+                </div>
+            </Modal>
+
+            {/* ─── Lightbox ───────────────────────────────────────────────── */}
+            {viewerImage && createPortal(
+                <div className="cm-lightbox" onClick={closeViewer}>
+                    <button
+                        type="button"
+                        className="cm-lightbox-close"
+                        onClick={(e) => { e.stopPropagation(); closeViewer(); }}
+                        aria-label="إغلاق"
+                    >
+                        <FaTimes />
+                    </button>
+                    <img src={viewerImage} alt="Full Screen Preview" onClick={e => e.stopPropagation()} />
+                </div>,
+                document.body
+            )}
         </div>
     );
 };
