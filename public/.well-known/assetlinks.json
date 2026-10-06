@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.wathiq.app",
+      "sha256_cert_fingerprints": [
+        "11:21:DE:01:9B:ED:AC:7B:DF:C8:2A:A0:12:68:A4:BE:33:A8:9B:C5:A9:54:16:B2:AD:34:68:6A:78:20:F3:56"
+      ]
+    }
+  }
+]

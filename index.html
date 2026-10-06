@@ -4,6 +4,18 @@
 <head>
   <meta charset="UTF-8">
 
+  <script>
+  // If someone lands on /community?openPostId=XYZ on the web
+  if (window.location.pathname.startsWith('/community')) {
+    const params = new URLSearchParams(window.location.search);
+    const postId = params.get('openPostId');
+    if (postId) {
+      // Try to launch the app directly
+      window.location.href = `wathiq://community?openPostId=${postId}`;
+    }
+  }
+</script>
+
   <!-- =========================================================
        CORE
        ========================================================= -->
