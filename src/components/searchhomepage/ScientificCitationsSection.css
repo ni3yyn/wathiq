@@ -1,77 +1,96 @@
-/* ══════════════════════════════════════════════════════════════
-   ScientificCitationsSection.css
-   ══════════════════════════════════════════════════════════════ */
-
-.landing-citations-section {
-  padding: 3rem 0;
-  background: rgba(255, 255, 255, 0.015);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+/* Editorial references: a transparent section with separators instead of cards. */
+.wathiq-citations-section {
+  --origin-start: left;
+  padding-block: clamp(3.25rem, 6vw, 5.25rem);
+  color: var(--section-ink, #f1f5f9);
 }
-
-.citations-header {
+.wathiq-citations-section[dir="rtl"] { --origin-start: right; }
+.wathiq-citations-heading {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 840px;
+  margin: 0 auto 1.75rem;
 }
-
-.citations-icon {
-  flex-shrink: 0;
+.wathiq-citations-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--section-border, rgba(255,255,255,.12));
+  border-radius: 14px;
+  background: var(--section-soft, rgba(255,255,255,.03));
+  color: var(--section-accent, #10b981);
 }
-
-.citations-title-text {
+.wathiq-citations-title {
   margin: 0;
-  font-size: 1.4rem;
+  color: var(--section-ink, #f1f5f9);
+  font-size: clamp(1.55rem, 1.2rem + 1vw, 2rem);
   font-weight: 800;
-  color: #ffffff;
+  line-height: 1.25;
 }
-
-.citations-subtitle {
-  font-size: 1.05rem;
-  color: #cbd5e1;
-  margin: 10px 0 25px 0;
-  line-height: 1.6;
+.wathiq-citations-subtitle {
+  max-width: 700px;
+  margin: .55rem 0 0;
+  color: var(--section-muted, #cbd5e1);
+  font-size: 1rem;
+  line-height: 1.75;
 }
-
-.citations-list {
-  list-style: none;
+.wathiq-citations-list {
+  max-width: 840px;
   padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  margin: 0 auto;
+  list-style: none;
 }
-
-.citations-list li {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: #cbd5e1;
+.wathiq-citations-list li {
   position: relative;
-  padding-inline-start: 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+  color: var(--section-ink, #f1f5f9);
+  font-size: .96rem;
+  line-height: 1.7;
 }
-
-.citations-list li::before {
-  content: "•";
+.wathiq-citations-list li::before {
+  content: '';
   position: absolute;
-  inset-inline-start: 0;
-  color: #10b981;
-  font-weight: bold;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--section-border, rgba(255,255,255,.12));
+  transform: scaleX(1);
+  transform-origin: var(--origin-start, left);
 }
-
-.citation-link {
-  color: #34d399;
-  font-weight: 700;
+.wathiq-citations-list li:nth-child(1) { --rule-index: 0; }
+.wathiq-citations-list li:nth-child(2) { --rule-index: 1; }
+.wathiq-citations-list li:nth-child(3) { --rule-index: 2; }
+.wathiq-citations-list li:nth-child(4) { --rule-index: 3; }
+.reveal.is-in .wathiq-citations-list li::before {
+  animation: wathiq-citation-rule 680ms var(--ease-out, cubic-bezier(.16,1,.3,1)) calc(120ms + var(--rule-index, 0) * 80ms) backwards;
+}
+@keyframes wathiq-citation-rule {
+  from { opacity: 0; transform: scaleX(0); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+.wathiq-citation-copy { min-width: 0; }
+.wathiq-citation-link {
+  color: var(--section-accent, #10b981);
+  font-weight: 800;
   text-decoration: none;
-  transition: color 0.2s ease;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
 }
-
-.citation-link:hover,
-.citation-link:focus-visible {
-  color: #6ee7b7;
+.wathiq-citation-link:hover, .wathiq-citation-link:focus-visible {
+  color: var(--section-ink, #f1f5f9);
   text-decoration: underline;
 }
+.wathiq-citation-desc { color: var(--section-muted, #cbd5e1); }
+.wathiq-citation-arrow { flex: 0 0 auto; margin-top: .25rem; color: var(--section-muted, #cbd5e1); }
 
-.citation-desc {
-  color: #94a3b8;
+@media (prefers-reduced-motion: reduce) {
+  .reveal.is-in .wathiq-citations-list li::before { animation: none; opacity: 1; transform: none; }
 }

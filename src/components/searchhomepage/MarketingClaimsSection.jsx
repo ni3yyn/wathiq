@@ -1,12 +1,12 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useId } from 'react';
 import { Sparkles, CheckCircle2, AlertTriangle, XCircle, ChevronDown } from 'lucide-react';
 import './MarketingClaimsSection.css';
 // ══════════════════════════════════════════════════════════════
 // INDIVIDUAL CLAIM ROW (ACCORDION)
 // ══════════════════════════════════════════════════════════════
-const MarketingClaimRow = ({ item, isAr }) => {
+const MarketingClaimRow = ({ item, isAr, index = 0 }) => {
   const [expanded, setExpanded] = useState(false);
-  const panelId = useRef(`claim-panel-${Math.random().toString(36).slice(2, 9)}`).current;
+  const panelId = `claim-panel-${useId().replace(/:/g, '')}`; // stable across renders and safe for SSR
 
   const cleanStatusText = (text) => (text ? text.toString().replace(/[✅🌿⚖️❌🚫⚠️]/g, '').trim() : '');
 
@@ -83,7 +83,7 @@ const MarketingClaimRow = ({ item, isAr }) => {
   const hasDetailedReasons = Array.isArray(item?.reasons) && item.reasons.length > 0;
 
   return (
-    <div className={`ur-claim-table-wrapper og-accent-${colorClass}`}>
+    <div className={`ur-claim-table-wrapper og-accent-${colorClass}${expanded ? ' is-open' : ''}`} style={{ '--i': index }}>
       <div
         className="ur-claim-main-row"
         onClick={() => setExpanded(!expanded)}
@@ -223,14 +223,16 @@ const MarketingClaimRow = ({ item, isAr }) => {
 // ══════════════════════════════════════════════════════════════
 // MAIN MARKETING CLAIMS SECTION CONTAINER
 // ══════════════════════════════════════════════════════════════
-export default function MarketingClaimsSection({ marketingResults, isAr }) {
+// `delay` (ms) lets the report schedule this section on its own entrance timeline; rows then stagger after it.
+export default function MarketingClaimsSection({ marketingResults, isAr, delay = 0 }) {
   if (!marketingResults || marketingResults.length === 0) return null;
 
   return (
-    <div className="ur-claims-section">
+    <div className="ur-claims-section" style={{ '--d': `${delay}ms` }}>
       <h3 className="ur-section-title">
         <Sparkles size={18} className="ur-title-icon" aria-hidden="true" />
         <span>{isAr ? 'الادعاءات التسويقية والمكونات الفعالة' : 'Marketing Claims & Actives'}</span>
+        <span className="ur-count" aria-hidden="true">{marketingResults.length}</span>
       </h3>
 
       <div className="ur-claims-table-container">
@@ -243,7 +245,7 @@ export default function MarketingClaimsSection({ marketingResults, isAr }) {
 
         <div className="ur-claims-table-body">
           {marketingResults.map((item, idx) => (
-            <MarketingClaimRow key={idx} item={item} isAr={isAr} />
+            <MarketingClaimRow key={idx} item={item} isAr={isAr} index={idx} />
           ))}
         </div>
       </div>

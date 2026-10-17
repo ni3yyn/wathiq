@@ -1,0 +1,513 @@
+/* Wathiq feature bento: open surfaces, soft dividers, responsive editorial grid. */
+.wathiq-bento-section {
+  --bento-column-gap: clamp(1.35rem, 3vw, 2.8rem);
+  --bento-row-gap: clamp(2.65rem, 5vw, 4.25rem);
+  --bento-divider: var(--section-border, rgba(20, 53, 43, 0.16));
+  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+  color: var(--section-ink, #173d31);
+}
+
+.wathiq-bento-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bento-row-gap);
+  min-width: 0;
+}
+
+/* Each row is its own grid so the dividers stay aligned with the actual layout. */
+.wathiq-bento-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--bento-column-gap);
+  min-width: 0;
+}
+
+.wathiq-bento-row:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--bento-row-gap) / -2);
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--bento-divider) 12%,
+    var(--bento-divider) 88%,
+    transparent 100%
+  );
+  opacity: .8;
+}
+
+.wathiq-bento-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: .15rem 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+  isolation: isolate;
+}
+
+/* A single quiet divider sits midway in the gutter, not on the card edge. */
+.wathiq-bento-row > .wathiq-bento-card:first-child::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: 4%;
+  inset-inline-end: calc(var(--bento-column-gap) / -2);
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--bento-divider) 14%,
+    var(--bento-divider) 86%,
+    transparent 100%
+  );
+  opacity: .75;
+}
+
+.wathiq-span-7 { grid-column: span 7; }
+.wathiq-span-5 { grid-column: span 5; }
+.wathiq-span-8 { grid-column: span 8; }
+.wathiq-span-4 { grid-column: span 4; }
+
+.wathiq-card-heading {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  min-width: 0;
+  margin-bottom: .75rem;
+}
+
+.wathiq-card-heading h3 {
+  margin: 0;
+  color: var(--section-ink, #173d31);
+  font-size: clamp(1.05rem, .95rem + .35vw, 1.3rem);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.wathiq-card-heading-copy,
+.wathiq-card-heading > div:last-child { min-width: 0; }
+
+.wathiq-card-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--section-accent, #10a878) 10%, transparent);
+}
+
+.wathiq-card-icon svg { width: 21px; height: 21px; }
+.wathiq-icon-gold { color: var(--section-gold, #a97916); }
+.wathiq-icon-mint { color: var(--section-accent, #168969); }
+.wathiq-icon-purple { color: var(--section-violet, #8761bd); }
+
+.wathiq-card-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  margin-bottom: .25rem;
+  color: var(--section-gold, #a97916);
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+.wathiq-card-eyebrow svg { fill: currentColor; }
+
+.wathiq-bento-description {
+  margin: .15rem 0 1.1rem;
+  color: var(--section-muted, #687e75);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.wathiq-demo {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--section-ink, #173d31);
+  text-align: start;
+}
+
+.wathiq-demo-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.wathiq-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  max-width: 100%;
+  margin: .05rem 0 1rem;
+  padding: .38rem .72rem;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--section-accent, #168969) 9%, transparent);
+  color: var(--section-accent, #168969);
+  font-size: .75rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.wathiq-live-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.wathiq-demo-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
+  margin-bottom: .8rem;
+}
+
+.wathiq-demo-heading-copy { min-width: 0; }
+
+.wathiq-demo-title {
+  color: var(--section-ink, #173d31);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.wathiq-demo-muted {
+  color: var(--section-muted, #71877e);
+  font-size: .83rem;
+  line-height: 1.6;
+}
+
+.wathiq-score-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .1rem;
+  flex: 0 0 auto;
+  min-width: 88px;
+  padding: .6rem .8rem;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--section-accent, #168969) 8%, transparent);
+}
+
+.wathiq-score-tile strong {
+  color: var(--section-accent, #168969);
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.wathiq-score-tile span {
+  color: var(--section-accent, #168969);
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+/* Internal separators are deliberately faded gradients rather than borders. */
+.wathiq-demo-rule {
+  position: relative;
+  padding-top: 1rem;
+  border: 0;
+}
+
+.wathiq-demo-rule::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--bento-divider), transparent);
+  opacity: .75;
+}
+
+.wathiq-claim-row { display: flex; align-items: flex-start; gap: .65rem; }
+.wathiq-status-icon { flex: 0 0 auto; margin-top: .15rem; }
+.wathiq-status-ok,
+.wathiq-status-copy,
+.wathiq-demo-label-ok { color: var(--section-ok, #168969); }
+.wathiq-status-copy { margin-top: .08rem; font-size: .78rem; font-weight: 700; }
+.wathiq-demo-description { margin-top: .8rem; color: var(--section-muted, #71877e); font-size: .84rem; line-height: 1.65; }
+.wathiq-demo-label-ok { margin-top: .6rem; font-size: .82rem; font-weight: 800; }
+
+.wathiq-demo-chip-ok {
+  margin-top: .35rem;
+  padding: .48rem .65rem;
+  border: 0;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--section-ok, #168969) 9%, transparent);
+  color: var(--section-ok, #168969);
+  font-size: .8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.wathiq-dashboard-heading { margin-bottom: 1rem; }
+.wathiq-greeting { font-size: 1.1rem; }
+.wathiq-dashboard-tagline { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+
+.wathiq-round-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--section-accent, #168969) 9%, transparent);
+  color: var(--section-accent, #168969);
+}
+
+.wathiq-demo-alert-banner {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .95rem;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--section-warn, #a97916) 8%, transparent);
+}
+
+.wathiq-alert-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--section-warn, #a97916) 10%, transparent);
+  color: var(--section-warn, #a97916);
+}
+
+.wathiq-demo-alert-banner h3 {
+  margin: 0 0 .2rem;
+  color: var(--section-warn, #a97916);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.wathiq-demo-alert-banner p { margin: 0; color: var(--section-muted, #71877e); font-size: .82rem; line-height: 1.6; }
+
+.wathiq-routine-tabs {
+  display: flex;
+  gap: .3rem;
+  margin-bottom: .9rem;
+  padding: .25rem;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--section-accent, #168969) 7%, transparent);
+}
+
+.wathiq-routine-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  flex: 1;
+  min-width: 0;
+  padding: .6rem .3rem;
+  border-radius: 10px;
+  color: var(--section-muted, #71877e);
+  font-size: .83rem;
+  line-height: 1.4;
+}
+
+.wathiq-routine-tab.is-active {
+  background: var(--section-button-bg, #ccebdc);
+  color: var(--section-button-ink, #164637);
+  font-weight: 800;
+}
+
+.wathiq-routine-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .85rem;
+  border: 0;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--section-accent, #168969) 6%, transparent);
+}
+
+.wathiq-routine-step::before {
+  content: '';
+  position: absolute;
+  inset-block: .7rem;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--section-accent, #168969);
+  opacity: .75;
+  transform: scaleY(0);
+  transform-origin: center top;
+  transition: transform 180ms var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+}
+
+.wathiq-routine-step:hover::before { transform: scaleY(1); }
+
+.wathiq-step-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 40px;
+  border: 0;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--section-accent, #168969) 10%, transparent);
+  color: var(--section-accent, #168969);
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.wathiq-routine-step h3 { margin: 0 0 .12rem; color: var(--section-ink, #173d31); font-size: 1rem; line-height: 1.4; }
+
+.wathiq-encyclopedia-heading { align-items: flex-start; margin-bottom: 1rem; }
+.wathiq-encyclopedia-heading h2,
+.wathiq-catalog-demo h2,
+.wathiq-community-demo h2 {
+  margin: 0;
+  color: var(--section-ink, #173d31);
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.wathiq-type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  max-width: 55%;
+  padding: .4rem .65rem;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--section-accent, #168969) 8%, transparent);
+  color: var(--section-accent, #168969);
+  font-size: .76rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.wathiq-type-chip-purple {
+  background: color-mix(in srgb, var(--section-violet, #8761bd) 9%, transparent);
+  color: var(--section-violet, #8761bd);
+}
+
+.wathiq-benefits-block { margin-top: .15rem; padding-top: 1rem; }
+.wathiq-benefits-heading { display: flex; align-items: center; gap: .6rem; margin-bottom: .8rem; }
+.wathiq-benefits-heading > span { width: 3px; height: 17px; flex: 0 0 3px; border-radius: 99px; background: var(--section-accent, #168969); }
+.wathiq-benefits-heading h3 { margin: 0; color: var(--section-ink, #173d31); font-size: .95rem; }
+.wathiq-benefit-row { display: flex; align-items: center; gap: .65rem; }
+.wathiq-benefit-score { color: var(--section-ink, #173d31); font-size: .82rem; font-weight: 800; white-space: nowrap; }
+.wathiq-benefit-track { height: 6px; flex: 1; min-width: 20px; overflow: hidden; border-radius: 99px; background: var(--section-track-bg, rgba(20, 53, 43, .1)); }
+.wathiq-benefit-track span { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--section-accent, #168969); }
+.wathiq-benefit-name { max-width: 38%; color: var(--section-muted, #71877e); font-size: .78rem; line-height: 1.45; }
+
+.wathiq-catalog-demo { min-height: 132px; }
+.wathiq-catalog-demo .wathiq-demo-center { margin-bottom: .8rem; }
+.wathiq-catalog-balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  padding: .8rem;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--section-violet, #8761bd) 7%, transparent);
+}
+
+.wathiq-catalog-score { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
+.wathiq-catalog-score span { color: var(--section-muted, #71877e); font-size: .78rem; }
+.wathiq-catalog-score strong { display: inline-flex; align-items: center; gap: .35rem; color: var(--section-gold, #a97916); font-size: 1.3rem; }
+.wathiq-catalog-score svg { fill: currentColor; }
+.wathiq-community-demo { display: flex; align-items: center; justify-content: center; min-height: 132px; }
+.wathiq-community-demo .wathiq-demo-center { max-width: 25rem; }
+.wathiq-community-demo p { margin: .25rem 0 0; }
+
+@keyframes wathiq-card-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal.is-in .wathiq-bento-card {
+  animation: wathiq-card-enter 680ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)) calc(var(--card-index, 0) * 70ms) both;
+}
+
+@media (max-width: 900px) {
+  .wathiq-bento-section {
+    --bento-column-gap: clamp(1.2rem, 3vw, 2rem);
+    --bento-row-gap: clamp(2.25rem, 4vw, 3rem);
+  }
+
+  .wathiq-bento-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wathiq-span-7,
+  .wathiq-span-5,
+  .wathiq-span-8,
+  .wathiq-span-4 { grid-column: span 1; }
+
+  .wathiq-bento-description { font-size: .95rem; }
+  .wathiq-bento-row > .wathiq-bento-card:first-child::before { inset-block: 2%; }
+}
+
+@media (max-width: 560px) {
+  .wathiq-bento-section {
+    --bento-row-gap: 2.25rem;
+    padding-block: 3.25rem;
+  }
+
+  /* Flatten the row wrappers so every card gets an equal mobile rhythm. */
+  .wathiq-bento-grid { gap: var(--bento-row-gap); }
+  .wathiq-bento-row { display: contents; }
+
+  .wathiq-bento-card,
+  .wathiq-span-7,
+  .wathiq-span-5,
+  .wathiq-span-8,
+  .wathiq-span-4 { grid-column: auto; }
+
+  .wathiq-bento-card { padding: 0 0 .15rem; }
+  .wathiq-bento-row > .wathiq-bento-card:first-child::before { display: none; }
+
+  .wathiq-bento-grid .wathiq-bento-row > .wathiq-bento-card::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--bento-row-gap) / -2);
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--bento-divider), transparent);
+    opacity: .8;
+  }
+
+  .wathiq-bento-row--community > .wathiq-bento-card:last-child::after { display: none; }
+
+  .wathiq-demo { padding: 0; }
+  .wathiq-demo-heading-row { gap: .6rem; }
+  .wathiq-type-chip { max-width: 48%; }
+  .wathiq-encyclopedia-heading h2 { font-size: 1.05rem; }
+  .wathiq-benefit-row { gap: .45rem; }
+  .wathiq-benefit-name { max-width: 35%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal.is-in .wathiq-bento-card { animation: none; }
+  .wathiq-routine-step::before { transform: none; transition: opacity 120ms linear; }
+  .wathiq-routine-step:hover::before { transform: none; opacity: .8; }
+}

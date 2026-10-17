@@ -1,104 +1,75 @@
-/* ══════════════════════════════════════════════════════════════
-   TreasureMapSection.css
-   ══════════════════════════════════════════════════════════════ */
-
-.treasure-map-container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+/* Native, transparent process map over the continuous page aurora. */
+.wathiq-treasure-section {
+  --origin-start: left;
   position: relative;
-  margin: 3rem 0;
-  gap: 20px;
+  overflow: hidden;
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+  color: var(--section-ink, #f1f5f9);
 }
+.wathiq-treasure-section[dir="rtl"] { --origin-start: right; }
+.wathiq-treasure-title { margin: 0 auto clamp(1.75rem, 4vw, 3rem); }
 
-.treasure-node {
-  flex: 1;
-  background: rgba(255, 255, 255, 0);
-  border-radius: 20px;
-  padding: 1.5rem;
+.wathiq-treasure-map {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(.5rem, 1vw, 1rem);
+  margin: 0;
+}
+.wathiq-treasure-node {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 1rem .8rem 1.25rem;
   text-align: center;
-  position: relative;
-  z-index: 2;
-  transition: transform 0.3s ease, border-color 0.3s ease;
+  border-bottom: 1px solid var(--section-border, rgba(255,255,255,.12));
 }
-
-.treasure-content {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.treasure-step-number {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: .85rem;
+  border: 1px solid var(--section-border, rgba(255,255,255,.12));
+  border-radius: 50%;
+  background: var(--section-chip-bg, rgba(255,255,255,.03));
+  color: var(--section-accent, #10b981);
+  font-size: 1.08rem;
+  font-weight: 900;
 }
+.wathiq-treasure-content { display: flex; flex-direction: column; gap: .5rem; }
+.wathiq-treasure-step-title { margin: 0; color: var(--section-ink, #f1f5f9); font-size: clamp(1.05rem, .95rem + .3vw, 1.25rem); font-weight: 800; line-height: 1.4; }
+.wathiq-treasure-desc { max-width: 19rem; margin: 0; color: var(--section-muted, #cbd5e1); font-size: .92rem; line-height: 1.7; }
 
-.treasure-title {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #ffffff;
+.wathiq-map-arrow-desktop, .wathiq-map-arrow-mobile { flex: 0 0 auto; color: var(--section-accent, #10b981); overflow: visible; }
+.wathiq-map-arrow-desktop { width: clamp(76px, 9vw, 130px); height: 120px; margin-top: .5rem; }
+.wathiq-map-arrow-mobile { display: none; width: min(220px, 65vw); height: 48px; margin: -.25rem auto; }
+
+.wathiq-map-draw-1, .wathiq-map-draw-2, .wathiq-map-draw-mobile {
+  transform-box: fill-box;
+  transform-origin: var(--origin-start, left) center;
+  opacity: 0;
+  transform: scaleX(0);
 }
+.wathiq-map-draw-1.animate-active { animation: wathiq-map-draw 800ms var(--ease-out, cubic-bezier(.16,1,.3,1)) forwards; }
+.wathiq-map-draw-2.animate-active { animation: wathiq-map-draw 800ms var(--ease-out, cubic-bezier(.16,1,.3,1)) 100ms forwards; }
+.wathiq-map-draw-mobile.animate-active { animation: wathiq-map-draw 700ms var(--ease-out, cubic-bezier(.16,1,.3,1)) forwards; }
+@keyframes wathiq-map-draw { to { opacity: 1; transform: scaleX(1); } }
 
-.treasure-desc {
-  margin: 0;
-  font-size: 0.88rem;
-  color: #cbd5e1;
-  line-height: 1.5;
-}
-
-.map-arrow-desktop {
-  width: 120px;
-  height: 120px;
-  flex-shrink: 0;
-}
-
-.map-arrow-mobile {
-  display: none;
-}
-
-/* Drawing animations */
-@keyframes drawArrowPath1 {
-  0% { stroke-dashoffset: 260; opacity: 0; }
-  15% { opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 1; }
-}
-
-@keyframes drawArrowPath2 {
-  0% { stroke-dashoffset: 260; opacity: 0; }
-  15% { opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 1; }
-}
-
-@keyframes drawArrowPathMob {
-  0% { stroke-dashoffset: 320; opacity: 0; }
-  15% { opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 1; }
-}
-
-.pure-css-draw-arrow-1 { stroke-dasharray: 260; stroke-dashoffset: 260; opacity: 0; }
-.pure-css-draw-arrow-1.animate-active { animation: drawArrowPath1 2s cubic-bezier(0.16, 1, 0.3, 1) forwards; will-change: stroke-dashoffset, opacity; }
-
-.pure-css-draw-arrow-2 { stroke-dasharray: 260; stroke-dashoffset: 260; opacity: 0; }
-.pure-css-draw-arrow-2.animate-active { animation: drawArrowPath2 2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards; will-change: stroke-dashoffset, opacity; }
-
-.pure-css-draw-arrow-mob { stroke-dasharray: 320; stroke-dashoffset: 320; opacity: 0; }
-.pure-css-draw-arrow-mob.animate-active { animation: drawArrowPathMob 2s cubic-bezier(0.16, 1, 0.3, 1) forwards; will-change: stroke-dashoffset, opacity; }
-
-/* Responsive adjustments */
 @media (max-width: 850px) {
-  .treasure-map-container {
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .map-arrow-desktop {
-    display: none;
-  }
-  .map-arrow-mobile {
-    display: block;
-    width: 200px;
-    height: 50px;
-    margin: -10px auto;
-  }
-  .treasure-node {
-    width: 100%;
-  }
+  .wathiq-treasure-map { flex-direction: column; align-items: stretch; gap: .25rem; }
+  .wathiq-treasure-node { flex: auto; padding: .85rem .5rem; border-bottom: 0; }
+  .treasure-step-number { margin-bottom: .55rem; }
+  .wathiq-map-arrow-desktop { display: none; }
+  .wathiq-map-arrow-mobile { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wathiq-map-draw-1.animate-active,
+  .wathiq-map-draw-2.animate-active,
+  .wathiq-map-draw-mobile.animate-active { animation: none; opacity: 1; transform: none; }
 }

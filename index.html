@@ -5,15 +5,42 @@
   <meta charset="UTF-8">
 
   <script>
-  // If someone lands on /community?openPostId=XYZ on the web
-  if (window.location.pathname.startsWith('/community')) {
-    const params = new URLSearchParams(window.location.search);
-    const postId = params.get('openPostId');
-    if (postId) {
-      // Try to launch the app directly
-      window.location.href = `wathiq://community?openPostId=${postId}`;
+  (function() {
+    if (window.location.pathname.startsWith('/community')) {
+      const params = new URLSearchParams(window.location.search);
+      const postId = params.get('openPostId');
+      
+      const packageId = "com.wathiq.app";
+      const playStoreUrl = `https://play.google.com/store/apps/details?id=${packageId}`;
+      const queryParam = postId ? `?openPostId=${encodeURIComponent(postId)}` : '';
+
+      const userAgent = navigator.userAgent || navigator.vendor || window.opera || '';
+      const isAndroid = /android/i.test(userAgent);
+      const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
+
+      if (isAndroid) {
+        // 🚀 Android Chrome Native Intent:
+        // Launches the app if installed. If NOT installed, Chrome automatically redirects to Google Play!
+        const androidIntent = `intent://community${queryParam}#Intent;scheme=wathiq;package=${packageId};S.browser_fallback_url=${encodeURIComponent(playStoreUrl)};end`;
+        window.location.href = androidIntent;
+      } else if (isIOS) {
+        // 🍎 iOS Fallback:
+        const appSchemeUrl = `wathiq://community${queryParam}`;
+        const startTime = Date.now();
+        window.location.href = appSchemeUrl;
+
+        setTimeout(function() {
+          // If the page is still visible after 1.5s, the app was NOT installed -> send to store
+          if (!document.hidden && Date.now() - startTime < 2500) {
+            window.location.href = playStoreUrl;
+          }
+        }, 1500);
+      } else {
+        // 💻 Desktop visitors: Send to Google Play
+        window.location.href = playStoreUrl;
+      }
     }
-  }
+  })();
 </script>
 
   <!-- =========================================================

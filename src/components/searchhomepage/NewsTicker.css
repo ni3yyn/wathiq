@@ -1,0 +1,63 @@
+/* Tickers stay transparent so the page aurora continues behind their hairlines. */
+.unified-ticker-wrapper {
+  position: relative;
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  padding-block: 1rem;
+  border-block: 1px solid var(--section-border, rgba(255,255,255,.12));
+  background: transparent;
+}
+.unified-ticker-content {
+  display: flex;
+  flex: 0 0 auto;
+  width: max-content;
+  animation: wathiq-ticker-ltr 34s linear infinite;
+}
+.unified-ticker-wrapper[dir="rtl"] .unified-ticker-content { animation-name: wathiq-ticker-rtl; }
+.unified-ticker-wrapper:hover .unified-ticker-content,
+.unified-ticker-wrapper:focus-within .unified-ticker-content { animation-play-state: paused; }
+.ticker-track {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding-inline-end: clamp(1.5rem, 3vw, 3rem);
+}
+.unified-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  flex: 0 0 auto;
+  color: var(--section-ink, #f1f5f9);
+  font-size: clamp(.9rem, .85rem + .25vw, 1.05rem);
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.unified-ticker-item svg { flex: 0 0 auto; width: 18px; height: 18px; }
+.ticker-icon-bad { color: var(--section-danger, #f43f5e); }
+.ticker-icon-warn { color: var(--section-warn, #fbbf24); }
+.ticker-icon-science { color: var(--section-violet, #a78bfa); }
+.ticker-icon-good, .ticker-icon-academy { color: var(--section-ok, #34d399); }
+
+@keyframes wathiq-ticker-ltr { from { transform: translateX(0); } to { transform: translateX(-16.666666%); } }
+@keyframes wathiq-ticker-rtl { from { transform: translateX(0); } to { transform: translateX(16.666666%); } }
+.academy-ticker-margin { margin-block: 2rem; }
+.landing-ticker-margin { margin-block: 1.5rem 2rem; }
+
+@media (max-width: 768px) {
+  .unified-ticker-wrapper { padding-block: .8rem; }
+  .ticker-track { gap: 1.35rem; padding-inline-end: 1.35rem; }
+  .unified-ticker-item { gap: .45rem; font-size: .88rem; }
+  .unified-ticker-item svg { width: 16px; height: 16px; }
+  .landing-ticker-margin { margin-block: 1.4rem 1.6rem; }
+  .academy-ticker-margin { margin-block: 1.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unified-ticker-wrapper .unified-ticker-content,
+  .unified-ticker-wrapper[dir="rtl"] .unified-ticker-content { width: 100%; animation: none; }
+  .ticker-track[aria-hidden="true"] { display: none; }
+  .ticker-track { width: 100%; flex-wrap: wrap; justify-content: center; padding-inline: 1rem; }
+  .unified-ticker-item { white-space: normal; }
+}

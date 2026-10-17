@@ -1,306 +1,488 @@
 /* =============================================================================
-   WATHIQ HEADER NAVBAR — Modern floating glass pill / Full-width hamburger style
+   WATHIQ HEADER — Borderless, editorial, at home on the aurora homepage.
+   No boxes. No shadows. No glass. One hairline, and typography does the rest.
+   Aligned to the same max-width column as the page content.
    ============================================================================= */
 
 .wathiq-header-nav {
+  /* Match the token set the homepage exposes so the header is literally part of it */
+  --wh-ink: #14352b;
+  --wh-ink-muted: #4f6d60;
+  --wh-ink-faint: rgba(20, 53, 43, 0.42);
+  --wh-line: rgba(20, 53, 43, 0.12);
+  --wh-accent: #059669;
+  --wh-danger: #e11d48;
+  --wh-max: 1200px;
+  --wh-pad: clamp(16px, 4vw, 32px);
+  --wh-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
   position: fixed;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   top: 0;
   z-index: 1000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   direction: rtl;
-  font-family: var(--font-main);
-  box-sizing: border-box;
+  font-family: var(--font-main, 'Tajawal', sans-serif);
+  color: var(--wh-ink);
+
+  /* Transparent by default: the page shows through. The hairline is drawn
+     by ::after, so the bar itself never paints a background. */
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+
+  /* The homepage already animates opacity/transform for the entrance view;
+     only transition things that the header itself owns (color, rule, bg). */
+  transition: 
+    color 0.3s var(--wh-ease),
+    background 0.3s var(--wh-ease),
+    backdrop-filter 0.3s var(--wh-ease);
 }
 
 .wathiq-header-nav.ltr {
   direction: ltr;
 }
 
-/* ─── Desktop: Floating Glass Pill Aesthetic ─── */
-.wathiq-header-container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 90%;
-  max-width: 1200px;
-  height: 64px;
-  margin: 16px auto;
-  padding: 0 24px;
-  background: rgba(20, 32, 29, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  box-sizing: border-box;
-}
-
-
-
-/* ─── Desktop Links & Actions ─── */
-.nav-desktop-menu {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.nav-ghost-link {
-  color: #94a3b8;
-  text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 700;
-  transition: all 0.25s ease;
-  white-space: nowrap;
-  position: relative;
-  padding: 6px 0;
-}
-
-.nav-ghost-link::after {
+/* A single hairline baseline appears once the page has left the hero.
+   It is drawn from the reading edge and settles in, matching the hero input. */
+.wathiq-header-nav::after {
   content: '';
   position: absolute;
+  inset-inline: 0;
   bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--primary);
-  transform: scaleX(0);
-  transition: transform 0.25s ease;
-}
-
-.nav-ghost-link:hover {
-  color: #f1f5f9;
-}
-
-.nav-ghost-link:hover::after,
-.nav-ghost-link.active::after {
-  transform: scaleX(1);
-}
-
-.nav-ghost-link.active {
-  color: var(--primary);
-}
-
-.nav-divider-vertical {
-  width: 1px;
-  height: 20px;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.brand-name {
-  font-size: 1.8rem;
-  font-family: 'Amiri', serif;
-  font-weight: 800;
-  color: #f1f5f9;
-  margin-top: 9px;
-  margin: 8px;
-}
-
-.nav-logo {
-  height: 40px;
-  width: auto;
-  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.3));
-}
-
-.nav-btn {
-  font-family: var(--font-main);
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-}
-
-/* Play store download button */
-.play-store-nav {
-  padding: 8px 16px;
-  font-size: 0.85rem;
-}
-
-/* ─── Mobile Hamburger Toggle ─── */
-.nav-mobile-toggle {
-  display: none;
-  background: none;
-  border: none;
-  color: #cbd5e1;
-  cursor: pointer;
-  padding: 6px;
-  transition: color 0.2s;
-  outline: none;
-}
-
-.nav-mobile-toggle:hover {
-  color: var(--primary);
-}
-
-/* ─── Mobile Styles & Hamburger Toggle breakpoint ─── */
-@media (max-width: 900px) {
-  .wathiq-header-container {
-    width: 92%;
-    max-width: 92%;
-    margin: 12px auto;
-    border-radius: 16px;
-    background: rgba(20, 32, 29, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    height: 58px;
-    padding: 0 16px;
-  }
-  
-  .wathiq-header-nav.scrolled .wathiq-header-container {
-    width: 92%;
-    max-width: 92%;
-    margin: 12px auto;
-    border-radius: 16px;
-    background: rgba(10, 20, 18, 0.95);
-    height: 58px;
-    padding: 0 16px;
-    border: 1px solid rgba(16, 185, 129, 0.22);
-  }
-
-  .nav-desktop-menu {
-    display: none;
-  }
-
-  .nav-mobile-toggle {
-    display: block;
-  }
-}
-
-/* ─── Mobile Drawer Panel Style (Floating Glass) ─── */
-.nav-mobile-drawer {
-  position: absolute;
-  top: 76px;
-  left: 4%;
-  right: 4%;
-  width: 92%;
-  background: rgba(14, 25, 22, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  display: flex;
-  flex-direction: column;
-  z-index: 999;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
-  box-sizing: border-box;
-}
-
-@keyframes slideDownMenu {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.nav-mobile-links {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  padding: 1.25rem 1.5rem;
-}
-
-.nav-mobile-link {
-  color: #cbd5e1;
-  text-decoration: none;
-  font-size: 1rem;
-  font-weight: 700;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-  transition: color 0.2s;
-  display: flex;
-  justify-content: flex-start;
-}
-
-.nav-mobile-link:last-of-type {
-  border-bottom: none;
-}
-
-.wathiq-header-nav.ltr .nav-mobile-link {
-  /* text-align: left; no longer needed because flex-start respects direction */
-}
-
-.nav-mobile-link:hover,
-.nav-mobile-link.active {
-  color: var(--primary);
-}
-
-.nav-mobile-divider {
   height: 1px;
-  background: rgba(255, 255, 255, 0.06);
-  margin: -10px 0 -10px 0; /* Negative margin to pull elements closer despite the flex gap */
-}
-
-.nav-mobile-lang-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.9rem;
-  color: #6b7280;
-  font-weight: 600;
-  margin-top: -0.5rem; /* counteract some gap above it */
-}
-
-@keyframes premium-shimmer {
-  0% { left: -100%; }
-  20% { left: 200%; }
-  100% { left: 200%; }
-}
-
-.prominent-download-btn {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 4px 15px -3px rgba(16, 185, 129, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
-  position: relative;
-  overflow: hidden;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  animation: none !important;
-}
-
-.prominent-download-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 0) 100%);
-  transform: skewX(-25deg);
-  animation: premium-shimmer 3.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 1;
+  background: var(--wh-line);
+  transform: scaleX(0);
+  transform-origin: var(--wh-origin, right) center;
+  transition: transform 0.5s var(--wh-ease), background 0.3s var(--wh-ease);
   pointer-events: none;
 }
 
-.prominent-download-btn:hover {
-  transform: translateY(-2px) scale(1.02) !important;
-  box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
-  background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important;
+.wathiq-header-nav.ltr {
+  --wh-origin: left;
 }
 
-.prominent-download-btn svg,
-.prominent-download-btn span,
-.prominent-download-btn div {
-  z-index: 2;
+.wathiq-header-nav.is-scrolled::after {
+  transform: scaleX(1);
+  background: linear-gradient(
+    to var(--wh-origin, right),
+    transparent 0%,
+    var(--wh-line) 18%,
+    var(--wh-line) 82%,
+    transparent 100%
+  );
+}
+
+/* Light modern glass for the scrolled state */
+.wathiq-header-nav.is-scrolled {
+  background: rgba(248, 250, 245, 0.75);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+/* ─── Layout: one column, split like a masthead ─── */
+.wathiq-header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  max-width: var(--wh-max);
+  margin: 0 auto;
+  padding: 0 var(--wh-pad);
+  height: 68px;
+  box-sizing: border-box;
+}
+
+/* ─── Brand: wordmark + small mark, no pill ─── */
+.wh-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  flex-shrink: 0;
+  outline: none;
+}
+
+.wh-brand-logo {
+  height: 34px; /* Increased from 26px */
+  width: auto;
+  display: block;
+  /* The logo already carries the mint accent in the mark */
+  filter: none;
+}
+
+.wh-brand-name {
+  font-family: 'Amiri', serif;
+  font-weight: 800;
+  font-size: 1.7rem; /* Increased from 1.35rem */
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--wh-ink);
+  padding-bottom: 4px; /* optical baseline alignment with the mark */
+}
+
+.wh-brand:focus-visible {
+  outline: 2px solid var(--wh-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ─── Desktop group ─── */
+.wh-desktop {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+
+.wh-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wh-link {
   position: relative;
+  display: inline-block;
+  padding: 8px 10px;
+  color: var(--wh-ink-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.22s var(--wh-ease);
+  outline: none;
 }
 
-.prominent-download-btn:hover svg {
-  transform: translateY(2px);
-  transition: transform 0.2s ease;
+/* The underline grows from the reading edge — the same gesture as the hero input */
+.wh-link::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 1px;
+  background: var(--wh-accent);
+  transform: scaleX(0);
+  transform-origin: var(--wh-origin, right) center;
+  transition: transform 0.32s var(--wh-ease);
 }
 
-.prominent-download-btn svg {
-  transition: transform 0.2s ease;
+.wathiq-header-nav.ltr .wh-link::after {
+  transform-origin: left center;
+}
+
+.wh-link:hover {
+  color: var(--wh-ink);
+}
+
+.wh-link:hover::after,
+.wh-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.wh-link.is-active {
+  color: var(--wh-ink);
+}
+
+.wh-link:focus-visible {
+  outline: 2px solid var(--wh-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+  color: var(--wh-ink);
+}
+
+/* The only vertical line in the header: a hairline between nav and utility */
+.wh-rule {
+  width: 1px;
+  height: 18px;
+  background: var(--wh-line);
+  flex-shrink: 0;
+}
+
+.wh-utility {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ─── Download: a text action with a small arrow, not a candy button ─── */
+.wh-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 2px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  color: var(--wh-ink);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  position: relative;
+  transition: color 0.22s var(--wh-ease);
+  outline: none;
+}
+
+.wh-download > svg:first-of-type {
+  color: var(--wh-accent);
+  transition: transform 0.25s var(--wh-ease);
+}
+
+.wh-download-arrow {
+  color: var(--wh-ink-muted);
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition: opacity 0.22s var(--wh-ease), transform 0.25s var(--wh-ease);
+}
+
+.wh-download:hover {
+  color: var(--wh-accent);
+}
+
+.wh-download:hover > svg:first-of-type {
+  transform: translateY(1px);
+}
+
+.wh-download:hover .wh-download-arrow {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+.wh-download:focus-visible {
+  outline: 2px solid var(--wh-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ─── Mobile toggle: minimal icon, no chrome ─── */
+.wh-mobile-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  color: var(--wh-ink);
+  cursor: pointer;
+  transition: color 0.2s var(--wh-ease);
+  outline: none;
+}
+
+.wh-mobile-toggle:hover {
+  color: var(--wh-accent);
+}
+
+.wh-mobile-toggle:focus-visible {
+  outline: 2px solid var(--wh-accent);
+  outline-offset: 2px;
+}
+
+/* ─── Mobile breakpoint ─── */
+@media (max-width: 900px) {
+  .wathiq-header-container {
+    height: 60px;
+    gap: 16px;
+  }
+
+  .wh-desktop {
+    display: none;
+  }
+
+  .wh-mobile-toggle {
+    display: inline-flex;
+  }
+
+  .wh-brand-logo {
+    height: 40px; /* Increased from 24px */
+  }
+
+  .wh-brand-name {
+    font-size: 2rem; /* Increased from 1.2rem */
+  }
+
+  /* Fully opaque mobile header when the dropdown is open */
+  .wathiq-header-nav.is-open {
+    background: #f8faf5;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOBILE DRAWER
+   A full-bleed sheet that fades and rises from the top. No card, no shadow,
+   no border — just the page's ivory and the hairline language.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.wh-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  background: rgba(20, 53, 43, 0.18);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.wh-drawer {
+  position: fixed;
+  inset-inline: 0;
+  top: 60px; /* sits directly under the bar height on mobile */
+  z-index: 999;
+  background: #f8faf5; /* the homepage ivory, opaque so the sheet reads cleanly */
+  padding: 8px var(--wh-pad) 28px;
+  border: 0;
+  border-top: 1px solid var(--wh-line);
+  border-radius: 0;
+  box-shadow: none;
+  box-sizing: border-box;
+  max-height: calc(100svh - 60px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.wh-drawer-links {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wh-drawer-link {
+  display: block;
+  padding: 14px 2px;
+  color: var(--wh-ink-muted);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(20, 53, 43, 0.08);
+  transition: color 0.2s var(--wh-ease);
+  outline: none;
+}
+
+.wh-drawer-links li:last-child .wh-drawer-link {
+  border-bottom: 0;
+}
+
+.wh-drawer-link:hover,
+.wh-drawer-link.is-active {
+  color: var(--wh-ink);
+}
+
+.wh-drawer-link.is-active {
+  font-weight: 700;
+}
+
+.wh-drawer-link:focus-visible {
+  outline: 2px solid var(--wh-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.wh-drawer-foot {
+  margin-top: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--wh-line);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.wh-drawer-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wh-drawer-lang-label {
+  color: var(--wh-ink-faint);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Block variant used inside the drawer: full-width, but still a text action */
+.wh-download--block {
+  width: 100%;
+  justify-content: center;
+  padding: 14px 12px;
+  border-top: 1px solid var(--wh-line);
+  border-bottom: 1px solid var(--wh-line);
+  color: var(--wh-ink);
+  font-size: 0.95rem;
+}
+
+.wh-download--block:hover {
+  color: var(--wh-accent);
+}
+
+.wh-download--block .wh-download-arrow {
+  opacity: 1;
+  transform: none;
+  color: var(--wh-ink-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   INTEGRATION WITH THE HOMEPAGE
+   The entrance view hides the header via the page's own scroll variables
+   (see SearchHomePage: it writes opacity/transform from --scroll-h). When
+   those variables are driving the header, don't let our hairline play against
+   a hidden bar, and keep the header out of the hit-testing layer until it's
+   actually visible.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* When the homepage's entrance view is active, its scroll effect owns opacity
+   and pointer-events. We just keep the hairline quiet while opacity is low. */
+.search-home-wrapper[data-view='entrance'] ~ header .wathiq-header-nav::after,
+.search-home-wrapper[data-view='entrance'] .wathiq-header-nav::after {
+  transition: opacity 0.3s var(--wh-ease);
+}
+
+/* Inside the aurora homepage, the header text picks up the same ink tokens.
+   This block is a safety net in case the page's token cascade drifts. */
+.search-home-wrapper ~ .wathiq-header-nav,
+.search-home-wrapper + .wathiq-header-nav {
+  --wh-ink: var(--ink, #14352b);
+  --wh-ink-muted: var(--ink-muted, #4f6d60);
+  --wh-line: var(--section-border, rgba(20, 53, 43, 0.12));
+  --wh-accent: var(--on-light-primary, #059669);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   The header only ever fades or draws its hairline. No movement otherwise.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .wathiq-header-nav,
+  .wathiq-header-nav::after,
+  .wh-link::after,
+  .wh-download > svg:first-of-type,
+  .wh-download-arrow,
+  .wh-brand {
+    transition: none;
+  }
+
+  .wh-link::after {
+    transform: scaleX(0);
+    transition: none;
+  }
+
+  .wh-link:hover::after,
+  .wh-link.is-active::after {
+    transform: scaleX(1);
+  }
 }

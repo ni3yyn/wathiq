@@ -29,6 +29,7 @@ import LessonViewer from './components/Courses/LessonViewer';
 import ApiLandingPage from './components/ApiLandingPage';
 
 
+
 // --- LAZY ROUTE IMPORTS (Loaded On-Demand for Performance) ---
 const AuthenticationPage = lazy(() => import('./components/AuthenticationPage'));
 const Welcome = lazy(() => import('./components/Welcome'));
@@ -39,6 +40,8 @@ const WathiqAdmin = lazy(() => import('./components/WathiqAdmin'));
 const AdminPortal = lazy(() => import('./components/AdminPortal')); 
 const ContributionsManager = lazy(() => import('./components/ContributionsManager'));
 const AnalyticsDashboard = lazy(() => import('./components/AnalyticsDashboard.jsx'));
+const BuyerPersonas = lazy(() => import('./components/BuyerPersonas'));
+
 
 // --- UI & UX Components ---
 import LoadingOverlay from './components/LoadingOverlay'; 
@@ -319,6 +322,8 @@ const WathiqRoutes = () => {
           <Route path="/courses/:courseSlug" element={<CourseSyllabus />} />
           <Route path="/courses/:courseSlug/:lessonSlug" element={<LessonViewer />} />
           <Route path="/api" element={<ApiLandingPage />} />
+          <Route path="/community" element={<Navigate to="/app" replace />} />
+
               {/* 
                  ------------------------------------
                  1. WEB BROWSER (SEARCH-FIRST ENGINE HOMEPAGE)
@@ -378,6 +383,12 @@ const WathiqRoutes = () => {
                 </AdminRoute>
               } />
 
+              <Route path="/personas" element={
+    <AdminRoute>
+        <BuyerPersonas />
+    </AdminRoute>
+} />
+
               {/* 
                  ------------------------------------
                  4. MAIN APP ROUTES (Protected)
@@ -418,6 +429,15 @@ import { ReactLenis } from 'lenis/react';
 // =============================================================================
 // APP WRAPPER
 // =============================================================================
+// Lenis owns window scrolling, which fights the home page's own section paging
+// (two systems writing scrollY = the "jump"). So it is off on "/" and on everywhere else.
+// Rendered as a sibling (root mode needs no children) so WathiqRoutes never remounts.
+const SmoothScroll = () => {
+  const { pathname } = useLocation();
+  if (pathname === '/') return null;
+  return <ReactLenis root />;
+};
+
 function App() {
   return (
     <ErrorBoundary>
@@ -425,9 +445,8 @@ function App() {
         <Router>
           <LangProvider>
             <AppProvider>
-              <ReactLenis root>
-                <WathiqRoutes />
-              </ReactLenis>
+              <SmoothScroll />
+              <WathiqRoutes />
             </AppProvider>
           </LangProvider>
         </Router>

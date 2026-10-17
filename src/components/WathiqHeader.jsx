@@ -1,13 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Download } from 'lucide-react';
+import { Menu, X, Download, ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLang } from '../context/LangContext';
 import LanguageSwitcher from './Blog/LanguageSwitcher';
 import wathiqLogo from '../assets/wathiq-logo.png';
 import './WathiqHeader.css';
 
-const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.wathiq.app";
+const PLAY_STORE_URL =
+  'https://play.google.com/store/apps/details?id=com.wathiq.app';
 
 const NAV_LINKS = [
   { path: '/courses', ar: 'أكاديمية وثيق', fr: 'Académie', en: 'Academy' },
@@ -16,17 +17,17 @@ const NAV_LINKS = [
   { path: '/research', ar: 'الأبحاث العلمية', fr: 'Recherches', en: 'Research' },
   { path: '/faq', ar: 'الأسئلة الشائعة', fr: 'FAQ', en: 'FAQ' },
   { path: '/app', ar: 'تطبيق وثيق', fr: 'Application Wathiq', en: 'Wathiq App' },
-  
 ];
 
+/* Text that crossfades on language change — shared by desktop and mobile */
 const AnimatedText = ({ text }) => (
-  <AnimatePresence mode="wait">
+  <AnimatePresence mode="wait" initial={false}>
     <motion.span
       key={text}
-      initial={{ opacity: 0, y: -5 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 5 }}
-      transition={{ duration: 0.15 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
       style={{ display: 'inline-block', whiteSpace: 'nowrap' }}
     >
       {text}
@@ -38,134 +39,231 @@ const WathiqHeader = () => {
   const { lang } = useLang();
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const isRTL = lang === 'ar';
   const navRef = useRef(null);
 
-  // Close mobile menu on route change
+  const downloadLabel =
+    lang === 'ar'
+      ? 'حمّل التطبيق'
+      : lang === 'fr'
+      ? 'Télécharger'
+      : 'Download';
+
+  /* ── Close the drawer on any route change ── */
   useEffect(() => {
     setIsOpen(false);
   }, [location.pathname]);
 
-  // Close on click outside
+  /* ── Click outside + Escape close the drawer ── */
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (navRef.current && !navRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
+    if (!isOpen) return;
+
+    const onPointer = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) setIsOpen(false);
     };
-    
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    } else {
-      document.removeEventListener('mousedown', handleClickOutside);
-    }
-    
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    const onKey = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('touchstart', onPointer, { passive: true });
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('touchstart', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [isOpen]);
 
-  const handleDownload = () => {
-    if (typeof window !== 'undefined') {
-      window.open(PLAY_STORE_URL, '_blank');
+  /* ── Lock body scroll while the drawer is open ── */
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
+
+  /* ── Hairline appears once the page has moved past the hero ──
+     The homepage drives the header with `--scroll-h` while the entrance view
+     is active. We keep our own boolean in sync with it and fall back to a
+     plain scroll listener on every other route. */
+  const syncScrolled = useCallback(() => {
+    const nav = navRef.current;
+    const home = document.querySelector('.search-home-wrapper');
+    if (home && nav) {
+      const raw = getComputedStyle(nav).getPropertyValue('--scroll-h').trim();
+      const h = parseFloat(raw);
+      if (!Number.isNaN(h)) {
+        setScrolled(h > 0.5);
+        return;
+      }
     }
-  };
+    setScrolled(window.scrollY > 24);
+  }, []);
+
+  useEffect(() => {
+    syncScrolled();
+    window.addEventListener('scroll', syncScrolled, { passive: true });
+    window.addEventListener('resize', syncScrolled);
+    return () => {
+      window.removeEventListener('scroll', syncScrolled);
+      window.removeEventListener('resize', syncScrolled);
+    };
+  }, [syncScrolled]);
+
+  /* Re-check when the homepage view flips between entrance and report */
+  useEffect(() => {
+    const home = document.querySelector('.search-home-wrapper');
+    if (!home) return;
+    const obs = new MutationObserver(syncScrolled);
+    obs.observe(home, { attributes: true, attributeFilter: ['data-view'] });
+    return () => obs.disconnect();
+  }, [syncScrolled]);
+
+  const handleDownload = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
+    }
+  }, []);
+
+  const isActive = (path) => location.pathname === path;
 
   return (
-    <header className="wathiq-header">
-      <nav ref={navRef} className={`wathiq-header-nav ${isOpen ? 'menu-open' : ''} ${isRTL ? '' : 'ltr'}`}>
-        <motion.div layout className="wathiq-header-container">
-          {/* Brand logo */}
-          <motion.div layout>
-            <Link to="/" className="brand-logo-container" style={{ textDecoration: 'none' }}>
-              <img src={wathiqLogo} alt="Wathiq Logo" className="nav-logo" />
-              <h2 className="brand-name">وثيق</h2>
-            </Link>
-          </motion.div>
+    <header
+      ref={navRef}
+      className={`wathiq-header-nav${isRTL ? '' : ' ltr'}${scrolled ? ' is-scrolled' : ''}${isOpen ? ' is-open' : ''}`}
+      dir={isRTL ? 'rtl' : 'ltr'}
+    >
+      <div className="wathiq-header-container">
+        {/* ── Brand ── */}
+        <Link to="/" className="wh-brand" aria-label="Wathiq — home">
+          <img src={wathiqLogo} alt="" className="wh-brand-logo" />
+          <span className="wh-brand-name">وثيق</span>
+        </Link>
 
-          {/* Desktop Links Group */}
-          <motion.div layout className="nav-desktop-menu">
-            {NAV_LINKS.map(link => (
-              <motion.div layout key={link.path}>
+        {/* ── Desktop navigation ── */}
+        <nav className="wh-desktop" aria-label="Primary">
+          <ul className="wh-links">
+            {NAV_LINKS.map((link) => (
+              <li key={link.path}>
                 <Link
                   to={link.path}
-                  className={`nav-ghost-link ${location.pathname === link.path ? 'active' : ''}`}
+                  className={`wh-link${isActive(link.path) ? ' is-active' : ''}`}
+                  aria-current={isActive(link.path) ? 'page' : undefined}
                 >
                   <AnimatedText text={link[lang] || link.ar} />
                 </Link>
-              </motion.div>
+              </li>
             ))}
-            <motion.div layout className="nav-divider-vertical" />
-            <motion.div layout>
-              <LanguageSwitcher />
-            </motion.div>
-            <motion.button layout className="btn-primary nav-btn play-store-nav prominent-download-btn" onClick={handleDownload} style={{ display: 'flex', alignItems: 'center' }}>
-              <Download size={15} style={isRTL ? { marginLeft: '6px' } : { marginRight: '6px' }} />
-              <AnimatedText text={lang === 'ar' ? 'حمل تطبيق وثيق مجانا الآن' : lang === 'fr' ? 'Télécharger' : 'Download'} />
-            </motion.button>
-          </motion.div>
+          </ul>
 
-          {/* Mobile Hamburger Button */}
-          <motion.button layout
-            className="nav-mobile-toggle" 
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-            aria-expanded={isOpen}
-          >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
-          </motion.button>
-        </motion.div>
+          <span className="wh-rule" aria-hidden="true" />
 
-        {/* Mobile Drawer Panel */}
-        <AnimatePresence>
-          {isOpen && (
-            <>
-              <motion.div
-                className="nav-mobile-overlay"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setIsOpen(false)}
-                style={{
-                  position: 'fixed',
-                  top: 0, left: 0, right: 0, bottom: 0,
-                  zIndex: 998,
-                  background: 'transparent'
-                }}
-              />
-              <motion.div 
-                className="nav-mobile-drawer"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              style={{ overflow: 'hidden' }}
+          <div className="wh-utility">
+            <LanguageSwitcher />
+            <button
+              type="button"
+              className="wh-download"
+              onClick={handleDownload}
             >
-            <motion.div layout className="nav-mobile-links">
-                {NAV_LINKS.map(link => (
-                  <Link
-                    key={link.path}
-                    to={link.path}
-                    className={`nav-mobile-link ${location.pathname === link.path ? 'active' : ''}`}
-                  >
-                    <motion.div layout>
+              <Download size={15} aria-hidden="true" />
+              <span>{downloadLabel}</span>
+              <ArrowUpRight size={13} aria-hidden="true" className="wh-download-arrow" />
+            </button>
+          </div>
+        </nav>
+
+        {/* ── Mobile toggle ── */}
+        <button
+          type="button"
+          className="wh-mobile-toggle"
+          onClick={() => setIsOpen((v) => !v)}
+          aria-label={isOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isOpen}
+          aria-controls="wh-mobile-drawer"
+        >
+          {isOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      {/* ── Mobile drawer: a borderless sheet, no card, no shadow ── */}
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            <motion.div
+              key="wh-scrim"
+              className="wh-scrim"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setIsOpen(false)}
+              aria-hidden="true"
+            />
+            <motion.nav
+              key="wh-drawer"
+              id="wh-mobile-drawer"
+              className="wh-drawer"
+              aria-label="Mobile primary"
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <ul className="wh-drawer-links">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.path}>
+                    <Link
+                      to={link.path}
+                      className={`wh-drawer-link${isActive(link.path) ? ' is-active' : ''}`}
+                      aria-current={isActive(link.path) ? 'page' : undefined}
+                      onClick={() => setIsOpen(false)}
+                    >
                       <AnimatedText text={link[lang] || link.ar} />
-                    </motion.div>
-                  </Link>
+                    </Link>
+                  </li>
                 ))}
-                <motion.div layout className="nav-mobile-divider" />
-                <motion.div layout className="nav-mobile-lang-row">
-                  <AnimatedText text={lang === 'ar' ? 'اللغة:' : lang === 'fr' ? 'Langue:' : 'Language:'} />
+              </ul>
+
+              <div className="wh-drawer-foot">
+                <div className="wh-drawer-lang">
+                  <span className="wh-drawer-lang-label">
+                    <AnimatedText
+                      text={lang === 'ar' ? 'اللغة' : lang === 'fr' ? 'Langue' : 'Language'}
+                    />
+                  </span>
                   <LanguageSwitcher />
-                </motion.div>
-                <motion.button layout className="btn-primary nav-btn play-store-nav prominent-download-btn" style={{ width: '100%', marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={handleDownload}>
-                  <Download size={16} style={isRTL ? { marginLeft: '6px' } : { marginRight: '6px' }} />
-                  <AnimatedText text={lang === 'ar' ? 'حمل تطبيق وثيق مجانا الآن' : lang === 'fr' ? 'Télécharger' : 'Download'} />
-                </motion.button>
-              </motion.div>
-            </motion.div>
-            </>
-          )}
-        </AnimatePresence>
-      </nav>
+                </div>
+                <button
+                  type="button"
+                  className="wh-download wh-download--block"
+                  onClick={() => {
+                    setIsOpen(false);
+                    handleDownload();
+                  }}
+                >
+                  <Download size={15} aria-hidden="true" />
+                  <span>
+                    <AnimatedText
+                      text={
+                        lang === 'ar'
+                          ? 'حمّل تطبيق وثيق مجاناً'
+                          : lang === 'fr'
+                          ? 'Télécharger l’application'
+                          : 'Get the app'
+                      }
+                    />
+                  </span>
+                  <ArrowUpRight size={13} aria-hidden="true" className="wh-download-arrow" />
+                </button>
+              </div>
+            </motion.nav>
+          </>
+        )}
+      </AnimatePresence>
     </header>
   );
 };
