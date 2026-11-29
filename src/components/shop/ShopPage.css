@@ -594,6 +594,7 @@ textarea.shop-form-input { min-height:84px; }
   border-radius:99px; background:#047857; color:#fff; font-size:.67rem;
   font-weight:850; line-height:1; font-variant-numeric:tabular-nums;
 }
+.shop-floating-cart-count.is-empty { opacity:0; transform:scale(.55); pointer-events:none; }
 @media (max-width:640px) {
   .wathiq-shop.has-floating-cart .shop-main { padding-bottom:calc(2rem + 70px); }
   .shop-floating-cart {
