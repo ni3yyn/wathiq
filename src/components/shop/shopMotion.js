@@ -413,7 +413,13 @@ export function finishShopProductFlight(productId, targetRoot) {
       });
       flight.animations.push(animation);
       jobs.push(animation.finished.catch(() => undefined));
+    } else {
+      restoreFlightElement(flight.sources[0]);
+      flight.mediaFlyer.remove();
     }
+  } else if (flight.mediaFlyer) {
+    restoreFlightElement(flight.sources[0]);
+    flight.mediaFlyer.remove();
   }
 
   if (flight.nameFlyer && targetName) {
@@ -430,6 +436,9 @@ export function finishShopProductFlight(productId, targetRoot) {
       restoreFlightElement(flight.sources[1]);
       flight.nameFlyer.remove();
     }
+  } else if (flight.nameFlyer) {
+    restoreFlightElement(flight.sources[1]);
+    flight.nameFlyer.remove();
   }
 
   if (!jobs.length) {
