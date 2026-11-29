@@ -1,4 +1,5 @@
 import globals from 'globals';
+import reactHooks from 'eslint-plugin-react-hooks';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 // Deployment gate: parse every JavaScript/JSX file and reject unresolved identifiers.
@@ -7,12 +8,16 @@ export default defineConfig([
   globalIgnores(['dist/**', 'node_modules/**', 'android/**', 'ios/**']),
   {
     files: ['**/*.{js,jsx}'],
+    plugins: {
+      'react-hooks': reactHooks,
+    },
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: {
         ...globals.browser,
         ...globals.node,
+        gtag: 'readonly',
       },
       parserOptions: {
         ecmaFeatures: { jsx: true },
