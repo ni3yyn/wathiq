@@ -445,6 +445,7 @@ export default function ShopPage() {
       />
 
       <main className="shop-main">
+        <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
         <div className="shop-container">
           <motion.div
             ref={viewStageRef}
@@ -522,8 +523,6 @@ export default function ShopPage() {
                 placeholder={copy.search} aria-label={copy.search} />
             </label>
           </div>
-
-          <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
 
           <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
             {catalogState === 'loading' && (
