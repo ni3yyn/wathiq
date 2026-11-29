@@ -88,7 +88,7 @@ export default function ShopProductDetails({
             {product.brand ? <span>{product.brand}</span> : null}
             <span>{product.categoryLabel}</span>
           </div>
-          <h1 className="shop-detail-title">
+          <h1 className="shop-detail-title" dir="auto">
             <motion.span
               layoutId={'wathiq-product-title-' + product.id}
               transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
@@ -153,9 +153,10 @@ export default function ShopProductDetails({
             <h2>{copy.relatedProducts}</h2>
           </div>
           <div className="shop-product-grid shop-related-grid">
-            {relatedProducts.map((item) => (
+            {relatedProducts.map((item, index) => (
               <ShopProductCard key={item.id} product={item} lang={lang} copy={copy}
-                added={addedProductId === item.id} onAdd={onAdd} onOpen={onOpen} motionDuration={motionDuration} />
+                added={addedProductId === item.id} onAdd={onAdd} onOpen={onOpen}
+                motionDuration={motionDuration} revealIndex={index} />
             ))}
           </div>
         </section>
