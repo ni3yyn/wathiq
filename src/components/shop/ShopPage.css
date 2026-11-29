@@ -596,13 +596,13 @@
 }
 .shop-product-name-track {
   display:inline-flex; width:max-content; align-items:center; white-space:nowrap;
-  will-change:transform;
 }
 .shop-product-name-text {
   display:inline-block; flex:0 0 auto; padding-inline-end:2.6rem; white-space:nowrap;
 }
 .shop-product-name-viewport.is-overflowing .shop-product-name-track {
   animation:shop-name-marquee-ltr 14s linear .5s infinite;
+  will-change:transform;
 }
 .wathiq-shop[dir="rtl"] .shop-product-name-viewport.is-overflowing .shop-product-name-track {
   animation-name:shop-name-marquee-rtl;
