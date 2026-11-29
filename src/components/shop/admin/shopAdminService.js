@@ -245,6 +245,7 @@ export const subscribeToShopAdminData = (onData, onError) => {
   let refreshing = false;
   let refreshQueued = false;
   let hasSnapshot = false;
+  let hasConnectedOnce = false;
   let isRealtimeLive = false;
   let snapshot = {
     products: [],
@@ -329,8 +330,11 @@ export const subscribeToShopAdminData = (onData, onError) => {
       .subscribe((status, error) => {
         if (disposed) return;
         if (status === 'SUBSCRIBED') {
+          const isReconnect = hasConnectedOnce;
+          hasConnectedOnce = true;
           isRealtimeLive = true;
           emit({ realtimeStatus: 'live', error: null });
+          if (isReconnect) void refresh();
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           isRealtimeLive = false;
           fail(error || new Error('SHOP_REALTIME_UNAVAILABLE'));
