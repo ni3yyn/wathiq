@@ -127,7 +127,11 @@ export default function ShopPage() {
     if (lenis?.scrollTo) {
       lenis.scrollTo(safeTop, { immediate: true, force: true });
     } else {
-      window.scrollTo({ top: safeTop, left: 0, behavior: 'instant' });
+      const root = document.documentElement;
+      const previousBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, safeTop);
+      root.style.scrollBehavior = previousBehavior;
     }
   }, [lenis]);
 
@@ -156,6 +160,7 @@ export default function ShopPage() {
       window.sessionStorage.removeItem(categoryKey);
     } catch { /* session storage is optional */ }
 
+    const returningProductId = previousProductId;
     let firstFrame = 0;
     let secondFrame = 0;
     firstFrame = window.requestAnimationFrame(() => {
@@ -166,6 +171,9 @@ export default function ShopPage() {
         if (categoryTabsRef.current && savedCategoryScroll !== null && Number.isFinite(savedCategoryScroll)) {
           categoryTabsRef.current.scrollLeft = savedCategoryScroll;
         }
+        const returnTarget = Array.from(document.querySelectorAll('[data-shop-product-open]'))
+          .find((element) => element.dataset.shopProductOpen === returningProductId);
+        returnTarget?.focus({ preventScroll: true });
       });
     });
     return () => {
@@ -309,6 +317,7 @@ export default function ShopPage() {
   }, [lenis, location.key, navigate]);
 
   const backToCatalog = useCallback(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     setCatalogHasMounted(true);
     if (location.state?.shopCatalogEntry === true) {
       navigate(-1);
@@ -547,6 +556,7 @@ export default function ShopPage() {
                 animate={{ x: '0%' }}
                 exit={{ x: '-100%', position: 'absolute' }}
                 transition={pageTransition}
+                inert={!productId}
               >
                 <div className="shop-container shop-detail-container">
                   <ShopProductDetails
