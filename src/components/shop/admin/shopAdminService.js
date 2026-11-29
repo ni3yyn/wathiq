@@ -244,10 +244,31 @@ export const subscribeToShopAdminData = (onData, onError) => {
   let channel = null;
   let refreshing = false;
   let refreshQueued = false;
+  let hasSnapshot = false;
+  let isRealtimeLive = false;
+  let snapshot = {
+    products: [],
+    orders: [],
+    loading: true,
+    error: null,
+    isSupabaseMigrated: true,
+    realtimeStatus: 'connecting',
+    lastUpdated: null,
+  };
+
+  const emit = (patch = {}) => {
+    if (disposed) return;
+    snapshot = { ...snapshot, ...patch };
+    onData(snapshot);
+  };
 
   const fail = (error) => {
     if (disposed) return;
-    onData({ products: [], orders: [], loading: false, error, isSupabaseMigrated: true });
+    emit({
+      loading: false,
+      error: hasSnapshot ? null : error,
+      realtimeStatus: hasSnapshot ? 'reconnecting' : 'offline',
+    });
     onError?.(error);
   };
 
@@ -268,12 +289,15 @@ export const subscribeToShopAdminData = (onData, onError) => {
     });
 
     if (!disposed) {
-      onData({
+      hasSnapshot = true;
+      emit({
         products: (productsResult.data || []).map(mapAdminProduct),
         orders: (ordersResult.data || []).map((order) => toUiOrder(order, itemsByOrder.get(order.id) || [])),
         loading: false,
         error: null,
         isSupabaseMigrated: true,
+        realtimeStatus: isRealtimeLive ? 'live' : 'connecting',
+        lastUpdated: Date.now(),
       });
     }
   };
@@ -295,7 +319,7 @@ export const subscribeToShopAdminData = (onData, onError) => {
     refreshing = false;
   };
 
-  onData({ products: [], orders: [], loading: true, error: null, isSupabaseMigrated: true });
+  onData(snapshot);
   refresh().then(() => {
     if (disposed) return;
     channel = supabase
@@ -303,7 +327,12 @@ export const subscribeToShopAdminData = (onData, onError) => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shop_products' }, refresh)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shop_orders' }, refresh)
       .subscribe((status, error) => {
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        if (disposed) return;
+        if (status === 'SUBSCRIBED') {
+          isRealtimeLive = true;
+          emit({ realtimeStatus: 'live', error: null });
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          isRealtimeLive = false;
           fail(error || new Error('SHOP_REALTIME_UNAVAILABLE'));
         }
       });

@@ -16,11 +16,12 @@ export default function AdminSidebar({
   return (
     <>
       {mobileOpen ? <button type="button" className="shop-admin-scrim" onClick={onClose} aria-label={copy.close} /> : null}
-      <aside className={'shop-admin-sidebar' + (mobileOpen ? ' is-mobile-open' : '')}>
+      <aside id="shop-admin-navigation" aria-label={copy.dashboard}
+        className={'shop-admin-sidebar' + (mobileOpen ? ' is-mobile-open' : '')}>
         <div className="shop-admin-brand">
           <span className="shop-admin-brand-mark"><ShieldCheck size={20} strokeWidth={1.7} /></span>
           <span><strong>وثيق</strong><small>SHOP CONTROL</small></span>
-          <button type="button" className="shop-admin-mobile-close" onClick={onClose} aria-label={copy.close}>
+          <button type="button" className="shop-admin-mobile-close" onClick={onClose} aria-label={copy.close} title={copy.close}>
             <X size={19} />
           </button>
         </div>
