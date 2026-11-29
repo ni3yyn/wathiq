@@ -31,7 +31,7 @@ Set these encrypted function secrets in the Wathiq Supabase project under **Edge
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
 
-The API secret never enters browser code, GitHub source, or a `VITE_*` variable. Signed uploads do not require an Upload Preset. No Cloudflare Worker or separate signing host is used.
+The API secret never enters browser code, GitHub source, or a `VITE_*` variable. Signed uploads do not require an Upload Preset.
 
 Supabase stores Cloudinary secure URLs and public IDs only; it does not store image binaries and does not use Supabase Storage for shop images.
 
