@@ -46,7 +46,7 @@ export const subscribeToShopProducts = (onProducts, onError) => {
     }
   };
 
-  function scheduleSnapshotRetry() {
+  const scheduleSnapshotRetry = () => {
     if (disposed || snapshotRetryTimer !== null) return;
     const delay = Math.min(60_000, 3_000 * (2 ** Math.min(snapshotRetryAttempt, 4)));
     snapshotRetryAttempt += 1;
@@ -54,9 +54,9 @@ export const subscribeToShopProducts = (onProducts, onError) => {
       snapshotRetryTimer = null;
       void loadSnapshot();
     }, delay);
-  }
+  };
 
-  async function loadSnapshot() {
+  const loadSnapshot = async () => {
     if (disposed) return;
     if (snapshotInFlight) {
       snapshotQueued = true;
@@ -84,9 +84,9 @@ export const subscribeToShopProducts = (onProducts, onError) => {
         void loadSnapshot();
       }
     }
-  }
+  };
 
-  function scheduleChannelRetry(failedChannel, status, error) {
+  const scheduleChannelRetry = (failedChannel, status, error) => {
     isSubscribed = false;
     console.warn('[Wathiq Shop] Product realtime status:', status, error || null);
     if (disposed || channelRetryTimer !== null) return;
@@ -112,9 +112,9 @@ export const subscribeToShopProducts = (onProducts, onError) => {
       await loadSnapshot();
       connect();
     }, delay);
-  }
+  };
 
-  function connect() {
+  const connect = () => {
     if (disposed) return;
     const nextChannel = supabase
       .channel(`wathiq-shop-products:${++shopProductChannelSequence}`)
@@ -137,7 +137,7 @@ export const subscribeToShopProducts = (onProducts, onError) => {
         scheduleChannelRetry(nextChannel, status, error);
       }
     });
-  }
+  };
 
   const handleVisibilityChange = () => {
     if (document.visibilityState !== 'visible') return;

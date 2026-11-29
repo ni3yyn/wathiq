@@ -1767,6 +1767,10 @@ textarea.shop-text-control {
   outline:none !important;
   outline-offset:0 !important;
 }
+.shop-product-card:focus-within .shop-product-media-button {
+  outline:none !important;
+  outline-offset:0 !important;
+}
 .shop-product-card:focus-within .shop-product-media {
   box-shadow:0 0 0 2px rgba(4,120,87,.17),0 10px 24px -18px rgba(20,53,43,.18);
 }
