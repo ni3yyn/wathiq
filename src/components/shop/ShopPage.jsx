@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Search, ShoppingBag, RotateCcw } from 'lucide-react';
@@ -43,6 +43,10 @@ export default function ShopPage() {
   const copy = getShopCopy(lang);
   const pageRef = useRef(null);
   const viewStageRef = useRef(null);
+  const catalogRef = useRef(null);
+  const categoryTabsRef = useRef(null);
+  const previousCategoryRef = useRef(activeCategory);
+  const previousProductIdRef = useRef(productId);
   const addedTimerRef = useRef(null);
 
   const [rawProducts, setRawProducts] = useState([]);
@@ -107,22 +111,77 @@ export default function ShopPage() {
     }
   }, [search, activeCategory]);
 
-  useEffect(() => {
-    if (productId) {
+  // Product entry moves to the top; returning to the catalog restores the exact previous viewport.
+  // useLayoutEffect runs after the new view is committed but before the browser paints it.
+  useLayoutEffect(() => {
+    const previousProductId = previousProductIdRef.current;
+    previousProductIdRef.current = productId;
+
+    if (productId && !previousProductId) {
       window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      return undefined;
+      return;
     }
-    if (catalogState !== 'ready' && catalogState !== 'empty') return undefined;
-    const savedScrollValue = readShopSessionValue('wathiq-shop-scroll');
-    if (savedScrollValue === null) return undefined;
-    const savedScroll = Number(savedScrollValue);
-    if (!Number.isFinite(savedScroll) || savedScroll < 0) return undefined;
-    try { window.sessionStorage.removeItem('wathiq-shop-scroll'); } catch { /* storage is optional */ }
+    if (productId || !previousProductId) return;
+
+    const stage = viewStageRef.current;
+    const savedHeight = Number(readShopSessionValue('wathiq-shop-stage-height', '0'));
+    if (stage && Number.isFinite(savedHeight) && savedHeight > 0) {
+      stage.style.minHeight = Math.max(savedHeight, stage.getBoundingClientRect().height) + 'px';
+    }
+
+    const savedScroll = Number(readShopSessionValue('wathiq-shop-scroll', ''));
+    if (!Number.isFinite(savedScroll) || savedScroll < 0) return;
+
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, savedScroll);
+    root.style.scrollBehavior = previousScrollBehavior;
+
+    try {
+      window.sessionStorage.removeItem('wathiq-shop-scroll');
+      window.sessionStorage.removeItem('wathiq-shop-stage-height');
+    } catch { /* session storage is optional */ }
+
+    const releaseFrame = window.requestAnimationFrame(() => {
+      if (viewStageRef.current) viewStageRef.current.style.minHeight = '';
+    });
+    return () => window.cancelAnimationFrame(releaseFrame);
+  }, [productId, prefersReducedMotion]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (!productId || !viewStageRef.current) return;
+      const savedHeight = Number(readShopSessionValue('wathiq-shop-stage-height', '0'));
+      if (Number.isFinite(savedHeight) && savedHeight > 0) {
+        viewStageRef.current.style.minHeight = savedHeight + 'px';
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [productId]);
+
+  useLayoutEffect(() => {
+    const previousCategory = previousCategoryRef.current;
+    previousCategoryRef.current = activeCategory;
+    if (previousCategory === activeCategory || productId) return undefined;
+
     const frame = window.requestAnimationFrame(() => {
-      window.scrollTo({ top: savedScroll, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      const catalog = catalogRef.current;
+      if (!catalog) return;
+      const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
+      const targetTop = Math.max(0, window.scrollY + catalog.getBoundingClientRect().top - headerBottom - 18);
+      window.scrollTo({ top: targetTop, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+
+      const activeTab = categoryTabsRef.current?.querySelector('[aria-pressed="true"]');
+      activeTab?.scrollIntoView({
+        block: 'nearest',
+        inline: 'center',
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [productId, catalogState, prefersReducedMotion]);
+  }, [activeCategory, productId, prefersReducedMotion]);
 
   // Refresh saved cart snapshots against the live catalog so prices, names and availability stay current.
   useEffect(() => {
@@ -212,15 +271,42 @@ export default function ShopPage() {
 
   const openProduct = useCallback((product) => {
     const stage = viewStageRef.current;
-    if (stage) {
-      const currentHeight = Math.ceil(stage.getBoundingClientRect().height);
-      if (currentHeight > 0) stage.style.minHeight = currentHeight + 'px';
+    const currentHeight = Math.ceil(stage?.getBoundingClientRect().height || 0);
+    if (stage && currentHeight > 0) stage.style.minHeight = currentHeight + 'px';
+
+    const fromCatalog = !productId;
+    if (fromCatalog) {
+      try {
+        window.sessionStorage.setItem('wathiq-shop-scroll', String(window.scrollY));
+        window.sessionStorage.setItem('wathiq-shop-stage-height', String(currentHeight));
+      } catch { /* storage is optional */ }
     }
-    if (!productId) {
-      try { window.sessionStorage.setItem('wathiq-shop-scroll', String(window.scrollY)); } catch { /* storage is optional */ }
+
+    const nextState = productId
+      ? { ...(location.state || {}), shopProductParent: true }
+      : { shopCatalogEntry: true };
+    navigate('/shop?product=' + encodeURIComponent(product.id), { state: nextState });
+  }, [navigate, productId, location.state]);
+
+  const backToCatalog = useCallback(() => {
+    const cameFromProduct = location.state?.shopProductParent === true;
+    const cameFromCatalog = location.state?.shopCatalogEntry === true;
+
+    if (cameFromProduct) {
+      navigate(-1);
+      return;
     }
-    navigate('/shop?product=' + encodeURIComponent(product.id));
-  }, [navigate, productId]);
+    if (cameFromCatalog) {
+      const stage = viewStageRef.current;
+      const savedHeight = Number(readShopSessionValue('wathiq-shop-stage-height', '0'));
+      if (stage && Number.isFinite(savedHeight) && savedHeight > 0) {
+        stage.style.minHeight = savedHeight + 'px';
+      }
+      navigate(-1);
+      return;
+    }
+    navigate('/shop', { replace: true });
+  }, [location.state, navigate]);
 
   const releaseViewStageHeight = useCallback(() => {
     const stage = viewStageRef.current;
@@ -364,7 +450,7 @@ export default function ShopPage() {
                     dir={dir}
                     itemCount={itemCount}
                     cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
-                    onBack={() => navigate('/shop')}
+                    onBack={backToCatalog}
                     onOpen={openProduct}
                     onOpenCart={() => setDrawerView('cart')}
                     onAdd={addToCart}
@@ -399,9 +485,10 @@ export default function ShopPage() {
           </div>
 
           <div className="shop-toolbar">
-            <div className="shop-category-tabs" role="tablist" aria-label={copy.all}>
+            <div className="shop-category-tabs" ref={categoryTabsRef} role="group" aria-label={copy.all}>
               {categories.map((category) => (
-                <button key={category.id} type="button" role="tab" aria-selected={activeCategory === category.id}
+                <button key={category.id} type="button" data-category={category.id}
+                  aria-pressed={activeCategory === category.id}
                   className={'shop-category-tab' + (activeCategory === category.id ? ' is-active' : '')}
                   onClick={() => setActiveCategory(category.id)}>
                   {category.label}
@@ -415,9 +502,9 @@ export default function ShopPage() {
             </label>
           </div>
 
-          {cartNotice && <p className="shop-cart-notice" role="status">{cartNotice}</p>}
+          <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
 
-          <section className="shop-catalog" aria-live="polite" aria-busy={catalogState === 'loading'}>
+          <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
             {catalogState === 'loading' && (
               <div className="shop-product-grid" aria-label={copy.loading}>
                 {Array.from({ length: 6 }).map((_, index) => (
