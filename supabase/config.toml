@@ -9,3 +9,8 @@ max_rows = 1000
 [auth.third_party.firebase]
 enabled = true
 project_id = "whatheeq"
+
+# The signer performs strict Firebase ID-token verification itself because
+# the browser sends Firebase tokens, not Supabase Auth JWTs.
+[functions.cloudinary-signer]
+verify_jwt = false
