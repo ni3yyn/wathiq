@@ -607,7 +607,7 @@ export default function ShopPage() {
               ? { duration: 0.08 }
               : { type: 'spring', stiffness: 360, damping: 31, mass: 0.82 }}
             whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
-            onClick={() => setDrawerView('cart')}
+            onClick={() => openDrawer('cart')}
           >
             <span className="shop-floating-cart-image">
               {cart[cart.length - 1]?.product?.imageUrl
