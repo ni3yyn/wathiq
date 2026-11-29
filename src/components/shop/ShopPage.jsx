@@ -246,7 +246,7 @@ export default function ShopPage() {
               onOpenCart={() => setDrawerView('cart')}
               onAdd={addToCart}
               onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
-              onReset={() => setCartNotice('')}
+              cartNotice={cartNotice}
               addedProductId={addedProductId}
             />
           ) : (
