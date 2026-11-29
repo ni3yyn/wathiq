@@ -1,12 +1,15 @@
 import {
   addDoc, collection, deleteDoc, doc, onSnapshot, serverTimestamp, updateDoc,
 } from 'firebase/firestore';
-import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { deleteObject, ref } from 'firebase/storage';
 import { auth, db, storage } from '../../../firebase';
 import { SHOP_ORDERS_COLLECTION, SHOP_PRODUCTS_COLLECTION } from '../shopService';
 import { ORDER_STATUSES } from './shopAdminUtils';
+import { getShopProductType, resolveShopProductType } from '../shopCatalog';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+const CLOUDINARY_SIGNING_URL = String(import.meta.env.VITE_CLOUDINARY_SIGNING_URL || '').trim().replace(/\/+$/, '');
 
 export const subscribeToShopAdminData = (onData, onError) => {
   let products = [];
@@ -48,6 +51,94 @@ export const subscribeToShopAdminData = (onData, onError) => {
   };
 };
 
+const callCloudinarySigner = async (path, body = {}) => {
+  if (!CLOUDINARY_SIGNING_URL) throw new Error('SHOP_CLOUDINARY_NOT_CONFIGURED');
+  const user = auth.currentUser;
+  if (!user) throw new Error('SHOP_CLOUDINARY_AUTH_REQUIRED');
+
+  const token = await user.getIdToken();
+  let response;
+  try {
+    response = await fetch(CLOUDINARY_SIGNING_URL + '/' + path, {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('SHOP_CLOUDINARY_SIGN_FAILED');
+  }
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      throw new Error('SHOP_CLOUDINARY_AUTH_REQUIRED');
+    }
+    throw new Error('SHOP_CLOUDINARY_SIGN_FAILED');
+  }
+  return result;
+};
+
+const uploadCloudinaryImage = async (file) => {
+  const signed = await callCloudinarySigner('sign');
+  if (!signed.cloudName || !signed.apiKey || !signed.signature || !signed.timestamp || !signed.params) {
+    throw new Error('SHOP_CLOUDINARY_SIGN_FAILED');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('api_key', signed.apiKey);
+  formData.append('signature', signed.signature);
+  Object.entries(signed.params).forEach(([key, value]) => {
+    formData.append(key, String(value));
+  });
+
+  let response;
+  try {
+    response = await fetch(
+      'https://api.cloudinary.com/v1_1/' + encodeURIComponent(signed.cloudName) + '/image/upload',
+      { method: 'POST', body: formData }
+    );
+  } catch {
+    throw new Error('SHOP_CLOUDINARY_UPLOAD_FAILED');
+  }
+
+  const uploaded = await response.json().catch(() => ({}));
+  if (!response.ok || !uploaded.secure_url || !uploaded.public_id) {
+    throw new Error('SHOP_CLOUDINARY_UPLOAD_FAILED');
+  }
+
+  return {
+    imageUrl: uploaded.secure_url,
+    imagePublicId: uploaded.public_id,
+    imageProvider: 'cloudinary',
+    imagePath: '',
+  };
+};
+
+const cleanupStoredImage = async (image) => {
+  if (!image) return;
+
+  if (image.imageProvider === 'cloudinary' && image.imagePublicId) {
+    try {
+      await callCloudinarySigner('delete', { publicId: image.imagePublicId });
+    } catch (error) {
+      console.warn('[Wathiq Shop Admin] Cloudinary asset cleanup skipped:', error);
+    }
+    return;
+  }
+
+  if (image.imagePath && String(image.imagePath).startsWith('shop/products/')) {
+    try {
+      await deleteObject(ref(storage, image.imagePath));
+    } catch (error) {
+      console.warn('[Wathiq Shop Admin] Legacy Firebase Storage image cleanup skipped:', error);
+    }
+  }
+};
+
 const normalizeProductPayload = (payload) => {
   const price = Number(payload.price);
   if (!Number.isFinite(price) || price < 0) throw new Error('SHOP_ADMIN_INVALID_PRICE');
@@ -55,7 +146,7 @@ const normalizeProductPayload = (payload) => {
   const stock = payload.stock === '' || payload.stock === null || payload.stock === undefined
     ? null
     : Number(payload.stock);
-  if (stock !== null && (!Number.isFinite(stock) || stock < 0)) {
+  if (stock !== null && (!Number.isInteger(stock) || stock < 0)) {
     throw new Error('SHOP_ADMIN_INVALID_STOCK');
   }
 
@@ -66,29 +157,29 @@ const normalizeProductPayload = (payload) => {
     throw new Error('SHOP_ADMIN_INVALID_COMPARE_PRICE');
   }
 
+  const productType = getShopProductType(resolveShopProductType(payload.category));
+
   return {
     name: {
-      ar: String(payload.name?.ar || '').trim(),
-      fr: String(payload.name?.fr || '').trim(),
-      en: String(payload.name?.en || '').trim(),
+      ar: String(payload.name?.ar || '').trim().slice(0, 160),
+      fr: String(payload.name?.fr || '').trim().slice(0, 160),
+      en: String(payload.name?.en || '').trim().slice(0, 160),
     },
     description: {
       ar: String(payload.description?.ar || '').trim().slice(0, 1200),
       fr: String(payload.description?.fr || '').trim().slice(0, 1200),
       en: String(payload.description?.en || '').trim().slice(0, 1200),
     },
-    categoryLabel: {
-      ar: String(payload.categoryLabel?.ar || '').trim(),
-      fr: String(payload.categoryLabel?.fr || '').trim(),
-      en: String(payload.categoryLabel?.en || '').trim(),
-    },
+    category: productType.id,
+    categoryLabel: productType.label,
     brand: String(payload.brand || '').trim().slice(0, 100),
-    category: String(payload.category || 'care').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 60),
     price,
     compareAtPrice,
     currency: 'DZD',
     imageUrl: String(payload.imageUrl || '').trim(),
     imagePath: String(payload.imagePath || '').trim(),
+    imageProvider: String(payload.imageProvider || (payload.imageUrl ? 'external' : '')).trim(),
+    imagePublicId: String(payload.imagePublicId || '').trim(),
     sku: String(payload.sku || '').trim().slice(0, 80),
     stock,
     inStock: payload.inStock === true && (stock === null || stock > 0),
@@ -100,44 +191,41 @@ const normalizeProductPayload = (payload) => {
   };
 };
 
-export const saveShopProduct = async ({ productId, payload, imageFile }) => {
+export const saveShopProduct = async ({ productId, payload, imageFile, previousImage }) => {
   const data = normalizeProductPayload(payload);
   if (!data.name.ar && !data.name.en && !data.name.fr) throw new Error('SHOP_ADMIN_NAME_REQUIRED');
-  if (data.imageUrl && !/^https:\/\//i.test(data.imageUrl)) throw new Error('SHOP_ADMIN_INVALID_IMAGE_URL');
+  if (data.imageUrl && !/^https:\/\//i.test(data.imageUrl)) {
+    throw new Error('SHOP_ADMIN_INVALID_IMAGE_URL');
+  }
 
-  const previousImagePath = data.imagePath;
+  let uploadedImage = null;
   if (imageFile) {
-    if (!imageFile.type?.startsWith('image/')) throw new Error('SHOP_ADMIN_INVALID_IMAGE_TYPE');
+    if (!ALLOWED_IMAGE_TYPES.has(imageFile.type)) throw new Error('SHOP_ADMIN_INVALID_IMAGE_TYPE');
     if (imageFile.size > MAX_IMAGE_BYTES) throw new Error('SHOP_ADMIN_IMAGE_TOO_LARGE');
-    const safeName = String(imageFile.name || 'product-image').replace(/[^a-zA-Z0-9._-]/g, '-').slice(-80);
-    const imagePath = 'shop/products/' + Date.now() + '-' + safeName;
-    const imageRef = ref(storage, imagePath);
-    await uploadBytes(imageRef, imageFile, {
-      contentType: imageFile.type,
-      cacheControl: 'public,max-age=31536000',
-    });
-    data.imagePath = imagePath;
-    data.imageUrl = await getDownloadURL(imageRef);
+    uploadedImage = await uploadCloudinaryImage(imageFile);
+    Object.assign(data, uploadedImage);
   }
 
-  if (productId) {
-    await updateDoc(doc(db, SHOP_PRODUCTS_COLLECTION, productId), data);
-  } else {
-    await addDoc(collection(db, SHOP_PRODUCTS_COLLECTION), {
-      ...data,
-      createdAt: serverTimestamp(),
-    });
-  }
-
-  if (imageFile && previousImagePath && previousImagePath !== data.imagePath &&
-      previousImagePath.startsWith('shop/products/')) {
-    try {
-      await deleteObject(ref(storage, previousImagePath));
-    } catch (error) {
-      console.warn('[Wathiq Shop Admin] Previous product image cleanup skipped:', error);
+  try {
+    if (productId) {
+      await updateDoc(doc(db, SHOP_PRODUCTS_COLLECTION, productId), data);
+    } else {
+      await addDoc(collection(db, SHOP_PRODUCTS_COLLECTION), {
+        ...data,
+        createdAt: serverTimestamp(),
+      });
     }
+  } catch (error) {
+    if (uploadedImage) await cleanupStoredImage(uploadedImage);
+    throw error;
   }
 
+  const imageChanged = !!uploadedImage
+    || String(previousImage?.imageUrl || '') !== data.imageUrl
+    || String(previousImage?.imagePublicId || '') !== data.imagePublicId
+    || String(previousImage?.imagePath || '') !== data.imagePath;
+
+  if (imageChanged && previousImage) await cleanupStoredImage(previousImage);
   return productId || true;
 };
 
@@ -151,13 +239,7 @@ export const setShopProductActive = async (productId, isActive) => {
 
 export const deleteShopProduct = async (product) => {
   await deleteDoc(doc(db, SHOP_PRODUCTS_COLLECTION, product.id));
-  if (product.imagePath && String(product.imagePath).startsWith('shop/products/')) {
-    try {
-      await deleteObject(ref(storage, product.imagePath));
-    } catch (error) {
-      console.warn('[Wathiq Shop Admin] Product image cleanup skipped:', error);
-    }
-  }
+  await cleanupStoredImage(product);
 };
 
 export const updateShopOrder = async ({ orderId, status, deliveryFeeDzd, subtotalDzd }) => {

@@ -1,31 +1,40 @@
 import React, { useEffect, useState } from 'react';
 import { ImagePlus, Save, UploadCloud } from 'lucide-react';
+import { SHOP_BRANDS, SHOP_PRODUCT_TYPES, resolveShopProductType } from '../../shopCatalog';
 
-const locales = [
-  { id: 'ar', label: 'العربية' },
-  { id: 'fr', label: 'Français' },
-  { id: 'en', label: 'English' },
+const CONTENT_LOCALES = [
+  { id: 'ar', labelKey: 'arabicLabel', fallback: 'العربية', dir: 'rtl' },
+  { id: 'fr', labelKey: 'frenchLabel', fallback: 'Français', dir: 'ltr' },
+  { id: 'en', labelKey: 'englishLabel', fallback: 'English', dir: 'ltr' },
 ];
 
+const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+
 const localizedValue = (value, currentLang) => {
-  if (value && typeof value === 'object') return { ar: value.ar || '', fr: value.fr || '', en: value.en || '' };
-  return { ar: currentLang === 'ar' ? value || '' : '', fr: currentLang === 'fr' ? value || '' : '', en: currentLang === 'en' ? value || '' : '' };
+  if (value && typeof value === 'object') {
+    return { ar: value.ar || '', fr: value.fr || '', en: value.en || '' };
+  }
+  return {
+    ar: currentLang === 'ar' ? value || '' : '',
+    fr: currentLang === 'fr' ? value || '' : '',
+    en: currentLang === 'en' ? value || '' : '',
+  };
 };
 
 export default function ProductEditor({ product, lang, copy, onSave, onClose }) {
-  const [locale, setLocale] = useState(lang || 'ar');
   const [form, setForm] = useState(() => ({
     name: localizedValue(product?.name, lang),
     description: localizedValue(product?.description, lang),
-    categoryLabel: localizedValue(product?.categoryLabel, lang),
     brand: product?.brand || '',
-    category: typeof product?.category === 'string' ? product.category : 'care',
+    category: resolveShopProductType(product?.category || 'skincare'),
     price: product?.price ?? '',
     compareAtPrice: product?.compareAtPrice ?? '',
     sku: product?.sku || '',
     stock: product?.stock === null || product?.stock === undefined ? '' : String(product.stock),
     imageUrl: product?.imageUrl || '',
     imagePath: product?.imagePath || '',
+    imageProvider: product?.imageProvider || '',
+    imagePublicId: product?.imagePublicId || '',
     isActive: product ? product.isActive === true : true,
     inStock: product ? product.inStock !== false : true,
     featured: product?.featured === true,
@@ -47,14 +56,15 @@ export default function ProductEditor({ product, lang, copy, onSave, onClose }) 
   }, [imageFile]);
 
   const update = (field, value) => setForm((current) => ({ ...current, [field]: value }));
-  const updateLocale = (field, value) => setForm((current) => ({
-    ...current, [field]: { ...current[field], [locale]: value },
+  const updateLocalized = (field, locale, value) => setForm((current) => ({
+    ...current,
+    [field]: { ...current[field], [locale]: value },
   }));
 
   const handleImage = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!file.type?.startsWith('image/')) {
+    if (!IMAGE_TYPES.has(file.type)) {
       setError(copy.selectImageError);
       event.target.value = '';
       return;
@@ -66,13 +76,14 @@ export default function ProductEditor({ product, lang, copy, onSave, onClose }) 
     }
     setError('');
     setImageFile(file);
+    update('imageUrl', '');
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+
     if (!String(form.name.ar || '').trim()) {
-      setLocale('ar');
       setError(copy.nameRequired);
       return;
     }
@@ -84,7 +95,12 @@ export default function ProductEditor({ product, lang, copy, onSave, onClose }) 
       setError(copy.invalidImageUrl);
       return;
     }
-    if (form.stock !== '' && (!Number.isFinite(Number(form.stock)) || Number(form.stock) < 0)) {
+    if (form.stock !== '' && (!Number.isInteger(Number(form.stock)) || Number(form.stock) < 0)) {
+      setError(copy.priceRequired);
+      return;
+    }
+    if (form.compareAtPrice !== '' &&
+        (!Number.isFinite(Number(form.compareAtPrice)) || Number(form.compareAtPrice) < 0)) {
       setError(copy.priceRequired);
       return;
     }
@@ -94,15 +110,27 @@ export default function ProductEditor({ product, lang, copy, onSave, onClose }) 
       price: Number(form.price),
       compareAtPrice: form.compareAtPrice === '' ? null : Number(form.compareAtPrice),
       stock: form.stock === '' ? null : Number(form.stock),
-      sortOrder: Number(form.sortOrder) || 1000,
-      category: String(form.category || 'care').trim().toLowerCase(),
+      sortOrder: Number.isFinite(Number(form.sortOrder)) ? Number(form.sortOrder) : 1000,
+      category: resolveShopProductType(form.category),
     };
 
     setSaving(true);
     try {
-      await onSave({ productId: product?.id || null, payload, imageFile });
+      await onSave({
+        productId: product?.id || null,
+        payload,
+        imageFile,
+        previousImage: product || null,
+      });
     } catch (saveError) {
-      setError(copy.saveError);
+      const messages = {
+        SHOP_CLOUDINARY_NOT_CONFIGURED: copy.imageUploadNotConfigured,
+        SHOP_CLOUDINARY_AUTH_REQUIRED: copy.imageUploadAuthRequired,
+        SHOP_CLOUDINARY_SIGN_FAILED: copy.imageUploadFailed,
+        SHOP_CLOUDINARY_UPLOAD_FAILED: copy.imageUploadFailed,
+        SHOP_CLOUDINARY_DELETE_FAILED: copy.imageUploadFailed,
+      };
+      setError(messages[saveError?.message] || copy.saveError);
     } finally {
       setSaving(false);
     }
@@ -111,52 +139,90 @@ export default function ProductEditor({ product, lang, copy, onSave, onClose }) 
   const currentImage = previewUrl || form.imageUrl;
   return (
     <form className="shop-admin-editor" onSubmit={handleSubmit}>
-      <div className="shop-admin-editor-locales">
-        <span>{copy.language}</span>
-        <div role="tablist" aria-label={copy.language}>
-          {locales.map((item) => (
-            <button type="button" key={item.id} role="tab" aria-selected={locale === item.id}
-              className={locale === item.id ? 'is-active' : ''} onClick={() => setLocale(item.id)}>{item.label}</button>
+      <section className="shop-admin-localized-section">
+        <div className="shop-admin-localized-heading">
+          <strong>{copy.name}</strong>
+          <small>{copy.nameRequired}</small>
+        </div>
+        <div className="shop-admin-localized-grid">
+          {CONTENT_LOCALES.map((locale) => (
+            <label className="shop-admin-field" key={'name-' + locale.id}>
+              <span>{copy[locale.labelKey] || locale.fallback}{locale.id === 'ar' ? ' · *' : ''}</span>
+              <input
+                dir={locale.dir}
+                value={form.name[locale.id] || ''}
+                onChange={(event) => updateLocalized('name', locale.id, event.target.value)}
+                maxLength={160}
+                required={locale.id === 'ar'}
+              />
+            </label>
           ))}
         </div>
-      </div>
+      </section>
 
-      <label className="shop-admin-field">
-        <span>{copy.name}</span>
-        <input dir={locale === 'ar' ? 'rtl' : 'ltr'} value={form.name[locale] || ''}
-          onChange={(event) => updateLocale('name', event.target.value)} maxLength={160} required={locale === 'ar'} />
-      </label>
-      <label className="shop-admin-field">
-        <span>{copy.description}</span>
-        <textarea dir={locale === 'ar' ? 'rtl' : 'ltr'} rows={3} value={form.description[locale] || ''}
-          onChange={(event) => updateLocale('description', event.target.value)} maxLength={1200} />
-      </label>
-      <label className="shop-admin-field">
-        <span>{copy.category} — {locales.find((item) => item.id === locale)?.label}</span>
-        <input dir={locale === 'ar' ? 'rtl' : 'ltr'} value={form.categoryLabel[locale] || ''}
-          onChange={(event) => updateLocale('categoryLabel', event.target.value)} />
-      </label>
+      <section className="shop-admin-localized-section">
+        <div className="shop-admin-localized-heading">
+          <strong>{copy.description}</strong>
+          <small>{copy.optional}</small>
+        </div>
+        <div className="shop-admin-localized-grid">
+          {CONTENT_LOCALES.map((locale) => (
+            <label className="shop-admin-field" key={'description-' + locale.id}>
+              <span>{copy[locale.labelKey] || locale.fallback}</span>
+              <textarea
+                dir={locale.dir}
+                rows={3}
+                value={form.description[locale.id] || ''}
+                onChange={(event) => updateLocalized('description', locale.id, event.target.value)}
+                maxLength={1200}
+              />
+            </label>
+          ))}
+        </div>
+      </section>
 
       <div className="shop-admin-form-grid">
         <label className="shop-admin-field">
-          <span>{copy.brand}</span><input value={form.brand} onChange={(event) => update('brand', event.target.value)} maxLength={100} />
+          <span>{copy.category}</span>
+          <select value={form.category} onChange={(event) => update('category', event.target.value)} required>
+            {SHOP_PRODUCT_TYPES.map((type) => (
+              <option value={type.id} key={type.id}>{type.label[lang] || type.label.ar}</option>
+            ))}
+          </select>
         </label>
+
         <label className="shop-admin-field">
-          <span>{copy.category} · ID</span><input value={form.category} onChange={(event) => update('category', event.target.value)} maxLength={60} placeholder="skin" />
+          <span>{copy.brand}</span>
+          <input
+            list="wathiq-shop-brand-options"
+            value={form.brand}
+            onChange={(event) => update('brand', event.target.value)}
+            maxLength={100}
+            placeholder={copy.brandHint}
+            autoComplete="off"
+          />
+          <datalist id="wathiq-shop-brand-options">
+            {SHOP_BRANDS.map((brand) => <option value={brand} key={brand} />)}
+          </datalist>
         </label>
+
         <label className="shop-admin-field">
-          <span>{copy.price} (دج)</span><input type="number" inputMode="decimal" min="0" step="1" value={form.price}
+          <span>{copy.price} (دج)</span>
+          <input type="number" inputMode="decimal" min="0" step="1" value={form.price}
             onChange={(event) => update('price', event.target.value)} required />
         </label>
         <label className="shop-admin-field">
-          <span>{copy.comparePrice} (دج)</span><input type="number" min="0" step="1" value={form.compareAtPrice}
+          <span>{copy.comparePrice} (دج)</span>
+          <input type="number" min="0" step="1" value={form.compareAtPrice}
             onChange={(event) => update('compareAtPrice', event.target.value)} />
         </label>
         <label className="shop-admin-field">
-          <span>{copy.sku}</span><input value={form.sku} onChange={(event) => update('sku', event.target.value)} maxLength={80} />
+          <span>{copy.sku}</span>
+          <input value={form.sku} onChange={(event) => update('sku', event.target.value)} maxLength={80} />
         </label>
         <label className="shop-admin-field">
-          <span>{copy.sortOrder}</span><input type="number" step="1" value={form.sortOrder}
+          <span>{copy.sortOrder}</span>
+          <input type="number" step="1" value={form.sortOrder}
             onChange={(event) => update('sortOrder', event.target.value)} />
         </label>
       </div>
@@ -169,12 +235,20 @@ export default function ProductEditor({ product, lang, copy, onSave, onClose }) 
           <strong>{copy.image}</strong>
           <label className="shop-admin-upload-button">
             <UploadCloud size={16} aria-hidden="true" /><span>{copy.uploadImage}</span>
-            <input type="file" accept="image/*" onChange={handleImage} />
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={handleImage} />
           </label>
           <small>{imageFile?.name || copy.noImage}</small>
+          <small>{copy.imageUploadHint}</small>
           <label className="shop-admin-field shop-admin-image-url">
-            <span>{copy.imageURL}</span><input type="url" value={form.imageUrl}
-              onChange={(event) => update('imageUrl', event.target.value)} placeholder="https://..." />
+            <span>{copy.imageURL}</span>
+            <input type="url" value={form.imageUrl} onChange={(event) => {
+              const value = event.target.value;
+              update('imageUrl', value);
+              update('imagePath', '');
+              update('imageProvider', value ? 'external' : '');
+              update('imagePublicId', '');
+              setImageFile(null);
+            }} placeholder="https://..." />
           </label>
         </div>
       </div>

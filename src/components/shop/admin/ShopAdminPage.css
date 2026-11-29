@@ -334,3 +334,20 @@
 @media (prefers-reduced-motion: reduce) {
   .shop-admin *, .shop-admin *::before, .shop-admin *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* Product editor: all translations visible together, without locale tabs */
+.shop-admin-localized-section { display: grid; gap: 9px; }
+.shop-admin-localized-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.shop-admin-localized-heading strong { color: var(--sa-ink); font-size: .8rem; }
+.shop-admin-localized-heading small { color: var(--sa-muted); font-size: .67rem; text-align: end; }
+.shop-admin-localized-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.shop-admin-localized-grid .shop-admin-field { min-width: 0; }
+.shop-admin-localized-grid .shop-admin-field input,
+.shop-admin-localized-grid .shop-admin-field textarea { min-width: 0; }
+.shop-admin-localized-grid .shop-admin-field textarea { min-height: 78px; }
+.shop-admin-field input[list] { padding-inline-end: 34px; }
+@media (max-width: 620px) {
+  .shop-admin-localized-grid { grid-template-columns: 1fr; gap: 9px; }
+  .shop-admin-localized-grid .shop-admin-field textarea { min-height: 66px; }
+}

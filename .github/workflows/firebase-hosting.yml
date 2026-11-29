@@ -28,6 +28,8 @@ jobs:
 
       - name: Build production site
         run: yarn build
+        env:
+          VITE_CLOUDINARY_SIGNING_URL: ${{ secrets.VITE_CLOUDINARY_SIGNING_URL }}
 
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0

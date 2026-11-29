@@ -1,54 +1,56 @@
 # Wathiq Shop
 
-The Shop is a public web feature mounted at `/shop`. It intentionally does not create a second header or bottom navigation. The application owns the shared `WathiqHeader`; the page reuses the homepage's `.search-home-wrapper` surface, aurora background and design tokens, plus the shared `WathiqFooter`.
+The Shop is a public web feature mounted at `/shop`. It reuses the shared Wathiq header, footer, homepage aurora surface and typography.
 
-## Firestore catalog: `shop_products`
+## Product catalogue
 
-The storefront listens in real time to documents where `isActive == true`. A product document can use:
+Products live in Firestore collection `shop_products`. Product types are a fixed taxonomy shared by the admin and storefront:
 
-```js
-{
-  isActive: true,
-  sortOrder: 10,
-  featured: false,
-  name: { ar: "اسم المنتج", fr: "Nom du produit", en: "Product name" },
-  description: { ar: "وصف مختصر", fr: "Description courte", en: "Short description" },
-  brand: "Brand",
-  category: "skin",
-  categoryLabel: { ar: "العناية بالبشرة", fr: "Soin de la peau", en: "Skincare" },
-  price: 2500,
-  compareAtPrice: null,
-  currency: "DZD",
-  imageUrl: "https://...",
-  sku: "SKU-001",
-  inStock: true,
-  stock: 12
-}
-```
+- Skincare
+- Hair care
+- Body care
+- Makeup
+- Fragrance
+- Personal care
+- Sun protection
+- Baby care
+- Oral care
+- Tools and accessories
+- Other products
 
-Only a localized name (or string name) and a numeric `price` are required by the product UI. Use a Firebase Storage download URL or another HTTPS image URL for `imageUrl`. Set `isActive: true` to publish and `false` to remove a product from the public catalogue.
+Product names and descriptions are stored in Arabic, French and English. The admin editor displays all three languages together instead of requiring language tabs. The product type supplies its own translated storefront category label.
 
-## Firestore orders: `shop_orders`
+The brand field uses suggestions for commonly stocked international beauty and personal-care brands, while still accepting a locally sourced brand that is not on the list.
 
-A successful checkout writes an order request containing:
-- `orderNumber`, `status: "awaiting_confirmation"`, and `source`
-- a bounded customer contact and delivery object
-- product ID and price snapshots, quantities and line totals
-- `subtotalDzd`, `deliveryFeeDzd: null`, and `totalDzd: null`
-- Firestore server timestamps in `createdAt` and `updatedAt`
+## Product images
 
-This is an order-request flow, not a payment integration. Delivery charges are deliberately not guessed or represented as free; they must be confirmed with the customer.
+New uploads use Cloudinary for delivery, automatic format selection and quality optimization. Upload signatures and asset deletion are provided by the Cloudflare Worker in `cloudflare/cloudinary-signer`; the Cloudinary API secret never enters the frontend. Follow `cloudflare/cloudinary-signer/README.md` to configure Worker secrets, deploy it and add the GitHub Actions secret `VITE_CLOUDINARY_SIGNING_URL`.
+
+Existing Firebase Storage URLs and external HTTPS image URLs remain supported. Cloudinary assets are tracked with `imageProvider` and `imagePublicId`, enabling old image cleanup after replacement or product deletion.
+
+## Checkout locations
+
+Checkout uses a bundled searchable hierarchy of 69 wilayas and 1,541 communes with Arabic and Latin/French names. It is sourced from [Mohamed-gp/algeria_69_wilayas](https://github.com/Mohamed-gp/algeria_69_wilayas), v2.0.0 (2026-07-31), MIT licensed. See `data/README.md` for the attribution and license.
+
+Checkout persists canonical Latin wilaya and commune names into the existing `customer.wilaya` and `customer.commune` string fields, preserving compatibility with the current Firestore order schema.
+
+## Firestore collections
+
+### `shop_products`
+
+Product documents include localized `name`, `description`, taxonomy-backed `category` and `categoryLabel`, `brand`, DZD price fields, inventory, `imageUrl`, and optional image-provider metadata.
+
+### `shop_orders`
+
+Checkout creates a manual order request with customer delivery details, product/price snapshots, quantities, line totals and subtotal. Delivery fee and final total remain unconfirmed until the administrator contacts the customer.
+
+This is not a payment integration or trusted stock-reservation flow. Client prices are display/order-request snapshots, not authoritative payment values.
 
 ## Security and production operations
 
-The repository initializes Firebase and Firestore, but it does not include deployed Firestore security rules or a Shop-specific Cloud Function. Configure rules for public reads of active products and narrowly validated order creation before opening the storefront to customers. Do not allow public product writes or public order reads, updates, or deletes.
+- Public users may read active products only.
+- Only the administrator may create, edit, publish, hide or delete products.
+- Checkout may create a validated order request; only the administrator may read or manage orders.
+- Cloudinary signing and deletion require a verified Firebase ID token for the allowlisted administrator.
+- Before enabling payments or automatic fulfilment, move order creation to a trusted backend, re-read authoritative prices and stock, calculate totals server-side, and add abuse controls such as Firebase App Check.
 
-The current browser flow records an order request for manual confirmation. It is not a payment or stock-reservation authority. Before enabling automatic payment or fulfilment, move order creation to a callable Cloud Function with Firebase App Check, re-read the product prices and stock on the server, and calculate all totals server-side. Never treat client-supplied prices as authoritative payment totals.
-
-## Module structure
-
-- `ShopPage.jsx`: page composition and feature state
-- `shopService.js`: Firestore data boundary
-- `shopUtils.js`: localized product normalization, formatting and checkout validation
-- `components/`: reusable, exported storefront components
-- `ShopPage.css`: Shop-specific layout and interaction styling; the homepage background and typography are reused rather than duplicated
