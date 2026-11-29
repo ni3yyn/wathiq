@@ -545,3 +545,142 @@
 .shop-product-name-button > span, .shop-detail-title > span {
   display:inline-block; max-width:100%; vertical-align:baseline;
 }
+
+
+
+/* ── Visitor polish: stable card rhythm, soft edges and content-safe motion ── */
+.shop-sr-only {
+  position:absolute !important; width:1px !important; height:1px !important; padding:0 !important;
+  margin:-1px !important; overflow:hidden !important; clip:rect(0,0,0,0) !important;
+  white-space:nowrap !important; border:0 !important;
+}
+
+.shop-category-tabs {
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+  overscroll-behavior-inline:contain;
+  scroll-behavior:smooth;
+}
+.shop-category-tab { scroll-margin-inline:18px; }
+.shop-category-tab:focus-visible { outline:2px solid var(--shop-accent); outline-offset:5px; }
+
+.shop-catalog { min-height:260px; transition:opacity 220ms linear; }
+.shop-product-grid:empty { display:none; }
+.shop-product-card {
+  display:flex; height:100%; min-width:0; flex-direction:column;
+  color:var(--shop-ink);
+}
+.shop-product-media-button {
+  display:block; width:100%; flex:0 0 auto; padding:0; border:0; background:transparent;
+  color:inherit; text-align:start; cursor:pointer;
+}
+.shop-product-copy {
+  display:flex; min-width:0; flex:1 1 auto; flex-direction:column;
+  padding:1.05rem 2px 0;
+}
+.shop-product-name {
+  display:flex; min-width:0; min-height:2.7em; align-items:center;
+  margin:0; color:var(--shop-ink); font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;
+  font-size:clamp(1.05rem,.98rem + .35vw,1.28rem); font-weight:700; line-height:1.35;
+}
+.shop-product-name-button {
+  display:block; width:100%; min-width:0; height:100%; max-width:none;
+  padding:0; overflow:visible; border:0; background:transparent; color:inherit;
+  font:inherit; text-align:start; cursor:pointer;
+}
+.shop-product-name-motion { display:block; width:100%; min-width:0; max-width:100%; }
+.shop-product-name-viewport {
+  display:block; width:100%; min-width:0; overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
+}
+.shop-product-name-track {
+  display:inline-flex; width:max-content; align-items:center; white-space:nowrap;
+  will-change:transform;
+}
+.shop-product-name-text {
+  display:inline-block; flex:0 0 auto; padding-inline-end:2.6rem; white-space:nowrap;
+}
+.shop-product-name-viewport.is-overflowing .shop-product-name-track {
+  animation:shop-name-marquee-ltr 14s linear .5s infinite;
+}
+.wathiq-shop[dir="rtl"] .shop-product-name-viewport.is-overflowing .shop-product-name-track {
+  animation-name:shop-name-marquee-rtl;
+}
+.shop-product-name-viewport.is-overflowing:hover .shop-product-name-track,
+.shop-product-card:focus-within .shop-product-name-viewport.is-overflowing .shop-product-name-track {
+  animation-play-state:paused;
+}
+@keyframes shop-name-marquee-ltr {
+  from { transform:translate3d(0,0,0); }
+  to { transform:translate3d(-50%,0,0); }
+}
+@keyframes shop-name-marquee-rtl {
+  from { transform:translate3d(0,0,0); }
+  to { transform:translate3d(50%,0,0); }
+}
+/* When motion is reduced, wrap the full name instead of hiding or animating it. */
+.shop-product-name-viewport.is-static-long {
+  overflow:visible; -webkit-mask-image:none; mask-image:none;
+}
+.shop-product-name-viewport.is-static-long .shop-product-name-track {
+  display:block; width:100%; white-space:normal;
+}
+.shop-product-name-viewport.is-static-long .shop-product-name-text {
+  display:block; padding:0; white-space:normal; overflow-wrap:anywhere;
+}
+.shop-product-purchase {
+  display:flex; min-height:4.55rem; align-items:center; justify-content:space-between;
+  gap:12px; margin-top:auto; padding-top:.75rem; border-top:1px solid rgba(20,53,43,.09);
+}
+.shop-product-price-wrap {
+  display:grid; min-width:0; min-height:2.4rem; flex:0 1 auto;
+  grid-template-rows:1.25rem 1rem; align-content:center; gap:3px;
+}
+.shop-product-price {
+  align-self:center; color:var(--shop-ink); font-size:.98rem; font-weight:800;
+  line-height:1.2; font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.shop-product-old-price {
+  align-self:center; color:rgba(20,53,43,.45); font-size:.74rem;
+  line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.shop-product-old-price--placeholder { visibility:hidden; }
+.shop-add-button {
+  flex:0 0 auto; min-height:40px; justify-content:center; white-space:nowrap;
+}
+.shop-product-card .shop-product-media { flex:0 0 auto; }
+.shop-product-card .shop-product-media img { backface-visibility:hidden; }
+.shop-product-card:focus-within .shop-product-media-button,
+.shop-product-name-button:focus-visible { outline:2px solid var(--shop-accent); outline-offset:4px; }
+
+.shop-detail-price-row {
+  min-height:4.25rem; align-items:center;
+}
+.shop-detail-price-placeholder { visibility:hidden; }
+.shop-detail-description {
+  max-width:68ch; overflow:visible; overflow-wrap:anywhere; word-break:normal;
+}
+.shop-detail-description p { overflow-wrap:anywhere; }
+.shop-detail-title { overflow-wrap:anywhere; }
+.shop-detail-title > span { overflow-wrap:anywhere; }
+
+@media (max-width:640px) {
+  .shop-product-copy { padding-top:.78rem; }
+  .shop-product-name { min-height:2.7em; font-size:1rem; }
+  .shop-product-purchase {
+    min-height:4.2rem; flex-direction:row; align-items:center; gap:8px; margin-top:auto;
+  }
+  .shop-product-price-wrap { min-height:2.35rem; }
+  .shop-add-button { min-height:38px; font-size:.75rem; }
+}
+@media (max-width:360px) {
+  .shop-product-purchase { flex-direction:row; align-items:center; gap:6px; }
+  .shop-add-button { gap:4px; padding-inline:2px; font-size:.7rem; }
+  .shop-product-price { font-size:.9rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-category-tabs { scroll-behavior:auto; }
+  .shop-product-name-track { animation:none !important; transform:none !important; }
+  .shop-product-card, .shop-catalog { transition:none !important; }
+}
