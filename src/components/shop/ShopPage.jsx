@@ -293,11 +293,11 @@ export default function ShopPage() {
     detailPaneExitTimerRef.current = window.setTimeout(() => {
       detailPaneExitTimerRef.current = null;
       setDetailPanePresence({ productId: null, exiting: false });
-    }, 360);
+    }, prefersReducedMotion ? 0 : 360);
     return () => {
       if (detailPaneExitTimerRef.current) window.clearTimeout(detailPaneExitTimerRef.current);
     };
-  }, [productId]);
+  }, [productId, prefersReducedMotion]);
 
   // Keep the catalog mounted off-canvas after its first visit so cards and the selected
   // product's shared image/title anchors are ready for the reverse transition.
@@ -335,7 +335,7 @@ export default function ShopPage() {
     ));
   }, [products, search, activeCategory]);
 
-  const renderedProducts = useShopExitPresence(visibleProducts, catalogRef);
+  const renderedProducts = useShopExitPresence(visibleProducts, catalogRef, prefersReducedMotion ? 0 : 150);
 
   const detailProduct = productId
     ? selectedProduct
