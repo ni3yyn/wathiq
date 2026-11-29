@@ -201,6 +201,25 @@ export default function ShopPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [activeCategory, productId, prefersReducedMotion]);
 
+  // Bring the detail toolbar (and therefore the product image) into the first viewport.
+  // The catalog scroll position is saved before navigation and restored on Back below.
+  useLayoutEffect(() => {
+    if (!productId) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      const toolbar = detailPaneRef.current?.querySelector('.shop-detail-toolbar');
+      if (!toolbar) return;
+      const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
+      const targetTop = Math.max(0, window.scrollY + toolbar.getBoundingClientRect().top - headerBottom - 12);
+      const root = document.documentElement;
+      const oldBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, targetTop);
+      root.style.scrollBehavior = oldBehavior;
+      toolbar.querySelector('button')?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [productId, catalogState]);
+
   // Keep the catalog mounted off-canvas after its first visit so cards and the selected
   // product's shared image/title anchors are ready for the reverse transition.
   useEffect(() => {
@@ -282,11 +301,8 @@ export default function ShopPage() {
 
     setCatalogHasMounted(true);
     setSkipCatalogReveal(true);
-    const root = document.documentElement;
-    const oldBehavior = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    window.scrollTo(0, 0);
-    root.style.scrollBehavior = oldBehavior;
+    // Move focus out of the catalog before it becomes aria-hidden.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 
     navigate('/shop?product=' + encodeURIComponent(product.id), {
       state: { shopCatalogEntry: true },
