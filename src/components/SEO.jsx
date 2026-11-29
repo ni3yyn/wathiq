@@ -36,21 +36,26 @@ const SEO = ({ title, description, keywords, image, schema, lastUpdated, lang, a
         if (typeof window === 'undefined') return "https://wathiq.web.app/";
         const { pathname, search } = window.location;
         const cleanPathname = pathname === '/' ? '' : pathname;
-        
-        // Only keep language query parameter in the canonical to allow indexing of translation variants
         const params = new URLSearchParams(search);
+        const canonicalParams = new URLSearchParams();
         const langParam = params.get('lang');
-        const searchString = langParam ? `?lang=${langParam}` : '';
-        
+        const productParam = params.get('product');
+        if (langParam) canonicalParams.set('lang', langParam);
+        if (productParam) canonicalParams.set('product', productParam);
+        const searchString = canonicalParams.toString() ? `?${canonicalParams.toString()}` : '';
         return `https://wathiq.web.app${cleanPathname}${searchString}`;
     };
     const currentUrl = getCanonicalUrl();
 
     const getLocalizedHref = (targetLang) => {
         if (typeof window === 'undefined') return `https://wathiq.web.app/?lang=${targetLang}`;
-        const { pathname } = window.location;
+        const { pathname, search } = window.location;
         const cleanPathname = pathname === '/' ? '' : pathname;
-        return `https://wathiq.web.app${cleanPathname}?lang=${targetLang}`;
+        const params = new URLSearchParams(search);
+        const localizedParams = new URLSearchParams({ lang: targetLang });
+        const productParam = params.get('product');
+        if (productParam) localizedParams.set('product', productParam);
+        return `https://wathiq.web.app${cleanPathname}?${localizedParams.toString()}`;
     };
 
     // Standardize all titles to: "وثيق | xxxxx" or "Wathiq | xxxxx"
