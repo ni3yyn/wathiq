@@ -47,8 +47,8 @@ Order items and status history are loaded with their parent order by the admin i
 The Firebase ID token is used only when an authenticated administrator performs private shop operations.
 
 1. In the Supabase Dashboard, open **Authentication → Third-Party Auth** and add Firebase with project ID **`whatheeq`**.
-2. Firebase admin ID tokens must contain the custom claim `role: "authenticated"` so PostgREST maps them to the `authenticated` database role.
-3. The helper in `tools/firebase-claims` is deliberately scoped to the allowlisted administrator email `ni3yyn@gmail.com`. It preserves existing server-set custom claims and does not enumerate or modify other Firebase users.
+2. The GitHub Actions workflow `.github/workflows/wathiq-shop-admin-claim.yml` provisions and verifies `role: "authenticated"` for the single allowlisted shop administrator using the existing Firebase deployment service-account secret. It never enumerates users and preserves all other custom claims.
+3. Firebase admin ID tokens must contain the custom claim `role: "authenticated"` so PostgREST maps them to the `authenticated` database role. After claim provisioning, the administrator should sign out and back in (or refresh the ID token) so the updated claim is included.
 4. Do not add a broad user-created hook or synchronize all Firebase users for this shop integration.
 
 RLS checks the signed token issuer, audience, subject, role, and administrator email:
