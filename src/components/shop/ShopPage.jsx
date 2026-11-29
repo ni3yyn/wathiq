@@ -34,6 +34,8 @@ export default function ShopPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const lenis = useLenis();
+  const lenisRef = useRef(lenis);
+  lenisRef.current = lenis;
   const normalizedPath = location.pathname.replace(/\/+$/, '');
   const pathProductId = normalizedPath.startsWith('/shop/')
     ? decodeProductId(normalizedPath.slice('/shop/'.length).split('/')[0] || '')
@@ -135,8 +137,9 @@ export default function ShopPage() {
   // Scroll ownership is explicit: use Lenis when present, otherwise the native window.
   const scrollToY = useCallback((top) => {
     const safeTop = Math.max(0, Number(top) || 0);
-    if (lenis?.scrollTo) {
-      lenis.scrollTo(safeTop, { immediate: true, force: true });
+    const activeLenis = lenisRef.current;
+    if (activeLenis?.scrollTo) {
+      activeLenis.scrollTo(safeTop, { immediate: true, force: true });
     } else {
       const root = document.documentElement;
       const previousBehavior = root.style.scrollBehavior;
@@ -144,7 +147,7 @@ export default function ShopPage() {
       window.scrollTo(0, safeTop);
       root.style.scrollBehavior = previousBehavior;
     }
-  }, [lenis]);
+  }, []);
 
   // Product entry starts at the top; Back restores the exact history-entry viewport.
   useLayoutEffect(() => {
@@ -236,7 +239,7 @@ export default function ShopPage() {
 
         const header = document.querySelector('.wathiq-header-nav');
         const headerBottom = header?.getBoundingClientRect().bottom || 0;
-        const currentScroll = Number.isFinite(lenis?.scroll) ? lenis.scroll : window.scrollY;
+        const currentScroll = Number.isFinite(lenisRef.current?.scroll) ? lenisRef.current.scroll : window.scrollY;
         const targetTop = Math.max(
           0,
           currentScroll + toolbar.getBoundingClientRect().top - headerBottom - 12
@@ -252,7 +255,7 @@ export default function ShopPage() {
       window.cancelAnimationFrame(firstFrame);
       window.cancelAnimationFrame(secondFrame);
     };
-  }, [productId, selectedProduct?.id, catalogState, lenis, scrollToY]);
+  }, [productId, selectedProduct?.id, catalogState, scrollToY]);
 
   // Keep the catalog mounted off-canvas after its first visit so cards and the selected
   // product's shared image/title anchors are ready for the reverse transition.
@@ -312,7 +315,7 @@ export default function ShopPage() {
 
   const openProduct = useCallback((product) => {
     try {
-      const currentScroll = Number.isFinite(lenis?.scroll) ? lenis.scroll : window.scrollY;
+      const currentScroll = Number.isFinite(lenisRef.current?.scroll) ? lenisRef.current.scroll : window.scrollY;
       window.sessionStorage.setItem(shopScrollKey(location.key, 'y'), String(currentScroll));
       window.sessionStorage.setItem(shopScrollKey(location.key, 'category'), String(categoryTabsRef.current?.scrollLeft || 0));
     } catch { /* session storage is optional */ }
@@ -325,7 +328,7 @@ export default function ShopPage() {
     navigate('/shop?product=' + encodeURIComponent(product.id), {
       state: { shopCatalogEntry: true },
     });
-  }, [lenis, location.key, navigate]);
+  }, [location.key, navigate]);
 
   const backToCatalog = useCallback(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
