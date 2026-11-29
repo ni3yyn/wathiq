@@ -479,7 +479,6 @@ export default function ShopPage() {
           </div>
         )}
       </main>
-      </main>
 
       {!productId && <WathiqFooter />}
 
