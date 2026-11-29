@@ -7,7 +7,7 @@ import ShopProductCard from './ShopProductCard';
 
 export default function ShopProductDetails({
   product, relatedProducts = [], state, lang, copy, dir, itemCount,
-  onBack, onOpen, onOpenCart, onAdd, onRetry, addedProductId,
+  onBack, onOpen, onOpenCart, onAdd, onRetry, cartNotice, addedProductId,
 }) {
   const [quantity, setQuantity] = useState(1);
   const [imageFailed, setImageFailed] = useState(false);
@@ -65,6 +65,8 @@ export default function ShopProductDetails({
           <span className="shop-cart-count">{itemCount}</span>
         </button>
       </div>
+
+      {cartNotice ? <p className="shop-cart-notice" role="status">{cartNotice}</p> : null}
 
       <div className="shop-detail-layout">
         <div className="shop-detail-gallery">
