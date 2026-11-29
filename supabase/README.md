@@ -69,7 +69,17 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 The publishable key is intended for browser use and is protected by RLS. Never place a Supabase secret or service-role key in frontend code or a `VITE_*` variable.
 
-Product image uploads additionally require the repository secret `VITE_CLOUDINARY_SIGNING_URL` containing the deployed Cloudinary Worker base URL. The Firebase Hosting workflow passes only that public Worker URL to the Vite build; Cloudinary credentials remain encrypted Worker secrets.
+Product image uploads use the `cloudinary-signer` Supabase Edge Function at:
+
+`https://dvztflgwbadqytpewtmu.supabase.co/functions/v1/cloudinary-signer`
+
+The function verifies the existing Firebase administrator ID token itself, then signs uploads using three server-side Supabase Edge Function secrets:
+
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+
+Set them in **Supabase Dashboard → Edge Functions → Secrets** for this Wathiq project. The Cloudinary API secret must never be put in the browser, a `VITE_*` variable, the Git repository, or GitHub Actions secrets. No Cloudinary upload preset is required because uploads are signed. The Firebase Hosting workflow performs a health check against the Supabase Edge Function; it does not need a Worker URL or any Cloudinary GitHub secret.
 
 ## Current production state
 
