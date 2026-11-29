@@ -150,7 +150,7 @@ function getFlightTextLineBoxes(element) {
 }
 
 function makeTextFlight(sourceText, sourceRoot) {
-  const rect = sourceRoot?.getBoundingClientRect() || measureFlightText(sourceText);
+  const rect = measureFlightText(sourceText) || sourceRoot?.getBoundingClientRect();
   if (!rect?.width || !rect?.height) return null;
   const computed = getComputedStyle(sourceText);
   const flyer = document.createElement('bdi');
