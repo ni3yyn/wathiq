@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft, ArrowRight, ImageOff, Minus, Plus, ShoppingBag, Truck,
 } from 'lucide-react';
@@ -63,12 +64,16 @@ export default function ShopProductDetails({
 
       <div className="shop-detail-layout">
         <div className="shop-detail-gallery">
-          <div className="shop-detail-image">
+          <motion.div
+            className="shop-detail-image"
+            layoutId={'wathiq-product-media-' + product.id}
+            transition={{ layout: { duration: 0.38, ease: [0.16, 1, 0.3, 1] } }}
+          >
             {product.imageUrl && !imageFailed
               ? <img src={product.imageUrl} alt={product.name} decoding="async" fetchPriority="high" onError={() => setImageFailed(true)} />
               : <div className="shop-product-image-fallback" aria-hidden="true"><ImageOff size={40} strokeWidth={1.3} /></div>}
             {product.featured ? <span className="shop-detail-featured">{copy.featured}</span> : null}
-          </div>
+          </motion.div>
         </div>
 
         <div className="shop-detail-information">
@@ -78,7 +83,10 @@ export default function ShopProductDetails({
             <span>{product.categoryLabel}</span>
           </div>
           <h1 className="shop-detail-title" dir="auto">
-            <span>{product.name}</span>
+            <motion.span
+              layoutId={'wathiq-product-title-' + product.id}
+              transition={{ layout: { duration: 0.38, ease: [0.16, 1, 0.3, 1] } }}
+            >{product.name}</motion.span>
           </h1>
 
           <div className="shop-detail-price-row">
