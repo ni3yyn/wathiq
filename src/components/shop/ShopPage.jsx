@@ -358,9 +358,18 @@ export default function ShopPage() {
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
+  const cancelCartFlight = useCallback(() => {
+    flightParticlesRef.current.forEach((particle) => {
+      particle.getAnimations?.().forEach((animation) => animation.cancel());
+      particle.remove();
+    });
+    flightParticlesRef.current.clear();
+  }, []);
+
   // A slower, legible stream of Wathiq-shaped motes travels into the floating bag.
   // The reward pulse is deliberately delayed until the final mote arrives.
   const animateCartFlight = useCallback((sourceElement) => {
+    cancelCartFlight();
     const cartTarget = floatingCartRef.current;
     if (prefersReducedMotion || !sourceElement?.isConnected || !cartTarget?.isConnected || typeof document === 'undefined') return;
 
@@ -471,7 +480,7 @@ export default function ShopPage() {
         if (index === marks.length - 1) rewardCartArrival();
       }
     });
-  }, [prefersReducedMotion]);
+  }, [cancelCartFlight, prefersReducedMotion]);
 
   const announceCartChange = useCallback((message) => {
     setCartNotice(message);
@@ -485,6 +494,7 @@ export default function ShopPage() {
     const current = cartRef.current;
     const existing = current.find((item) => item.product.id === product.id);
     if (existing) {
+      cancelCartFlight();
       const nextCart = current.filter((item) => item.product.id !== product.id);
       cartRef.current = nextCart;
       setCart(nextCart);
@@ -503,7 +513,7 @@ export default function ShopPage() {
     setCart(nextCart);
     animateCartFlight(sourceElement);
     announceCartChange(copy.addedNotice);
-  }, [animateCartFlight, announceCartChange, copy.addedNotice, copy.removedNotice, copy.stockLimit]);
+  }, [animateCartFlight, announceCartChange, cancelCartFlight, copy.addedNotice, copy.removedNotice, copy.stockLimit]);
 
   const updateQuantity = useCallback((product, quantity) => {
     const current = cartRef.current;
