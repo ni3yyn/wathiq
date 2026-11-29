@@ -138,11 +138,10 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
     textValue(raw.nameAr || raw.titleAr || raw.nameEn || raw.titleEn));
   const price = numericValue(raw.price ?? raw.priceDzd ?? raw.price_da);
   const stock = numericValue(raw.stock ?? raw.quantityAvailable);
-  const categoryLabel = localizedText(
-    raw.categoryLabel || raw.categoryName || (typeof source === 'object' ? source.label || source.name : ''),
-    lang,
-    getShopProductType(categoryId).label[lang] || getShopProductType(categoryId).label.ar
-  );
+  // Product category labels always come from the fixed taxonomy.
+  // Ignore legacy free-text labels so old products cannot create inconsistent storefront categories.
+  const categoryLabel = getShopProductType(categoryId).label[lang]
+    || getShopProductType(categoryId).label.ar;
   const description = localizedText(raw.description || raw.shortDescription, lang,
     textValue(raw.descriptionAr || raw.descriptionEn || raw.descriptionFr));
 
@@ -153,7 +152,7 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
     name,
     description,
     brand: textValue(raw.brand || raw.brandName),
-    categoryId: categoryId || 'care',
+    categoryId,
     categoryLabel: categoryLabel || 'Care',
     imageUrl: optimizeShopImageUrl(textValue(raw.imageUrl || raw.image || raw.thumbnailUrl || raw.photoUrl), 800),
     price,

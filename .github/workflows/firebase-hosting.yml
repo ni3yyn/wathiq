@@ -26,8 +26,13 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      - name: Validate Cloudinary signing Worker syntax
+        run: node --check cloudflare/cloudinary-signer/src/index.js
+
       - name: Build production site
         run: yarn build
+        env:
+          VITE_CLOUDINARY_SIGNING_URL: ${{ secrets.VITE_CLOUDINARY_SIGNING_URL }}
         env:
           VITE_CLOUDINARY_SIGNING_URL: ${{ secrets.VITE_CLOUDINARY_SIGNING_URL }}
 

@@ -14,10 +14,12 @@ const localizedValue = (value, currentLang) => {
   if (value && typeof value === 'object') {
     return { ar: value.ar || '', fr: value.fr || '', en: value.en || '' };
   }
+  const legacyText = value || '';
   return {
-    ar: currentLang === 'ar' ? value || '' : '',
-    fr: currentLang === 'fr' ? value || '' : '',
-    en: currentLang === 'en' ? value || '' : '',
+    // Keep legacy string-based products editable even when the admin UI is set to French or English.
+    ar: legacyText,
+    fr: currentLang === 'fr' ? legacyText : '',
+    en: currentLang === 'en' ? legacyText : '',
   };
 };
 
