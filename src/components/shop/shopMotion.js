@@ -82,12 +82,6 @@ export function useShopExitPresence(items, containerRef, duration = 150) {
   return renderedItems;
 }
 
-export function getShopViewTransitionName(kind, productId) {
-  const safeId = String(productId ?? 'product').replace(/[^a-zA-Z0-9_-]/g, '-');
-  return 'wathiq-shop-' + kind + '-' + safeId;
-}
-
-
 /* Product card <-> detail handoff. Mirrors SearchHomePage's measured Web Animations:
    a fixed image clone and isolated BDI name travel from the source rect into the live target. */
 let activeProductFlight = null;
@@ -423,12 +417,19 @@ export function finishShopProductFlight(productId, targetRoot) {
   }
 
   if (flight.nameFlyer && targetName) {
-    flight.targets.push({ element: targetName, visibility: targetName.style.visibility });
-    targetName.style.visibility = 'hidden';
-    animateNameFlight(flight, targetName).forEach((animation) => {
-      flight.animations.push(animation);
-      jobs.push(animation.finished.catch(() => undefined));
-    });
+    const nameAnimations = animateNameFlight(flight, targetName);
+    if (nameAnimations.length) {
+      flight.targets.push({ element: targetName, visibility: targetName.style.visibility });
+      targetName.style.visibility = 'hidden';
+      nameAnimations.forEach((animation) => {
+        flight.animations.push(animation);
+        jobs.push(animation.finished.catch(() => undefined));
+      });
+    } else {
+      // Never leave the source or destination text hidden when its measured geometry is unsuitable.
+      restoreFlightElement(flight.sources[1]);
+      flight.nameFlyer.remove();
+    }
   }
 
   if (!jobs.length) {
