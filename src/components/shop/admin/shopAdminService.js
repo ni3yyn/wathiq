@@ -1,11 +1,11 @@
 import { auth } from '../../../firebase';
-import { supabase } from '../../../supabaseClient';
+import { supabase, SUPABASE_FUNCTIONS_URL, SUPABASE_PUBLISHABLE_KEY } from '../../../supabaseClient';
 import { ORDER_STATUSES } from './shopAdminUtils';
 import { getShopProductType, resolveShopProductType } from '../shopCatalog';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
-const CLOUDINARY_SIGNING_URL = String(import.meta.env.VITE_CLOUDINARY_SIGNING_URL || '').trim().replace(/\/+$/, '');
+const CLOUDINARY_SIGNING_URL = `${SUPABASE_FUNCTIONS_URL}/cloudinary-signer`;
 const SHOP_ADMIN_EMAIL = 'ni3yyn@gmail.com';
 
 const requireShopAdmin = async () => {
@@ -30,6 +30,7 @@ const callCloudinarySigner = async (path, body = {}) => {
     response = await fetch(CLOUDINARY_SIGNING_URL + '/' + path, {
       method: 'POST',
       headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
         Authorization: 'Bearer ' + await user.getIdToken(),
         'Content-Type': 'application/json',
       },
