@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ShopDrawer from './ShopDrawer';
 import {
   ArrowLeft, ArrowRight, Check, LoaderCircle, MapPin, Minus, PackageCheck,
-  Plus, ShoppingBag, Trash2, Truck, X
+  Plus, ShoppingBag, Trash2, Truck
 } from 'lucide-react';
 import { formatShopPrice, validateShopCheckout } from '../shopUtils';
 import AlgeriaLocationFields from './AlgeriaLocationFields';
