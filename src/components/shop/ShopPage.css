@@ -1012,6 +1012,7 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 /* The menu is portalled to the viewport so no form or drawer can clip it. */
 .shop-location-menu--floating {
   position: fixed;
+  inset-inline: auto;
   z-index: 5600;
   display: flex;
   flex-direction: column;
