@@ -31,7 +31,7 @@ Do not move, copy, delete, or rewrite non-shop Firebase collections because of t
 
 All four public tables have RLS enabled. The database also has a private `app_private` schema containing shop-only rate-limit state and implementation functions. It is not part of the Data API.
 
-Public users can read active products and submit an order through the `place_shop_order` RPC. That RPC re-reads product prices and stock in PostgreSQL, creates the order and immutable line-item snapshots, and rate-limits repeated requests by phone number. Order/customer records and order-history rows are admin-only.
+Public users can read active products and submit an order through the `place_shop_order` RPC. That RPC re-reads product prices and stock in PostgreSQL, creates the order and immutable line-item snapshots, reserves tracked stock atomically under row locks, and rate-limits repeated requests by phone number. Cancelling an order restores tracked stock; reopening a cancelled order checks and reserves it again. A `NULL` stock value means stock is not tracked. Order/customer records and order-history rows are admin-only.
 
 ## Realtime
 
