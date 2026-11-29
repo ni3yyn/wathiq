@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 
@@ -55,7 +56,8 @@ export default function ShopDrawer({
     if (open && contentRef.current) contentRef.current.scrollTop = 0;
   }, [open, contentKey]);
 
-  return (
+  const drawerLayer = (
+    <div className="wathiq-shop shop-drawer-portal-root" dir={dir}>
     <AnimatePresence>
       {open && (
         <motion.div
@@ -97,5 +99,8 @@ export default function ShopDrawer({
         </motion.div>
       )}
     </AnimatePresence>
+    </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(drawerLayer, document.body) : drawerLayer;
 }
