@@ -1,114 +1,44 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
-const FIREBASE_PROJECT_ID = "whatheeq";
-const ADMIN_UID = "Nlek1lx0lqUKD5zgWqUdcqacleX2";
-const GOOGLE_SECURE_TOKEN_JWKS =
-  "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
-const ALLOWED_ORIGINS = new Set([
-  "https://wathiq.web.app",
-  "https://wathiq-site.web.app",
-  "http://localhost:5173",
-]);
+const SUPABASE_URL =
+  Deno.env.get("SUPABASE_URL") ||
+  "https://dvztflgwbadqytpewtmu.supabase.co";
 const encoder = new TextEncoder();
 
-type FirebaseJwk = JsonWebKey & { kid?: string };
-
-let cachedJwks: FirebaseJwk[] | null = null;
-let cachedJwksAt = 0;
-
-function base64UrlToBytes(value: string): Uint8Array {
-  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-  const binary = atob(padded);
-  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
-}
-
-function decodeJwtSegment(value: string): Record<string, unknown> {
-  return JSON.parse(new TextDecoder().decode(base64UrlToBytes(value)));
-}
-
-async function loadJwks(force = false): Promise<FirebaseJwk[]> {
-  if (!force && cachedJwks && Date.now() - cachedJwksAt < 60 * 60 * 1000) {
-    return cachedJwks;
-  }
-
-  const response = await fetch(GOOGLE_SECURE_TOKEN_JWKS, {
-    headers: { Accept: "application/json" },
-  });
-  if (!response.ok) throw new Error("FIREBASE_KEY_LOOKUP_FAILED");
-
-  const payload = await response.json();
-  if (!Array.isArray(payload.keys) || payload.keys.length === 0) {
-    throw new Error("FIREBASE_KEYS_INVALID");
-  }
-
-  cachedJwks = payload.keys as FirebaseJwk[];
-  cachedJwksAt = Date.now();
-  return cachedJwks;
-}
-
-async function verifyFirebaseAdminToken(request: Request): Promise<void> {
+async function verifyShopAdmin(request: Request): Promise<void> {
   const authorization = request.headers.get("Authorization") || "";
-  const match = authorization.match(/^Bearer\s+(.+)$/i);
+  const match = authorization.match(/^Bearer\\s+(.+)$/i);
   if (!match) throw new Error("AUTH_REQUIRED");
 
-  const segments = match[1].split(".");
-  if (segments.length !== 3) throw new Error("INVALID_TOKEN");
+  const token = match[1];
+  const apiKey =
+    request.headers.get("apikey") ||
+    Deno.env.get("SUPABASE_ANON_KEY") ||
+    Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ||
+    "";
 
-  let header: Record<string, unknown>;
-  let claims: Record<string, unknown>;
-  try {
-    header = decodeJwtSegment(segments[0]);
-    claims = decodeJwtSegment(segments[1]);
-  } catch {
-    throw new Error("INVALID_TOKEN");
-  }
+  if (!apiKey) throw new Error("SUPABASE_AUTH_UNAVAILABLE");
 
-  if (header.alg !== "RS256" || typeof header.kid !== "string") {
-    throw new Error("INVALID_TOKEN_ALGORITHM");
-  }
+  const userClient = createClient(SUPABASE_URL, apiKey, {
+    global: {
+      headers: { Authorization: "Bearer " + token },
+    },
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+    },
+  });
 
-  let keys = await loadJwks();
-  let jwk = keys.find((key) => key.kid === header.kid);
-  if (!jwk) {
-    keys = await loadJwks(true);
-    jwk = keys.find((key) => key.kid === header.kid);
-  }
-  if (!jwk) throw new Error("UNKNOWN_SIGNING_KEY");
+  const { data: userData, error: userError } =
+    await userClient.auth.getUser(token);
+  if (userError || !userData?.user) throw new Error("AUTH_REQUIRED");
 
-  const publicKey = await crypto.subtle.importKey(
-    "jwk",
-    jwk,
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["verify"],
-  );
-  const verified = await crypto.subtle.verify(
-    { name: "RSASSA-PKCS1-v1_5" },
-    publicKey,
-    base64UrlToBytes(segments[2]),
-    encoder.encode(segments[0] + "." + segments[1]),
-  );
-  if (!verified) throw new Error("INVALID_TOKEN_SIGNATURE");
-
-  const now = Math.floor(Date.now() / 1000);
-  const expectedIssuer = "https://securetoken.google.com/" + FIREBASE_PROJECT_ID;
-  if (claims.aud !== FIREBASE_PROJECT_ID || claims.iss !== expectedIssuer) {
-    throw new Error("TOKEN_PROJECT_MISMATCH");
-  }
-  if (typeof claims.exp !== "number" || claims.exp <= now) {
-    throw new Error("TOKEN_EXPIRED");
-  }
-  if (typeof claims.iat !== "number" || claims.iat > now + 60) {
-    throw new Error("TOKEN_TIME_INVALID");
-  }
-  if (typeof claims.sub !== "string" || !claims.sub.trim()) {
-    throw new Error("TOKEN_SUBJECT_INVALID");
-  }
-
-  if (claims.sub !== ADMIN_UID) {
-    throw new Error("ADMIN_ONLY");
-  }
+  const { data: isShopAdmin, error: adminError } =
+    await userClient.rpc("is_shop_admin");
+  if (adminError) throw new Error("ADMIN_CHECK_FAILED");
+  if (isShopAdmin !== true) throw new Error("ADMIN_ONLY");
 }
 
 function cloudinaryConfig() {
@@ -162,7 +92,7 @@ async function deleteUpload(body: unknown) {
       ? (body as { publicId?: unknown }).publicId || ""
       : "",
   );
-  if (!/^wathiq_shop_products\/product-[0-9a-f-]{36}$/i.test(publicId)) {
+  if (!/^wathiq_shop_products\\/product-[0-9a-f-]{36}$/i.test(publicId)) {
     throw new Error("INVALID_ASSET_ID");
   }
 
@@ -203,6 +133,12 @@ function jsonResponse(
   return new Response(JSON.stringify(body), { status, headers });
 }
 
+const ALLOWED_ORIGINS = new Set([
+  "https://wathiq.web.app",
+  "https://wathiq-site.web.app",
+  "http://localhost:5173",
+]);
+
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("Origin") || "";
   if (origin && !ALLOWED_ORIGINS.has(origin)) {
@@ -220,7 +156,7 @@ Deno.serve(async (request: Request) => {
     return new Response(null, { status: 204, headers });
   }
 
-  const pathname = new URL(request.url).pathname.replace(/\/+$/, "");
+  const pathname = new URL(request.url).pathname.replace(/\\/+$/, "");
   const action = pathname.split("/").filter(Boolean).at(-1) || "";
 
   if (request.method === "GET" && action === "health") {
@@ -236,7 +172,7 @@ Deno.serve(async (request: Request) => {
   }
 
   try {
-    await verifyFirebaseAdminToken(request);
+    await verifyShopAdmin(request);
 
     if (action === "sign") {
       return jsonResponse(await signUpload(), 200, origin);
@@ -251,15 +187,6 @@ Deno.serve(async (request: Request) => {
     const message = String((error as Error)?.message || "REQUEST_FAILED");
     const authErrors = new Set([
       "AUTH_REQUIRED",
-      "INVALID_TOKEN",
-      "INVALID_TOKEN_ALGORITHM",
-      "FIREBASE_KEYS_INVALID",
-      "UNKNOWN_SIGNING_KEY",
-      "INVALID_TOKEN_SIGNATURE",
-      "TOKEN_PROJECT_MISMATCH",
-      "TOKEN_EXPIRED",
-      "TOKEN_TIME_INVALID",
-      "TOKEN_SUBJECT_INVALID",
       "ADMIN_ONLY",
     ]);
     const clientErrors = new Set(["INVALID_ASSET_ID", "INVALID_REQUEST"]);
@@ -267,9 +194,9 @@ Deno.serve(async (request: Request) => {
       ? 401
       : clientErrors.has(message)
       ? 400
-      : message === "CLOUDINARY_NOT_CONFIGURED"
-      ? 503
-      : message === "FIREBASE_KEY_LOOKUP_FAILED"
+      : message === "CLOUDINARY_NOT_CONFIGURED" ||
+          message === "SUPABASE_AUTH_UNAVAILABLE" ||
+          message === "ADMIN_CHECK_FAILED"
       ? 503
       : 502;
 
