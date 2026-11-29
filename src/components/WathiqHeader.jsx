@@ -10,6 +10,7 @@ const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.wathiq
 
 const NAV_LINKS = [
   { path: '/courses', ar: 'أكاديمية وثيق', fr: 'Académie', en: 'Academy' },
+  { path: '/shop', ar: 'المتجر', fr: 'Boutique', en: 'Shop' },
   { path: '/blog', ar: 'المدونة', fr: 'Blog', en: 'Blog' },
   { path: '/how-it-works', ar: 'كيف يعمل؟', fr: 'Comment ça marche', en: 'How it Works' },
   { path: '/research', ar: 'الأبحاث العلمية', fr: 'Recherches', en: 'Research' },

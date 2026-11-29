@@ -15,6 +15,7 @@ import analytics from './services/analytics'; // FIXED: Import the service insta
 // --- CORE STATIC IMPORTS (Instant Load for Landing Page) ---
 import LandingPage from './components/LandingPage';
 import SearchHomePage from './components/SearchHomePage';
+import ShopPage from './components/shop';
 
 import PrivacyPolicy from './components/PrivacyPolicy';
 import TermsOfUse from './components/TermsOfUse';
@@ -287,7 +288,7 @@ const WathiqRoutes = () => {
   const appHomeRoute = isProfileComplete ? "/oil-guard" : "/welcome";
 
   // Determine if WathiqHeader should be shown (public web routes)
-  const showHeaderRoutes = ['/privacy', '/terms', '/faq', '/how-it-works', '/research', '/blog', '/courses', '/api', '/app'];
+  const showHeaderRoutes = ['/privacy', '/terms', '/faq', '/how-it-works', '/research', '/blog', '/courses', '/api', '/app', '/shop'];
   const showHeader = !isNative && (location.pathname === '/' || showHeaderRoutes.some(path => location.pathname.startsWith(path)));
 
   // Native Splash Guard
@@ -323,6 +324,7 @@ const WathiqRoutes = () => {
           <Route path="/courses/:courseSlug/:lessonSlug" element={<LessonViewer />} />
           <Route path="/api" element={<ApiLandingPage />} />
           <Route path="/community" element={<Navigate to="/app" replace />} />
+          <Route path="/shop" element={!isNative ? <ShopPage /> : <Navigate to="/app" replace />} />
 
               {/* 
                  ------------------------------------
