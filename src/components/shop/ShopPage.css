@@ -611,7 +611,7 @@ textarea.shop-form-input { min-height:84px; }
   .shop-product-media, .shop-detail-image, .shop-product-name-motion { transition:none !important; }
 }
 
-.shop-product-name-button > span, .shop-detail-title > span {
+.shop-product-name-button > span, .shop-detail-title > bdi {
   display:inline-block; max-width:100%; vertical-align:baseline;
 }
 
@@ -737,7 +737,7 @@ textarea.shop-form-input { min-height:84px; }
 }
 .shop-detail-description p { overflow-wrap:anywhere; }
 .shop-detail-title { overflow-wrap:anywhere; }
-.shop-detail-title > span { overflow-wrap:anywhere; }
+.shop-detail-title > bdi { overflow-wrap:anywhere; }
 
 @media (max-width:640px) {
   .shop-product-copy { padding-top:.78rem; }
@@ -1167,19 +1167,17 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   to { opacity: 0; transform: translate3d(calc(var(--shop-step-direction,1) * -34px),0,0); }
 }
 
-/* Shared product image/title morphs are scoped to the shop's named transition elements. */
-.shop-product-media, .shop-detail-image { view-transition-class: wathiq-shop-shared-media; }
-.shop-product-name-motion, .shop-detail-title > span { view-transition-class: wathiq-shop-shared-title; }
-::view-transition-group(.wathiq-shop-shared-media),
-::view-transition-group(.wathiq-shop-shared-title) {
-  animation-duration:520ms;
-  animation-timing-function:cubic-bezier(.16,1,.3,1);
+/* SearchHomePage-style WAAPI flyers: geometry is measured once, then transformed on the compositor. */
+.shop-product-flight-media {
+  z-index:5601; overflow:hidden; pointer-events:none; transform-origin:0 0;
+  contain:layout paint; will-change:transform;
 }
-::view-transition-image-pair(.wathiq-shop-shared-media) { overflow:clip; }
-::view-transition-old(.wathiq-shop-shared-media),
-::view-transition-new(.wathiq-shop-shared-media),
-::view-transition-old(.wathiq-shop-shared-title),
-::view-transition-new(.wathiq-shop-shared-title) { mix-blend-mode:normal; }
+.shop-product-flight-name {
+  z-index:5602; pointer-events:none; transform-origin:0 0; unicode-bidi:isolate;
+  contain:layout paint; will-change:transform; text-decoration:none;
+}
+.shop-product-card [data-shop-flight-target],
+.shop-product-details [data-shop-flight-target] { backface-visibility:hidden; }
 
 @media (max-width: 640px) {
   .shop-drawer { transform: translate3d(0,24px,0); }
@@ -1190,9 +1188,7 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   .shop-catalog-pane, .shop-detail-pane, .shop-product-card,
   .shop-bag-toggle, .shop-floating-cart, .shop-drawer-layer,
   .shop-drawer, .shop-drawer-step,
-  ::view-transition-group(.wathiq-shop-shared-media), ::view-transition-old(.wathiq-shop-shared-media), ::view-transition-new(.wathiq-shop-shared-media),
-  ::view-transition-group(.wathiq-shop-shared-title), ::view-transition-old(.wathiq-shop-shared-title), ::view-transition-new(.wathiq-shop-shared-title) {
-    transition: none !important;
+  {\n    transition: none !important;
     animation: none !important;
     transform: none !important;
   }
