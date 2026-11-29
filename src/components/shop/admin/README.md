@@ -29,7 +29,7 @@ The `cloudinary-signer` Supabase Edge Function independently verifies the Fireba
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
 
-Never expose the Cloudinary API Secret, Firebase service-account credentials, or Supabase secret/service-role keys in browser code, GitHub source, or `VITE_*` variables. No Cloudflare Worker or Cloudinary Upload Preset is involved.
+Never expose the Cloudinary API Secret, Firebase service-account credentials, or Supabase secret/service-role keys in browser code, GitHub source, or `VITE_*` variables.
 
 ## Security requirements
 
