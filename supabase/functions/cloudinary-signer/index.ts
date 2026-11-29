@@ -92,7 +92,7 @@ async function deleteUpload(body: unknown) {
       ? (body as { publicId?: unknown }).publicId || ""
       : "",
   );
-  if (!/^wathiq_shop_products\\/product-[0-9a-f-]{36}$/i.test(publicId)) {
+  if (!/^wathiq_shop_products\/product-[0-9a-f-]{36}$/i.test(publicId)) {
     throw new Error("INVALID_ASSET_ID");
   }
 
@@ -156,7 +156,7 @@ Deno.serve(async (request: Request) => {
     return new Response(null, { status: 204, headers });
   }
 
-  const pathname = new URL(request.url).pathname.replace(/\\/+$/, "");
+  const pathname = new URL(request.url).pathname.replace(/\/+$/, "");
   const action = pathname.split("/").filter(Boolean).at(-1) || "";
 
   if (request.method === "GET" && action === "health") {
