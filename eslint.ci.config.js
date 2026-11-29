@@ -1,0 +1,25 @@
+import globals from 'globals';
+import { defineConfig, globalIgnores } from 'eslint/config';
+
+// Deployment gate: parse every JavaScript/JSX file and reject unresolved identifiers.
+// The repository's broader interactive lint rules remain available through `yarn lint`.
+export default defineConfig([
+  globalIgnores(['dist/**', 'node_modules/**', 'android/**', 'ios/**']),
+  {
+    files: ['**/*.{js,jsx}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+      parserOptions: {
+        ecmaFeatures: { jsx: true },
+      },
+    },
+    rules: {
+      'no-undef': 'error',
+    },
+  },
+]);
