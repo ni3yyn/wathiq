@@ -9,7 +9,7 @@ const normalizeSearch = (value) => String(value || '')
   .toLocaleLowerCase()
   .trim();
 
-function LocationCombobox({ label, value, options, lang, placeholder, disabled = false, error, onSelect, emptyLabel }) {
+function LocationCombobox({ label, value, options, lang, dir, placeholder, disabled = false, error, onSelect, emptyLabel }) {
   const rootRef = useRef(null);
   const menuRef = useRef(null);
   const listId = React.useId();
@@ -204,6 +204,7 @@ function LocationCombobox({ label, value, options, lang, placeholder, disabled =
 }
 
 export default function AlgeriaLocationFields({ values, errors, onChange, lang, copy }) {
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const [dataset, setDataset] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -226,6 +227,7 @@ export default function AlgeriaLocationFields({ values, errors, onChange, lang, 
         value={values.wilaya}
         options={wilayas}
         lang={lang}
+        dir={dir}
         placeholder={dataset ? copy.selectWilaya : copy.loadingLocations}
         disabled={!dataset}
         error={errors.wilaya}
@@ -242,6 +244,7 @@ export default function AlgeriaLocationFields({ values, errors, onChange, lang, 
         value={values.commune}
         options={communes}
         lang={lang}
+        dir={dir}
         placeholder={!dataset ? copy.loadingLocations : selectedWilaya ? copy.selectCommune : copy.selectWilayaFirst}
         disabled={!dataset || !selectedWilaya}
         error={errors.commune}
