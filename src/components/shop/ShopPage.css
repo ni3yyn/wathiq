@@ -541,3 +541,7 @@
 @media (prefers-reduced-motion:reduce) {
   .shop-view-transition, .shop-product-media, .shop-detail-image { transition:none !important; }
 }
+
+.shop-product-name-button > span, .shop-detail-title > span {
+  display:inline-block; max-width:100%; vertical-align:baseline;
+}
