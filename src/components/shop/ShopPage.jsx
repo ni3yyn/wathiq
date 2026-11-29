@@ -290,7 +290,7 @@ export default function ShopPage() {
   const filteredEmpty = catalogState === 'ready' && visibleProducts.length === 0;
 
   return (
-    <div className="search-home-wrapper wathiq-shop" ref={pageRef} dir={dir}>
+    <div className={'search-home-wrapper wathiq-shop' + (itemCount > 0 ? ' has-floating-cart' : '')} ref={pageRef} dir={dir}>
       <SEO
         title={selectedProduct
           ? selectedProduct.name + ' | ' + (isRtl ? 'المتجر' : lang === 'fr' ? 'Boutique' : 'Shop')
@@ -303,27 +303,50 @@ export default function ShopPage() {
 
       <main className="shop-main">
         <div className="shop-container">
-          {productId ? (
-            <ShopProductDetails
-              product={selectedProduct}
-              relatedProducts={relatedProducts}
-              state={catalogState}
-              lang={lang}
-              copy={copy}
-              dir={dir}
-              itemCount={itemCount}
-              cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
-              onBack={() => navigate('/shop')}
-              onOpen={openProduct}
-              onOpenCart={() => setDrawerView('cart')}
-              onAdd={addToCart}
-              onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
-              cartNotice={cartNotice}
-              addedProductId={addedProductId}
-            />
-          ) : (
-            <>
-          <div className="shop-masthead">
+          <motion.div
+            className="shop-view-stage"
+            layout="size"
+            transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
+          >
+            <AnimatePresence initial={false} mode="popLayout">
+              {productId ? (
+                <motion.section
+                  key={'shop-product-' + productId}
+                  className="shop-view-transition shop-detail-transition"
+                  initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -10 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.44, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <ShopProductDetails
+                    product={selectedProduct}
+                    relatedProducts={relatedProducts}
+                    state={catalogState}
+                    lang={lang}
+                    copy={copy}
+                    dir={dir}
+                    itemCount={itemCount}
+                    cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
+                    onBack={() => navigate('/shop')}
+                    onOpen={openProduct}
+                    onOpenCart={() => setDrawerView('cart')}
+                    onAdd={addToCart}
+                    onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
+                    cartNotice={cartNotice}
+                    addedProductId={addedProductId}
+                    motionDuration={motionDuration}
+                  />
+                </motion.section>
+              ) : (
+                <motion.div
+                  key="shop-catalog"
+                  className="shop-view-transition shop-catalog-transition"
+                  initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <div className="shop-masthead">
             <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
             <button
               type="button"
@@ -411,12 +434,45 @@ export default function ShopPage() {
               <span>{formatShopPrice(subtotal, lang)}</span><span>{copy.subtotal}</span>
             </div>
           )}
-            </>
-          )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </main>
 
       <WathiqFooter />
+
+      <AnimatePresence initial={false}>
+        {itemCount > 0 ? (
+          <motion.button
+            key="wathiq-floating-cart"
+            type="button"
+            className="shop-floating-cart"
+            aria-label={copy.cart + ' (' + itemCount + ')'}
+            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 34, scale: prefersReducedMotion ? 1 : 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 24, scale: prefersReducedMotion ? 1 : 0.985 }}
+            transition={prefersReducedMotion
+              ? { duration: 0.08 }
+              : { type: 'spring', stiffness: 360, damping: 31, mass: 0.82 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+            onClick={() => setDrawerView('cart')}
+          >
+            <span className="shop-floating-cart-image">
+              {cart[cart.length - 1]?.product?.imageUrl
+                ? <img src={cart[cart.length - 1].product.imageUrl} alt="" loading="lazy" />
+                : <ShoppingBag size={20} strokeWidth={1.6} aria-hidden="true" />}
+            </span>
+            <span className="shop-floating-cart-copy">
+              <strong>{copy.cart}</strong>
+              <small>{itemCount} {itemCount === 1 ? copy.item : copy.items}</small>
+            </span>
+            <span className="shop-floating-cart-total">{formatShopPrice(subtotal, lang)}</span>
+            <span className="shop-floating-cart-count" aria-hidden="true">{itemCount}</span>
+          </motion.button>
+        ) : null}
+      </AnimatePresence>
 
       <ShopCartPanel open={drawerView === 'cart'} onClose={closeDrawer} cart={cart} subtotal={subtotal}
         lang={lang} copy={copy} onQuantityChange={updateQuantity} onRemove={removeFromCart}
