@@ -1,11 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useNavigate } from 'react-router-dom';
-import { signOut } from 'firebase/auth';
 import { AlertCircle, LayoutDashboard, Menu, Package, RefreshCw, ShoppingBag } from 'lucide-react';
 import { useLang } from '../../../context/LangContext';
-import { useAppContext } from '../../AppContext';
-import { auth } from '../../../firebase';
 import SEO from '../../SEO';
 import { ShopDrawer } from '../components/ShopPurchaseFlow';
 import {
@@ -15,17 +11,201 @@ import {
   deleteShopProduct, saveShopProduct, setShopProductActive, subscribeToShopAdminData, updateShopOrder,
 } from './shopAdminService';
 import { formatAdminDate, getShopAdminCopy, timestampToDate } from './shopAdminUtils';
+import { supabase } from '../../../supabaseClient';
 import './ShopAdminPage.css';
 
 const getMillis = (value) => timestampToDate(value)?.getTime() || 0;
 
+const SHOP_AUTH_COPY = {
+  ar: {
+    eyebrow: 'وثيق / إدارة المتجر',
+    title: 'تسجيل الدخول',
+    subtitle: 'هذه المساحة مخصصة لإدارة متجر وثيق فقط.',
+    email: 'البريد الإلكتروني',
+    password: 'كلمة المرور',
+    submit: 'دخول إلى لوحة المتجر',
+    submitting: 'جارٍ التحقق...',
+    invalid: 'تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.',
+    denied: 'هذا الحساب غير مخوّل لإدارة المتجر.',
+    verification: 'تعذر التحقق من صلاحية الحساب. حاول مجدداً.',
+  },
+  fr: {
+    eyebrow: 'WATHIQ / ADMIN BOUTIQUE',
+    title: 'Connexion',
+    subtitle: 'Espace réservé à la gestion de la boutique Wathiq.',
+    email: 'Adresse e-mail',
+    password: 'Mot de passe',
+    submit: 'Ouvrir le tableau de bord',
+    submitting: 'Vérification...',
+    invalid: 'Connexion impossible. Vérifiez vos identifiants.',
+    denied: 'Ce compte ne peut pas gérer la boutique.',
+    verification: 'Impossible de vérifier les autorisations. Réessayez.',
+  },
+  en: {
+    eyebrow: 'WATHIQ / SHOP CONTROL',
+    title: 'Shop administrator sign in',
+    subtitle: 'This area is exclusively for managing the Wathiq shop.',
+    email: 'Email address',
+    password: 'Password',
+    submit: 'Open shop dashboard',
+    submitting: 'Verifying...',
+    invalid: 'Sign-in failed. Check your email and password.',
+    denied: 'This account is not authorized to manage the shop.',
+    verification: 'Could not verify administrator access. Please try again.',
+  },
+};
+
 export default function ShopAdminPage() {
   const { lang = 'ar' } = useLang();
-  const { user, userProfile } = useAppContext();
-  const navigate = useNavigate();
+  const copy = SHOP_AUTH_COPY[lang] || SHOP_AUTH_COPY.ar;
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const [authState, setAuthState] = useState({
+    loading: true, user: null, authorized: false, error: '',
+  });
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [loginError, setLoginError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+
+    const verifySession = async (session) => {
+      if (!session?.user) {
+        if (active) setAuthState({ loading: false, user: null, authorized: false, error: '' });
+        return;
+      }
+
+      const { data: allowed, error } = await supabase.rpc('is_shop_admin');
+      if (!active) return;
+
+      if (error || allowed !== true) {
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+        if (active) {
+          setAuthState({
+            loading: false, user: null, authorized: false,
+            error: error ? copy.verification : copy.denied,
+          });
+        }
+        return;
+      }
+
+      setLoginError('');
+      setAuthState({ loading: false, user: session.user, authorized: true, error: '' });
+    };
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      window.setTimeout(() => {
+        if (active) void verifySession(session);
+      }, 0);
+    });
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        setAuthState({ loading: false, user: null, authorized: false, error: copy.verification });
+      } else {
+        void verifySession(data.session);
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [copy.verification, copy.denied]);
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setLoginError('');
+    setSubmitting(true);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error || !data?.user) {
+        setLoginError(copy.invalid);
+        return;
+      }
+
+      const { data: allowed, error: accessError } = await supabase.rpc('is_shop_admin');
+      if (accessError || allowed !== true) {
+        await supabase.auth.signOut({ scope: 'local' });
+        setLoginError(accessError ? copy.verification : copy.denied);
+        return;
+      }
+
+      setPassword('');
+      setAuthState({ loading: false, user: data.user, authorized: true, error: '' });
+    } catch (error) {
+      console.error('[Wathiq Shop Admin] Supabase sign-in failed:', error);
+      setLoginError(copy.invalid);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (authState.loading) {
+    return (
+      <div className="search-home-wrapper shop-admin" dir={dir}>
+        <div className="shop-admin-auth-loading">
+          <span className="shop-admin-auth-mark"><ShoppingBag size={23} /></span>
+          <strong>{copy.submitting}</strong>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authState.user || !authState.authorized) {
+    return (
+      <div className="search-home-wrapper shop-admin" dir={dir}>
+        <main className="shop-admin-auth-screen">
+          <form className="shop-admin-auth-card" onSubmit={handleLogin}>
+            <span className="shop-admin-auth-mark"><ShoppingBag size={24} /></span>
+            <p className="shop-admin-auth-eyebrow">{copy.eyebrow}</p>
+            <h1>{copy.title}</h1>
+            <p className="shop-admin-auth-subtitle">{copy.subtitle}</p>
+            {loginError || authState.error ? (
+              <p className="shop-admin-auth-error" role="alert">{loginError || authState.error}</p>
+            ) : null}
+            <label className="shop-admin-auth-field">
+              <span>{copy.email}</span>
+              <input
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="username"
+                required
+                dir="ltr"
+              />
+            </label>
+            <label className="shop-admin-auth-field">
+              <span>{copy.password}</span>
+              <input
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="current-password"
+                required
+                dir="ltr"
+              />
+            </label>
+            <button className="shop-admin-auth-submit" type="submit" disabled={submitting}>
+              {submitting ? copy.submitting : copy.submit}
+            </button>
+          </form>
+        </main>
+      </div>
+    );
+  }
+
+  return <ShopAdminDashboard lang={lang} shopAdminUser={authState.user} />;
+}
+
+function ShopAdminDashboard({ lang, shopAdminUser }) {
   const copy = useMemo(() => getShopAdminCopy(lang), [lang]);
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
-  const account = user || userProfile;
   const [activeView, setActiveView] = useState('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shopData, setShopData] = useState({ products: [], orders: [], loading: true, error: null });
@@ -115,8 +295,8 @@ export default function ShopAdminPage() {
 
   const handleSignOut = async () => {
     try {
-      await signOut(auth);
-      navigate('/login', { replace: true });
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) throw error;
     } catch (error) {
       console.error('[Wathiq Shop Admin] Sign-out failed:', error);
       announce(copy.saveError, 'error');
@@ -144,7 +324,7 @@ export default function ShopAdminPage() {
           copy={copy}
           counts={{ pending: stats.pendingOrders }}
           onSignOut={handleSignOut}
-          email={account?.email}
+          email={shopAdminUser?.email}
         />
 
         <main className="shop-admin-main">
