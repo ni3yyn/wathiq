@@ -45,7 +45,6 @@ export default function ShopPage() {
   const viewStageRef = useRef(null);
   const catalogRef = useRef(null);
   const categoryTabsRef = useRef(null);
-  const previousCategoryRef = useRef(activeCategory);
   const previousProductIdRef = useRef(productId);
   const addedTimerRef = useRef(null);
 
@@ -54,6 +53,7 @@ export default function ShopPage() {
   const [retryToken, setRetryToken] = useState(0);
   const [search, setSearch] = useState(() => readShopSessionValue('wathiq-shop-search', ''));
   const [activeCategory, setActiveCategory] = useState(() => readShopSessionValue('wathiq-shop-category', 'all'));
+  const previousCategoryRef = useRef(activeCategory);
   const [cart, setCart] = useState(() => {
     try {
       const saved = JSON.parse(window.sessionStorage.getItem('wathiq-shop-cart') || '[]');
