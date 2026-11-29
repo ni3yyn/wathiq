@@ -398,12 +398,16 @@ export default function ShopPage() {
       ring.setAttribute('aria-hidden', 'true');
       cartTarget.appendChild(ring);
 
-      const ringAnimation = ring.animate([
-        { transform: 'scale(.72)', opacity: .95 },
-        { transform: 'scale(1.48)', opacity: 0 },
-      ], { duration: 760, easing: 'cubic-bezier(.16,1,.3,1)' });
-      ringAnimation.onfinish = () => ring.remove();
-      ringAnimation.oncancel = () => ring.remove();
+      if (typeof ring.animate === 'function') {
+        const ringAnimation = ring.animate([
+          { transform: 'scale(.72)', opacity: .95 },
+          { transform: 'scale(1.48)', opacity: 0 },
+        ], { duration: 760, easing: 'cubic-bezier(.16,1,.3,1)' });
+        ringAnimation.onfinish = () => ring.remove();
+        ringAnimation.oncancel = () => ring.remove();
+      } else {
+        ring.remove();
+      }
 
       const cartMark = floatingCartMarkRef.current;
       if (cartMark?.animate) {
@@ -416,7 +420,7 @@ export default function ShopPage() {
       }
 
       const countBadge = floatingCartCountRef.current;
-      if (countBadge) {
+      if (countBadge?.animate) {
         countBadge.animate([
           { transform: 'scale(.72)', filter: 'brightness(1)' },
           { transform: 'scale(1.34)', filter: 'brightness(1.18)' },
@@ -453,6 +457,7 @@ export default function ShopPage() {
       };
       if (typeof particle.animate !== 'function') {
         cleanup();
+        if (index === marks.length - 1) rewardCartArrival();
         return;
       }
 
