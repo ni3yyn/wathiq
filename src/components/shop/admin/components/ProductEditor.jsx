@@ -241,17 +241,6 @@ export default function ProductEditor({ product, lang, copy, onSave, onClose }) 
           </label>
           <small>{imageFile?.name || copy.noImage}</small>
           <small>{copy.imageUploadHint}</small>
-          <label className="shop-admin-field shop-admin-image-url">
-            <span>{copy.imageURL}</span>
-            <input type="url" value={form.imageUrl} onChange={(event) => {
-              const value = event.target.value;
-              update('imageUrl', value);
-              update('imagePath', '');
-              update('imageProvider', value ? 'external' : '');
-              update('imagePublicId', '');
-              setImageFile(null);
-            }} placeholder="https://..." />
-          </label>
         </div>
       </div>
 
