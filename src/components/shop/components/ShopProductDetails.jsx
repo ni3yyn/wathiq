@@ -1,23 +1,41 @@
-import { useState } from 'react';
-import { getShopViewTransitionName } from '../shopMotion';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
+import { beginShopProductFlight, finishShopProductFlight } from '../shopMotion';
 import {
   ArrowLeft, ArrowRight, ImageOff, Minus, Plus, ShoppingBag, Truck,
 } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
 import ShopBagToggle from './ShopBagToggle';
 
-export default function ShopProductDetails({
+function ShopProductDetails({
   product, state, lang, copy, dir, cartQuantity = 0,
   onBack, onAdd, onRetry,
 }) {
   const [quantity, setQuantity] = useState(1);
   const [imageFailed, setImageFailed] = useState(false);
+  const detailsRef = useRef(null);
+  const mediaRef = useRef(null);
+  const nameRef = useRef(null);
   const isRtl = dir === 'rtl';
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
 
   const isInCart = cartQuantity > 0;
   const maxQuantity = product?.stock == null ? 99 : Math.max(1, product.stock);
   const canToggle = Boolean(product?.inStock && (isInCart || maxQuantity > 0));
+
+  useLayoutEffect(() => {
+    if (product?.id) finishShopProductFlight(product.id, detailsRef.current);
+  }, [product?.id]);
+
+  const handleBack = () => {
+    if (product?.id) {
+      beginShopProductFlight(product.id, {
+        mediaElement: mediaRef.current,
+        nameRoot: nameRef.current,
+        nameText: nameRef.current,
+      });
+    }
+    onBack?.();
+  };
 
   if (state === 'loading') {
     return (
@@ -52,9 +70,9 @@ export default function ShopProductDetails({
   }
 
   return (
-    <section className="shop-product-details">
+    <section ref={detailsRef} className="shop-product-details">
       <div className="shop-detail-toolbar">
-        <button type="button" className="shop-detail-back" onClick={onBack}>
+        <button type="button" className="shop-detail-back" onClick={handleBack}>
           <BackIcon size={17} aria-hidden="true" /><span>{copy.backToShop}</span>
         </button>
       </div>
@@ -62,8 +80,9 @@ export default function ShopProductDetails({
       <div className="shop-detail-layout">
         <div className="shop-detail-gallery">
           <div
+            ref={mediaRef}
             className="shop-detail-image"
-            style={{ viewTransitionName: getShopViewTransitionName('media', product.id) }}
+            data-shop-flight-target="media"
           >
             {product.imageUrl && !imageFailed
               ? <img src={product.imageUrl} alt={product.name} decoding="async" fetchPriority="high" onError={() => setImageFailed(true)} />
@@ -79,7 +98,7 @@ export default function ShopProductDetails({
             <span>{product.categoryLabel}</span>
           </div>
           <h1 className="shop-detail-title" dir="auto">
-            <span style={{ viewTransitionName: getShopViewTransitionName('title', product.id) }}>{product.name}</span>
+            <bdi ref={nameRef} data-shop-flight-target="name" dir="auto">{product.name}</bdi>
           </h1>
 
           <div className="shop-detail-price-row">
@@ -140,3 +159,5 @@ export default function ShopProductDetails({
     </section>
   );
 }
+
+export default memo(ShopProductDetails);

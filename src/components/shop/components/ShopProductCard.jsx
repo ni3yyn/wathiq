@@ -1,15 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useShopReducedMotion, getShopViewTransitionName } from '../shopMotion';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useShopReducedMotion, finishShopProductFlight } from '../shopMotion';
 import { ImageOff } from 'lucide-react';
 import ShopBagToggle from './ShopBagToggle';
 import { formatShopPrice } from '../shopUtils';
 
-export default function ShopProductCard({
+function ShopProductCard({
   product, lang, copy, onAdd, onOpen, inCart, isExiting = false, exitStyle,
   revealIndex = 0, revealKey = '', revealEnabled = true, selected = false,
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   const [longName, setLongName] = useState(false);
+  const cardRef = useRef(null);
+  const mediaRef = useRef(null);
   const nameViewportRef = useRef(null);
   const nameTextRef = useRef(null);
   const previousRevealKeyRef = useRef(revealKey);
@@ -48,6 +50,10 @@ export default function ShopProductCard({
   }, [product.name]);
 
   useLayoutEffect(() => {
+    if (!selected) finishShopProductFlight(product.id, cardRef.current);
+  }, [selected, product.id]);
+
+  useLayoutEffect(() => {
     if (previousRevealKeyRef.current === revealKey) return undefined;
     previousRevealKeyRef.current = revealKey;
     if (!revealEnabled || prefersReducedMotion) return undefined;
@@ -61,17 +67,20 @@ export default function ShopProductCard({
 
   return (
     <article
+      ref={cardRef}
       className={'shop-product-card' + (selected ? ' is-detail-placeholder' : '') + (isExiting ? ' is-exiting' : revealActive ? ' is-reveal-active' : ' is-reveal-hidden')}
       data-shop-product-card={product.id}
       aria-hidden={isExiting}
       inert={isExiting}
       style={{ '--shop-reveal-delay': String(staggerDelay) + 's', ...(exitStyle || {}) }}
     >
-      <button type="button" className="shop-product-media-button" data-shop-product-open={product.id} onClick={() => onOpen?.(product)}
+      <button type="button" className="shop-product-media-button" data-shop-product-open={product.id}
+        onClick={() => onOpen?.(product, { mediaElement: mediaRef.current, nameRoot: nameViewportRef.current, nameText: nameTextRef.current })}
         aria-label={(copy.details || 'Details') + ': ' + product.name}>
         <div
+          ref={mediaRef}
           className="shop-product-media"
-          style={{ viewTransitionName: selected ? 'none' : getShopViewTransitionName('media', product.id) }}
+          data-shop-flight-target="media"
         >
           {product.imageUrl && !imageFailed ? (
             <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async"
@@ -86,7 +95,8 @@ export default function ShopProductCard({
 
       <div className="shop-product-copy">
         <h2 className="shop-product-name">
-          <button type="button" className="shop-product-name-button" onClick={() => onOpen?.(product)}
+          <button type="button" className="shop-product-name-button"
+            onClick={() => onOpen?.(product, { mediaElement: mediaRef.current, nameRoot: nameViewportRef.current, nameText: nameTextRef.current })}
             aria-label={(copy.details || 'Details') + ': ' + product.name}>
             <span
               className="shop-product-name-motion"
@@ -99,9 +109,9 @@ export default function ShopProductCard({
                 dir="auto"
               >
                 <span className="shop-product-name-track">
-                  <span ref={nameTextRef} className="shop-product-name-text">{product.name}</span>
+                  <bdi ref={nameTextRef} className="shop-product-name-text" data-shop-flight-target="name" data-shop-flight-text="true" dir="auto">{product.name}</bdi>
                   {longName && marqueeEnabled ? (
-                    <span className="shop-product-name-text" aria-hidden="true">{product.name}</span>
+                    <bdi className="shop-product-name-text" aria-hidden="true" dir="auto">{product.name}</bdi>
                   ) : null}
                 </span>
               </span>
@@ -131,3 +141,5 @@ export default function ShopProductCard({
     </article>
   );
 }
+
+export default memo(ShopProductCard);
