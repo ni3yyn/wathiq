@@ -524,6 +524,9 @@ textarea.shop-form-input { min-height:84px; }
 .wathiq-shop.has-floating-cart .shop-main {
   padding-bottom:calc(2rem + 76px);
 }
+.wathiq-shop.has-floating-cart .shop-main--detail {
+  padding-bottom:2rem;
+}
 .shop-floating-cart {
   position:fixed; z-index:1100; left:max(18px, env(safe-area-inset-left, 0px));
   right:auto; bottom:calc(18px + env(safe-area-inset-bottom, 0px));
