@@ -108,6 +108,7 @@ export default function ShopDrawer({
             key="wathiq-shop-drawer-layer"
             className="shop-drawer-layer"
             dir={dir}
+            style={{ direction: 'ltr' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -117,6 +118,7 @@ export default function ShopDrawer({
             <motion.aside
               ref={panelRef}
               className="shop-drawer"
+              dir={dir}
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}

@@ -361,7 +361,7 @@ textarea.shop-form-input { min-height:84px; }
   .shop-checkout-actions { flex-direction:column-reverse; align-items:stretch; }
 }
 @media (max-width:360px) {
-  .shop-product-grid { grid-template-columns:1fr; }
+  .shop-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.1rem .7rem; }
   .shop-product-purchase { flex-direction:row; align-items:center; }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -1668,4 +1668,123 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
     animation:none !important;
     transform:none !important;
   }
+}
+
+
+/* A floating commerce action follows the same safe-area spacing as a modern mobile FAB. */
+.shop-floating-cart {
+  bottom:calc(24px + env(safe-area-inset-bottom,0px));
+}
+@media (max-width:960px) {
+  .shop-floating-cart {
+    bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  }
+}
+
+/* Keep the sheet physically attached to the right viewport edge in both locales. */
+.shop-drawer-layer {
+  direction:ltr;
+  justify-content:flex-end !important;
+}
+.shop-drawer-layer[dir="rtl"] {
+  direction:ltr;
+  justify-content:flex-end !important;
+}
+.shop-drawer {
+  direction:inherit;
+}
+
+/* Checkout controls mirror the storefront search field: quiet surface, clear baseline,
+   and one restrained green active stroke instead of nested rounded boxes. */
+.shop-input-shell {
+  box-sizing:border-box;
+  min-height:52px;
+  overflow:visible;
+  border:0 !important;
+  border-bottom:1px solid rgba(20,53,43,.2) !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  transition:border-color 240ms ease;
+}
+.shop-input-shell::after {
+  bottom:-1px;
+  height:2px;
+  border-radius:0;
+  background:var(--shop-accent);
+  transform:scaleX(0);
+  transform-origin:right center;
+  transition:transform 360ms cubic-bezier(.16,1,.3,1);
+}
+.wathiq-shop[dir="ltr"] .shop-input-shell::after { transform-origin:left center; }
+.shop-input-shell:focus-within {
+  border-bottom-color:var(--shop-accent) !important;
+}
+.shop-input-shell:focus-within::after { transform:scaleX(1); }
+.shop-text-control {
+  min-height:50px;
+  padding:8px 10px 11px;
+  border-radius:0 !important;
+  background:transparent !important;
+  font-size:.9rem;
+  line-height:1.7;
+}
+textarea.shop-text-control {
+  min-height:82px;
+  padding-block:11px 13px;
+}
+.shop-input-shell.has-error,
+.shop-input-shell:has(.shop-text-control[aria-invalid="true"]) {
+  border-bottom-color:rgba(161,75,64,.68) !important;
+  box-shadow:none !important;
+}
+.shop-input-shell.has-error::after,
+.shop-input-shell:has(.shop-text-control[aria-invalid="true"])::after {
+  background:#a14b40;
+  transform:scaleX(1);
+}
+.shop-input-shell.has-error:focus-within,
+.shop-input-shell:has(.shop-text-control[aria-invalid="true"]):focus-within {
+  border-bottom-color:#a14b40 !important;
+}
+
+/* Hide the rectangular browser/Motion outlines on shop actions while keeping a
+   soft, rounded keyboard-focus cue on the actual control. */
+.shop-drawer :focus-visible {
+  outline:none !important;
+  outline-offset:0 !important;
+}
+.shop-product-media-button:focus-visible,
+.shop-product-name-button:focus-visible,
+.shop-product-details-link:focus-visible,
+.shop-detail-toolbar button:focus-visible,
+.shop-detail-quantity-control button:focus-visible,
+.shop-detail-add:focus-visible,
+.shop-category-tab:focus-visible,
+.shop-floating-cart:focus-visible,
+.shop-drawer-close:focus-visible,
+.shop-checkout-footer .shop-button:focus-visible {
+  outline:none !important;
+  outline-offset:0 !important;
+}
+.shop-product-card:focus-within .shop-product-media {
+  box-shadow:0 0 0 2px rgba(4,120,87,.17),0 10px 24px -18px rgba(20,53,43,.18);
+}
+.shop-product-name-button:focus-visible,
+.shop-product-details-link:focus-visible,
+.shop-detail-toolbar button:focus-visible {
+  color:var(--shop-accent);
+}
+.shop-category-tab:focus-visible {
+  box-shadow:inset 0 -2px 0 var(--shop-accent);
+}
+.shop-floating-cart:focus-visible,
+.shop-drawer-close:focus-visible {
+  box-shadow:0 0 0 3px rgba(4,120,87,.16);
+}
+.shop-checkout-footer .shop-button:focus-visible {
+  box-shadow:0 0 0 3px rgba(4,120,87,.16);
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-input-shell::after { transition:none !important; }
 }

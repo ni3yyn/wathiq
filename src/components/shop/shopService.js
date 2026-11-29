@@ -18,42 +18,163 @@ const readSupabaseProducts = async () => {
   return (data || []).map(mapShopProductFromSupabase);
 };
 
+let shopProductChannelSequence = 0;
+
 export const subscribeToShopProducts = (onProducts, onError) => {
   let disposed = false;
   let channel = null;
+  let channelRetryTimer = null;
+  let snapshotRetryTimer = null;
+  let channelRetryAttempt = 0;
+  let snapshotRetryAttempt = 0;
+  let snapshotInFlight = false;
+  let snapshotQueued = false;
+  let hasLoadedSnapshot = false;
+  let isSubscribed = false;
 
-  const load = async () => {
-    const products = await readSupabaseProducts();
-    if (!disposed) onProducts(products);
-  };
-
-  const initialize = async () => {
-    try {
-      await load();
-      if (disposed) return;
-
-      channel = supabase
-        .channel('wathiq-shop-products')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'shop_products' },
-          () => load().catch((error) => onError?.(error))
-        )
-        .subscribe((status, error) => {
-          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            onError?.(error || new Error('SHOP_REALTIME_UNAVAILABLE'));
-          }
-        });
-    } catch (error) {
-      if (!disposed) onError?.(error);
+  const clearChannelRetry = () => {
+    if (channelRetryTimer !== null) {
+      window.clearTimeout(channelRetryTimer);
+      channelRetryTimer = null;
     }
   };
 
-  initialize();
+  const clearSnapshotRetry = () => {
+    if (snapshotRetryTimer !== null) {
+      window.clearTimeout(snapshotRetryTimer);
+      snapshotRetryTimer = null;
+    }
+  };
+
+  const scheduleSnapshotRetry = () => {
+    if (disposed || snapshotRetryTimer !== null) return;
+    const delay = Math.min(60_000, 3_000 * (2 ** Math.min(snapshotRetryAttempt, 4)));
+    snapshotRetryAttempt += 1;
+    snapshotRetryTimer = window.setTimeout(() => {
+      snapshotRetryTimer = null;
+      void loadSnapshot();
+    }, delay);
+  };
+
+  const loadSnapshot = async () => {
+    if (disposed) return;
+    if (snapshotInFlight) {
+      snapshotQueued = true;
+      return;
+    }
+
+    snapshotInFlight = true;
+    try {
+      const products = await readSupabaseProducts();
+      if (disposed) return;
+
+      hasLoadedSnapshot = true;
+      snapshotRetryAttempt = 0;
+      clearSnapshotRetry();
+      onProducts(products);
+    } catch (error) {
+      console.warn('[Wathiq Shop] Product snapshot refresh failed:', error);
+      // A transient refresh failure must not replace a usable catalog with an error screen.
+      if (!hasLoadedSnapshot) onError?.(error);
+      scheduleSnapshotRetry();
+    } finally {
+      snapshotInFlight = false;
+      if (snapshotQueued && !disposed) {
+        snapshotQueued = false;
+        void loadSnapshot();
+      }
+    }
+  };
+
+  const scheduleChannelRetry = (failedChannel, status, error) => {
+    isSubscribed = false;
+    console.warn('[Wathiq Shop] Product realtime status:', status, error || null);
+    if (disposed || channelRetryTimer !== null) return;
+
+    // Give supabase-js its built-in reconnect window first; replace the channel only
+    // when it has not recovered, avoiding rapid duplicate joins during a network flap.
+    const delay = Math.min(30_000, 5_000 * (2 ** Math.min(channelRetryAttempt, 3)));
+    channelRetryAttempt += 1;
+    channelRetryTimer = window.setTimeout(async () => {
+      channelRetryTimer = null;
+      if (disposed || channel !== failedChannel) return;
+
+      channel = null;
+      try {
+        await supabase.removeChannel(failedChannel);
+      } catch (removeError) {
+        console.warn('[Wathiq Shop] Stale realtime channel cleanup failed:', removeError);
+      }
+      if (disposed) return;
+
+      // Reconcile from the database before listening again, so changes missed while
+      // offline are recovered even though Realtime is only a notification signal.
+      await loadSnapshot();
+      connect();
+    }, delay);
+  };
+
+  const connect = () => {
+    if (disposed) return;
+    const nextChannel = supabase
+      .channel(`wathiq-shop-products:${++shopProductChannelSequence}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'shop_products' },
+        () => { void loadSnapshot(); }
+      );
+
+    channel = nextChannel;
+    nextChannel.subscribe((status, error) => {
+      if (disposed || channel !== nextChannel) return;
+
+      if (status === 'SUBSCRIBED') {
+        isSubscribed = true;
+        channelRetryAttempt = 0;
+        clearChannelRetry();
+        void loadSnapshot();
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        scheduleChannelRetry(nextChannel, status, error);
+      }
+    });
+  };
+
+  const handleVisibilityChange = () => {
+    if (document.visibilityState !== 'visible') return;
+    void loadSnapshot();
+    if (!isSubscribed && channel) scheduleChannelRetry(channel, 'VISIBLE_AGAIN');
+  };
+
+  const handleOnline = () => {
+    void loadSnapshot();
+    if (!isSubscribed && channel) {
+      clearChannelRetry();
+      channelRetryAttempt = 0;
+      scheduleChannelRetry(channel, 'NETWORK_RESTORED');
+    }
+  };
+
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  window.addEventListener('online', handleOnline);
+
+  // Subscribe before the first read so changes committed during the initial query
+  // are not lost between the snapshot and channel join.
+  connect();
+  void loadSnapshot();
 
   return () => {
     disposed = true;
-    if (channel) supabase.removeChannel(channel);
+    clearChannelRetry();
+    clearSnapshotRetry();
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    window.removeEventListener('online', handleOnline);
+    const activeChannel = channel;
+    channel = null;
+    if (activeChannel) {
+      void supabase.removeChannel(activeChannel).catch((error) => {
+        console.warn('[Wathiq Shop] Realtime channel cleanup failed:', error);
+      });
+    }
   };
 };
 
