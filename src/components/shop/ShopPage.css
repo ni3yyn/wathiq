@@ -14,6 +14,7 @@
 
 .shop-main { padding: clamp(112px, 12vw, 148px) 24px 2rem; }
 .shop-container { max-width: 1240px; margin: 0 auto; }
+.wathiq-shop .shop-container[hidden] { display:none !important; }
 .shop-masthead {
   position: relative; display: flex; align-items: flex-end; justify-content: center;
   min-height: 126px; padding: 0 164px 2.5rem;
