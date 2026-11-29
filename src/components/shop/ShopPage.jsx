@@ -37,11 +37,17 @@ export default function ShopPage() {
   const productId = new URLSearchParams(location.search).get('product') || pathProductId;
   const prefersReducedMotion = useReducedMotion();
   const motionDuration = prefersReducedMotion ? 0 : 0.62;
+  const pageTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'tween', duration: 0.34, ease: [0.22, 1, 0.36, 1] };
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = getShopCopy(lang);
   const catalogRef = useRef(null);
   const categoryTabsRef = useRef(null);
+  const viewStageRef = useRef(null);
+  const catalogPaneRef = useRef(null);
+  const detailPaneRef = useRef(null);
   const previousProductIdRef = useRef(productId);
   const initialViewRef = useRef(true);
   const locationStateRef = useRef(location.state);
@@ -112,6 +118,24 @@ export default function ShopPage() {
       console.warn('[Wathiq Shop] Browse preferences could not be persisted:', error);
     }
   }, [search, activeCategory]);
+
+  // Keep only the active pane's height in document flow while both panes stay mounted.
+  useLayoutEffect(() => {
+    const stage = viewStageRef.current;
+    const activePane = productId ? detailPaneRef.current : catalogPaneRef.current;
+    if (!stage || !activePane) return;
+
+    const nextHeight = Math.max(1, Math.ceil(activePane.scrollHeight));
+    if (productId) {
+      stage.style.height = nextHeight + 'px';
+    } else {
+      const oldTransition = stage.style.transition;
+      stage.style.transition = 'none';
+      stage.style.height = nextHeight + 'px';
+      stage.getBoundingClientRect();
+      stage.style.transition = oldTransition;
+    }
+  }, [productId, catalogHasMounted]);
 
   // Product entry is immediate and quiet. Returning restores the exact catalog viewport.
   useLayoutEffect(() => {
@@ -212,6 +236,19 @@ export default function ShopPage() {
       (!queryText || getProductSearchText(product).includes(queryText))
     ));
   }, [products, search, activeCategory]);
+
+  useEffect(() => {
+    const stage = viewStageRef.current;
+    const activePane = productId ? detailPaneRef.current : catalogPaneRef.current;
+    if (!stage || !activePane || typeof ResizeObserver === 'undefined') return undefined;
+
+    const observer = new ResizeObserver(() => {
+      const nextHeight = Math.max(1, Math.ceil(activePane.scrollHeight));
+      stage.style.height = nextHeight + 'px';
+    });
+    observer.observe(activePane);
+    return () => observer.disconnect();
+  }, [productId, catalogHasMounted, catalogState, visibleProducts.length, lang]);
 
   const selectedProduct = productId ? products.find((product) => product.id === productId) || null : null;
   const productSchema = useMemo(() => {
@@ -371,7 +408,7 @@ export default function ShopPage() {
   }, [productId, skipCatalogReveal]);
 
   return (
-    <div className={'search-home-wrapper wathiq-shop' + (!productId && itemCount > 0 ? ' has-floating-cart' : '')} dir={dir}>
+    <div className="search-home-wrapper wathiq-shop has-floating-cart" dir={dir}>
       <SEO
         title={selectedProduct
           ? selectedProduct.name + ' | ' + (isRtl ? 'المتجر' : lang === 'fr' ? 'Boutique' : 'Shop')
@@ -384,146 +421,154 @@ export default function ShopPage() {
 
       <main className={'shop-main' + (productId ? ' shop-main--detail' : '')}>
         <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
-        {productId && (
-          <div className="shop-container shop-detail-container">
-            <ShopProductDetails
-              key={productId}
-              product={selectedProduct}
-              state={catalogState}
-              lang={lang}
-              copy={copy}
-              dir={dir}
-              itemCount={itemCount}
-              cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
-              onBack={backToCatalog}
-              onOpenCart={() => openDrawer('cart')}
-              onAdd={addToCart}
-              onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
-              addedProductId={addedProductId}
-            />
-          </div>
-        )}
-        {catalogHasMounted && (
-          <div className="shop-container" hidden={Boolean(productId)}>
-            <div className="shop-view-stage shop-catalog-transition">
-              <div className="shop-masthead">
-                <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
-                <button type="button" className="shop-cart-trigger" onClick={() => openDrawer('cart')}
-                  aria-label={copy.cart + ' (' + itemCount + ')'} aria-haspopup="dialog">
-                  <ShoppingBag size={19} strokeWidth={1.7} aria-hidden="true" />
-                  <span>{copy.cart}</span><span className="shop-cart-count" aria-live="polite">{itemCount}</span>
-                </button>
-              </div>
-              <div className="shop-toolbar">
-                <div className="shop-category-tabs" ref={categoryTabsRef} role="group" aria-label={copy.all}>
-                  {categories.map((category) => (
-                    <button key={category.id} type="button" data-category={category.id}
-                      aria-pressed={activeCategory === category.id}
-                      className={'shop-category-tab' + (activeCategory === category.id ? ' is-active' : '')}
-                      onClick={() => setActiveCategory(category.id)}>
-                      {category.label}
-                    </button>
-                  ))}
+        <div className="shop-view-stage" ref={viewStageRef}>
+          {catalogHasMounted && (
+            <motion.div
+              ref={catalogPaneRef}
+              className="shop-catalog-pane"
+              initial={false}
+              animate={{ x: productId ? '100%' : '0%' }}
+              transition={pageTransition}
+              aria-hidden={Boolean(productId)}
+              inert={Boolean(productId)}
+            >
+              <div className="shop-container">
+                <div className="shop-masthead">
+                  <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
+                  <button type="button" className="shop-cart-trigger" onClick={() => openDrawer('cart')}
+                    aria-label={copy.cart + ' (' + itemCount + ')'} aria-haspopup="dialog">
+                    <ShoppingBag size={19} strokeWidth={1.7} aria-hidden="true" />
+                    <span>{copy.cart}</span><span className="shop-cart-count" aria-live="polite">{itemCount}</span>
+                  </button>
                 </div>
-                <label className="shop-search-field">
-                  <Search size={17} aria-hidden="true" />
-                  <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-                    placeholder={copy.search} aria-label={copy.search} />
-                </label>
-              </div>
-              <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
-                {catalogState === 'loading' && (
-                  <div className="shop-product-grid" aria-label={copy.loading}>
-                    {Array.from({ length: 6 }).map((_, index) => (
-                      <div className="shop-product-skeleton" key={index}>
-                        <div className="shop-skeleton-media" />
-                        <div className="shop-product-skeleton-copy">
-                          <div className="shop-skeleton-line shop-skeleton-line--name" />
-                          <div className="shop-skeleton-purchase">
-                            <div className="shop-skeleton-line shop-skeleton-line--price" />
-                            <div className="shop-skeleton-line shop-skeleton-line--action" />
-                          </div>
-                        </div>
-                      </div>
+
+                <div className="shop-toolbar">
+                  <div className="shop-category-tabs" ref={categoryTabsRef} role="group" aria-label={copy.all}>
+                    {categories.map((category) => (
+                      <button key={category.id} type="button" data-category={category.id}
+                        aria-pressed={activeCategory === category.id}
+                        className={'shop-category-tab' + (activeCategory === category.id ? ' is-active' : '')}
+                        onClick={() => setActiveCategory(category.id)}>
+                        {category.label}
+                      </button>
                     ))}
                   </div>
-                )}
-                {catalogState === 'error' && (
-                  <div className="shop-empty-state" role="alert">
-                    <RotateCcw size={28} strokeWidth={1.3} aria-hidden="true" />
-                    <h2>{copy.loadError}</h2><p>{copy.loadErrorDescription}</p>
-                    <button type="button" className="shop-button shop-button--quiet" onClick={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}>
-                      {copy.retry}
-                    </button>
-                  </div>
-                )}
-                {catalogState === 'empty' && (
-                  <div className="shop-empty-state">
-                    <ShoppingBag size={30} strokeWidth={1.3} aria-hidden="true" />
-                    <h2>{copy.noProducts}</h2><p>{copy.noProductsDescription}</p>
-                  </div>
-                )}
-                {catalogState === 'ready' && (
-                  <div className="shop-product-grid">
-                    <AnimatePresence mode="popLayout">
-                      {visibleProducts.map((product, index) => (
-                        <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
-                          added={addedProductId === product.id} onAdd={addToCart}
-                          onOpen={openProduct} motionDuration={motionDuration}
-                          revealIndex={index} revealKey={activeCategory}
-                          revealEnabled={!skipCatalogReveal} />
+                  <label className="shop-search-field">
+                    <Search size={17} aria-hidden="true" />
+                    <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+                      placeholder={copy.search} aria-label={copy.search} />
+                  </label>
+                </div>
+
+                <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
+                  {catalogState === 'loading' && (
+                    <div className="shop-product-grid" aria-label={copy.loading}>
+                      {Array.from({ length: 6 }).map((_, index) => (
+                        <div className="shop-product-skeleton" key={index}>
+                          <div className="shop-skeleton-media" />
+                          <div className="shop-product-skeleton-copy">
+                            <div className="shop-skeleton-line shop-skeleton-line--name" />
+                            <div className="shop-skeleton-purchase">
+                              <div className="shop-skeleton-line shop-skeleton-line--price" />
+                              <div className="shop-skeleton-line shop-skeleton-line--action" />
+                            </div>
+                          </div>
+                        </div>
                       ))}
-                    </AnimatePresence>
-                  </div>
-                )}
-                {filteredEmpty && (
-                  <div className="shop-empty-state shop-empty-state--compact">
-                    <Search size={26} strokeWidth={1.3} aria-hidden="true" />
-                    <h2>{copy.noResults}</h2><p>{copy.noResultsDescription}</p>
-                    <button type="button" className="shop-button shop-button--quiet"
-                      onClick={() => { setSearch(''); setActiveCategory('all'); }}>{copy.all}</button>
-                  </div>
-                )}
-              </section>
-            </div>
-          </div>
-        )}
+                    </div>
+                  )}
+                  {catalogState === 'error' && (
+                    <div className="shop-empty-state" role="alert">
+                      <RotateCcw size={28} strokeWidth={1.3} aria-hidden="true" />
+                      <h2>{copy.loadError}</h2><p>{copy.loadErrorDescription}</p>
+                      <button type="button" className="shop-button shop-button--quiet" onClick={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}>
+                        {copy.retry}
+                      </button>
+                    </div>
+                  )}
+                  {catalogState === 'empty' && (
+                    <div className="shop-empty-state">
+                      <ShoppingBag size={30} strokeWidth={1.3} aria-hidden="true" />
+                      <h2>{copy.noProducts}</h2><p>{copy.noProductsDescription}</p>
+                    </div>
+                  )}
+                  {catalogState === 'ready' && (
+                    <div className="shop-product-grid">
+                      <AnimatePresence mode="popLayout">
+                        {visibleProducts.map((product, index) => (
+                          <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
+                            added={addedProductId === product.id} onAdd={addToCart}
+                            onOpen={openProduct} motionDuration={motionDuration}
+                            revealIndex={index} revealKey={activeCategory}
+                            revealEnabled={!skipCatalogReveal}
+                            selected={productId === product.id} />
+                        ))}
+                      </AnimatePresence>
+                    </div>
+                  )}
+                  {filteredEmpty && (
+                    <div className="shop-empty-state shop-empty-state--compact">
+                      <Search size={26} strokeWidth={1.3} aria-hidden="true" />
+                      <h2>{copy.noResults}</h2><p>{copy.noResultsDescription}</p>
+                      <button type="button" className="shop-button shop-button--quiet"
+                        onClick={() => { setSearch(''); setActiveCategory('all'); }}>{copy.all}</button>
+                    </div>
+                  )}
+                </section>
+              </div>
+            </motion.div>
+          )}
+
+          <AnimatePresence initial={false}>
+            {productId && (
+              <motion.div
+                key={'shop-detail-pane-' + productId}
+                ref={detailPaneRef}
+                className="shop-detail-pane"
+                initial={initialViewRef.current ? false : { x: '-100%' }}
+                animate={{ x: '0%' }}
+                exit={{ x: '-100%' }}
+                transition={pageTransition}
+              >
+                <div className="shop-container shop-detail-container">
+                  <ShopProductDetails
+                    product={selectedProduct}
+                    state={catalogState}
+                    lang={lang}
+                    copy={copy}
+                    dir={dir}
+                    itemCount={itemCount}
+                    cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
+                    onBack={backToCatalog}
+                    onOpenCart={() => openDrawer('cart')}
+                    onAdd={addToCart}
+                    onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
+                    addedProductId={addedProductId}
+                    motionDuration={motionDuration}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </main>
 
-      {!productId && <WathiqFooter />}
+      <WathiqFooter />
 
-      {!productId && (
-      <AnimatePresence initial={false}>
-        {itemCount > 0 ? (
-          <motion.button
-            key="wathiq-floating-cart"
-            type="button"
-            className="shop-floating-cart"
-            aria-label={copy.cart + ' (' + itemCount + ')'}
-            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 34, scale: prefersReducedMotion ? 1 : 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 24, scale: prefersReducedMotion ? 1 : 0.985 }}
-            transition={prefersReducedMotion
-              ? { duration: 0.08 }
-              : { type: 'spring', stiffness: 360, damping: 31, mass: 0.82 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
-            onClick={() => openDrawer('cart')}
-          >
-            <span className="shop-floating-cart-image">
-              {cart[cart.length - 1]?.product?.imageUrl
-                ? <img src={cart[cart.length - 1].product.imageUrl} alt="" loading="lazy" />
-                : <ShoppingBag size={20} strokeWidth={1.6} aria-hidden="true" />}
-            </span>
-            <span className="shop-floating-cart-copy">
-              <strong>{copy.cart}</strong>
-              <small>{itemCount} {itemCount === 1 ? copy.item : copy.items}</small>
-            </span>
-            <span className="shop-floating-cart-total">{formatShopPrice(subtotal, lang)}</span>
-            <span className="shop-floating-cart-count" aria-hidden="true">{itemCount}</span>
-          </motion.button>
-        ) : null}
-      </AnimatePresence>
-      )}
+      <motion.button
+        type="button"
+        className="shop-floating-cart"
+        aria-label={copy.cart + ' (' + itemCount + ')'}
+        title={copy.cart}
+        initial={false}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2, ease: 'easeOut' }}
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+        onClick={() => openDrawer('cart')}
+      >
+        <ShoppingBag size={23} strokeWidth={1.7} aria-hidden="true" />
+        {itemCount > 0 ? <span className="shop-floating-cart-count">{itemCount > 99 ? '99+' : itemCount}</span> : null}
+      </motion.button>
 
       <ShopPurchaseDrawer view={drawerView} onClose={closeDrawer}
         onBackToCart={() => { setOrderError(''); navigate(-1); }}
