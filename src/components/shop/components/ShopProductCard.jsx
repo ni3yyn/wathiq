@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ImageOff, Plus, Check } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
@@ -12,7 +12,7 @@ export default function ShopProductCard({ product, lang, copy, onAdd, onOpen, ad
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const marqueeEnabled = motionDuration > 0;
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const viewport = nameViewportRef.current;
     const text = nameTextRef.current;
     if (!viewport || !text) return undefined;
@@ -29,15 +29,15 @@ export default function ShopProductCard({ product, lang, copy, onAdd, onOpen, ad
     if (typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(measure);
       observer.observe(viewport);
-      observer.observe(text);
+    } else {
+      window.addEventListener('resize', measure, { passive: true });
     }
-    window.addEventListener('resize', measure, { passive: true });
-    document.fonts?.ready?.then(measure).catch(() => {});
+    if (document.fonts?.ready) document.fonts.ready.then(measure).catch(() => {});
 
     return () => {
       active = false;
       observer?.disconnect();
-      window.removeEventListener('resize', measure);
+      if (!observer) window.removeEventListener('resize', measure);
     };
   }, [product.name]);
 
