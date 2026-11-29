@@ -2,7 +2,7 @@ import { applicationDefault, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
 const projectId = "whatheeq";
-const shopAdminEmail = "ni3yyn@gmail.com";
+const shopAdminUid = "Nlek1lx0lqUKD5zgWqUdcqacleX2";
 
 if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
   throw new Error(
@@ -15,7 +15,7 @@ const firebaseAuth = getAuth();
 
 // Scope this claim to the single, allowlisted Wathiq shop administrator.
 // Preserve every other server-set custom claim and never enumerate users.
-const user = await firebaseAuth.getUserByEmail(shopAdminEmail);
+const user = await firebaseAuth.getUser(shopAdminUid);
 const existing = user.customClaims || {};
 const needsUpdate = existing.role !== "authenticated";
 
