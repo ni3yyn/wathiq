@@ -585,7 +585,7 @@ export default function ShopPage() {
           </section>
 
 
-                </motion.div>
+                </div>
               )}
             </AnimatePresence>
           </div>
