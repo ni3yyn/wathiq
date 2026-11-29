@@ -30,8 +30,8 @@ export default function ShopPage() {
   const [rawProducts, setRawProducts] = useState([]);
   const [catalogState, setCatalogState] = useState('loading');
   const [retryToken, setRetryToken] = useState(0);
-  const [search, setSearch] = useState('');
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [search, setSearch] = useState(() => readShopSessionValue('wathiq-shop-search', ''));
+  const [activeCategory, setActiveCategory] = useState(() => readShopSessionValue('wathiq-shop-category', 'all'));
   const [cart, setCart] = useState(() => {
     try {
       const saved = JSON.parse(window.sessionStorage.getItem('wathiq-shop-cart') || '[]');
@@ -79,6 +79,28 @@ export default function ShopPage() {
       console.warn('[Wathiq Shop] Cart session could not be persisted:', error);
     }
   }, [cart]);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem('wathiq-shop-search', search);
+      window.sessionStorage.setItem('wathiq-shop-category', activeCategory);
+    } catch (error) {
+      console.warn('[Wathiq Shop] Browse preferences could not be persisted:', error);
+    }
+  }, [search, activeCategory]);
+
+  useEffect(() => {
+    if (productId) {
+      window.scrollTo(0, 0);
+      return undefined;
+    }
+    if (catalogState !== 'ready' && catalogState !== 'empty') return undefined;
+    const savedScroll = Number(readShopSessionValue('wathiq-shop-scroll', ''));
+    if (!Number.isFinite(savedScroll) || savedScroll < 0) return undefined;
+    try { window.sessionStorage.removeItem('wathiq-shop-scroll'); } catch { /* storage is optional */ }
+    const frame = window.requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+    return () => window.cancelAnimationFrame(frame);
+  }, [productId, catalogState]);
 
   // Refresh saved cart snapshots against the live catalog so prices, names and availability stay current.
   useEffect(() => {
@@ -165,6 +187,13 @@ export default function ShopPage() {
       },
     };
   }, [selectedProduct]);
+
+  const openProduct = useCallback((product) => {
+    if (!productId) {
+      try { window.sessionStorage.setItem('wathiq-shop-scroll', String(window.scrollY)); } catch { /* storage is optional */ }
+    }
+    navigate('/shop/' + encodeURIComponent(product.id));
+  }, [navigate, productId]);
 
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
@@ -264,7 +293,7 @@ export default function ShopPage() {
               itemCount={itemCount}
               cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
               onBack={() => navigate('/shop')}
-              onOpen={(product) => navigate('/shop/' + encodeURIComponent(product.id))}
+              onOpen={openProduct}
               onOpenCart={() => setDrawerView('cart')}
               onAdd={addToCart}
               onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
@@ -340,7 +369,7 @@ export default function ShopPage() {
                 {visibleProducts.map((product) => (
                   <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
                     added={addedProductId === product.id} onAdd={addToCart}
-                    onOpen={(item) => navigate('/shop/' + encodeURIComponent(item.id))} />
+                    onOpen={openProduct} />
                 ))}
               </div>
             )}
