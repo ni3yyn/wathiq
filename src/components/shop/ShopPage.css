@@ -1187,8 +1187,8 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 @media (prefers-reduced-motion: reduce) {
   .shop-catalog-pane, .shop-detail-pane, .shop-product-card,
   .shop-bag-toggle, .shop-floating-cart, .shop-drawer-layer,
-  .shop-drawer, .shop-drawer-step,
-  {\n    transition: none !important;
+  .shop-drawer, .shop-drawer-step {
+    transition: none !important;
     animation: none !important;
     transform: none !important;
   }
