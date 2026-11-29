@@ -2,6 +2,7 @@ import { applicationDefault, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
 const projectId = "whatheeq";
+const shopAdminEmail = "ni3yyn@gmail.com";
 
 if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
   throw new Error(
@@ -12,32 +13,30 @@ if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
 initializeApp({ credential: applicationDefault(), projectId });
 const auth = getAuth();
 
-let pageToken;
-let scanned = 0;
-let updated = 0;
-let unchanged = 0;
+// The Supabase integration is shop-only. Only the allowlisted shop admin
+// needs the authenticated database role; never enumerate or modify all users.
+const user = await auth.getUserByEmail(shopAdminEmail);
+const existing = user.customClaims || {};
 
-do {
-  const page = await auth.listUsers(1000, pageToken);
-  pageToken = page.pageToken;
+if (existing.role === "authenticated") {
+  console.log(JSON.stringify({
+    projectId,
+    uid: user.uid,
+    email: shopAdminEmail,
+    updated: false,
+    reason: "claim_already_present",
+  }, null, 2));
+} else {
+  // Preserve every other server-set custom claim.
+  await auth.setCustomUserClaims(user.uid, {
+    ...existing,
+    role: "authenticated",
+  });
 
-  for (const user of page.users) {
-    scanned += 1;
-    const existing = user.customClaims || {};
-    if (existing.role === "authenticated") {
-      unchanged += 1;
-      continue;
-    }
-
-    // Preserve all other server-set custom claims.
-    await auth.setCustomUserClaims(user.uid, {
-      ...existing,
-      role: "authenticated",
-    });
-    updated += 1;
-  }
-} while (pageToken);
-
-console.log(
-  JSON.stringify({ projectId, scanned, updated, unchanged }, null, 2)
-);
+  console.log(JSON.stringify({
+    projectId,
+    uid: user.uid,
+    email: shopAdminEmail,
+    updated: true,
+  }, null, 2));
+}
