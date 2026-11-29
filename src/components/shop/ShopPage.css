@@ -1690,10 +1690,6 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   direction:ltr;
   justify-content:flex-end !important;
 }
-.shop-drawer {
-  direction:inherit;
-}
-
 /* Checkout controls mirror the storefront search field: quiet surface, clear baseline,
    and one restrained green active stroke instead of nested rounded boxes. */
 .shop-input-shell {

@@ -46,6 +46,7 @@ export const subscribeToShopProducts = (onProducts, onError) => {
     }
   };
 
+  let loadSnapshot;
   const scheduleSnapshotRetry = () => {
     if (disposed || snapshotRetryTimer !== null) return;
     const delay = Math.min(60_000, 3_000 * (2 ** Math.min(snapshotRetryAttempt, 4)));
@@ -56,7 +57,7 @@ export const subscribeToShopProducts = (onProducts, onError) => {
     }, delay);
   };
 
-  const loadSnapshot = async () => {
+  loadSnapshot = async () => {
     if (disposed) return;
     if (snapshotInFlight) {
       snapshotQueued = true;
