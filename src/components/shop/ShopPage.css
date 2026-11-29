@@ -737,7 +737,7 @@ textarea.shop-form-input { min-height:84px; }
 }
 .shop-detail-description p { overflow-wrap:anywhere; }
 .shop-detail-title { overflow-wrap:anywhere; }
-.shop-detail-title > bdi { overflow-wrap:anywhere; }
+.shop-detail-title > span > bdi, .shop-detail-title > bdi { overflow-wrap:anywhere; }
 
 @media (max-width:640px) {
   .shop-product-copy { padding-top:.78rem; }
