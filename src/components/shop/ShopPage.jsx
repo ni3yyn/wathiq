@@ -143,9 +143,14 @@ export default function ShopPage() {
     try {
       window.sessionStorage.removeItem('wathiq-shop-scroll');
       window.sessionStorage.removeItem('wathiq-shop-stage-height');
+      window.sessionStorage.removeItem('wathiq-shop-category-scroll');
     } catch { /* session storage is optional */ }
 
+    const savedCategoryScroll = Number(readShopSessionValue('wathiq-shop-category-scroll', '0'));
     const releaseFrame = window.requestAnimationFrame(() => {
+      if (categoryTabsRef.current && Number.isFinite(savedCategoryScroll)) {
+        categoryTabsRef.current.scrollLeft = savedCategoryScroll;
+      }
       if (viewStageRef.current) viewStageRef.current.style.minHeight = '';
     });
     return () => window.cancelAnimationFrame(releaseFrame);
@@ -292,6 +297,7 @@ export default function ShopPage() {
       try {
         window.sessionStorage.setItem('wathiq-shop-scroll', String(window.scrollY));
         window.sessionStorage.setItem('wathiq-shop-stage-height', String(currentHeight));
+        window.sessionStorage.setItem('wathiq-shop-category-scroll', String(categoryTabsRef.current?.scrollLeft || 0));
       } catch { /* storage is optional */ }
     }
 
