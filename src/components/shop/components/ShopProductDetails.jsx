@@ -90,7 +90,12 @@ export default function ShopProductDetails({
             {product.brand ? <span>{product.brand}</span> : null}
             <span>{product.categoryLabel}</span>
           </div>
-          <h1 className="shop-detail-title">{product.name}</h1>
+          <h1 className="shop-detail-title">
+            <motion.span
+              layoutId={'wathiq-product-title-' + product.id}
+              transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
+            >{product.name}</motion.span>
+          </h1>
 
           <div className="shop-detail-price-row">
             <strong>{formatShopPrice(product.price, lang)}</strong>
