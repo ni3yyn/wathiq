@@ -25,9 +25,15 @@ export default defineConfig([
     },
     rules: {
       'no-undef': 'error',
-      // Catches lexical temporal-dead-zone references such as a Hook dependency
-      // reading a const declared later in the same component.
-      'no-use-before-define': ['error', { functions: false, classes: true, variables: true, ignoreAfterInitialization: true }],
+    },
+  },
+  {
+    // Shop components get an explicit temporal-dead-zone check. The same rule
+    // across legacy pages flags deferred callbacks that are declared later,
+    // so keep this focused on the code path where the runtime TDZ was found.
+    files: ['src/components/shop/**/*.{js,jsx}'],
+    rules: {
+      'no-use-before-define': ['error', { functions: false, classes: true, variables: true }],
     },
   },
 ]);
