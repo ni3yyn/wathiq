@@ -222,6 +222,34 @@ export default function ShopPage() {
     navigate('/shop?product=' + encodeURIComponent(product.id));
   }, [navigate, productId]);
 
+  const releaseViewStageHeight = useCallback(() => {
+    const stage = viewStageRef.current;
+    if (!stage) return;
+
+    let fallbackTimer = null;
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      stage.style.minHeight = '';
+      window.removeEventListener('scroll', checkScrollPosition);
+      window.removeEventListener('scrollend', release);
+      if (fallbackTimer) window.clearTimeout(fallbackTimer);
+    };
+    const checkScrollPosition = () => {
+      if (window.scrollY <= 8) release();
+    };
+
+    if (window.scrollY <= 8) {
+      release();
+      return;
+    }
+
+    window.addEventListener('scroll', checkScrollPosition, { passive: true });
+    if ('onscrollend' in window) window.addEventListener('scrollend', release, { once: true });
+    fallbackTimer = window.setTimeout(release, 1800);
+  }, []);
+
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
@@ -324,9 +352,7 @@ export default function ShopPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -10 }}
                   transition={{ duration: motionDuration, ease: [0.16, 1, 0.3, 1] }}
-                  onAnimationComplete={() => {
-                    if (viewStageRef.current) viewStageRef.current.style.minHeight = '';
-                  }}
+                  onAnimationComplete={releaseViewStageHeight}
                 >
                   <ShopProductDetails
                     product={selectedProduct}
