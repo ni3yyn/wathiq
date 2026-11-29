@@ -1,24 +1,17 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 import {
   ArrowLeft, ArrowRight, ImageOff, Minus, Plus, ShoppingBag, Truck,
 } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
-import ShopProductCard from './ShopProductCard';
 
 export default function ShopProductDetails({
-  product, relatedProducts = [], state, lang, copy, dir, itemCount, cartQuantity = 0, motionDuration = 0.62,
-  onBack, onOpen, onOpenCart, onAdd, onRetry, addedProductId,
+  product, state, lang, copy, dir, itemCount, cartQuantity = 0,
+  onBack, onOpenCart, onAdd, onRetry, addedProductId,
 }) {
   const [quantity, setQuantity] = useState(1);
   const [imageFailed, setImageFailed] = useState(false);
   const isRtl = dir === 'rtl';
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
-
-  useEffect(() => {
-    setQuantity(1);
-    setImageFailed(false);
-  }, [product?.id]);
 
   const remainingQuantity = product?.stock == null ? 99 : Math.max(0, product.stock - cartQuantity);
   const maxQuantity = Math.max(1, remainingQuantity);
@@ -70,16 +63,12 @@ export default function ShopProductDetails({
 
       <div className="shop-detail-layout">
         <div className="shop-detail-gallery">
-          <motion.div
-            className="shop-detail-image"
-            layoutId={'wathiq-product-media-' + product.id}
-            transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
-          >
+          <div className="shop-detail-image">
             {product.imageUrl && !imageFailed
               ? <img src={product.imageUrl} alt={product.name} decoding="async" fetchPriority="high" onError={() => setImageFailed(true)} />
               : <div className="shop-product-image-fallback" aria-hidden="true"><ImageOff size={40} strokeWidth={1.3} /></div>}
             {product.featured ? <span className="shop-detail-featured">{copy.featured}</span> : null}
-          </motion.div>
+          </div>
         </div>
 
         <div className="shop-detail-information">
@@ -89,10 +78,7 @@ export default function ShopProductDetails({
             <span>{product.categoryLabel}</span>
           </div>
           <h1 className="shop-detail-title" dir="auto">
-            <motion.span
-              layoutId={'wathiq-product-title-' + product.id}
-              transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
-            >{product.name}</motion.span>
+            <span>{product.name}</span>
           </h1>
 
           <div className="shop-detail-price-row">
@@ -146,21 +132,6 @@ export default function ShopProductDetails({
         </div>
       </div>
 
-      {relatedProducts.length ? (
-        <section className="shop-related-section" aria-label={copy.relatedProducts}>
-          <div className="shop-related-heading">
-            <p className="shop-eyebrow">{copy.eyebrow}</p>
-            <h2>{copy.relatedProducts}</h2>
-          </div>
-          <div className="shop-product-grid shop-related-grid">
-            {relatedProducts.map((item, index) => (
-              <ShopProductCard key={item.id} product={item} lang={lang} copy={copy}
-                added={addedProductId === item.id} onAdd={onAdd} onOpen={onOpen}
-                motionDuration={motionDuration} revealIndex={index} />
-            ))}
-          </div>
-        </section>
-      ) : null}
     </section>
   );
 }
