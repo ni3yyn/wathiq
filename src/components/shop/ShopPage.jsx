@@ -400,11 +400,13 @@ export default function ShopPage() {
   }, []);
 
   useEffect(() => {
-    if (drawerView === 'closed') return undefined;
-    const onDrawerBack = () => closeDrawer(true);
-    window.addEventListener('popstate', onDrawerBack);
-    return () => window.removeEventListener('popstate', onDrawerBack);
-  }, [drawerView, closeDrawer]);
+    const onDrawerHistoryChange = () => {
+      if (window.history.state?.wathiqShopDrawer) setDrawerView('cart');
+      else setDrawerView('closed');
+    };
+    window.addEventListener('popstate', onDrawerHistoryChange);
+    return () => window.removeEventListener('popstate', onDrawerHistoryChange);
+  }, []);
 
   const handleCheckout = useCallback(() => {
     setOrderError('');
