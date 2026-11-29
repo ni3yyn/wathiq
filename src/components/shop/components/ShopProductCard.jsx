@@ -76,7 +76,7 @@ export default function ShopProductCard({
       }}
       exit={{ opacity: 0, y: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
     >
-      <button type="button" className="shop-product-media-button" onClick={() => onOpen?.(product)}
+      <button type="button" className="shop-product-media-button" data-shop-product-open={product.id} onClick={() => onOpen?.(product)}
         aria-label={(copy.details || 'Details') + ': ' + product.name}>
         <motion.div
           className="shop-product-media"
