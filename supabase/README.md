@@ -69,18 +69,11 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 The publishable key is safe for browser applications; never put a Supabase secret/service-role key in frontend code or Vite variables. Keep local values in an untracked `.env.local` and configure production values as GitHub Actions secrets only when the shop adapter is ready to cut over.
 
-## Migration and current production state
+## Current production state
 
-The first database bootstrap was broader than the requested scope. The forward migration `20261129131134_scope_supabase_to_shop_only.sql` removes those unrelated tables from Supabase. The current live database and generated types now contain only the four shop tables.
+The shop starts clean on Supabase. The four shop tables are intentionally empty at initial cutover; no Firestore shop data is imported or deleted. From production cutover onward, **all shop catalogue, checkout, orders, line items, and status history use Supabase only**.
 
-**The production site has not been switched to Supabase yet.** The existing shop storefront and admin services still use Firestore. Existing shop products and orders have not been imported. Keep Firestore shop collections intact until:
-1. Existing Firestore shop products and orders are exported and backed up.
-2. Product image URLs/assets are checked and moved to Cloudinary where required by the Cloudinary-only database constraint.
-3. Products, orders and line items are imported with stable IDs and verified counts/relationships.
-4. The shop client is switched to Supabase and tested against the production Firebase admin account.
-5. The storefront, checkout RPC, admin CRUD, Realtime subscriptions and order-status history all pass verification.
-
-Only after a verified shop cutover may the old Firestore shop collections be considered for archival. **Do not delete them as part of this project setup.**
+Firestore remains the system of record for every non-shop Wathiq feature. There is no Firestore fallback for shop reads or writes: if Supabase is unavailable, the shop surfaces an error rather than silently using a second database.
 
 ## Migrations
 
