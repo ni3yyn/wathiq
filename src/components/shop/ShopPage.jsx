@@ -52,6 +52,9 @@ export default function ShopPage() {
   const catalogRef = useRef(null);
   const categoryTabsRef = useRef(null);
   const detailPaneRef = useRef(null);
+  const floatingCartRef = useRef(null);
+  const floatingCartMarkRef = useRef(null);
+  const flightParticlesRef = useRef(new Set());
   const previousProductIdRef = useRef(productId);
   const initialViewRef = useRef(true);
   const locationStateRef = useRef(location.state);
@@ -75,9 +78,10 @@ export default function ShopPage() {
       return [];
     }
   });
+  const cartRef = useRef(cart);
+  cartRef.current = cart;
   const [drawerView, setDrawerView] = useState('closed');
   const [skipCatalogReveal, setSkipCatalogReveal] = useState(false);
-  const [addedProductId, setAddedProductId] = useState(null);
   const [cartNotice, setCartNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderError, setOrderError] = useState('');
@@ -106,6 +110,14 @@ export default function ShopPage() {
 
   useEffect(() => () => {
     if (addedTimerRef.current) window.clearTimeout(addedTimerRef.current);
+  }, []);
+
+  useEffect(() => () => {
+    flightParticlesRef.current.forEach((particle) => {
+      particle.getAnimations?.().forEach((animation) => animation.cancel());
+      particle.remove();
+    });
+    flightParticlesRef.current.clear();
   }, []);
 
   useEffect(() => {
@@ -345,45 +357,124 @@ export default function ShopPage() {
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
-  const addToCart = useCallback((product, requestedQuantity = 1) => {
-    if (!product.inStock) return;
+  // A short, branded flight from the pressed control to the persistent bag.
+  // Web Animations keeps particles independent of React renders and page layout.
+  const animateCartFlight = useCallback((sourceElement) => {
+    const cartTarget = floatingCartRef.current;
+    if (prefersReducedMotion || !sourceElement?.isConnected || !cartTarget?.isConnected || typeof document === 'undefined') return;
+
+    const sourceRect = sourceElement.getBoundingClientRect();
+    const targetRect = cartTarget.getBoundingClientRect();
+    if (!sourceRect.width || !sourceRect.height || !targetRect.width || !targetRect.height) return;
+
+    const startX = sourceRect.left + sourceRect.width / 2;
+    const startY = sourceRect.top + sourceRect.height / 2;
+    const deltaX = targetRect.left + targetRect.width / 2 - startX;
+    const deltaY = targetRect.top + targetRect.height / 2 - startY;
+    const offsets = [[-7, 2], [7, -5], [-3, -8], [9, 6]];
+    const sizes = [19, 15, 17, 13];
+
+    offsets.forEach(([offsetX, offsetY], index) => {
+      const particle = document.createElement('span');
+      particle.className = 'shop-flight-particle';
+      particle.setAttribute('aria-hidden', 'true');
+      particle.textContent = index === 0 ? 'و' : '';
+      particle.style.left = (startX + offsetX) + 'px';
+      particle.style.top = (startY + offsetY) + 'px';
+      particle.style.setProperty('--flight-size', sizes[index] + 'px');
+      document.body.appendChild(particle);
+      flightParticlesRef.current.add(particle);
+
+      const cleanup = () => {
+        flightParticlesRef.current.delete(particle);
+        particle.remove();
+      };
+      if (typeof particle.animate !== 'function') {
+        cleanup();
+        return;
+      }
+
+      try {
+        const arc = Math.max(22, Math.min(54, Math.abs(deltaX) * 0.12));
+        const animation = particle.animate([
+          { transform: 'translate3d(0,0,0) scale(.28) rotate(-18deg)', opacity: 0, offset: 0 },
+          { transform: `translate3d(${deltaX * .22}px,${deltaY * .18 - arc}px,0) scale(1) rotate(24deg)`, opacity: .98, offset: .24 },
+          { transform: `translate3d(${deltaX * .58}px,${deltaY * .58 - arc * .82}px,0) scale(.82) rotate(94deg)`, opacity: .9, offset: .6 },
+          { transform: `translate3d(${deltaX * .84}px,${deltaY * .88 - 10}px,0) scale(.56) rotate(158deg)`, opacity: .78, offset: .84 },
+          { transform: `translate3d(${deltaX}px,${deltaY}px,0) scale(.18) rotate(220deg)`, opacity: 0, offset: 1 },
+        ], { duration: 680 + index * 38, delay: index * 42, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
+        animation.onfinish = cleanup;
+        animation.oncancel = cleanup;
+      } catch {
+        cleanup();
+      }
+    });
+
+    const cartMark = floatingCartMarkRef.current;
+    if (cartMark?.animate) {
+      try {
+        cartMark.animate([
+          { transform: 'translateY(0) scale(1)', filter: 'drop-shadow(0 0 0 rgba(4,120,87,0))' },
+          { transform: 'translateY(-2px) scale(1.13)', filter: 'drop-shadow(0 3px 5px rgba(4,120,87,.24))' },
+          { transform: 'translateY(0) scale(1)', filter: 'drop-shadow(0 0 0 rgba(4,120,87,0))' },
+        ], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
+      } catch { /* Decorative feedback must never interrupt cart state. */ }
+    }
+  }, [prefersReducedMotion]);
+
+  const announceCartChange = useCallback((message) => {
+    setCartNotice(message);
+    if (addedTimerRef.current) window.clearTimeout(addedTimerRef.current);
+    addedTimerRef.current = window.setTimeout(() => setCartNotice(''), 1800);
+  }, []);
+
+  // Product controls are toggles: one tap adds the selected quantity, the next removes it.
+  const addToCart = useCallback((product, requestedQuantity = 1, sourceElement = null) => {
+    if (!product?.inStock) return;
+    const current = cartRef.current;
+    const existing = current.find((item) => item.product.id === product.id);
+    if (existing) {
+      const nextCart = current.filter((item) => item.product.id !== product.id);
+      cartRef.current = nextCart;
+      setCart(nextCart);
+      announceCartChange(copy.removedNotice);
+      return;
+    }
+
     const quantityToAdd = Math.max(1, Math.min(99, Math.floor(Number(requestedQuantity) || 1)));
-    const existing = cart.find((item) => item.product.id === product.id);
-    const nextQuantity = (existing?.quantity || 0) + quantityToAdd;
-    if (product.stock !== null && nextQuantity > product.stock) {
+    if (product.stock !== null && quantityToAdd > product.stock) {
       setCartNotice(copy.stockLimit);
       return;
     }
-    setCart((current) => {
-      const currentItem = current.find((item) => item.product.id === product.id);
-      return currentItem
-        ? current.map((item) => item.product.id === product.id
-          ? { ...item, product, quantity: item.quantity + quantityToAdd } : item)
-        : [...current, { product, quantity: quantityToAdd }];
-    });
-    setAddedProductId(product.id);
-    setCartNotice(copy.addedNotice);
-    if (addedTimerRef.current) window.clearTimeout(addedTimerRef.current);
-    addedTimerRef.current = window.setTimeout(() => {
-      setAddedProductId(null);
-      setCartNotice('');
-    }, 1800);
-  }, [cart, copy.addedNotice, copy.stockLimit]);
+
+    const nextCart = [...current, { product, quantity: quantityToAdd }];
+    cartRef.current = nextCart;
+    setCart(nextCart);
+    animateCartFlight(sourceElement);
+    announceCartChange(copy.addedNotice);
+  }, [animateCartFlight, announceCartChange, copy.addedNotice, copy.removedNotice, copy.stockLimit]);
 
   const updateQuantity = useCallback((product, quantity) => {
+    const current = cartRef.current;
     if (quantity < 1) {
-      setCart((current) => current.filter((item) => item.product.id !== product.id));
+      const nextCart = current.filter((item) => item.product.id !== product.id);
+      cartRef.current = nextCart;
+      setCart(nextCart);
       return;
     }
     if (product.stock !== null && quantity > product.stock) {
       setCartNotice(copy.stockLimit);
       return;
     }
-    setCart((current) => current.map((item) => item.product.id === product.id ? { ...item, quantity } : item));
+    const nextCart = current.map((item) => item.product.id === product.id ? { ...item, quantity } : item);
+    cartRef.current = nextCart;
+    setCart(nextCart);
   }, [copy.stockLimit]);
 
   const removeFromCart = useCallback((productId) => {
-    setCart((current) => current.filter((item) => item.product.id !== productId));
+    const nextCart = cartRef.current.filter((item) => item.product.id !== productId);
+    cartRef.current = nextCart;
+    setCart(nextCart);
   }, []);
 
   const openDrawer = useCallback((view = 'cart') => {
@@ -431,6 +522,7 @@ export default function ShopPage() {
     try {
       const result = await createShopOrder({ customer, items: cart });
       setCompletedOrder(result);
+      cartRef.current = [];
       setCart([]);
       setDrawerView('success');
     } catch (error) {
@@ -539,7 +631,7 @@ export default function ShopPage() {
                       <AnimatePresence mode="popLayout">
                         {visibleProducts.map((product, index) => (
                           <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
-                            added={addedProductId === product.id} onAdd={addToCart}
+                            inCart={cart.some((item) => item.product.id === product.id)} onAdd={addToCart}
                             onOpen={openProduct} motionDuration={motionDuration}
                             revealIndex={index} revealKey={activeCategory}
                             revealEnabled={!skipCatalogReveal}
@@ -586,7 +678,6 @@ export default function ShopPage() {
                     onOpenCart={() => openDrawer('cart')}
                     onAdd={addToCart}
                     onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
-                    addedProductId={addedProductId}
                     motionDuration={motionDuration}
                   />
                 </div>
@@ -599,6 +690,7 @@ export default function ShopPage() {
       <WathiqFooter />
 
       <motion.button
+        ref={floatingCartRef}
         type="button"
         className="shop-floating-cart"
         aria-label={copy.cart + ' (' + itemCount + ')'}
@@ -609,7 +701,7 @@ export default function ShopPage() {
         whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
         onClick={() => openDrawer('cart')}
       >
-        <ShoppingBag size={23} strokeWidth={1.7} aria-hidden="true" />
+        <span ref={floatingCartMarkRef} className="shop-floating-cart-mark"><ShoppingBag size={23} strokeWidth={1.7} aria-hidden="true" /></span>
         {itemCount > 0 ? <span className="shop-floating-cart-count">{itemCount > 99 ? '99+' : itemCount}</span> : null}
       </motion.button>
 

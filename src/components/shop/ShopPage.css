@@ -129,16 +129,39 @@
 .shop-product-price-wrap { display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
 .shop-product-price { color:var(--shop-ink); font-size:.98rem; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .shop-product-old-price { color:rgba(20,53,43,.45); font-size:.74rem; font-variant-numeric:tabular-nums; }
-.shop-add-button {
-  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px;
-  padding:7px 2px 7px 4px; border:0; border-bottom:1px solid rgba(4,120,87,.42);
-  background:transparent; color:var(--shop-accent); font-size:.8rem; font-weight:800;
-  cursor:pointer; transition:color 200ms ease,border-color 200ms ease,transform 180ms ease;
+.shop-bag-toggle {
+  position:relative; display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px;
+  padding:0; border:1px solid rgba(4,120,87,.18); border-radius:50%;
+  background:rgba(239,248,242,.78); color:var(--shop-accent);
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:background 240ms ease,border-color 240ms ease,color 240ms ease,box-shadow 240ms ease;
 }
-.shop-add-button:hover:not(:disabled) { color:#065f46; border-color:#065f46; }
-.shop-add-button:active:not(:disabled) { transform:scale(.97); }
-.shop-add-button.is-added { border-color:transparent; }
-.shop-add-button:disabled { color:rgba(20,53,43,.38); border-color:transparent; cursor:not-allowed; }
+.shop-bag-toggle svg { display:block; overflow:visible; }
+.shop-bag-toggle__body { fill:rgba(4,120,87,0); transition:fill 260ms ease; }
+.shop-bag-toggle__handle { transform-origin:16px 12px; transition:transform 300ms cubic-bezier(.16,1,.3,1); }
+.shop-bag-toggle__mark { opacity:1; transform:scale(1); transform-origin:16px 19px; transition:opacity 180ms ease,transform 260ms cubic-bezier(.16,1,.3,1); }
+.shop-bag-toggle__check { opacity:0; transform:scale(.55); transform-origin:16px 19px; transition:opacity 180ms ease,transform 280ms cubic-bezier(.16,1,.3,1); }
+.shop-bag-toggle:hover:not(:disabled) { background:rgba(226,243,233,.98); border-color:rgba(4,120,87,.38); box-shadow:0 5px 15px -11px rgba(4,120,87,.5); }
+.shop-bag-toggle:active:not(:disabled) { transform:scale(.94); }
+.shop-bag-toggle.is-added { background:rgba(4,120,87,.1); border-color:rgba(4,120,87,.3); }
+.shop-bag-toggle.is-added .shop-bag-toggle__body { fill:rgba(4,120,87,.1); }
+.shop-bag-toggle.is-added .shop-bag-toggle__handle { transform:translateY(1px) rotate(-7deg); }
+.shop-bag-toggle.is-added .shop-bag-toggle__mark { opacity:0; transform:scale(.55); }
+.shop-bag-toggle.is-added .shop-bag-toggle__check { opacity:1; transform:scale(1); }
+.shop-bag-toggle:disabled { opacity:.42; cursor:not-allowed; box-shadow:none; }
+.shop-bag-toggle:focus-visible { outline:2px solid var(--shop-accent); outline-offset:3px; }
+.shop-add-button { flex:0 0 42px; }
+.shop-bag-toggle--detail { flex:0 0 54px; width:54px; height:50px; border:1px solid #047857; border-radius:9px; background:#047857; color:#fff; box-shadow:0 7px 18px -13px rgba(4,120,87,.6); }
+.shop-bag-toggle--detail:hover:not(:disabled) { border-color:#065f46; background:#065f46; color:#fff; }
+.shop-bag-toggle--detail.is-added { border-color:#065f46; background:#065f46; color:#fff; }
+.shop-bag-toggle--detail .shop-bag-toggle__body { fill:rgba(255,255,255,.07); }
+.shop-bag-toggle--detail:disabled { opacity:.48; }
+.shop-flight-particle {
+  position:fixed; z-index:1400; display:grid; place-items:center; width:var(--flight-size,17px); height:var(--flight-size,17px);
+  margin:0; border:1px solid rgba(4,120,87,.2); border-radius:50%; background:rgba(246,252,247,.96); color:#047857;
+  box-shadow:0 4px 12px -5px rgba(4,70,49,.28); font-family:"Thmanyah Sans",sans-serif; font-size:10px; font-weight:900; line-height:1;
+  pointer-events:none; user-select:none; will-change:transform,opacity;
+}
 .shop-empty-state {
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.7rem;
   max-width:520px; min-height:300px; margin:2.5rem auto; padding:2rem 1rem; color:var(--shop-muted); text-align:center;
@@ -442,7 +465,7 @@ textarea.shop-form-input { min-height:84px; }
 }
 .shop-detail-quantity-control button:disabled { opacity:.32; cursor:not-allowed; }
 .shop-detail-quantity-control output { min-width:1ch; text-align:center; }
-.shop-detail-add { flex:1; min-height:48px; }
+.shop-detail-add { flex:0 0 54px; min-height:50px; }
 .shop-detail-delivery { display:flex; align-items:flex-start; gap:10px; margin-top:1.25rem; padding:1rem 0; border-top:1px solid var(--shop-hairline); color:var(--shop-muted); }
 .shop-detail-delivery svg { flex:0 0 auto; margin-top:2px; color:var(--shop-accent); }
 .shop-detail-delivery p { margin:0; font-size:.78rem; line-height:1.7; }
@@ -538,6 +561,7 @@ textarea.shop-form-input { min-height:84px; }
   cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
 .shop-floating-cart:hover { border-color:rgba(5,150,105,.46); background:rgba(253,255,253,.99); }
+.shop-floating-cart-mark { display:grid; place-items:center; width:28px; height:28px; will-change:transform,filter; }
 .shop-floating-cart:focus-visible { outline:2px solid #059669; outline-offset:4px; }
 .shop-floating-cart-count {
   position:absolute; top:-4px; right:-4px; display:grid; place-items:center;
@@ -733,14 +757,11 @@ textarea.shop-form-input { min-height:84px; }
     padding-bottom:calc(92px + env(safe-area-inset-bottom, 0px));
   }
 }
-/* Narrow cards keep their purchase control compact; the full label remains available to assistive tech. */
 @media (max-width:420px) {
-  .shop-product-card .shop-add-button {
-    width:38px; min-width:38px; padding:0; gap:0; justify-content:center;
-  }
-  .shop-product-card .shop-add-button > span {
-    position:absolute !important; width:1px !important; height:1px !important; padding:0 !important;
-    margin:-1px !important; overflow:hidden !important; clip:rect(0,0,0,0) !important;
-    white-space:nowrap !important; border:0 !important;
-  }
+  .shop-product-card .shop-add-button { flex-basis:38px; width:38px; height:38px; }
+  .shop-detail-add { flex-basis:50px; width:50px; height:48px; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .shop-bag-toggle, .shop-bag-toggle *, .shop-floating-cart-mark { transition:none !important; animation:none !important; }
 }

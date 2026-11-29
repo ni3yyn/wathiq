@@ -32,7 +32,7 @@ export const SHOP_COPY = {
     sending: "جارٍ إرسال الطلب…", orderError: "لم نتمكن من إرسال الطلب. حاولي مجدداً.",
     successTitle: "وصلنا طلبك", successDescription: "شكراً لثقتك بوثيق. تم تسجيل طلبك وسنتواصل معك لتأكيد المنتجات والتوصيل.",
     orderNumber: "رقم الطلب", confirmationNote: "لم يتم تحصيل أي مبلغ الآن. سيتم تأكيد السعر النهائي وتكلفة التوصيل معك.",
-    close: "العودة إلى المتجر", addedNotice: "تمت إضافة المنتج إلى سلتك.",
+    close: "العودة إلى المتجر", addedNotice: "تمت إضافة المنتج إلى سلتك.", removedNotice: "أزلنا المنتج من سلتك.",
     categoryFallback: "العناية", featured: "اختيار مميز", item: "منتج", items: "منتجات",
     stockLimit: "وصلتِ إلى الكمية المتاحة لهذا المنتج."
   },
@@ -67,7 +67,7 @@ export const SHOP_COPY = {
     sending: "Sending your request…", orderError: "We couldn’t send your request. Please try again.",
     successTitle: "Your request is with us", successDescription: "Thank you for choosing Wathiq. Your request is recorded; we’ll contact you to confirm the products and delivery.",
     orderNumber: "Order reference", confirmationNote: "No payment has been collected. We’ll confirm the final price and delivery cost with you.",
-    close: "Back to the shop", addedNotice: "The product was added to your bag.",
+    close: "Back to the shop", addedNotice: "The product was added to your bag.", removedNotice: "The product was removed from your bag.",
     categoryFallback: "Care", featured: "Selected", item: "item", items: "items",
     stockLimit: "You’ve reached the available quantity for this product."
   },
@@ -102,7 +102,7 @@ export const SHOP_COPY = {
     sending: "Envoi de votre demande…", orderError: "Votre demande n’a pas pu être envoyée. Réessayez.",
     successTitle: "Votre demande est enregistrée", successDescription: "Merci de faire confiance à Wathiq. Nous vous contacterons pour confirmer les produits et la livraison.",
     orderNumber: "Référence de commande", confirmationNote: "Aucun paiement n’a été effectué. Le prix final et les frais de livraison seront confirmés avec vous.",
-    close: "Retour à la boutique", addedNotice: "Le produit a été ajouté à votre panier.",
+    close: "Retour à la boutique", addedNotice: "Le produit a été ajouté à votre panier.", removedNotice: "Le produit a été retiré de votre panier.",
     categoryFallback: "Soin", featured: "Sélection", item: "article", items: "articles",
     stockLimit: "La quantité disponible pour ce produit est atteinte."
   }

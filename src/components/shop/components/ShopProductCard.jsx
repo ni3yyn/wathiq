@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ImageOff, Plus, Check } from 'lucide-react';
+import { ImageOff } from 'lucide-react';
+import ShopBagToggle from './ShopBagToggle';
 import { formatShopPrice } from '../shopUtils';
 
 export default function ShopProductCard({
-  product, lang, copy, onAdd, onOpen, added, motionDuration = 0.62,
+  product, lang, copy, onAdd, onOpen, inCart, motionDuration = 0.62,
   revealIndex = 0, revealKey = '', revealEnabled = true, selected = false,
 }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -13,7 +14,6 @@ export default function ShopProductCard({
   const nameTextRef = useRef(null);
   const previousRevealKeyRef = useRef(revealKey);
   const [revealActive, setRevealActive] = useState(true);
-  const addLabel = added ? copy.added : copy.add;
   const marqueeEnabled = motionDuration > 0;
   const staggerDelay = revealEnabled ? Math.min(Math.max(0, revealIndex), 8) * 0.055 : 0;
 
@@ -130,16 +130,13 @@ export default function ShopProductCard({
             )}
           </div>
 
-          <button
-            type="button"
-            className={'shop-add-button' + (added ? ' is-added' : '')}
-            onClick={() => onAdd(product)}
+          <ShopBagToggle
+            className="shop-add-button"
+            active={inCart}
             disabled={!product.inStock}
-            aria-label={product.name + ' — ' + (product.inStock ? addLabel : copy.unavailable)}
-          >
-            {added ? <Check size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
-            <span>{product.inStock ? addLabel : copy.unavailable}</span>
-          </button>
+            label={product.name + ' — ' + (product.inStock ? (inCart ? copy.remove : copy.add) : copy.unavailable)}
+            onClick={(event) => onAdd(product, 1, event.currentTarget)}
+          />
         </div>
       </div>
     </motion.article>
