@@ -42,6 +42,7 @@ export default function ShopPage() {
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = getShopCopy(lang);
   const pageRef = useRef(null);
+  const viewStageRef = useRef(null);
   const addedTimerRef = useRef(null);
 
   const [rawProducts, setRawProducts] = useState([]);
@@ -210,6 +211,11 @@ export default function ShopPage() {
   }, [selectedProduct]);
 
   const openProduct = useCallback((product) => {
+    const stage = viewStageRef.current;
+    if (stage) {
+      const currentHeight = Math.ceil(stage.getBoundingClientRect().height);
+      if (currentHeight > 0) stage.style.minHeight = currentHeight + 'px';
+    }
     if (!productId) {
       try { window.sessionStorage.setItem('wathiq-shop-scroll', String(window.scrollY)); } catch { /* storage is optional */ }
     }
@@ -304,6 +310,7 @@ export default function ShopPage() {
       <main className="shop-main">
         <div className="shop-container">
           <motion.div
+            ref={viewStageRef}
             className="shop-view-stage"
             layout="size"
             transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
@@ -317,6 +324,9 @@ export default function ShopPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -10 }}
                   transition={{ duration: prefersReducedMotion ? 0 : 0.44, ease: [0.16, 1, 0.3, 1] }}
+                  onAnimationComplete={() => {
+                    if (viewStageRef.current) viewStageRef.current.style.minHeight = '';
+                  }}
                 >
                   <ShopProductDetails
                     product={selectedProduct}
