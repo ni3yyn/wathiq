@@ -325,7 +325,7 @@ const WathiqRoutes = () => {
           <Route path="/courses/:courseSlug/:lessonSlug" element={<LessonViewer />} />
           <Route path="/api" element={<ApiLandingPage />} />
           <Route path="/community" element={<Navigate to="/app" replace />} />
-          <Route path="/shop" element={!isNative ? <ShopPage /> : <Navigate to="/app" replace />} />
+          <Route path="/shop/*" element={!isNative ? <ShopPage /> : <Navigate to="/app" replace />} />
 
               {/* 
                  ------------------------------------
