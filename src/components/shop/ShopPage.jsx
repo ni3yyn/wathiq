@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Search, ShoppingBag, RotateCcw } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
@@ -7,6 +8,7 @@ import {
   ShopCartPanel, ShopCheckoutForm, ShopOrderConfirmation,
   ShopProductCard, ShopSectionHeading,
 } from './components';
+import ShopProductDetails from './components/ShopProductDetails';
 import { getShopCopy, formatShopPrice, getProductSearchText, normalizeShopProduct } from './shopUtils';
 import { SHOP_PRODUCT_TYPES } from './shopCatalog';
 import { createShopOrder, subscribeToShopProducts } from './shopService';
@@ -14,6 +16,11 @@ import './ShopPage.css';
 
 export default function ShopPage() {
   const { lang = 'ar' } = useLang();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const productId = location.pathname.startsWith('/shop/')
+    ? decodeURIComponent(location.pathname.slice('/shop/'.length).split('/')[0] || '')
+    : '';
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = getShopCopy(lang);
@@ -25,7 +32,16 @@ export default function ShopPage() {
   const [retryToken, setRetryToken] = useState(0);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem('wathiq-shop-cart') || '[]');
+      return Array.isArray(saved) ? saved
+        .filter((item) => item?.product?.id && Number.isInteger(item.quantity) && item.quantity > 0)
+        .slice(0, 50) : [];
+    } catch {
+      return [];
+    }
+  });
   const [drawerView, setDrawerView] = useState('closed');
   const [addedProductId, setAddedProductId] = useState(null);
   const [cartNotice, setCartNotice] = useState('');
@@ -55,6 +71,26 @@ export default function ShopPage() {
   useEffect(() => () => {
     if (addedTimerRef.current) window.clearTimeout(addedTimerRef.current);
   }, []);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem('wathiq-shop-cart', JSON.stringify(cart));
+    } catch (error) {
+      console.warn('[Wathiq Shop] Cart session could not be persisted:', error);
+    }
+  }, [cart]);
+
+  // Refresh saved cart snapshots against the live catalog so prices, names and availability stay current.
+  useEffect(() => {
+    if (catalogState !== 'ready' && catalogState !== 'empty') return;
+    const productsById = new Map(products.map((product) => [product.id, product]));
+    setCart((current) => current.flatMap((item) => {
+      const latest = productsById.get(item.product.id);
+      if (!latest || !latest.inStock) return [];
+      const quantity = latest.stock === null ? item.quantity : Math.min(item.quantity, latest.stock);
+      return quantity > 0 ? [{ product: latest, quantity }] : [];
+    }));
+  }, [catalogState, products]);
 
   useEffect(() => {
     const root = pageRef.current;
@@ -102,20 +138,34 @@ export default function ShopPage() {
     ));
   }, [products, search, activeCategory]);
 
+  const selectedProduct = productId ? products.find((product) => product.id === productId) || null : null;
+  const relatedProducts = useMemo(() => {
+    if (!selectedProduct) return [];
+    return products
+      .filter((product) => product.id !== selectedProduct.id)
+      .sort((a, b) => Number(b.categoryId === selectedProduct.categoryId) - Number(a.categoryId === selectedProduct.categoryId))
+      .slice(0, 4);
+  }, [products, selectedProduct]);
+
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
-  const addToCart = useCallback((product) => {
+  const addToCart = useCallback((product, requestedQuantity = 1) => {
     if (!product.inStock) return;
+    const quantityToAdd = Math.max(1, Math.min(99, Math.floor(Number(requestedQuantity) || 1)));
     const existing = cart.find((item) => item.product.id === product.id);
-    const nextQuantity = existing ? existing.quantity + 1 : 1;
+    const nextQuantity = (existing?.quantity || 0) + quantityToAdd;
     if (product.stock !== null && nextQuantity > product.stock) {
       setCartNotice(copy.stockLimit);
       return;
     }
-    setCart((current) => existing
-      ? current.map((item) => item.product.id === product.id ? { ...item, product, quantity: nextQuantity } : item)
-      : [...current, { product, quantity: 1 }]);
+    setCart((current) => {
+      const currentItem = current.find((item) => item.product.id === product.id);
+      return currentItem
+        ? current.map((item) => item.product.id === product.id
+          ? { ...item, product, quantity: item.quantity + quantityToAdd } : item)
+        : [...current, { product, quantity: quantityToAdd }];
+    });
     setAddedProductId(product.id);
     setCartNotice(copy.addedNotice);
     if (addedTimerRef.current) window.clearTimeout(addedTimerRef.current);
@@ -172,10 +222,35 @@ export default function ShopPage() {
 
   return (
     <div className="search-home-wrapper wathiq-shop" ref={pageRef} dir={dir}>
-      <SEO title={isRtl ? 'المتجر' : lang === 'fr' ? 'Boutique' : 'Shop'} description={copy.description} lang={lang} />
+      <SEO
+        title={selectedProduct
+          ? selectedProduct.name + ' | ' + (isRtl ? 'المتجر' : lang === 'fr' ? 'Boutique' : 'Shop')
+          : (isRtl ? 'المتجر' : lang === 'fr' ? 'Boutique' : 'Shop')}
+        description={selectedProduct?.description || copy.description}
+        lang={lang}
+      />
 
       <main className="shop-main">
         <div className="shop-container">
+          {productId ? (
+            <ShopProductDetails
+              product={selectedProduct}
+              relatedProducts={relatedProducts}
+              state={catalogState}
+              lang={lang}
+              copy={copy}
+              dir={dir}
+              itemCount={itemCount}
+              onBack={() => navigate('/shop')}
+              onOpen={(product) => navigate('/shop/' + encodeURIComponent(product.id))}
+              onOpenCart={() => setDrawerView('cart')}
+              onAdd={addToCart}
+              onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
+              onReset={() => setCartNotice('')}
+              addedProductId={addedProductId}
+            />
+          ) : (
+            <>
           <div className="shop-masthead">
             <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
             <button
@@ -242,7 +317,8 @@ export default function ShopPage() {
               <div className="shop-product-grid">
                 {visibleProducts.map((product) => (
                   <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
-                    added={addedProductId === product.id} onAdd={addToCart} />
+                    added={addedProductId === product.id} onAdd={addToCart}
+                    onOpen={(item) => navigate('/shop/' + encodeURIComponent(item.id))} />
                 ))}
               </div>
             )}
@@ -262,6 +338,8 @@ export default function ShopPage() {
               <span className="shop-bottom-note-rule" />
               <span>{formatShopPrice(subtotal, lang)}</span><span>{copy.subtotal}</span>
             </div>
+          )}
+            </>
           )}
         </div>
       </main>
