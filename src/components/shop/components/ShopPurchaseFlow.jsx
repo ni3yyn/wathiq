@@ -57,7 +57,7 @@ const INITIAL_VALUES = {
   fullName: '', phone: '', wilaya: '', commune: '', address: '', deliveryMethod: 'home', notes: '',
 };
 
-function ShopCheckoutContent({ onSubmit, error, cart, subtotal, lang, copy, formId }) {
+function ShopCheckoutContent({ onSubmit, error, cart, subtotal, lang, copy, formId, dir }) {
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
   const updateField = (field, value) => {
@@ -89,7 +89,7 @@ function ShopCheckoutContent({ onSubmit, error, cart, subtotal, lang, copy, form
           onChange={(event) => updateField('phone', event.target.value)}
           maxLength={24} required error={errors.phone} />
       </div>
-      <AlgeriaLocationFields values={values} errors={errors} onChange={updateField} lang={lang} copy={copy} />
+      <AlgeriaLocationFields values={values} errors={errors} onChange={updateField} lang={lang} copy={copy} dir={dir} />
       <fieldset className="shop-delivery-options">
         <legend>{copy.deliveryMethod}</legend>
         <label className={'shop-delivery-option' + (values.deliveryMethod === 'home' ? ' is-selected' : '')}>
@@ -168,7 +168,7 @@ export function ShopPurchaseDrawer({
       {view === 'cart' && <ShopCartContent onClose={onClose} cart={cart} lang={lang} copy={copy}
         onQuantityChange={onQuantityChange} onRemove={onRemove} />}
       {view === 'checkout' && <ShopCheckoutContent formId={formId} onSubmit={onSubmit} error={error}
-        cart={cart} subtotal={subtotal} lang={lang} copy={copy} />}
+        cart={cart} subtotal={subtotal} lang={lang} copy={copy} dir={dir} />}
       {view === 'success' && <ShopSuccessContent onClose={onClose} order={order} copy={copy} />}
     </ShopDrawer>
   );
