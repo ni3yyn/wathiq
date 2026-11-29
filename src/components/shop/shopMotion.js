@@ -126,7 +126,7 @@ function getFlightTextLineBoxes(element) {
       range.setEnd(node, index + 1);
       const rect = range.getClientRects()[0];
       if (!rect) continue;
-      const blank = /\\s/.test(value[index]);
+      const blank = /\s/.test(value[index]);
       let line = lines[lines.length - 1];
       if (!line || (!blank && rect.height > 0 && Math.abs(rect.top - line.top) > rect.height * 0.85)) {
         if (blank) {
