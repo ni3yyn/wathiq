@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { ImageOff, Plus, Check, ArrowUpRight } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
 
-export default function ShopProductCard({ product, lang, copy, onAdd, onOpen, added }) {
+export default function ShopProductCard({ product, lang, copy, onAdd, onOpen, added, motionDuration = 0.62 }) {
   const [imageFailed, setImageFailed] = useState(false);
   const addLabel = added ? copy.added : copy.add;
 
@@ -10,7 +11,11 @@ export default function ShopProductCard({ product, lang, copy, onAdd, onOpen, ad
     <article className="shop-product-card">
       <button type="button" className="shop-product-media-button" onClick={() => onOpen?.(product)}
         aria-label={(copy.details || 'Details') + ': ' + product.name}>
-        <div className="shop-product-media">
+        <motion.div
+          className="shop-product-media"
+          layoutId={'wathiq-product-media-' + product.id}
+          transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
+        >
           {product.imageUrl && !imageFailed ? (
             <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async" onError={() => setImageFailed(true)} />
           ) : (
@@ -18,7 +23,7 @@ export default function ShopProductCard({ product, lang, copy, onAdd, onOpen, ad
           )}
           {product.featured && <span className="shop-product-featured">{copy.featured}</span>}
           {!product.inStock && <span className="shop-product-stock">{copy.unavailable}</span>}
-        </div>
+        </motion.div>
       </button>
       <div className="shop-product-copy">
         <div className="shop-product-meta">
