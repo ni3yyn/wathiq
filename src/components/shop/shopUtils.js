@@ -1,3 +1,5 @@
+import { getShopProductType, resolveShopProductType } from './shopCatalog';
+
 export const SHOP_COPY = {
   ar: {
     eyebrow: "اختيارات وثيق", title: "منتجات تستحق عنايتك",
@@ -14,6 +16,9 @@ export const SHOP_COPY = {
     checkout: "متابعة إلى بيانات الطلب", checkoutTitle: "بيانات التوصيل",
     checkoutDescription: "أدخلي معلومات التواصل والعنوان حتى نتمكن من تأكيد طلبك.",
     fullName: "الاسم الكامل", phone: "رقم الهاتف", wilaya: "الولاية", commune: "البلدية",
+    selectWilaya: "ابحثي عن الولاية", selectCommune: "ابحثي عن البلدية",
+    selectWilayaFirst: "اختاري الولاية أولاً", loadingLocations: "جارٍ تحميل الولايات والبلديات…",
+    noLocationResults: "لا توجد نتائج مطابقة", locationsLoadError: "تعذّر تحميل قائمة الولايات والبلديات.",
     address: "العنوان بالتفصيل", addressOptional: "العنوان بالتفصيل (اختياري للاستلام من المكتب)",
     homeDelivery: "توصيل إلى المنزل", officePickup: "استلام من مكتب التوصيل", deliveryMethod: "طريقة الاستلام",
     notes: "ملاحظة إضافية (اختياري)", notesPlaceholder: "أي تفاصيل تساعدنا في تجهيز طلبك",
@@ -41,6 +46,9 @@ export const SHOP_COPY = {
     checkout: "Continue to delivery details", checkoutTitle: "Delivery details",
     checkoutDescription: "Share your contact details and address so we can confirm your order.",
     fullName: "Full name", phone: "Phone number", wilaya: "Wilaya", commune: "Commune",
+    selectWilaya: "Search wilayas", selectCommune: "Search communes",
+    selectWilayaFirst: "Choose a wilaya first", loadingLocations: "Loading wilayas and communes…",
+    noLocationResults: "No matching locations", locationsLoadError: "The location list could not be loaded.",
     address: "Full address", addressOptional: "Full address (optional for office pickup)",
     homeDelivery: "Home delivery", officePickup: "Delivery office pickup", deliveryMethod: "Delivery method",
     notes: "Additional note (optional)", notesPlaceholder: "Anything that will help us prepare your order",
@@ -68,6 +76,9 @@ export const SHOP_COPY = {
     checkout: "Continuer vers la livraison", checkoutTitle: "Coordonnées de livraison",
     checkoutDescription: "Indiquez vos coordonnées et votre adresse afin de confirmer la commande.",
     fullName: "Nom complet", phone: "Numéro de téléphone", wilaya: "Wilaya", commune: "Commune",
+    selectWilaya: "Rechercher une wilaya", selectCommune: "Rechercher une commune",
+    selectWilayaFirst: "Choisissez d'abord une wilaya", loadingLocations: "Chargement des wilayas et communes…",
+    noLocationResults: "Aucun lieu correspondant", locationsLoadError: "La liste des lieux n'a pas pu être chargée.",
     address: "Adresse complète", addressOptional: "Adresse complète (facultative pour un retrait au bureau)",
     homeDelivery: "Livraison à domicile", officePickup: "Retrait au bureau de livraison", deliveryMethod: "Mode de réception",
     notes: "Note supplémentaire (facultatif)", notesPlaceholder: "Toute précision utile à la préparation de votre commande",
@@ -83,6 +94,20 @@ export const SHOP_COPY = {
 };
 
 export const getShopCopy = (lang) => SHOP_COPY[lang] || SHOP_COPY.ar;
+
+export const optimizeShopImageUrl = (value, width = 800) => {
+  const url = String(value || '').trim();
+  if (!url || !/^https:\/\//i.test(url)) return url;
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== 'res.cloudinary.com' || !parsed.pathname.includes('/image/upload/')) return url;
+    if (/\/upload\/(?:[^/]*,|s--[^/]+--\/)/.test(parsed.pathname)) return url;
+    parsed.pathname = parsed.pathname.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_' + width + ',c_limit/');
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+};
 
 const textValue = (value) => typeof value === 'string' ? value.trim() : '';
 
@@ -105,9 +130,10 @@ const numericValue = (value) => {
 
 export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
   const source = raw.category;
-  const categoryId = typeof source === 'string'
+  const rawCategoryId = typeof source === 'string'
     ? source.trim().toLowerCase()
     : textValue(source?.slug || source?.id || source?.key).toLowerCase();
+  const categoryId = resolveShopProductType(rawCategoryId || 'personal-care');
   const name = localizedText(raw.name || raw.title, lang,
     textValue(raw.nameAr || raw.titleAr || raw.nameEn || raw.titleEn));
   const price = numericValue(raw.price ?? raw.priceDzd ?? raw.price_da);
@@ -115,7 +141,7 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
   const categoryLabel = localizedText(
     raw.categoryLabel || raw.categoryName || (typeof source === 'object' ? source.label || source.name : ''),
     lang,
-    categoryId
+    getShopProductType(categoryId).label[lang] || getShopProductType(categoryId).label.ar
   );
   const description = localizedText(raw.description || raw.shortDescription, lang,
     textValue(raw.descriptionAr || raw.descriptionEn || raw.descriptionFr));
@@ -129,7 +155,7 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
     brand: textValue(raw.brand || raw.brandName),
     categoryId: categoryId || 'care',
     categoryLabel: categoryLabel || 'Care',
-    imageUrl: textValue(raw.imageUrl || raw.image || raw.thumbnailUrl || raw.photoUrl),
+    imageUrl: optimizeShopImageUrl(textValue(raw.imageUrl || raw.image || raw.thumbnailUrl || raw.photoUrl), 800),
     price,
     compareAtPrice: numericValue(raw.compareAtPrice ?? raw.originalPrice),
     currency: textValue(raw.currency) || 'DZD',

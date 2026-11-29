@@ -5,6 +5,7 @@ import {
   Plus, ShoppingBag, Trash2, Truck, X
 } from 'lucide-react';
 import { formatShopPrice, validateShopCheckout } from '../shopUtils';
+import AlgeriaLocationFields from './AlgeriaLocationFields';
 
 export function ShopDrawer({ open, onClose, title, eyebrow, description, children, dir, closeLabel }) {
   const panelRef = useRef(null);
@@ -199,22 +200,7 @@ export function ShopCheckoutForm({
             maxLength={24} required aria-invalid={!!errors.phone} />
           {errors.phone && <small className="shop-field-error">{errors.phone}</small>}
         </label>
-        <div className="shop-form-grid">
-          <label className="shop-form-field">
-            <span>{copy.wilaya}</span>
-            <input className={inputClass('wilaya')} name="address-level1" autoComplete="address-level1"
-              value={values.wilaya} onChange={(event) => updateField('wilaya', event.target.value)}
-              maxLength={80} required aria-invalid={!!errors.wilaya} />
-            {errors.wilaya && <small className="shop-field-error">{errors.wilaya}</small>}
-          </label>
-          <label className="shop-form-field">
-            <span>{copy.commune}</span>
-            <input className={inputClass('commune')} name="address-level2" autoComplete="address-level2"
-              value={values.commune} onChange={(event) => updateField('commune', event.target.value)}
-              maxLength={100} required aria-invalid={!!errors.commune} />
-            {errors.commune && <small className="shop-field-error">{errors.commune}</small>}
-          </label>
-        </div>
+        <AlgeriaLocationFields values={values} errors={errors} onChange={updateField} lang={lang} copy={copy} />
         <fieldset className="shop-delivery-options">
           <legend>{copy.deliveryMethod}</legend>
           <label className={'shop-delivery-option' + (values.deliveryMethod === 'home' ? ' is-selected' : '')}>

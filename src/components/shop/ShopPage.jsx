@@ -8,6 +8,7 @@ import {
   ShopProductCard, ShopSectionHeading,
 } from './components';
 import { getShopCopy, formatShopPrice, getProductSearchText, normalizeShopProduct } from './shopUtils';
+import { SHOP_PRODUCT_TYPES } from './shopCatalog';
 import { createShopOrder, subscribeToShopProducts } from './shopService';
 import './ShopPage.css';
 
@@ -84,12 +85,14 @@ export default function ShopPage() {
   }, [products, activeCategory, search, catalogState]);
 
   const categories = useMemo(() => {
-    const seen = new Map();
-    products.forEach((product) => {
-      if (!seen.has(product.categoryId)) seen.set(product.categoryId, product.categoryLabel);
-    });
-    return [{ id: 'all', label: copy.all }, ...Array.from(seen.entries()).map(([id, label]) => ({ id, label }))];
-  }, [products, copy.all]);
+    const availableTypes = new Set(products.map((product) => product.categoryId));
+    return [
+      { id: 'all', label: copy.all },
+      ...SHOP_PRODUCT_TYPES
+        .filter((type) => availableTypes.has(type.id))
+        .map((type) => ({ id: type.id, label: type.label[lang] || type.label.ar })),
+    ];
+  }, [products, copy.all, lang]);
 
   const visibleProducts = useMemo(() => {
     const queryText = search.trim().toLocaleLowerCase();

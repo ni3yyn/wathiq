@@ -302,3 +302,34 @@
   .shop-reveal-ready .shop-product-card:not(.is-visible) { opacity:1; transform:none; }
   .shop-spinner, .shop-skeleton-media { animation:none; }
 }
+
+
+/* Algeria wilaya / commune searchable checkout selectors */
+.shop-checkout-locations { align-items: start; }
+.shop-location-field { position: relative; }
+.shop-location-control { position: relative; width: 100%; }
+.shop-location-input { padding-inline: 36px 34px !important; }
+.shop-location-icon, .shop-location-chevron {
+  position: absolute; top: 50%; z-index: 1; color: var(--shop-muted); pointer-events: none;
+  transform: translateY(-50%);
+}
+.shop-location-icon { inset-inline-start: 11px; }
+.shop-location-chevron { inset-inline-end: 11px; }
+.shop-location-input:disabled { cursor: not-allowed; opacity: .56; }
+.shop-location-menu {
+  position: absolute; z-index: 50; inset-inline: 0; top: calc(100% + 5px);
+  max-height: 245px; overflow: auto; padding: 4px;
+  border: 1px solid rgba(23,59,48,.16); background: rgba(255,254,250,.98);
+  box-shadow: 0 14px 34px rgba(18,48,37,.14); backdrop-filter: blur(12px);
+}
+.shop-location-option {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 39px; padding: 8px 10px; border: 0; background: transparent;
+  color: var(--shop-ink); text-align: start; cursor: pointer;
+}
+.shop-location-option:hover, .shop-location-option.is-active { background: rgba(23,59,48,.075); }
+.shop-location-option span { font-size: .82rem; font-weight: 700; }
+.shop-location-option small { color: var(--shop-muted); font-size: .68rem; }
+.shop-location-empty { margin: 0; padding: 14px 10px; color: var(--shop-muted); font-size: .78rem; text-align: center; }
+.shop-location-load-error { grid-column: 1 / -1; margin: -5px 0 0; color: #9a4137; font-size: .72rem; }
+.shop-location-field.has-error .shop-location-input { border-color: #b85c50; }
