@@ -9,6 +9,7 @@ import WathiqFooter from '../WathiqFooter';
 import {
   ShopPurchaseDrawer, ShopProductCard, ShopSectionHeading, ShopProductDetails,
 } from './components';
+import ShopBagArt from './components/ShopBagArt';
 import { getShopCopy, formatShopPrice, getProductSearchText, normalizeShopProduct } from './shopUtils';
 import { SHOP_PRODUCT_TYPES } from './shopCatalog';
 import { createShopOrder, subscribeToShopProducts } from './shopService';
@@ -762,7 +763,7 @@ export default function ShopPage() {
         whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
         onClick={() => openDrawer('cart')}
       >
-        <span ref={floatingCartMarkRef} className="shop-floating-cart-mark"><ShoppingBag size={23} strokeWidth={1.7} aria-hidden="true" /></span>
+        <span ref={floatingCartMarkRef} className="shop-floating-cart-mark"><ShopBagArt active={itemCount > 0} className="shop-floating-cart-art" /></span>
         <span ref={floatingCartCountRef} className={'shop-floating-cart-count' + (itemCount > 0 ? '' : ' is-empty')} aria-hidden={itemCount === 0}>{itemCount > 0 ? (itemCount > 99 ? '99+' : itemCount) : ''}</span>
       </motion.button>
 
