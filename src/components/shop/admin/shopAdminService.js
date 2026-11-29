@@ -239,22 +239,23 @@ const mapAdminProduct = (row) => ({
   updatedBy: row.updated_by || null,
 });
 
-export const subscribeToShopAdminData = (onData, onError) => {
+export const subscribeToShopAdminData = (onData, onError, initialSnapshot = null) => {
   let disposed = false;
   let channel = null;
   let refreshing = false;
   let refreshQueued = false;
-  let hasSnapshot = false;
+  let hasSnapshot = Boolean(initialSnapshot?.lastUpdated);
   let hasConnectedOnce = false;
   let isRealtimeLive = false;
   let snapshot = {
-    products: [],
-    orders: [],
+    ...(hasSnapshot ? initialSnapshot : {}),
+    products: hasSnapshot ? initialSnapshot.products : [],
+    orders: hasSnapshot ? initialSnapshot.orders : [],
     loading: true,
     error: null,
     isSupabaseMigrated: true,
     realtimeStatus: 'connecting',
-    lastUpdated: null,
+    lastUpdated: hasSnapshot ? initialSnapshot.lastUpdated : null,
   };
 
   const emit = (patch = {}) => {

@@ -218,6 +218,8 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
     products: [], orders: [], loading: true, error: null,
     realtimeStatus: 'connecting', lastUpdated: null,
   });
+  const shopDataRef = useRef(shopData);
+  shopDataRef.current = shopData;
   const [drawer, setDrawer] = useState(null);
   const [notice, setNotice] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
@@ -229,7 +231,8 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
     setShopData((current) => ({ ...current, loading: true, error: null }));
     return subscribeToShopAdminData(
       (next) => setShopData(next),
-      (error) => console.error('[Wathiq Shop Admin] Live data subscription failed:', error)
+      (error) => console.error('[Wathiq Shop Admin] Live data subscription failed:', error),
+      shopDataRef.current
     );
   }, [retryToken]);
 
