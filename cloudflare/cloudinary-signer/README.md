@@ -53,7 +53,7 @@ The Worker accepts the production website and local Vite development origin. It 
 
 ## Image lifecycle
 
-The browser uploads directly to Cloudinary after signature issuance. The Cloudinary API secret never enters the frontend. The product document stores the secure URL, provider and public ID. Replacing a product image or deleting a product triggers cleanup of its old Cloudinary asset. Existing Firebase Storage images continue to be readable and are cleaned up through their legacy path when appropriate.
+The browser uploads directly to Cloudinary after signature issuance. The Cloudinary API secret never enters the frontend. The Supabase product row stores the secure URL, provider and public ID. Shop product images must be uploaded through this signed Cloudinary flow; manually pasted external image URLs are rejected. Product deletion intentionally retains its Cloudinary image so an existing order-line snapshot can continue displaying the image. Replaced images are also retained rather than automatically destroyed, avoiding broken historical references.
 
 The storefront inserts Cloudinary delivery transformations `f_auto,q_auto,w_800,c_limit` for responsive, format-aware product images.
 
@@ -63,4 +63,4 @@ The storefront inserts Cloudinary delivery transformations `f_auto,q_auto,w_800,
 - Never commit Cloudinary credentials or put them into a `VITE_*` variable.
 - Keep the administrator Firebase email verified.
 - Add any additional production hostname to `ALLOWED_ORIGINS` in `wrangler.toml` before deploying.
-- When no signing URL has been configured yet, manual HTTPS image URLs and catalogue edits continue to work; direct file upload displays a clear setup error.
+- Without `VITE_CLOUDINARY_SIGNING_URL`, product records without an image can still be created or edited, but file uploads fail with a clear setup error. External/manual image URLs are not accepted.
