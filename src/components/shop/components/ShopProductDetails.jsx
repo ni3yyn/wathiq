@@ -7,8 +7,8 @@ import { formatShopPrice } from '../shopUtils';
 import ShopBagToggle from './ShopBagToggle';
 
 export default function ShopProductDetails({
-  product, state, lang, copy, dir, itemCount, cartQuantity = 0, motionDuration = 0.38,
-  onBack, onOpenCart, onAdd, onRetry,
+  product, state, lang, copy, dir, cartQuantity = 0, motionDuration = 0.38,
+  onBack, onAdd, onRetry,
 }) {
   const [quantity, setQuantity] = useState(1);
   const [imageFailed, setImageFailed] = useState(false);

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ShopDrawer from './ShopDrawer';
 export { ShopDrawer };
 import {
-  ArrowLeft, Check, LoaderCircle, MapPin, Minus, PackageCheck, Plus,
+  ArrowLeft, ArrowRight, Check, LoaderCircle, MapPin, Minus, PackageCheck, Plus,
   ShoppingBag, Trash2, Truck
 } from 'lucide-react';
 import { formatShopPrice, validateShopCheckout } from '../shopUtils';
@@ -137,6 +137,7 @@ export function ShopPurchaseDrawer({
   const isOpen = view !== 'closed';
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const formId = 'wathiq-shop-checkout-form';
+  const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
   const config = view === 'checkout'
     ? { title: copy.checkoutTitle, eyebrow: copy.cart, description: copy.checkoutDescription }
     : view === 'success'
@@ -152,7 +153,7 @@ export function ShopPurchaseDrawer({
   ) : view === 'checkout' ? (
     <div className="shop-drawer-footer shop-checkout-footer">
       <button type="button" className="shop-button shop-button--quiet" onClick={onBackToCart} disabled={isSubmitting}>
-        <ArrowLeft size={16} aria-hidden="true" /><span>{copy.backToCart}</span>
+        <BackIcon size={16} aria-hidden="true" /><span>{copy.backToCart}</span>
       </button>
       <button type="submit" form={formId} className="shop-button shop-button--primary" disabled={isSubmitting || cart.length === 0}>
         {isSubmitting ? <LoaderCircle size={17} className="shop-spinner" aria-hidden="true" /> : null}

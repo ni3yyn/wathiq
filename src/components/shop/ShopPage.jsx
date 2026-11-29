@@ -744,10 +744,8 @@ export default function ShopPage() {
                     lang={lang}
                     copy={copy}
                     dir={dir}
-                    itemCount={itemCount}
                     cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
                     onBack={backToCatalog}
-                    onOpenCart={() => openDrawer('cart')}
                     onAdd={addToCart}
                     onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
                     motionDuration={motionDuration}

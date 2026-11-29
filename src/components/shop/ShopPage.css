@@ -936,7 +936,7 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 .shop-button--primary:hover:not(:disabled) { background:#066b51; }
 .shop-button--quiet { border-radius:16px; }
 
-.shop-floating-cart { display:none; }
+.shop-floating-cart { display:none; z-index:950; }
 @media (max-width:960px) {
   .shop-floating-cart {
     display:grid; bottom:calc(94px + env(safe-area-inset-bottom,0px));
