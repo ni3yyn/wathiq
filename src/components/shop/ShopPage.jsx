@@ -241,6 +241,7 @@ export default function ShopPage() {
               copy={copy}
               dir={dir}
               itemCount={itemCount}
+              cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
               onBack={() => navigate('/shop')}
               onOpen={(product) => navigate('/shop/' + encodeURIComponent(product.id))}
               onOpenCart={() => setDrawerView('cart')}
