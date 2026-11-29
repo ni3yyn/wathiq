@@ -1,0 +1,11 @@
+project_id = "dvztflgwbadqytpewtmu"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[auth.third_party.firebase]
+enabled = true
+project_id = "whatheeq"
