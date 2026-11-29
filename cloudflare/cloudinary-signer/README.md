@@ -11,7 +11,19 @@ This Worker keeps the Cloudinary API secret off the browser. The admin requests 
    npx wrangler@latest login
    ```
 
-3. From this directory, set the three Cloudinary credentials as Worker secrets. The CLI prompts for each value:
+3. Open a terminal at this Worker directory:
+
+   ```bash
+   cd cloudflare/cloudinary-signer
+   ```
+
+4. Deploy the Worker once to create it:
+
+   ```bash
+   npx wrangler@latest deploy
+   ```
+
+5. Add the Cloudinary credentials as encrypted Worker secrets. The CLI prompts for each value; each command publishes a new Worker version:
 
    ```bash
    npx wrangler@latest secret put CLOUDINARY_CLOUD_NAME
@@ -19,21 +31,17 @@ This Worker keeps the Cloudinary API secret off the browser. The admin requests 
    npx wrangler@latest secret put CLOUDINARY_API_SECRET
    ```
 
-4. Deploy the Worker:
+   Upload endpoints return a temporary unavailable response until all three values have been added.
 
-   ```bash
-   npx wrangler@latest deploy
-   ```
-
-5. The Worker URL will look like:
+6. The Worker URL will look like:
 
    `https://wathiq-cloudinary-signer.<your-cloudflare-subdomain>.workers.dev`
 
    Verify `GET /health` returns `{"ok":true}`.
 
-6. In GitHub, open **ni3yyn/wathiq → Settings → Secrets and variables → Actions**. Add a repository secret named `VITE_CLOUDINARY_SIGNING_URL` containing the Worker base URL, without a trailing slash or `/sign`.
+7. In GitHub, open **ni3yyn/wathiq → Settings → Secrets and variables → Actions**. Add a repository secret named `VITE_CLOUDINARY_SIGNING_URL` containing the Worker base URL, without a trailing slash or `/sign`.
 
-7. Trigger **Actions → Deploy Wathiq to Firebase Hosting → Run workflow** for the `main` branch. The build step reads this secret and exposes only the Worker URL (not Cloudinary credentials) to Vite.
+8. Trigger **Actions → Deploy Wathiq to Firebase Hosting → Run workflow** for the `main` branch. The build step reads this secret and exposes only the Worker URL (not Cloudinary credentials) to Vite.
 
 ## Endpoints
 
