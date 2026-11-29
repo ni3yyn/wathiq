@@ -18,8 +18,9 @@ export default function ShopPage() {
   const { lang = 'ar' } = useLang();
   const location = useLocation();
   const navigate = useNavigate();
-  const productId = location.pathname.startsWith('/shop/')
-    ? decodeURIComponent(location.pathname.slice('/shop/'.length).split('/')[0] || '')
+  const normalizedPath = location.pathname.replace(/\/+$/, '');
+  const productId = normalizedPath.startsWith('/shop/')
+    ? decodeURIComponent(normalizedPath.slice('/shop/'.length).split('/')[0] || '')
     : '';
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
@@ -147,6 +148,25 @@ export default function ShopPage() {
       .slice(0, 4);
   }, [products, selectedProduct]);
 
+  const productSchema = useMemo(() => {
+    if (!selectedProduct) return undefined;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: selectedProduct.name,
+      description: selectedProduct.description || undefined,
+      image: selectedProduct.imageUrl ? [selectedProduct.imageUrl] : undefined,
+      sku: selectedProduct.sku || undefined,
+      brand: selectedProduct.brand ? { '@type': 'Brand', name: selectedProduct.brand } : undefined,
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: selectedProduct.currency || 'DZD',
+        price: String(selectedProduct.price),
+        availability: 'https://schema.org/' + (selectedProduct.inStock ? 'InStock' : 'OutOfStock'),
+      },
+    };
+  }, [selectedProduct]);
+
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
@@ -227,6 +247,8 @@ export default function ShopPage() {
           ? selectedProduct.name + ' | ' + (isRtl ? 'المتجر' : lang === 'fr' ? 'Boutique' : 'Shop')
           : (isRtl ? 'المتجر' : lang === 'fr' ? 'Boutique' : 'Shop')}
         description={selectedProduct?.description || copy.description}
+        image={selectedProduct?.imageUrl || undefined}
+        schema={productSchema}
         lang={lang}
       />
 
