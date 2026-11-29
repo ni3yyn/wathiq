@@ -38,7 +38,8 @@ const Profile = lazy(() => import('./components/Profile'));
 const OilGuard = lazy(() => import('./components/OilGuard'));
 const ComparisonPage = lazy(() => import('./components/ComparisonPage'));
 const WathiqAdmin = lazy(() => import('./components/WathiqAdmin'));
-const AdminPortal = lazy(() => import('./components/AdminPortal')); 
+const AdminPortal = lazy(() => import('./components/AdminPortal'));
+const ShopAdminPage = lazy(() => import('./components/shop/admin')); 
 const ContributionsManager = lazy(() => import('./components/ContributionsManager'));
 const AnalyticsDashboard = lazy(() => import('./components/AnalyticsDashboard.jsx'));
 const BuyerPersonas = lazy(() => import('./components/BuyerPersonas'));
@@ -364,6 +365,12 @@ const WathiqRoutes = () => {
               <Route path="/admin" element={
                   <AdminRoute>
                       <AdminPortal user={user} />
+
+              <Route path="/admin/shop" element={
+                  <AdminRoute>
+                      <ShopAdminPage />
+                  </AdminRoute>
+              } />
                   </AdminRoute>
               } />
 
