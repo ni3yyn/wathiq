@@ -173,12 +173,14 @@ export default function ShopPage() {
       const targetTop = Math.max(0, window.scrollY + catalog.getBoundingClientRect().top - headerBottom - 18);
       window.scrollTo({ top: targetTop, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
 
-      const activeTab = categoryTabsRef.current?.querySelector('[aria-pressed="true"]');
-      activeTab?.scrollIntoView({
-        block: 'nearest',
-        inline: 'center',
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      });
+      const rail = categoryTabsRef.current;
+      const activeTab = rail?.querySelector('[aria-pressed="true"]');
+      if (rail && activeTab) {
+        const railRect = rail.getBoundingClientRect();
+        const tabRect = activeTab.getBoundingClientRect();
+        const horizontalDelta = tabRect.left + tabRect.width / 2 - (railRect.left + railRect.width / 2);
+        rail.scrollBy({ left: horizontalDelta, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      }
     });
     return () => window.cancelAnimationFrame(frame);
   }, [activeCategory, productId, prefersReducedMotion]);
