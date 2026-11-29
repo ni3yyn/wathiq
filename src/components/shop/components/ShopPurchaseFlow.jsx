@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import ShopDrawer from './ShopDrawer';
-export { default as ShopDrawer } from './ShopDrawer';
+export { ShopDrawer };
 import {
   ArrowLeft, ArrowRight, Check, LoaderCircle, MapPin, Minus, PackageCheck,
   Plus, ShoppingBag, Trash2, Truck
