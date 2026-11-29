@@ -365,12 +365,12 @@ const WathiqRoutes = () => {
               <Route path="/admin" element={
                   <AdminRoute>
                       <AdminPortal user={user} />
+                  </AdminRoute>
+              } />
 
               <Route path="/admin/shop" element={
                   <AdminRoute>
                       <ShopAdminPage />
-                  </AdminRoute>
-              } />
                   </AdminRoute>
               } />
 
