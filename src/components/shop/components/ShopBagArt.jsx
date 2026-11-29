@@ -1,5 +1,3 @@
-import React from 'react';
-
 export default function ShopBagArt({ active = false, className = '' }) {
   return (
     <svg viewBox="0 0 64 64" className={['shop-bag-toggle__art', 'shop-bag-art', active ? 'is-added' : '', className].filter(Boolean).join(' ')} fill="none"
