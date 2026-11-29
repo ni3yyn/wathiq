@@ -6,12 +6,12 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import SEO from '../../SEO';
 import { ShopDrawer } from '../components/ShopPurchaseFlow';
 import {
-  AdminOrders, AdminOverview, AdminProducts, AdminSidebar, OrderDetails, ProductEditor,
+  AdminOrders, AdminOverview, AdminProducts, AdminDashboardLayout, OrderDetails, ProductEditor,
 } from './components';
 import {
   deleteShopProduct, saveShopProduct, setShopProductActive, subscribeToShopAdminData, updateShopOrder,
 } from './shopAdminService';
-import { formatAdminDate, getShopAdminCopy, timestampToDate } from './shopAdminUtils';
+import { getShopAdminCopy, timestampToDate } from './shopAdminUtils';
 import { supabase } from '../../../supabaseClient';
 import './ShopAdminPage.css';
 
@@ -222,6 +222,8 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
   const [notice, setNotice] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
   const noticeTimer = useRef(null);
+  const openMobileMenu = useCallback(() => setMobileMenuOpen(true), []);
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
 
   useEffect(() => {
     setShopData((current) => ({ ...current, loading: true, error: null }));
@@ -390,8 +392,8 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
         activeView={activeView}
         onNavigate={handleNavigate}
         mobileOpen={mobileMenuOpen}
-        onMobileOpen={() => setMobileMenuOpen(true)}
-        onMobileClose={() => setMobileMenuOpen(false)}
+        onMobileOpen={openMobileMenu}
+        onMobileClose={closeMobileMenu}
         copy={copy}
         counts={{ pending: stats.pendingOrders }}
         onSignOut={handleSignOut}

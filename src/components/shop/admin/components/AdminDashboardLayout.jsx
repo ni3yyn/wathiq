@@ -14,7 +14,6 @@ export default function AdminDashboardLayout({
     if (!mobileOpen) return undefined;
 
     const previousOverflow = document.body.style.overflow;
-    const previousFocus = document.activeElement;
     document.body.style.overflow = 'hidden';
 
     const focusFrame = window.requestAnimationFrame(() => {
@@ -51,9 +50,6 @@ export default function AdminDashboardLayout({
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKeyDown);
       menuButtonRef.current?.focus();
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
-        previousFocus.focus({ preventScroll: true });
-      }
     };
   }, [mobileOpen, onMobileClose]);
 
