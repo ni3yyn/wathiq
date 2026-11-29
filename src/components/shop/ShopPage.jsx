@@ -185,8 +185,10 @@ export default function ShopPage() {
     const frame = window.requestAnimationFrame(() => {
       const catalog = catalogRef.current;
       if (!catalog) return;
+      const firstProduct = catalog.querySelector('.shop-product-card');
+      const target = firstProduct || catalog;
       const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
-      const targetTop = Math.max(0, window.scrollY + catalog.getBoundingClientRect().top - headerBottom - 18);
+      const targetTop = Math.max(0, window.scrollY + target.getBoundingClientRect().top - headerBottom - 16);
       window.scrollTo({ top: targetTop, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
 
       const rail = categoryTabsRef.current;
@@ -602,13 +604,7 @@ export default function ShopPage() {
             )}
           </section>
 
-          {products.length > 0 && (
-            <div className="shop-bottom-note">
-              <span>{products.length}</span><span>{copy.products}</span>
-              <span className="shop-bottom-note-rule" />
-              <span>{formatShopPrice(subtotal, lang)}</span><span>{copy.subtotal}</span>
-            </div>
-          )}
+
                 </motion.div>
               )}
             </AnimatePresence>
