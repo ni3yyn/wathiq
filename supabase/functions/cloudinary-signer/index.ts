@@ -8,7 +8,7 @@ const encoder = new TextEncoder();
 
 async function verifyShopAdmin(request: Request): Promise<void> {
   const authorization = request.headers.get("Authorization") || "";
-  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) throw new Error("AUTH_REQUIRED");
 
   const token = match[1];
