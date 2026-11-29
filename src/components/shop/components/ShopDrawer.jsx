@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useShopReducedMotion } from '../shopMotion';
@@ -14,6 +14,16 @@ export default function ShopDrawer({
   const stepDirection = contentKey === 'checkout'
     ? readingDirection
     : contentKey === 'cart' ? -readingDirection : readingDirection;
+  const currentStepRef = useRef({ key: contentKey, children, direction: stepDirection });
+  const pendingStepRef = useRef({ key: contentKey, children, direction: stepDirection });
+  const wasOpenRef = useRef(open);
+  const [stepPresentation, setStepPresentation] = useState(() => ({
+    key: contentKey, children, direction: stepDirection, phase: 'enter',
+  }));
+  pendingStepRef.current = { key: contentKey, children, direction: stepDirection };
+  if (stepPresentation.key === contentKey && stepPresentation.phase === 'enter') {
+    currentStepRef.current = { key: contentKey, children, direction: stepDirection };
+  }
 
   useEffect(() => {
     if (!open) return undefined;
@@ -59,6 +69,34 @@ export default function ShopDrawer({
     if (open && contentRef.current) contentRef.current.scrollTop = 0;
   }, [open, contentKey]);
 
+  useLayoutEffect(() => {
+    if (stepPresentation.key === contentKey) {
+      wasOpenRef.current = open;
+      return undefined;
+    }
+
+    const outgoing = currentStepRef.current;
+    const shouldAnimateExit = open && wasOpenRef.current && Boolean(outgoing.children) && !prefersReducedMotion;
+    wasOpenRef.current = open;
+
+    if (!shouldAnimateExit) {
+      const incoming = pendingStepRef.current;
+      const nextStep = { ...incoming, phase: 'enter' };
+      currentStepRef.current = nextStep;
+      setStepPresentation(nextStep);
+      return undefined;
+    }
+
+    setStepPresentation({ ...outgoing, direction: stepDirection, phase: 'exit' });
+    const timer = window.setTimeout(() => {
+      const incoming = pendingStepRef.current;
+      const nextStep = { ...incoming, phase: 'enter' };
+      currentStepRef.current = nextStep;
+      setStepPresentation(nextStep);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [contentKey, open, stepDirection, prefersReducedMotion, stepPresentation.key]);
+
   const drawerLayer = (
     <div className="wathiq-shop shop-drawer-portal-root" dir={dir}>
       <div
@@ -88,14 +126,14 @@ export default function ShopDrawer({
           </div>
           <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
             <div
-              key={contentKey || 'shop-drawer-content'}
-              className="shop-drawer-step"
+              key={stepPresentation.key || 'shop-drawer-content'}
+              className={'shop-drawer-step' + (stepPresentation.phase === 'exit' ? ' is-exiting' : ' is-entering')}
               style={{
-                '--shop-step-direction': String(stepDirection),
+                '--shop-step-direction': String(stepPresentation.direction),
                 '--shop-step-motion': prefersReducedMotion ? '0ms' : '300ms',
               }}
             >
-              {children}
+              {stepPresentation.children}
             </div>
           </div>
           {footer ? <div className="shop-drawer-footer-shell">{footer}</div> : null}

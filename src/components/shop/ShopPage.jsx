@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
-import { useShopReducedMotion } from './shopMotion';
+import { useShopReducedMotion, useShopExitPresence } from './shopMotion';
 import { Search, ShoppingBag, RotateCcw } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
@@ -54,6 +54,7 @@ export default function ShopPage() {
   const floatingCartCountRef = useRef(null);
   const flightParticlesRef = useRef(new Set());
   const previousProductIdRef = useRef(productId);
+  const initialViewRef = useRef(true);
   const locationStateRef = useRef(location.state);
   locationStateRef.current = location.state;
   const addedTimerRef = useRef(null);
@@ -90,6 +91,10 @@ export default function ShopPage() {
     .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, lang)), [rawProducts, lang]);
 
   const selectedProduct = productId ? products.find((product) => product.id === productId) || null : null;
+  const [detailPanePresence, setDetailPanePresence] = useState(() => ({ productId: productId || null, exiting: false }));
+  const detailPanePresenceRef = useRef(detailPanePresence);
+  detailPanePresenceRef.current = detailPanePresence;
+  const detailPaneExitTimerRef = useRef(null);
 
   useEffect(() => {
     setCatalogState('loading');
@@ -268,6 +273,32 @@ export default function ShopPage() {
     };
   }, [productId, selectedProduct?.id, catalogState, scrollToY]);
 
+  // Retain the detail pane briefly after Back so its full-width CSS exit can finish.
+  useLayoutEffect(() => {
+    if (productId) {
+      if (detailPaneExitTimerRef.current) window.clearTimeout(detailPaneExitTimerRef.current);
+      setDetailPanePresence((current) => (
+        current.productId === productId && !current.exiting
+          ? current
+          : { productId, exiting: false }
+      ));
+      return () => {
+        if (detailPaneExitTimerRef.current) window.clearTimeout(detailPaneExitTimerRef.current);
+      };
+    }
+
+    const previous = detailPanePresenceRef.current;
+    if (!previous.productId) return undefined;
+    setDetailPanePresence({ ...previous, exiting: true });
+    detailPaneExitTimerRef.current = window.setTimeout(() => {
+      detailPaneExitTimerRef.current = null;
+      setDetailPanePresence({ productId: null, exiting: false });
+    }, 360);
+    return () => {
+      if (detailPaneExitTimerRef.current) window.clearTimeout(detailPaneExitTimerRef.current);
+    };
+  }, [productId]);
+
   // Keep the catalog mounted off-canvas after its first visit so cards and the selected
   // product's shared image/title anchors are ready for the reverse transition.
   useEffect(() => {
@@ -303,6 +334,12 @@ export default function ShopPage() {
       (!queryText || getProductSearchText(product).includes(queryText))
     ));
   }, [products, search, activeCategory]);
+
+  const renderedProducts = useShopExitPresence(visibleProducts, catalogRef);
+
+  const detailProduct = productId
+    ? selectedProduct
+    : products.find((product) => product.id === detailPanePresence.productId) || null;
 
   const productSchema = useMemo(() => {
     if (!selectedProduct) return undefined;
@@ -693,8 +730,9 @@ export default function ShopPage() {
                   )}
                   {catalogState === 'ready' && (
                     <div className="shop-product-grid">
-                      {visibleProducts.map((product, index) => (
+                      {renderedProducts.map(({ product, isExiting, exitStyle }, index) => (
                           <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
+                            isExiting={isExiting} exitStyle={exitStyle}
                             inCart={cart.some((item) => item.product.id === product.id)} onAdd={addToCart}
                             onOpen={openProduct}
                             revealIndex={index} revealKey={activeCategory}
@@ -716,21 +754,21 @@ export default function ShopPage() {
             </div>
           )}
 
-          {productId && (
+          {(productId || detailPanePresence.productId) && (
               <div
-                key={'shop-detail-pane-' + productId}
+                key={'shop-detail-pane-' + (productId || detailPanePresence.productId)}
                 ref={detailPaneRef}
-                className="shop-detail-pane"
+                className={'shop-detail-pane' + (detailPanePresence.exiting && !productId ? ' is-exiting' : '') + (initialViewRef.current ? ' is-initial-view' : '')}
                 inert={!productId}
               >
                 <div className="shop-container shop-detail-container">
                   <ShopProductDetails
-                    product={selectedProduct}
+                    product={detailProduct}
                     state={catalogState}
                     lang={lang}
                     copy={copy}
                     dir={dir}
-                    cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
+                    cartQuantity={cart.find((item) => item.product.id === detailProduct?.id)?.quantity || 0}
                     onBack={backToCatalog}
                     onAdd={addToCart}
                     onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}

@@ -84,6 +84,7 @@
 @keyframes shop-notice-in { from { opacity: 0; transform: translateY(-5px); } }
 .shop-catalog { min-height: 260px; }
 .shop-product-grid {
+  position:relative;
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
   gap: clamp(1.6rem,3vw,2.8rem) clamp(1.1rem,2.4vw,2.1rem);
   padding-block: clamp(2rem,3.6vw,3.25rem) 2rem;
@@ -1089,9 +1090,18 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   transform: translate3d(0,0,0);
   animation: shop-detail-pane-enter 360ms cubic-bezier(.22,1,.36,1) both;
 }
+.shop-detail-pane.is-initial-view { animation:none; }
+.shop-detail-pane.is-exiting {
+  position:absolute; inset-block-start:0; inset-inline:0; width:100%; z-index:2;
+  pointer-events:none; animation:shop-detail-pane-exit 340ms cubic-bezier(.22,1,.36,1) both;
+}
 @keyframes shop-detail-pane-enter {
-  from { opacity: .96; transform: translate3d(-18px,0,0); }
+  from { opacity: 1; transform: translate3d(-100%,0,0); }
   to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@keyframes shop-detail-pane-exit {
+  from { opacity: 1; transform: translate3d(0,0,0); }
+  to { opacity: 1; transform: translate3d(-100%,0,0); }
 }
 
 .shop-product-card.is-reveal-hidden { opacity: 0; transform: translate3d(0,12px,0); }
@@ -1099,6 +1109,10 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   animation: shop-product-card-enter 430ms cubic-bezier(.16,1,.3,1) both;
   animation-delay: var(--shop-reveal-delay,0s);
 }
+.shop-product-card.is-exiting {
+  pointer-events:none; animation:shop-product-card-exit 140ms ease-out both;
+}
+@keyframes shop-product-card-exit { to { opacity:0; transform:translate3d(0,0,0); } }
 @keyframes shop-product-card-enter {
   from { opacity: 0; transform: translate3d(0,12px,0); }
   to { opacity: 1; transform: translate3d(0,0,0); }
@@ -1140,23 +1154,32 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   min-height: 100%;
   animation: shop-drawer-step-enter var(--shop-step-motion,300ms) cubic-bezier(.22,1,.36,1) both;
 }
+.shop-drawer-step.is-exiting {
+  pointer-events:none;
+  animation:shop-drawer-step-exit var(--shop-step-motion,300ms) cubic-bezier(.22,1,.36,1) both;
+}
 @keyframes shop-drawer-step-enter {
   from { opacity: 0; transform: translate3d(calc(var(--shop-step-direction,1) * 34px),0,0); }
   to { opacity: 1; transform: translate3d(0,0,0); }
 }
-
-/* Shared product image/title morphs are browser-composited, not JS-library layout projections. */
-::view-transition-group(*) {
-  animation-duration: 520ms;
-  animation-timing-function: cubic-bezier(.16,1,.3,1);
+@keyframes shop-drawer-step-exit {
+  from { opacity: 1; transform: translate3d(0,0,0); }
+  to { opacity: 0; transform: translate3d(calc(var(--shop-step-direction,1) * -34px),0,0); }
 }
-::view-transition-image-pair(*) { overflow: clip; }
-::view-transition-old(*),
-::view-transition-new(*) { mix-blend-mode: normal; }
-::view-transition-old(root) { animation: shop-view-root-out 150ms ease both; }
-::view-transition-new(root) { animation: shop-view-root-in 240ms ease both; }
-@keyframes shop-view-root-out { to { opacity: 0; } }
-@keyframes shop-view-root-in { from { opacity: .92; } to { opacity: 1; } }
+
+/* Shared product image/title morphs are scoped to the shop's named transition elements. */
+.shop-product-media, .shop-detail-image { view-transition-class: wathiq-shop-shared-media; }
+.shop-product-name-motion, .shop-detail-title > span { view-transition-class: wathiq-shop-shared-title; }
+::view-transition-group(.wathiq-shop-shared-media),
+::view-transition-group(.wathiq-shop-shared-title) {
+  animation-duration:520ms;
+  animation-timing-function:cubic-bezier(.16,1,.3,1);
+}
+::view-transition-image-pair(.wathiq-shop-shared-media) { overflow:clip; }
+::view-transition-old(.wathiq-shop-shared-media),
+::view-transition-new(.wathiq-shop-shared-media),
+::view-transition-old(.wathiq-shop-shared-title),
+::view-transition-new(.wathiq-shop-shared-title) { mix-blend-mode:normal; }
 
 @media (max-width: 640px) {
   .shop-drawer { transform: translate3d(0,24px,0); }
@@ -1167,7 +1190,8 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   .shop-catalog-pane, .shop-detail-pane, .shop-product-card,
   .shop-bag-toggle, .shop-floating-cart, .shop-drawer-layer,
   .shop-drawer, .shop-drawer-step,
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+  ::view-transition-group(.wathiq-shop-shared-media), ::view-transition-old(.wathiq-shop-shared-media), ::view-transition-new(.wathiq-shop-shared-media),
+  ::view-transition-group(.wathiq-shop-shared-title), ::view-transition-old(.wathiq-shop-shared-title), ::view-transition-new(.wathiq-shop-shared-title) {
     transition: none !important;
     animation: none !important;
     transform: none !important;

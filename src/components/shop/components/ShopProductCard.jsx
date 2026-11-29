@@ -5,7 +5,7 @@ import ShopBagToggle from './ShopBagToggle';
 import { formatShopPrice } from '../shopUtils';
 
 export default function ShopProductCard({
-  product, lang, copy, onAdd, onOpen, inCart,
+  product, lang, copy, onAdd, onOpen, inCart, isExiting = false, exitStyle,
   revealIndex = 0, revealKey = '', revealEnabled = true, selected = false,
 }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -61,8 +61,11 @@ export default function ShopProductCard({
 
   return (
     <article
-      className={'shop-product-card' + (selected ? ' is-detail-placeholder' : '') + (revealActive ? ' is-reveal-active' : ' is-reveal-hidden')}
-      style={{ '--shop-reveal-delay': String(staggerDelay) + 's' }}
+      className={'shop-product-card' + (selected ? ' is-detail-placeholder' : '') + (isExiting ? ' is-exiting' : revealActive ? ' is-reveal-active' : ' is-reveal-hidden')}
+      data-shop-product-card={product.id}
+      aria-hidden={isExiting}
+      inert={isExiting}
+      style={{ '--shop-reveal-delay': String(staggerDelay) + 's', ...(exitStyle || {}) }}
     >
       <button type="button" className="shop-product-media-button" data-shop-product-open={product.id} onClick={() => onOpen?.(product)}
         aria-label={(copy.details || 'Details') + ': ' + product.name}>
