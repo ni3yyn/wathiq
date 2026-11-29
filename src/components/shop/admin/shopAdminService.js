@@ -6,11 +6,11 @@ import { getShopProductType, resolveShopProductType } from '../shopCatalog';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 const CLOUDINARY_SIGNING_URL = `${SUPABASE_FUNCTIONS_URL}/cloudinary-signer`;
-const SHOP_ADMIN_EMAIL = 'ni3yyn@gmail.com';
+const WATHIQ_ADMIN_UID = 'Nlek1lx0lqUKD5zgWqUdcqacleX2';
 
 const requireShopAdmin = async () => {
   const user = auth.currentUser;
-  if (!user || String(user.email || '').toLowerCase() !== SHOP_ADMIN_EMAIL || user.emailVerified !== true) {
+  if (!user || user.uid !== WATHIQ_ADMIN_UID) {
     throw new Error('SHOP_ADMIN_REQUIRED');
   }
   const token = await user.getIdTokenResult(true);
