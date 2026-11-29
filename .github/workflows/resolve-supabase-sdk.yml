@@ -1,0 +1,41 @@
+name: Resolve Supabase browser SDK dependency
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/supabase-sdk-install.trigger"
+
+permissions:
+  contents: write
+
+jobs:
+  lock-dependency:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Add pinned Supabase JavaScript SDK
+        run: yarn add --exact --ignore-scripts --non-interactive @supabase/supabase-js@2.119.2
+
+      - name: Commit generated package manifest and Yarn lock
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json yarn.lock
+          if git diff --cached --quiet; then
+            echo "Supabase SDK dependency is already locked."
+            exit 0
+          fi
+          git commit -m "Add pinned Supabase JavaScript SDK"
+          git push origin main
