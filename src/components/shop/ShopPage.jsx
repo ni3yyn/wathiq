@@ -532,13 +532,15 @@ export default function ShopPage() {
                 <h2>{copy.noProducts}</h2><p>{copy.noProductsDescription}</p>
               </div>
             )}
-            {catalogState === 'ready' && visibleProducts.length > 0 && (
+            {catalogState === 'ready' && (
               <div className="shop-product-grid">
-                {visibleProducts.map((product) => (
-                  <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
-                    added={addedProductId === product.id} onAdd={addToCart}
-                    onOpen={openProduct} motionDuration={motionDuration} />
-                ))}
+                <AnimatePresence initial={false} mode="popLayout">
+                  {visibleProducts.map((product) => (
+                    <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
+                      added={addedProductId === product.id} onAdd={addToCart}
+                      onOpen={openProduct} motionDuration={motionDuration} />
+                  ))}
+                </AnimatePresence>
               </div>
             )}
             {filteredEmpty && (
