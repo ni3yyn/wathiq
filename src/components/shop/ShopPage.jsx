@@ -49,7 +49,6 @@ export default function ShopPage() {
   const copy = getShopCopy(lang);
   const catalogRef = useRef(null);
   const categoryTabsRef = useRef(null);
-  const catalogPaneRef = useRef(null);
   const detailPaneRef = useRef(null);
   const previousProductIdRef = useRef(productId);
   const initialViewRef = useRef(true);
@@ -272,23 +271,6 @@ export default function ShopPage() {
     ));
   }, [products, search, activeCategory]);
 
-  useLayoutEffect(() => {
-    const stage = viewStageRef.current;
-    const activePane = productId ? detailPaneRef.current : catalogPaneRef.current;
-    if (!stage || !activePane) return undefined;
-
-    const syncHeight = () => {
-      const nextHeight = Math.max(1, Math.ceil(activePane.scrollHeight));
-      stage.style.height = nextHeight + 'px';
-    };
-    syncHeight();
-
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(syncHeight);
-    observer.observe(activePane);
-    return () => observer.disconnect();
-  }, [productId, catalogHasMounted, catalogState, visibleProducts.length, lang]);
-
   const selectedProduct = productId ? products.find((product) => product.id === productId) || null : null;
   const productSchema = useMemo(() => {
     if (!selectedProduct) return undefined;
@@ -461,7 +443,6 @@ export default function ShopPage() {
         <div className="shop-view-stage">
           {catalogHasMounted && (
             <motion.div
-              ref={catalogPaneRef}
               className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
               initial={false}
               animate={{ x: productId ? '100%' : '0%' }}
