@@ -1,5 +1,3 @@
-import { supabase } from '../../supabaseClient';
-
 export const mapShopProductFromSupabase = (row) => ({
   id: row.id,
   name: row.name || {},
