@@ -1090,6 +1090,16 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   transform: translate3d(0,0,0);
   animation: shop-detail-pane-enter 360ms cubic-bezier(.22,1,.36,1) both;
 }
+
+/* While the shared product image/name are flying, hold both route panes still.
+   Their live destination must not drift away from the measured landing geometry. */
+html[data-shop-product-flight="active"] .shop-catalog-pane,
+html[data-shop-product-flight="active"] .shop-detail-pane {
+  transition: none !important;
+  animation: none !important;
+  transform: translate3d(0,0,0) !important;
+}
+
 .shop-detail-pane.is-initial-view { animation:none; }
 .shop-detail-pane.is-exiting {
   position:absolute; inset-block-start:0; inset-inline:0; width:100%; z-index:2;
