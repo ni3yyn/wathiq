@@ -485,7 +485,6 @@
 .shop-view-stage { position:relative; width:100%; }
 .shop-view-transition { width:100%; }
 .shop-detail-transition { transform-origin:50% 0; }
-.shop-product-media, .shop-detail-image { contain:layout paint; }
 
 /* Wathiq floating mini-cart: soft botanical glass, restrained green accents and a clear total. */
 .wathiq-shop.has-floating-cart .shop-main {
