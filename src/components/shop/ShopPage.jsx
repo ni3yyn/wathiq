@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Search, ShoppingBag, RotateCcw } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
@@ -13,14 +14,30 @@ import { SHOP_PRODUCT_TYPES } from './shopCatalog';
 import { createShopOrder, subscribeToShopProducts } from './shopService';
 import './ShopPage.css';
 
+const readShopSessionValue = (key, fallback = null) => {
+  try {
+    const value = window.sessionStorage.getItem(key);
+    return value === null ? fallback : value;
+  } catch {
+    return fallback;
+  }
+};
+
+const decodeProductId = (value) => {
+  try { return decodeURIComponent(value); } catch { return value; }
+};
+
 export default function ShopPage() {
   const { lang = 'ar' } = useLang();
   const location = useLocation();
   const navigate = useNavigate();
   const normalizedPath = location.pathname.replace(/\/+$/, '');
-  const productId = normalizedPath.startsWith('/shop/')
-    ? decodeURIComponent(normalizedPath.slice('/shop/'.length).split('/')[0] || '')
+  const pathProductId = normalizedPath.startsWith('/shop/')
+    ? decodeProductId(normalizedPath.slice('/shop/'.length).split('/')[0] || '')
     : '';
+  const productId = new URLSearchParams(location.search).get('product') || pathProductId;
+  const prefersReducedMotion = useReducedMotion();
+  const motionDuration = prefersReducedMotion ? 0 : 0.62;
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = getShopCopy(lang);
@@ -91,16 +108,20 @@ export default function ShopPage() {
 
   useEffect(() => {
     if (productId) {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       return undefined;
     }
     if (catalogState !== 'ready' && catalogState !== 'empty') return undefined;
-    const savedScroll = Number(readShopSessionValue('wathiq-shop-scroll', ''));
+    const savedScrollValue = readShopSessionValue('wathiq-shop-scroll');
+    if (savedScrollValue === null) return undefined;
+    const savedScroll = Number(savedScrollValue);
     if (!Number.isFinite(savedScroll) || savedScroll < 0) return undefined;
     try { window.sessionStorage.removeItem('wathiq-shop-scroll'); } catch { /* storage is optional */ }
-    const frame = window.requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: savedScroll, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    });
     return () => window.cancelAnimationFrame(frame);
-  }, [productId, catalogState]);
+  }, [productId, catalogState, prefersReducedMotion]);
 
   // Refresh saved cart snapshots against the live catalog so prices, names and availability stay current.
   useEffect(() => {
@@ -140,7 +161,7 @@ export default function ShopPage() {
     }, { threshold: 0.08, rootMargin: '0px 0px 48px 0px' });
     cards.forEach((card) => observer.observe(card));
     return () => observer.disconnect();
-  }, [products, activeCategory, search, catalogState]);
+  }, [products, activeCategory, search, catalogState, productId]);
 
   const categories = useMemo(() => {
     const availableTypes = new Set(products.map((product) => product.categoryId));
@@ -192,7 +213,7 @@ export default function ShopPage() {
     if (!productId) {
       try { window.sessionStorage.setItem('wathiq-shop-scroll', String(window.scrollY)); } catch { /* storage is optional */ }
     }
-    navigate('/shop/' + encodeURIComponent(product.id));
+    navigate('/shop?product=' + encodeURIComponent(product.id));
   }, [navigate, productId]);
 
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
