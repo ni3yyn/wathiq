@@ -404,7 +404,7 @@ export default function ShopPage() {
     if (drawerView === 'closed' && !location.state?.wathiqShopDrawer) {
       navigate(
         { pathname: location.pathname, search: location.search, hash: '#shop-cart' },
-        { state: { ...(location.state || {}), wathiqShopDrawer: true } }
+        { state: { ...(location.state || {}), wathiqShopDrawer: true, wathiqShopDrawerStep: 'cart' } }
       );
     }
     setDrawerView(view);
@@ -413,12 +413,14 @@ export default function ShopPage() {
   const closeDrawer = useCallback(() => {
     setDrawerView('closed');
     setOrderError('');
-    if (locationStateRef.current?.wathiqShopDrawer) navigate(-1);
+    const isCheckoutStep = locationStateRef.current?.wathiqShopDrawerStep === 'checkout';
+    if (locationStateRef.current?.wathiqShopDrawer) navigate(isCheckoutStep ? -2 : -1);
   }, [navigate]);
 
   useLayoutEffect(() => {
     if (location.state?.wathiqShopDrawer && location.hash === '#shop-cart') {
-      setDrawerView((current) => current === 'closed' ? 'cart' : current);
+      const nextDrawerView = location.state.wathiqShopDrawerStep === 'checkout' ? 'checkout' : 'cart';
+      setDrawerView((current) => current === nextDrawerView ? current : nextDrawerView);
     } else {
       setDrawerView('closed');
     }
@@ -426,8 +428,12 @@ export default function ShopPage() {
 
   const handleCheckout = useCallback(() => {
     setOrderError('');
+    navigate(
+      { pathname: location.pathname, search: location.search, hash: '#shop-checkout' },
+      { state: { ...(location.state || {}), wathiqShopDrawer: true, wathiqShopDrawerStep: 'checkout' } }
+    );
     setDrawerView('checkout');
-  }, []);
+  }, [location.pathname, location.search, location.state, navigate]);
 
   const handlePlaceOrder = useCallback(async (customer) => {
     if (isSubmitting || cart.length === 0) return;
@@ -644,7 +650,7 @@ export default function ShopPage() {
         lang={lang} copy={copy} onQuantityChange={updateQuantity} onRemove={removeFromCart}
         onCheckout={handleCheckout} dir={dir} />
       <ShopCheckoutForm open={drawerView === 'checkout'} onClose={closeDrawer}
-        onBack={() => { setOrderError(''); setDrawerView('cart'); }} onSubmit={handlePlaceOrder}
+        onBack={() => { setOrderError(''); navigate(-1); }} onSubmit={handlePlaceOrder}
         isSubmitting={isSubmitting} error={orderError} cart={cart} subtotal={subtotal}
         lang={lang} copy={copy} dir={dir} />
       <ShopOrderConfirmation open={drawerView === 'success'} onClose={closeDrawer}
