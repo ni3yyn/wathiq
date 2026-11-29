@@ -1,11 +1,5 @@
 import { supabase } from '../../supabaseClient';
 
-export const getShopMigrationStatus = async () => {
-  const { data, error } = await supabase.rpc('shop_migration_status');
-  if (error) throw error;
-  return data === true;
-};
-
 export const mapShopProductFromSupabase = (row) => ({
   id: row.id,
   name: row.name || {},
