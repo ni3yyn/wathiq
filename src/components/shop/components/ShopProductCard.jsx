@@ -114,7 +114,7 @@ export default function ShopProductCard({ product, lang, copy, onAdd, onOpen, ad
             className={'shop-add-button' + (added ? ' is-added' : '')}
             onClick={() => onAdd(product)}
             disabled={!product.inStock}
-            aria-label={product.name + ' — ' + addLabel}
+            aria-label={product.name + ' — ' + (product.inStock ? addLabel : copy.unavailable)}
           >
             {added ? <Check size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
             <span>{product.inStock ? addLabel : copy.unavailable}</span>
