@@ -26,28 +26,20 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Validate Cloudinary signing Worker syntax
-        run: node --check cloudflare/cloudinary-signer/src/index.js
-
-      - name: Verify production Cloudinary Worker health
+      - name: Verify Supabase Cloudinary signer health
         shell: bash
         env:
-          VITE_CLOUDINARY_SIGNING_URL: ${{ secrets.VITE_CLOUDINARY_SIGNING_URL }}
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_sVmMuMH0cRFUKXl8m-ERyw_WxMHBPlp
         run: |
           set -euo pipefail
-          BASE_URL="${VITE_CLOUDINARY_SIGNING_URL%/}"
-          if [[ -z "${BASE_URL}" || ! "${BASE_URL}" =~ ^https://[A-Za-z0-9.-]+$ ]]; then
-            echo "VITE_CLOUDINARY_SIGNING_URL is missing or is not a valid HTTPS Worker base URL."
-            exit 1
-          fi
-          HEALTH="$(curl --fail --silent --show-error --max-time 15 "${BASE_URL}/health")"
+          HEALTH="$(curl --fail --silent --show-error --max-time 15 \
+            -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+            "https://dvztflgwbadqytpewtmu.supabase.co/functions/v1/cloudinary-signer/health")"
           printf '%s' "${HEALTH}" | jq -e '.ok == true and .service == "wathiq-cloudinary-signer"' >/dev/null
-          echo "Cloudinary signing Worker health check passed."
+          echo "Supabase Cloudinary signer health check passed."
 
       - name: Build production site
         run: yarn build
-        env:
-          VITE_CLOUDINARY_SIGNING_URL: ${{ secrets.VITE_CLOUDINARY_SIGNING_URL }}
 
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0.11.0
