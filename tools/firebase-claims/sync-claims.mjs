@@ -11,32 +11,28 @@ if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
 }
 
 initializeApp({ credential: applicationDefault(), projectId });
-const auth = getAuth();
+const firebaseAuth = getAuth();
 
-// The Supabase integration is shop-only. Only the allowlisted shop admin
-// needs the authenticated database role; never enumerate or modify all users.
-const user = await auth.getUserByEmail(shopAdminEmail);
+// Scope this claim to the single, allowlisted Wathiq shop administrator.
+// Preserve every other server-set custom claim and never enumerate users.
+const user = await firebaseAuth.getUserByEmail(shopAdminEmail);
 const existing = user.customClaims || {};
+const needsUpdate = existing.role !== "authenticated";
 
-if (existing.role === "authenticated") {
-  console.log(JSON.stringify({
-    projectId,
-    uid: user.uid,
-    email: shopAdminEmail,
-    updated: false,
-    reason: "claim_already_present",
-  }, null, 2));
-} else {
-  // Preserve every other server-set custom claim.
-  await auth.setCustomUserClaims(user.uid, {
+if (needsUpdate) {
+  await firebaseAuth.setCustomUserClaims(user.uid, {
     ...existing,
     role: "authenticated",
   });
-
-  console.log(JSON.stringify({
-    projectId,
-    uid: user.uid,
-    email: shopAdminEmail,
-    updated: true,
-  }, null, 2));
 }
+
+const verified = await firebaseAuth.getUser(user.uid);
+if (verified.customClaims?.role !== "authenticated") {
+  throw new Error("SHOP_ADMIN_ROLE_CLAIM_VERIFICATION_FAILED");
+}
+
+console.log(JSON.stringify({
+  projectId,
+  updated: needsUpdate,
+  verified: true,
+}, null, 2));
