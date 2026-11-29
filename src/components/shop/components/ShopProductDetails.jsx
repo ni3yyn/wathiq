@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft, ArrowRight, ImageOff, Minus, Plus, ShoppingBag, Truck,
 } from 'lucide-react';
@@ -6,7 +7,7 @@ import { formatShopPrice } from '../shopUtils';
 import ShopProductCard from './ShopProductCard';
 
 export default function ShopProductDetails({
-  product, relatedProducts = [], state, lang, copy, dir, itemCount, cartQuantity = 0,
+  product, relatedProducts = [], state, lang, copy, dir, itemCount, cartQuantity = 0, motionDuration = 0.62,
   onBack, onOpen, onOpenCart, onAdd, onRetry, cartNotice, addedProductId,
 }) {
   const [quantity, setQuantity] = useState(1);
@@ -71,12 +72,16 @@ export default function ShopProductDetails({
 
       <div className="shop-detail-layout">
         <div className="shop-detail-gallery">
-          <div className="shop-detail-image">
+          <motion.div
+            className="shop-detail-image"
+            layoutId={'wathiq-product-media-' + product.id}
+            transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
+          >
             {product.imageUrl && !imageFailed
               ? <img src={product.imageUrl} alt={product.name} decoding="async" fetchPriority="high" onError={() => setImageFailed(true)} />
               : <div className="shop-product-image-fallback" aria-hidden="true"><ImageOff size={40} strokeWidth={1.3} /></div>}
             {product.featured ? <span className="shop-detail-featured">{copy.featured}</span> : null}
-          </div>
+          </motion.div>
         </div>
 
         <div className="shop-detail-information">
@@ -147,7 +152,7 @@ export default function ShopProductDetails({
           <div className="shop-product-grid shop-related-grid">
             {relatedProducts.map((item) => (
               <ShopProductCard key={item.id} product={item} lang={lang} copy={copy}
-                added={addedProductId === item.id} onAdd={onAdd} onOpen={onOpen} />
+                added={addedProductId === item.id} onAdd={onAdd} onOpen={onOpen} motionDuration={motionDuration} />
             ))}
           </div>
         </section>
