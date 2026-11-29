@@ -3,14 +3,17 @@ import { motion } from 'framer-motion';
 import { ImageOff, Plus, Check } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
 
-export default function ShopProductCard({ product, lang, copy, onAdd, onOpen, added, motionDuration = 0.62 }) {
+export default function ShopProductCard({
+  product, lang, copy, onAdd, onOpen, added, motionDuration = 0.62,
+  revealIndex = 0, revealEnabled = true,
+}) {
   const [imageFailed, setImageFailed] = useState(false);
   const [longName, setLongName] = useState(false);
   const nameViewportRef = useRef(null);
   const nameTextRef = useRef(null);
   const addLabel = added ? copy.added : copy.add;
-  const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const marqueeEnabled = motionDuration > 0;
+  const staggerDelay = revealEnabled ? Math.min(Math.max(0, revealIndex), 8) * 0.055 : 0;
 
   useEffect(() => {
     const viewport = nameViewportRef.current;
@@ -46,13 +49,12 @@ export default function ShopProductCard({ product, lang, copy, onAdd, onOpen, ad
   return (
     <motion.article
       className="shop-product-card"
-      layout="position"
-      initial={motionDuration > 0 ? { opacity: 0 } : false}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      initial={motionDuration > 0 && revealEnabled ? { opacity: 0, y: 12 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
       transition={{
-        layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] },
-        opacity: { duration: motionDuration > 0 ? 0.24 : 0 },
+        opacity: { duration: motionDuration > 0 ? 0.26 : 0, delay: staggerDelay },
+        y: { duration: motionDuration > 0 ? 0.42 : 0, delay: staggerDelay, ease: [0.16, 1, 0.3, 1] },
       }}
     >
       <button type="button" className="shop-product-media-button" onClick={() => onOpen?.(product)}
@@ -86,7 +88,7 @@ export default function ShopProductCard({ product, lang, copy, onAdd, onOpen, ad
                 ref={nameViewportRef}
                 className={'shop-product-name-viewport' +
                   (longName ? (marqueeEnabled ? ' is-overflowing' : ' is-static-long') : '')}
-                dir={dir}
+                dir="auto"
               >
                 <span className="shop-product-name-track">
                   <span ref={nameTextRef} className="shop-product-name-text">{product.name}</span>
