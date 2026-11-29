@@ -382,31 +382,28 @@ export default function ShopPage() {
   }, []);
 
   const openDrawer = useCallback((view = 'cart') => {
-    if (drawerView === 'closed' && !window.history.state?.wathiqShopDrawer) {
-      const nextUrl = window.location.pathname + window.location.search + '#shop-cart';
-      window.history.pushState(
-        { ...(window.history.state || {}), wathiqShopDrawer: true },
-        '',
-        nextUrl
+    if (drawerView === 'closed' && !location.state?.wathiqShopDrawer) {
+      navigate(
+        { pathname: location.pathname, search: location.search, hash: '#shop-cart' },
+        { state: { ...(location.state || {}), wathiqShopDrawer: true } }
       );
     }
     setDrawerView(view);
-  }, [drawerView]);
+  }, [drawerView, location.pathname, location.search, location.state, navigate]);
 
-  const closeDrawer = useCallback((fromHistory = false) => {
+  const closeDrawer = useCallback(() => {
     setDrawerView('closed');
     setOrderError('');
-    if (!fromHistory && window.history.state?.wathiqShopDrawer) window.history.back();
-  }, []);
+    if (location.state?.wathiqShopDrawer) navigate(-1);
+  }, [location.state, navigate]);
 
   useEffect(() => {
-    const onDrawerHistoryChange = () => {
-      if (window.history.state?.wathiqShopDrawer) setDrawerView('cart');
-      else setDrawerView('closed');
-    };
-    window.addEventListener('popstate', onDrawerHistoryChange);
-    return () => window.removeEventListener('popstate', onDrawerHistoryChange);
-  }, []);
+    if (location.state?.wathiqShopDrawer && location.hash === '#shop-cart') {
+      setDrawerView('cart');
+    } else if (drawerView !== 'closed') {
+      setDrawerView('closed');
+    }
+  }, [location.state, location.hash]);
 
   const handleCheckout = useCallback(() => {
     setOrderError('');
