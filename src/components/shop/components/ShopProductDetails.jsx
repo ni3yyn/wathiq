@@ -97,7 +97,7 @@ export default function ShopProductDetails({
               : <del className="shop-detail-price-placeholder" aria-hidden="true">&nbsp;</del>}
           </div>
 
-          <div className={'shop-detail-availability' + (canAdd ? ' is-available' : ' is-unavailable')}>
+          <div className={'shop-detail-availability' + (product.inStock ? ' is-available' : ' is-unavailable')}>
             <span className="shop-detail-availability-dot" />
             <span>{copy.availability}: {product.inStock ? copy.available : copy.unavailable}</span>
           </div>
