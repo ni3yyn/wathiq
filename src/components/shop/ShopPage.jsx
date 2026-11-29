@@ -67,6 +67,7 @@ export default function ShopPage() {
     }
   });
   const [drawerView, setDrawerView] = useState('closed');
+  const [skipCatalogReveal, setSkipCatalogReveal] = useState(false);
   const [addedProductId, setAddedProductId] = useState(null);
   const [cartNotice, setCartNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -215,34 +216,6 @@ export default function ShopPage() {
     }));
   }, [catalogState, products]);
 
-  useEffect(() => {
-    const root = pageRef.current;
-    if (!root) return undefined;
-    root.classList.add('shop-reveal-ready');
-    return () => root.classList.remove('shop-reveal-ready');
-  }, []);
-
-  useEffect(() => {
-    const root = pageRef.current;
-    if (!root) return undefined;
-    const cards = Array.from(root.querySelectorAll('.shop-product-card:not(.is-visible)'));
-    if (!cards.length) return undefined;
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      cards.forEach((card) => card.classList.add('is-visible'));
-      return undefined;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px 48px 0px' });
-    cards.forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
-  }, [products, activeCategory, search, catalogState, productId]);
-
   const categories = useMemo(() => {
     const availableTypes = new Set(products.map((product) => product.categoryId));
     return [
@@ -296,6 +269,7 @@ export default function ShopPage() {
 
     const fromCatalog = !productId;
     if (fromCatalog) {
+      setSkipCatalogReveal(true);
       try {
         window.sessionStorage.setItem('wathiq-shop-scroll', String(window.scrollY));
         window.sessionStorage.setItem('wathiq-shop-stage-height', String(currentHeight));
@@ -459,6 +433,21 @@ export default function ShopPage() {
 
   const filteredEmpty = catalogState === 'ready' && visibleProducts.length === 0;
 
+  // Do not replay card entrance motion when Back restores the catalog.
+  useEffect(() => {
+    if (productId || !skipCatalogReveal) return undefined;
+    const frame = window.requestAnimationFrame(() => setSkipCatalogReveal(false));
+    return () => window.cancelAnimationFrame(frame);
+  }, [productId, skipCatalogReveal]);
+
+  // Let only the shared product image/title finish morphing before releasing the
+  // catalog-height hold; the surrounding catalog/detail containers stay still.
+  useEffect(() => {
+    if (!productId) return undefined;
+    const timer = window.setTimeout(releaseViewStageHeight, motionDuration * 1000);
+    return () => window.clearTimeout(timer);
+  }, [productId, releaseViewStageHeight, motionDuration]);
+
   return (
     <div className={'search-home-wrapper wathiq-shop' + (itemCount > 0 ? ' has-floating-cart' : '')} ref={pageRef} dir={dir}>
       <SEO
@@ -474,22 +463,15 @@ export default function ShopPage() {
       <main className="shop-main">
         <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
         <div className="shop-container">
-          <motion.div
+          <div
             ref={viewStageRef}
             className="shop-view-stage"
-            layout="size"
-            transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
           >
             <AnimatePresence initial={false} mode="popLayout">
               {productId ? (
-                <motion.section
+                <section
                   key={'shop-product-' + productId}
                   className="shop-view-transition shop-detail-transition"
-                  initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -10 }}
-                  transition={{ duration: motionDuration, ease: [0.16, 1, 0.3, 1] }}
-                  onAnimationComplete={releaseViewStageHeight}
                 >
                   <ShopProductDetails
                     product={selectedProduct}
@@ -508,15 +490,11 @@ export default function ShopPage() {
                     addedProductId={addedProductId}
                     motionDuration={motionDuration}
                   />
-                </motion.section>
+                </section>
               ) : (
-                <motion.div
+                <div
                   key="shop-catalog"
                   className="shop-view-transition shop-catalog-transition"
-                  initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
-                  transition={{ duration: prefersReducedMotion ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
                 >
                   <div className="shop-masthead">
             <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
@@ -585,11 +563,12 @@ export default function ShopPage() {
             )}
             {catalogState === 'ready' && (
               <div className="shop-product-grid">
-                <AnimatePresence initial={false} mode="popLayout">
-                  {visibleProducts.map((product) => (
-                    <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
+                <AnimatePresence mode="popLayout">
+                  {visibleProducts.map((product, index) => (
+                    <ShopProductCard key={activeCategory + ':' + product.id} product={product} lang={lang} copy={copy}
                       added={addedProductId === product.id} onAdd={addToCart}
-                      onOpen={openProduct} motionDuration={motionDuration} />
+                      onOpen={openProduct} motionDuration={motionDuration}
+                      revealIndex={index} revealEnabled={!skipCatalogReveal} />
                   ))}
                 </AnimatePresence>
               </div>
@@ -608,7 +587,7 @@ export default function ShopPage() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </motion.div>
+          </div>
         </div>
       </main>
 
