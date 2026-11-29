@@ -239,7 +239,7 @@ export default function ShopPage() {
 
         const header = document.querySelector('.wathiq-header-nav');
         const headerBottom = header?.getBoundingClientRect().bottom || 0;
-        const currentScroll = Number.isFinite(lenisRef.current?.scroll) ? lenisRef.current.scroll : window.scrollY;
+        const currentScroll = window.scrollY;
         const targetTop = Math.max(
           0,
           currentScroll + toolbar.getBoundingClientRect().top - headerBottom - 12
@@ -315,7 +315,7 @@ export default function ShopPage() {
 
   const openProduct = useCallback((product) => {
     try {
-      const currentScroll = Number.isFinite(lenisRef.current?.scroll) ? lenisRef.current.scroll : window.scrollY;
+      const currentScroll = window.scrollY;
       window.sessionStorage.setItem(shopScrollKey(location.key, 'y'), String(currentScroll));
       window.sessionStorage.setItem(shopScrollKey(location.key, 'category'), String(categoryTabsRef.current?.scrollLeft || 0));
     } catch { /* session storage is optional */ }
