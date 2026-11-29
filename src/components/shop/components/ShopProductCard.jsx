@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useShopReducedMotion, getShopViewTransitionName } from '../shopMotion';
 import { ImageOff } from 'lucide-react';
 import ShopBagToggle from './ShopBagToggle';
 import { formatShopPrice } from '../shopUtils';
 
 export default function ShopProductCard({
-  product, lang, copy, onAdd, onOpen, inCart, motionDuration = 0.62,
+  product, lang, copy, onAdd, onOpen, inCart,
   revealIndex = 0, revealKey = '', revealEnabled = true, selected = false,
 }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -14,8 +14,9 @@ export default function ShopProductCard({
   const nameTextRef = useRef(null);
   const previousRevealKeyRef = useRef(revealKey);
   const [revealActive, setRevealActive] = useState(true);
-  const marqueeEnabled = motionDuration > 0;
-  const staggerDelay = revealEnabled ? Math.min(Math.max(0, revealIndex), 8) * 0.055 : 0;
+  const prefersReducedMotion = useShopReducedMotion();
+  const marqueeEnabled = !prefersReducedMotion;
+  const staggerDelay = revealEnabled && !prefersReducedMotion ? Math.min(Math.max(0, revealIndex), 8) * 0.055 : 0;
 
   useEffect(() => {
     const viewport = nameViewportRef.current;
@@ -49,39 +50,25 @@ export default function ShopProductCard({
   useLayoutEffect(() => {
     if (previousRevealKeyRef.current === revealKey) return undefined;
     previousRevealKeyRef.current = revealKey;
-    if (!revealEnabled || motionDuration <= 0) return undefined;
+    if (!revealEnabled || prefersReducedMotion) return undefined;
 
     setRevealActive(false);
     const frame = window.requestAnimationFrame(() => setRevealActive(true));
     return () => window.cancelAnimationFrame(frame);
-  }, [revealKey, revealEnabled, motionDuration]);
+  }, [revealKey, revealEnabled, prefersReducedMotion]);
 
   const isDiscounted = Number(product.compareAtPrice) > Number(product.price);
 
   return (
-    <motion.article
-      className={'shop-product-card' + (selected ? ' is-detail-placeholder' : '')}
-      initial={motionDuration > 0 && revealEnabled ? 'hidden' : false}
-      animate={revealActive ? 'visible' : 'hidden'}
-      variants={{
-        hidden: { opacity: 0, y: 12, transition: { duration: 0 } },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: {
-            opacity: { duration: motionDuration > 0 ? 0.26 : 0, delay: staggerDelay },
-            y: { duration: motionDuration > 0 ? 0.42 : 0, delay: staggerDelay, ease: [0.16, 1, 0.3, 1] },
-          },
-        },
-      }}
-      exit={{ opacity: 0, y: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
+    <article
+      className={'shop-product-card' + (selected ? ' is-detail-placeholder' : '') + (revealActive ? ' is-reveal-active' : ' is-reveal-hidden')}
+      style={{ '--shop-reveal-delay': String(staggerDelay) + 's' }}
     >
       <button type="button" className="shop-product-media-button" data-shop-product-open={product.id} onClick={() => onOpen?.(product)}
         aria-label={(copy.details || 'Details') + ': ' + product.name}>
-        <motion.div
+        <div
           className="shop-product-media"
-          layoutId={'wathiq-product-media-' + product.id}
-          transition={{ layout: { duration: motionDuration > 0 ? Math.min(motionDuration, 0.38) : 0, ease: [0.16, 1, 0.3, 1] } }}
+          style={{ viewTransitionName: selected ? 'none' : getShopViewTransitionName('media', product.id) }}
         >
           {product.imageUrl && !imageFailed ? (
             <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async"
@@ -91,17 +78,16 @@ export default function ShopProductCard({
               <ImageOff size={28} strokeWidth={1.4} />
             </div>
           )}
-        </motion.div>
+        </div>
       </button>
 
       <div className="shop-product-copy">
         <h2 className="shop-product-name">
           <button type="button" className="shop-product-name-button" onClick={() => onOpen?.(product)}
             aria-label={(copy.details || 'Details') + ': ' + product.name}>
-            <motion.span
+            <span
               className="shop-product-name-motion"
-              layoutId={'wathiq-product-title-' + product.id}
-              transition={{ layout: { duration: motionDuration > 0 ? Math.min(motionDuration, 0.38) : 0, ease: [0.16, 1, 0.3, 1] } }}
+              style={{ viewTransitionName: selected ? 'none' : getShopViewTransitionName('title', product.id) }}
             >
               <span
                 ref={nameViewportRef}
@@ -116,7 +102,7 @@ export default function ShopProductCard({
                   ) : null}
                 </span>
               </span>
-            </motion.span>
+            </span>
           </button>
         </h2>
 
@@ -139,6 +125,6 @@ export default function ShopProductCard({
           />
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }

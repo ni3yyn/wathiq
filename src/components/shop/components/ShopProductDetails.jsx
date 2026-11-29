@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { getShopViewTransitionName } from '../shopMotion';
 import {
   ArrowLeft, ArrowRight, ImageOff, Minus, Plus, ShoppingBag, Truck,
 } from 'lucide-react';
@@ -7,7 +7,7 @@ import { formatShopPrice } from '../shopUtils';
 import ShopBagToggle from './ShopBagToggle';
 
 export default function ShopProductDetails({
-  product, state, lang, copy, dir, cartQuantity = 0, motionDuration = 0.38,
+  product, state, lang, copy, dir, cartQuantity = 0,
   onBack, onAdd, onRetry,
 }) {
   const [quantity, setQuantity] = useState(1);
@@ -61,16 +61,15 @@ export default function ShopProductDetails({
 
       <div className="shop-detail-layout">
         <div className="shop-detail-gallery">
-          <motion.div
+          <div
             className="shop-detail-image"
-            layoutId={'wathiq-product-media-' + product.id}
-            transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
+            style={{ viewTransitionName: getShopViewTransitionName('media', product.id) }}
           >
             {product.imageUrl && !imageFailed
               ? <img src={product.imageUrl} alt={product.name} decoding="async" fetchPriority="high" onError={() => setImageFailed(true)} />
               : <div className="shop-product-image-fallback" aria-hidden="true"><ImageOff size={40} strokeWidth={1.3} /></div>}
             {product.featured ? <span className="shop-detail-featured">{copy.featured}</span> : null}
-          </motion.div>
+          </div>
         </div>
 
         <div className="shop-detail-information">
@@ -80,10 +79,7 @@ export default function ShopProductDetails({
             <span>{product.categoryLabel}</span>
           </div>
           <h1 className="shop-detail-title" dir="auto">
-            <motion.span
-              layoutId={'wathiq-product-title-' + product.id}
-              transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
-            >{product.name}</motion.span>
+            <span style={{ viewTransitionName: getShopViewTransitionName('title', product.id) }}>{product.name}</span>
           </h1>
 
           <div className="shop-detail-price-row">

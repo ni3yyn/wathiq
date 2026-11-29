@@ -1076,3 +1076,101 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 @media (prefers-reduced-motion: reduce) {
   .shop-location-menu--floating { animation: none; }
 }
+
+
+/* Native shop motion system — CSS transitions/animations + React Router View Transitions. */
+.shop-catalog-pane {
+  transform: translate3d(0,0,0);
+  transition: transform 360ms cubic-bezier(.22,1,.36,1);
+  will-change: transform;
+}
+.shop-catalog-pane.is-inactive { transform: translate3d(100%,0,0); }
+.shop-detail-pane {
+  transform: translate3d(0,0,0);
+  animation: shop-detail-pane-enter 360ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes shop-detail-pane-enter {
+  from { opacity: .96; transform: translate3d(-18px,0,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+
+.shop-product-card.is-reveal-hidden { opacity: 0; transform: translate3d(0,12px,0); }
+.shop-product-card.is-reveal-active {
+  animation: shop-product-card-enter 430ms cubic-bezier(.16,1,.3,1) both;
+  animation-delay: var(--shop-reveal-delay,0s);
+}
+@keyframes shop-product-card-enter {
+  from { opacity: 0; transform: translate3d(0,12px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+
+.shop-bag-toggle {
+  transform: translateZ(0);
+  transition: transform 160ms cubic-bezier(.2,.8,.2,1);
+}
+.shop-bag-toggle:active:not(:disabled) { transform: scale(.93); }
+.shop-floating-cart {
+  transform: translateZ(0);
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease;
+}
+.shop-floating-cart:active { transform: scale(.94); }
+
+/* The portal remains mounted so close animations finish without AnimatePresence or timer races. */
+.shop-drawer-layer {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 210ms ease, visibility 0s linear 290ms;
+}
+.shop-drawer-layer.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 210ms ease, visibility 0s;
+}
+.shop-drawer {
+  transform: translate3d(28px,0,0);
+  transition: transform 290ms cubic-bezier(.16,1,.3,1);
+  will-change: transform;
+}
+.shop-drawer-layer[dir="rtl"] .shop-drawer { transform: translate3d(-28px,0,0); }
+.shop-drawer-layer.is-open .shop-drawer { transform: translate3d(0,0,0); }
+.shop-drawer-step {
+  width: 100%;
+  min-height: 100%;
+  animation: shop-drawer-step-enter var(--shop-step-motion,300ms) cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes shop-drawer-step-enter {
+  from { opacity: 0; transform: translate3d(calc(var(--shop-step-direction,1) * 34px),0,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+
+/* Shared product image/title morphs are browser-composited, not JS-library layout projections. */
+::view-transition-group(*) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(.16,1,.3,1);
+}
+::view-transition-image-pair(*) { overflow: clip; }
+::view-transition-old(*),
+::view-transition-new(*) { mix-blend-mode: normal; }
+::view-transition-old(root) { animation: shop-view-root-out 150ms ease both; }
+::view-transition-new(root) { animation: shop-view-root-in 240ms ease both; }
+@keyframes shop-view-root-out { to { opacity: 0; } }
+@keyframes shop-view-root-in { from { opacity: .92; } to { opacity: 1; } }
+
+@media (max-width: 640px) {
+  .shop-drawer { transform: translate3d(0,24px,0); }
+  .shop-drawer-layer[dir="rtl"] .shop-drawer { transform: translate3d(0,24px,0); }
+  .shop-drawer-layer.is-open .shop-drawer { transform: translate3d(0,0,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-catalog-pane, .shop-detail-pane, .shop-product-card,
+  .shop-bag-toggle, .shop-floating-cart, .shop-drawer-layer,
+  .shop-drawer, .shop-drawer-step,
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .shop-product-card.is-reveal-hidden { opacity: 1; }
+}

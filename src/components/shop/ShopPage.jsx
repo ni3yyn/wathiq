@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useShopReducedMotion } from './shopMotion';
 import { Search, ShoppingBag, RotateCcw } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
@@ -42,11 +42,7 @@ export default function ShopPage() {
     ? decodeProductId(normalizedPath.slice('/shop/'.length).split('/')[0] || '')
     : '';
   const productId = new URLSearchParams(location.search).get('product') || pathProductId;
-  const prefersReducedMotion = useReducedMotion();
-  const motionDuration = prefersReducedMotion ? 0 : 0.62;
-  const pageTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : { type: 'tween', duration: 0.34, ease: [0.22, 1, 0.36, 1] };
+  const prefersReducedMotion = useShopReducedMotion();
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = getShopCopy(lang);
@@ -58,7 +54,6 @@ export default function ShopPage() {
   const floatingCartCountRef = useRef(null);
   const flightParticlesRef = useRef(new Set());
   const previousProductIdRef = useRef(productId);
-  const initialViewRef = useRef(true);
   const locationStateRef = useRef(location.state);
   locationStateRef.current = location.state;
   const addedTimerRef = useRef(null);
@@ -342,18 +337,19 @@ export default function ShopPage() {
 
     navigate('/shop?product=' + encodeURIComponent(product.id), {
       state: { shopCatalogEntry: true },
+      viewTransition: !prefersReducedMotion,
     });
-  }, [location.key, navigate]);
+  }, [location.key, navigate, prefersReducedMotion]);
 
   const backToCatalog = useCallback(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     setCatalogHasMounted(true);
     if (location.state?.shopCatalogEntry === true) {
-      navigate(-1);
+      navigate(-1, { viewTransition: !prefersReducedMotion });
       return;
     }
-    navigate('/shop', { replace: true });
-  }, [location.state, navigate]);
+    navigate('/shop', { replace: true, viewTransition: !prefersReducedMotion });
+  }, [location.state, navigate, prefersReducedMotion]);
 
 
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -635,11 +631,8 @@ export default function ShopPage() {
         <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
         <div className="shop-view-stage">
           {catalogHasMounted && (
-            <motion.div
+            <div
               className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
-              initial={false}
-              animate={{ x: productId ? '100%' : '0%' }}
-              transition={pageTransition}
               aria-hidden={Boolean(productId)}
               inert={Boolean(productId)}
             >
@@ -700,16 +693,14 @@ export default function ShopPage() {
                   )}
                   {catalogState === 'ready' && (
                     <div className="shop-product-grid">
-                      <AnimatePresence mode="popLayout">
-                        {visibleProducts.map((product, index) => (
+                      {visibleProducts.map((product, index) => (
                           <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
                             inCart={cart.some((item) => item.product.id === product.id)} onAdd={addToCart}
-                            onOpen={openProduct} motionDuration={motionDuration}
+                            onOpen={openProduct}
                             revealIndex={index} revealKey={activeCategory}
                             revealEnabled={!skipCatalogReveal}
                             selected={productId === product.id} />
-                        ))}
-                      </AnimatePresence>
+                      ))}
                     </div>
                   )}
                   {filteredEmpty && (
@@ -722,19 +713,14 @@ export default function ShopPage() {
                   )}
                 </section>
               </div>
-            </motion.div>
+            </div>
           )}
 
-          <AnimatePresence initial={false}>
-            {productId && (
-              <motion.div
+          {productId && (
+              <div
                 key={'shop-detail-pane-' + productId}
                 ref={detailPaneRef}
                 className="shop-detail-pane"
-                initial={initialViewRef.current ? false : { x: '-100%' }}
-                animate={{ x: '0%' }}
-                exit={{ x: '-100%', position: 'absolute' }}
-                transition={pageTransition}
                 inert={!productId}
               >
                 <div className="shop-container shop-detail-container">
@@ -748,32 +734,26 @@ export default function ShopPage() {
                     onBack={backToCatalog}
                     onAdd={addToCart}
                     onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
-                    motionDuration={motionDuration}
                   />
                 </div>
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
         </div>
       </main>
 
       <WathiqFooter />
 
-      <motion.button
+      <button
         ref={floatingCartRef}
         type="button"
         className="shop-floating-cart"
         aria-label={copy.cart + ' (' + itemCount + ')'}
         title={copy.cart}
-        initial={false}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2, ease: 'easeOut' }}
-        whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
         onClick={() => openDrawer('cart')}
       >
         <span ref={floatingCartMarkRef} className="shop-floating-cart-mark"><ShopBagArt active={itemCount > 0} className="shop-floating-cart-art" /></span>
         <span ref={floatingCartCountRef} className={'shop-floating-cart-count' + (itemCount > 0 ? '' : ' is-empty')} aria-hidden={itemCount === 0}>{itemCount > 0 ? (itemCount > 99 ? '99+' : itemCount) : ''}</span>
-      </motion.button>
+      </button>
 
       <ShopPurchaseDrawer view={drawerView} onClose={closeDrawer}
         onBackToCart={() => { setOrderError(''); navigate(-1); }}
