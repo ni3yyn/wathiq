@@ -611,7 +611,7 @@ textarea.shop-form-input { min-height:84px; }
   .shop-product-media, .shop-detail-image, .shop-product-name-motion { transition:none !important; }
 }
 
-.shop-product-name-button > span, .shop-detail-title > bdi {
+.shop-product-name-button > span, .shop-detail-title > span, .shop-detail-title > bdi {
   display:inline-block; max-width:100%; vertical-align:baseline;
 }
 
@@ -1079,55 +1079,8 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 }
 
 
-/* Native shop motion system — CSS transitions/animations + React Router View Transitions. */
-.shop-catalog-pane {
-  transform: translate3d(0,0,0);
-  transition: transform 360ms cubic-bezier(.22,1,.36,1);
-  will-change: transform;
-}
-.shop-catalog-pane.is-inactive { transform: translate3d(100%,0,0); }
-.shop-detail-pane {
-  transform: translate3d(0,0,0);
-  animation: shop-detail-pane-enter 360ms cubic-bezier(.22,1,.36,1) both;
-}
-
-/* While the shared product image/name are flying, hold both route panes still.
-   Their live destination must not drift away from the measured landing geometry. */
-html[data-shop-product-flight="active"] .shop-catalog-pane,
-html[data-shop-product-flight="active"] .shop-detail-pane {
-  transition: none !important;
-  animation: none !important;
-  transform: translate3d(0,0,0) !important;
-}
-
-.shop-detail-pane.is-initial-view { animation:none; }
-.shop-detail-pane.is-exiting {
-  position:absolute; inset-block-start:0; inset-inline:0; width:100%; z-index:2;
-  pointer-events:none; animation:shop-detail-pane-exit 340ms cubic-bezier(.22,1,.36,1) both;
-}
-@keyframes shop-detail-pane-enter {
-  from { opacity: 1; transform: translate3d(-100%,0,0); }
-  to { opacity: 1; transform: translate3d(0,0,0); }
-}
-@keyframes shop-detail-pane-exit {
-  from { opacity: 1; transform: translate3d(0,0,0); }
-  to { opacity: 1; transform: translate3d(-100%,0,0); }
-}
-
-.shop-product-card.is-reveal-hidden { opacity: 0; transform: translate3d(0,12px,0); }
-.shop-product-card.is-reveal-active {
-  animation: shop-product-card-enter 430ms cubic-bezier(.16,1,.3,1) both;
-  animation-delay: var(--shop-reveal-delay,0s);
-}
-.shop-product-card.is-exiting {
-  pointer-events:none; animation:shop-product-card-exit 140ms ease-out both;
-}
-@keyframes shop-product-card-exit { to { opacity:0; transform:translate3d(0,0,0); } }
-@keyframes shop-product-card-enter {
-  from { opacity: 0; transform: translate3d(0,12px,0); }
-  to { opacity: 1; transform: translate3d(0,0,0); }
-}
-
+/* Framer Motion owns shop pane presence and shared image/title layout transitions.
+   Keep CSS motion here only for controls and the purchase drawer. */
 .shop-bag-toggle {
   transform: translateZ(0);
   transition: transform 160ms cubic-bezier(.2,.8,.2,1);
@@ -1139,7 +1092,7 @@ html[data-shop-product-flight="active"] .shop-detail-pane {
 }
 .shop-floating-cart:active { transform: scale(.94); }
 
-/* The portal remains mounted so close animations finish without AnimatePresence or timer races. */
+/* The drawer portal remains mounted; its open/close and step changes stay CSS-driven. */
 .shop-drawer-layer {
   opacity: 0;
   visibility: hidden;
@@ -1177,30 +1130,16 @@ html[data-shop-product-flight="active"] .shop-detail-pane {
   to { opacity: 0; transform: translate3d(calc(var(--shop-step-direction,1) * -34px),0,0); }
 }
 
-/* SearchHomePage-style WAAPI flyers: geometry is measured once, then transformed on the compositor. */
-.shop-product-flight-media {
-  z-index:5601; overflow:hidden; pointer-events:none; transform-origin:0 0;
-  contain:layout paint; will-change:transform;
-}
-.shop-product-flight-name {
-  z-index:5602; pointer-events:none; transform-origin:0 0; unicode-bidi:isolate;
-  contain:layout paint; will-change:transform; text-decoration:none;
-}
-.shop-product-card [data-shop-flight-target],
-.shop-product-details [data-shop-flight-target] { backface-visibility:hidden; }
-
 @media (max-width: 640px) {
   .shop-drawer { transform: translate3d(0,24px,0); }
   .shop-drawer-layer[dir="rtl"] .shop-drawer { transform: translate3d(0,24px,0); }
   .shop-drawer-layer.is-open .shop-drawer { transform: translate3d(0,0,0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shop-catalog-pane, .shop-detail-pane, .shop-product-card,
   .shop-bag-toggle, .shop-floating-cart, .shop-drawer-layer,
   .shop-drawer, .shop-drawer-step {
     transition: none !important;
     animation: none !important;
     transform: none !important;
   }
-  .shop-product-card.is-reveal-hidden { opacity: 1; }
 }

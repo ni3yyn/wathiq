@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
-import { useShopReducedMotion, useShopExitPresence, beginShopProductFlight } from './shopMotion';
+import { useShopReducedMotion } from './shopMotion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { Search, ShoppingBag, RotateCcw } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
@@ -43,6 +44,10 @@ export default function ShopPage() {
     : '';
   const productId = new URLSearchParams(location.search).get('product') || pathProductId;
   const prefersReducedMotion = useShopReducedMotion();
+  const motionDuration = prefersReducedMotion ? 0 : 0.62;
+  const pageTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'tween', duration: 0.34, ease: [0.22, 1, 0.36, 1] };
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = useMemo(() => getShopCopy(lang), [lang]);
@@ -91,10 +96,6 @@ export default function ShopPage() {
     .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, lang)), [rawProducts, lang]);
 
   const selectedProduct = productId ? products.find((product) => product.id === productId) || null : null;
-  const [detailPanePresence, setDetailPanePresence] = useState(() => ({ productId: productId || null, exiting: false }));
-  const detailPanePresenceRef = useRef(detailPanePresence);
-  detailPanePresenceRef.current = detailPanePresence;
-  const detailPaneExitTimerRef = useRef(null);
 
   useEffect(() => {
     setCatalogState('loading');
@@ -273,32 +274,6 @@ export default function ShopPage() {
     };
   }, [productId, selectedProduct?.id, catalogState, scrollToY]);
 
-  // Retain the detail pane briefly after Back so its full-width CSS exit can finish.
-  useLayoutEffect(() => {
-    if (productId) {
-      if (detailPaneExitTimerRef.current) window.clearTimeout(detailPaneExitTimerRef.current);
-      setDetailPanePresence((current) => (
-        current.productId === productId && !current.exiting
-          ? current
-          : { productId, exiting: false }
-      ));
-      return () => {
-        if (detailPaneExitTimerRef.current) window.clearTimeout(detailPaneExitTimerRef.current);
-      };
-    }
-
-    const previous = detailPanePresenceRef.current;
-    if (!previous.productId) return undefined;
-    setDetailPanePresence({ ...previous, exiting: true });
-    detailPaneExitTimerRef.current = window.setTimeout(() => {
-      detailPaneExitTimerRef.current = null;
-      setDetailPanePresence({ productId: null, exiting: false });
-    }, prefersReducedMotion ? 0 : 360);
-    return () => {
-      if (detailPaneExitTimerRef.current) window.clearTimeout(detailPaneExitTimerRef.current);
-    };
-  }, [productId, prefersReducedMotion]);
-
   // Keep the catalog mounted off-canvas after its first visit so cards and the selected
   // product's shared image/title anchors are ready for the reverse transition.
   useEffect(() => {
@@ -335,12 +310,6 @@ export default function ShopPage() {
     ));
   }, [products, search, activeCategory]);
 
-  const renderedProducts = useShopExitPresence(visibleProducts, catalogRef, prefersReducedMotion ? 0 : 150);
-
-  const detailProduct = productId
-    ? selectedProduct
-    : products.find((product) => product.id === detailPanePresence.productId) || null;
-
   const productSchema = useMemo(() => {
     if (!selectedProduct) return undefined;
     return {
@@ -360,14 +329,13 @@ export default function ShopPage() {
     };
   }, [selectedProduct]);
 
-  const openProduct = useCallback((product, sourceElements) => {
+  const openProduct = useCallback((product) => {
     try {
       const currentScroll = window.scrollY;
       window.sessionStorage.setItem(shopScrollKey(location.key, 'y'), String(currentScroll));
       window.sessionStorage.setItem(shopScrollKey(location.key, 'category'), String(categoryTabsRef.current?.scrollLeft || 0));
     } catch { /* session storage is optional */ }
 
-    beginShopProductFlight(product.id, sourceElements);
     setCatalogHasMounted(true);
     setSkipCatalogReveal(true);
     // Move focus out of the catalog before it becomes aria-hidden.
@@ -671,10 +639,14 @@ export default function ShopPage() {
 
       <main className={'shop-main' + (productId ? ' shop-main--detail' : '')}>
         <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
+        <LayoutGroup id="wathiq-shop-product-layout">
         <div className="shop-view-stage">
           {catalogHasMounted && (
-            <div
+            <motion.div
               className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
+              initial={false}
+              animate={{ x: productId ? '100%' : '0%' }}
+              transition={pageTransition}
               aria-hidden={Boolean(productId)}
               inert={Boolean(productId)}
             >
@@ -735,15 +707,16 @@ export default function ShopPage() {
                   )}
                   {catalogState === 'ready' && (
                     <div className="shop-product-grid">
-                      {renderedProducts.map(({ product, isExiting, exitStyle }, index) => (
+                      <AnimatePresence mode="popLayout">
+                        {visibleProducts.map((product, index) => (
                           <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
-                            isExiting={isExiting} exitStyle={exitStyle}
                             inCart={cart.some((item) => item.product.id === product.id)} onAdd={addToCart}
-                            onOpen={openProduct}
+                            onOpen={openProduct} motionDuration={motionDuration}
                             revealIndex={index} revealKey={activeCategory}
                             revealEnabled={!skipCatalogReveal}
                             selected={productId === product.id} />
-                      ))}
+                        ))}
+                      </AnimatePresence>
                     </div>
                   )}
                   {filteredEmpty && (
@@ -756,32 +729,40 @@ export default function ShopPage() {
                   )}
                 </section>
               </div>
-            </div>
+            </motion.div>
           )}
 
-          {(productId || detailPanePresence.productId) && (
-              <div
-                key={'shop-detail-pane-' + (productId || detailPanePresence.productId)}
+          <AnimatePresence initial={false}>
+            {productId && (
+              <motion.div
+                key={'shop-detail-pane-' + productId}
                 ref={detailPaneRef}
-                className={'shop-detail-pane' + (detailPanePresence.exiting && !productId ? ' is-exiting' : '') + (initialViewRef.current ? ' is-initial-view' : '')}
+                className="shop-detail-pane"
+                initial={initialViewRef.current ? false : { x: '-100%' }}
+                animate={{ x: '0%' }}
+                exit={{ x: '-100%', position: 'absolute' }}
+                transition={pageTransition}
                 inert={!productId}
               >
                 <div className="shop-container shop-detail-container">
                   <ShopProductDetails
-                    product={detailProduct}
+                    product={selectedProduct}
                     state={catalogState}
                     lang={lang}
                     copy={copy}
                     dir={dir}
-                    cartQuantity={cart.find((item) => item.product.id === detailProduct?.id)?.quantity || 0}
+                    cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
                     onBack={backToCatalog}
                     onAdd={addToCart}
                     onRetry={retryCatalog}
+                    motionDuration={motionDuration}
                   />
                 </div>
-              </div>
+              </motion.div>
             )}
+          </AnimatePresence>
         </div>
+        </LayoutGroup>
       </main>
 
       <WathiqFooter />

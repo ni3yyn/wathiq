@@ -1,5 +1,5 @@
-import { memo, useLayoutEffect, useRef, useState } from 'react';
-import { beginShopProductFlight, finishShopProductFlight } from '../shopMotion';
+import { memo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft, ArrowRight, ImageOff, Minus, Plus, ShoppingBag, Truck,
 } from 'lucide-react';
@@ -7,35 +7,17 @@ import { formatShopPrice } from '../shopUtils';
 import ShopBagToggle from './ShopBagToggle';
 
 function ShopProductDetails({
-  product, state, lang, copy, dir, cartQuantity = 0,
+  product, state, lang, copy, dir, cartQuantity = 0, motionDuration = 0.38,
   onBack, onAdd, onRetry,
 }) {
   const [quantity, setQuantity] = useState(1);
   const [imageFailed, setImageFailed] = useState(false);
-  const detailsRef = useRef(null);
-  const mediaRef = useRef(null);
-  const nameRef = useRef(null);
   const isRtl = dir === 'rtl';
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
 
   const isInCart = cartQuantity > 0;
   const maxQuantity = product?.stock == null ? 99 : Math.max(1, product.stock);
   const canToggle = Boolean(product?.inStock && (isInCart || maxQuantity > 0));
-
-  useLayoutEffect(() => {
-    if (product?.id) finishShopProductFlight(product.id, detailsRef.current);
-  }, [product?.id]);
-
-  const handleBack = () => {
-    if (product?.id) {
-      beginShopProductFlight(product.id, {
-        mediaElement: mediaRef.current,
-        nameRoot: nameRef.current,
-        nameText: nameRef.current,
-      });
-    }
-    onBack?.();
-  };
 
   if (state === 'loading') {
     return (
@@ -70,25 +52,25 @@ function ShopProductDetails({
   }
 
   return (
-    <section ref={detailsRef} className="shop-product-details">
+    <section className="shop-product-details">
       <div className="shop-detail-toolbar">
-        <button type="button" className="shop-detail-back" onClick={handleBack}>
+        <button type="button" className="shop-detail-back" onClick={onBack}>
           <BackIcon size={17} aria-hidden="true" /><span>{copy.backToShop}</span>
         </button>
       </div>
 
       <div className="shop-detail-layout">
         <div className="shop-detail-gallery">
-          <div
-            ref={mediaRef}
+          <motion.div
             className="shop-detail-image"
-            data-shop-flight-target="media"
+            layoutId={'wathiq-product-media-' + product.id}
+            transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
           >
             {product.imageUrl && !imageFailed
               ? <img src={product.imageUrl} alt={product.name} decoding="async" fetchPriority="high" onError={() => setImageFailed(true)} />
               : <div className="shop-product-image-fallback" aria-hidden="true"><ImageOff size={40} strokeWidth={1.3} /></div>}
             {product.featured ? <span className="shop-detail-featured">{copy.featured}</span> : null}
-          </div>
+          </motion.div>
         </div>
 
         <div className="shop-detail-information">
@@ -98,7 +80,12 @@ function ShopProductDetails({
             <span>{product.categoryLabel}</span>
           </div>
           <h1 className="shop-detail-title" dir="auto">
-            <bdi ref={nameRef} data-shop-flight-target="name" dir="auto">{product.name}</bdi>
+            <motion.span
+              layoutId={'wathiq-product-title-' + product.id}
+              transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
+            >
+              <bdi dir="auto">{product.name}</bdi>
+            </motion.span>
           </h1>
 
           <div className="shop-detail-price-row">

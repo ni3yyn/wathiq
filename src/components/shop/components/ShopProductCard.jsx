@@ -1,17 +1,16 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useShopReducedMotion, finishShopProductFlight } from '../shopMotion';
+import { forwardRef, memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { useShopReducedMotion } from '../shopMotion';
 import { ImageOff } from 'lucide-react';
 import ShopBagToggle from './ShopBagToggle';
 import { formatShopPrice } from '../shopUtils';
 
 function ShopProductCard({
-  product, lang, copy, onAdd, onOpen, inCart, isExiting = false, exitStyle,
+  product, lang, copy, onAdd, onOpen, inCart, motionDuration = 0.62,
   revealIndex = 0, revealKey = '', revealEnabled = true, selected = false,
-}) {
+}, forwardedRef) {
   const [imageFailed, setImageFailed] = useState(false);
   const [longName, setLongName] = useState(false);
-  const cardRef = useRef(null);
-  const mediaRef = useRef(null);
   const nameViewportRef = useRef(null);
   const nameTextRef = useRef(null);
   const previousRevealKeyRef = useRef(revealKey);
@@ -50,37 +49,44 @@ function ShopProductCard({
   }, [product.name]);
 
   useLayoutEffect(() => {
-    if (!selected) finishShopProductFlight(product.id, cardRef.current);
-  }, [selected, product.id]);
-
-  useLayoutEffect(() => {
     if (previousRevealKeyRef.current === revealKey) return undefined;
     previousRevealKeyRef.current = revealKey;
-    if (!revealEnabled || prefersReducedMotion) return undefined;
+    if (!revealEnabled || motionDuration <= 0) return undefined;
 
     setRevealActive(false);
     const frame = window.requestAnimationFrame(() => setRevealActive(true));
     return () => window.cancelAnimationFrame(frame);
-  }, [revealKey, revealEnabled, prefersReducedMotion]);
+  }, [revealKey, revealEnabled, motionDuration]);
 
   const isDiscounted = Number(product.compareAtPrice) > Number(product.price);
 
   return (
-    <article
-      ref={cardRef}
-      className={'shop-product-card' + (selected ? ' is-detail-placeholder' : '') + (isExiting ? ' is-exiting' : revealActive ? ' is-reveal-active' : ' is-reveal-hidden')}
+    <motion.article
+      ref={forwardedRef}
+      className={'shop-product-card' + (selected ? ' is-detail-placeholder' : '')}
       data-shop-product-card={product.id}
-      aria-hidden={isExiting}
-      inert={isExiting}
-      style={{ '--shop-reveal-delay': String(staggerDelay) + 's', ...(exitStyle || {}) }}
+      initial={motionDuration > 0 && revealEnabled ? 'hidden' : false}
+      animate={revealActive ? 'visible' : 'hidden'}
+      variants={{
+        hidden: { opacity: 0, y: 12, transition: { duration: 0 } },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: {
+            opacity: { duration: motionDuration > 0 ? 0.26 : 0, delay: staggerDelay },
+            y: { duration: motionDuration > 0 ? 0.42 : 0, delay: staggerDelay, ease: [0.16, 1, 0.3, 1] },
+          },
+        },
+      }}
+      exit={{ opacity: 0, y: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
     >
       <button type="button" className="shop-product-media-button" data-shop-product-open={product.id}
-        onClick={() => onOpen?.(product, { mediaElement: mediaRef.current, nameRoot: nameViewportRef.current, nameText: nameTextRef.current })}
+        onClick={() => onOpen?.(product)}
         aria-label={(copy.details || 'Details') + ': ' + product.name}>
-        <div
-          ref={mediaRef}
+        <motion.div
           className="shop-product-media"
-          data-shop-flight-target="media"
+          layoutId={'wathiq-product-media-' + product.id}
+          transition={{ layout: { duration: motionDuration > 0 ? Math.min(motionDuration, 0.38) : 0, ease: [0.16, 1, 0.3, 1] } }}
         >
           {product.imageUrl && !imageFailed ? (
             <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async"
@@ -90,16 +96,18 @@ function ShopProductCard({
               <ImageOff size={28} strokeWidth={1.4} />
             </div>
           )}
-        </div>
+        </motion.div>
       </button>
 
       <div className="shop-product-copy">
         <h2 className="shop-product-name">
           <button type="button" className="shop-product-name-button"
-            onClick={() => onOpen?.(product, { mediaElement: mediaRef.current, nameRoot: nameViewportRef.current, nameText: nameTextRef.current })}
+            onClick={() => onOpen?.(product)}
             aria-label={(copy.details || 'Details') + ': ' + product.name}>
-            <span
+            <motion.span
               className="shop-product-name-motion"
+              layoutId={'wathiq-product-title-' + product.id}
+              transition={{ layout: { duration: motionDuration > 0 ? Math.min(motionDuration, 0.38) : 0, ease: [0.16, 1, 0.3, 1] } }}
             >
               <span
                 ref={nameViewportRef}
@@ -114,7 +122,7 @@ function ShopProductCard({
                   ) : null}
                 </span>
               </span>
-            </span>
+            </motion.span>
           </button>
         </h2>
 
@@ -137,8 +145,8 @@ function ShopProductCard({
           />
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
 
-export default memo(ShopProductCard);
+export default memo(forwardRef(ShopProductCard));
