@@ -6,11 +6,9 @@ schemas = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
-[auth.third_party.firebase]
-enabled = true
-project_id = "whatheeq"
-
-# The signer performs strict Firebase ID-token verification itself because
-# the browser sends Firebase tokens, not Supabase Auth JWTs.
+# The function validates the Supabase Auth access token with Auth's getUser
+# endpoint and checks the is_shop_admin() database allowlist. Keeping gateway
+# JWT verification disabled also leaves the unauthenticated /health endpoint
+# available to the Firebase Hosting deployment health check.
 [functions.cloudinary-signer]
 verify_jwt = false
