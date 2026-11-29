@@ -455,7 +455,6 @@ export default function ShopPage() {
                     onOpenCart={() => setDrawerView('cart')}
                     onAdd={addToCart}
                     onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
-                    cartNotice={cartNotice}
                     addedProductId={addedProductId}
                     motionDuration={motionDuration}
                   />
@@ -510,9 +509,13 @@ export default function ShopPage() {
                 {Array.from({ length: 6 }).map((_, index) => (
                   <div className="shop-product-skeleton" key={index}>
                     <div className="shop-skeleton-media" />
-                    <div className="shop-skeleton-line shop-skeleton-line--short" />
-                    <div className="shop-skeleton-line" />
-                    <div className="shop-skeleton-line shop-skeleton-line--price" />
+                    <div className="shop-product-skeleton-copy">
+                      <div className="shop-skeleton-line shop-skeleton-line--name" />
+                      <div className="shop-skeleton-purchase">
+                        <div className="shop-skeleton-line shop-skeleton-line--price" />
+                        <div className="shop-skeleton-line shop-skeleton-line--action" />
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
