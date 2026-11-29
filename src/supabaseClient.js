@@ -1,30 +1,18 @@
 import { createClient } from '@supabase/supabase-js';
-import { auth } from './firebase';
 
 export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
   || 'https://dvztflgwbadqytpewtmu.supabase.co';
 export const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
   || 'sb_publishable_sVmMuMH0cRFUKXl8m-ERyw_WxMHBPlp';
-export const SUPABASE_FUNCTIONS_URL = `${SUPABASE_URL.replace(/\/+$/, '')}/functions/v1`;
+export const SUPABASE_FUNCTIONS_URL = `${SUPABASE_URL.replace(/\\/+$/, '')}/functions/v1`;
 
-const WATHIQ_ADMIN_UID = 'Nlek1lx0lqUKD5zgWqUdcqacleX2';
-
-// Firebase remains the only user-authentication system. Supabase receives
-// a Firebase ID token only for the existing, allowlisted shop administrator.
+// Dedicated Supabase Auth storage keeps shop-admin sessions independent of
+// the Firebase Auth session used by the rest of Wathiq.
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  accessToken: async () => {
-    const user = auth.currentUser;
-    if (!user || user.uid !== WATHIQ_ADMIN_UID) return null;
-
-    const tokenResult = await user.getIdTokenResult();
-    if (tokenResult.claims?.role !== 'authenticated') {
-      return user.getIdToken(true);
-    }
-    return user.getIdToken();
-  },
   auth: {
-    autoRefreshToken: false,
-    persistSession: false,
+    autoRefreshToken: true,
+    persistSession: true,
     detectSessionInUrl: false,
+    storageKey: 'wathiq-shop-supabase-auth',
   },
 });
