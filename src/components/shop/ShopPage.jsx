@@ -151,7 +151,16 @@ export default function ShopPage() {
 
   useEffect(() => {
     const onPopState = () => {
-      if (!productId || !viewStageRef.current) return;
+      const nextUrl = new URL(window.location.href);
+      const nextPath = nextUrl.pathname.replace(/\/+$/, '');
+      const nextPathProductId = nextPath.startsWith('/shop/')
+        ? decodeProductId(nextPath.slice('/shop/'.length).split('/')[0] || '')
+        : '';
+      const nextHasProduct = Boolean(nextUrl.searchParams.get('product') || nextPathProductId);
+
+      // Lock only when Back/Forward crosses the catalog/detail boundary.
+      // Moving between two detail pages or opening/closing a drawer should not restore catalog height.
+      if (Boolean(productId) === nextHasProduct || !viewStageRef.current) return;
       const savedHeight = Number(readShopSessionValue('wathiq-shop-stage-height', '0'));
       if (Number.isFinite(savedHeight) && savedHeight > 0) {
         viewStageRef.current.style.minHeight = savedHeight + 'px';
