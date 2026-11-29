@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const FIREBASE_PROJECT_ID = "whatheeq";
-const ADMIN_EMAIL = "ni3yyn@gmail.com";
+const ADMIN_UID = "Nlek1lx0lqUKD5zgWqUdcqacleX2";
 const GOOGLE_SECURE_TOKEN_JWKS =
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 const ALLOWED_ORIGINS = new Set([
@@ -106,12 +106,7 @@ async function verifyFirebaseAdminToken(request: Request): Promise<void> {
     throw new Error("TOKEN_SUBJECT_INVALID");
   }
 
-  const tokenEmail = String(claims.email || "").trim().toLowerCase();
-  if (
-    !tokenEmail ||
-    tokenEmail !== ADMIN_EMAIL ||
-    claims.email_verified !== true
-  ) {
+  if (claims.sub !== ADMIN_UID) {
     throw new Error("ADMIN_ONLY");
   }
 }
