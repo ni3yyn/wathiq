@@ -88,6 +88,8 @@ export default function ShopPage() {
     .filter(Boolean)
     .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, lang)), [rawProducts, lang]);
 
+  const selectedProduct = productId ? products.find((product) => product.id === productId) || null : null;
+
   useEffect(() => {
     setCatalogState('loading');
     return subscribeToShopProducts(
@@ -293,7 +295,6 @@ export default function ShopPage() {
     ));
   }, [products, search, activeCategory]);
 
-  const selectedProduct = productId ? products.find((product) => product.id === productId) || null : null;
   const productSchema = useMemo(() => {
     if (!selectedProduct) return undefined;
     return {
