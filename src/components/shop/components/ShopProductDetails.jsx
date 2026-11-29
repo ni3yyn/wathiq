@@ -6,7 +6,7 @@ import { formatShopPrice } from '../shopUtils';
 import ShopProductCard from './ShopProductCard';
 
 export default function ShopProductDetails({
-  product, relatedProducts = [], state, lang, copy, dir, itemCount,
+  product, relatedProducts = [], state, lang, copy, dir, itemCount, cartQuantity = 0,
   onBack, onOpen, onOpenCart, onAdd, onRetry, cartNotice, addedProductId,
 }) {
   const [quantity, setQuantity] = useState(1);
@@ -19,8 +19,9 @@ export default function ShopProductDetails({
     setImageFailed(false);
   }, [product?.id]);
 
-  const maxQuantity = product?.stock == null ? 99 : Math.max(1, product.stock);
-  const canAdd = Boolean(product?.inStock && product.stock !== 0);
+  const remainingQuantity = product?.stock == null ? 99 : Math.max(0, product.stock - cartQuantity);
+  const maxQuantity = Math.max(1, remainingQuantity);
+  const canAdd = Boolean(product?.inStock && remainingQuantity > 0);
 
   if (state === 'loading') {
     return (
@@ -95,7 +96,7 @@ export default function ShopProductDetails({
 
           <div className={'shop-detail-availability' + (canAdd ? ' is-available' : ' is-unavailable')}>
             <span className="shop-detail-availability-dot" />
-            <span>{copy.availability}: {canAdd ? copy.available : copy.unavailable}</span>
+            <span>{copy.availability}: {product.inStock ? copy.available : copy.unavailable}</span>
           </div>
 
           <div className="shop-detail-description">
@@ -126,7 +127,7 @@ export default function ShopProductDetails({
             <button type="button" className="shop-button shop-button--primary shop-detail-add"
               disabled={!canAdd} onClick={() => onAdd(product, quantity)}>
               <ShoppingBag size={17} aria-hidden="true" />
-              <span>{addedProductId === product.id ? copy.added : copy.add}</span>
+              <span>{!product.inStock ? copy.unavailable : remainingQuantity === 0 ? copy.stockLimit : addedProductId === product.id ? copy.added : copy.add}</span>
             </button>
           </div>
 
