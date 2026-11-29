@@ -89,9 +89,7 @@
 }
 .shop-product-card {
   min-width: 0; color: var(--shop-ink);
-  transition: opacity 620ms cubic-bezier(.16,1,.3,1), transform 620ms cubic-bezier(.16,1,.3,1);
 }
-.shop-reveal-ready .shop-product-card:not(.is-visible) { opacity: 0; transform: translateY(16px); }
 .shop-product-media {
   position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1 / 1.08;
   overflow: hidden; border-radius: 18px; background: rgba(255,254,250,.67);
@@ -591,6 +589,8 @@
 .shop-product-name-motion { display:block; width:100%; min-width:0; max-width:100%; }
 .shop-product-name-viewport {
   display:block; width:100%; min-width:0; overflow:hidden;
+}
+.shop-product-name-viewport.is-overflowing {
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
   mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
 }
@@ -604,8 +604,11 @@
   animation:shop-name-marquee-ltr 14s linear .5s infinite;
   will-change:transform;
 }
-.wathiq-shop[dir="rtl"] .shop-product-name-viewport.is-overflowing .shop-product-name-track {
+.shop-product-name-viewport.is-overflowing:dir(rtl) .shop-product-name-track {
   animation-name:shop-name-marquee-rtl;
+}
+.shop-product-name-viewport.is-overflowing:dir(ltr) .shop-product-name-track {
+  animation-name:shop-name-marquee-ltr;
 }
 .shop-product-name-viewport.is-overflowing:hover .shop-product-name-track,
 .shop-product-card:focus-within .shop-product-name-viewport.is-overflowing .shop-product-name-track {
