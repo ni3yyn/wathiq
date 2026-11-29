@@ -228,6 +228,7 @@ export default function ShopPage() {
 
     let fallbackTimer = null;
     let released = false;
+    let checkScrollPosition = () => {};
     const release = () => {
       if (released) return;
       released = true;
@@ -236,7 +237,7 @@ export default function ShopPage() {
       window.removeEventListener('scrollend', release);
       if (fallbackTimer) window.clearTimeout(fallbackTimer);
     };
-    const checkScrollPosition = () => {
+    checkScrollPosition = () => {
       if (window.scrollY <= 8) release();
     };
 
