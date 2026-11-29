@@ -88,8 +88,8 @@ export function getShopViewTransitionName(kind, productId) {
 }
 
 
-/* Geometry-measured product handoff, following SearchHomePage's WAAPI flyer approach.
-   This runs imperatively: no React state ticks while the product image/name are travelling. */
+/* Product card <-> detail handoff. Mirrors SearchHomePage's measured Web Animations:
+   a fixed image clone and isolated BDI name travel from the source rect into the live target. */
 let activeProductFlight = null;
 
 function restoreFlightElement(entry) {
@@ -106,7 +106,10 @@ function cleanupProductFlight(flight) {
   flight.flyers.forEach((flyer) => flyer.remove());
   flight.sources.forEach(restoreFlightElement);
   flight.targets.forEach(restoreFlightElement);
-  if (activeProductFlight === flight) activeProductFlight = null;
+  if (activeProductFlight === flight) {
+    activeProductFlight = null;
+    delete document.documentElement.dataset.shopProductFlight;
+  }
 }
 
 function measureFlightText(element) {
@@ -117,8 +120,43 @@ function measureFlightText(element) {
   return rect.width > 0 && rect.height > 0 ? rect : element.getBoundingClientRect();
 }
 
-function makeTextFlight(sourceText) {
-  const rect = measureFlightText(sourceText);
+function getFlightTextLineBoxes(element) {
+  const lines = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let node;
+  while ((node = walker.nextNode())) {
+    const value = node.nodeValue || '';
+    for (let index = 0; index < value.length; index += 1) {
+      range.setStart(node, index);
+      range.setEnd(node, index + 1);
+      const rect = range.getClientRects()[0];
+      if (!rect) continue;
+      const blank = /\\s/.test(value[index]);
+      let line = lines[lines.length - 1];
+      if (!line || (!blank && rect.height > 0 && Math.abs(rect.top - line.top) > rect.height * 0.85)) {
+        if (blank) {
+          if (line) line.text += value[index];
+          continue;
+        }
+        line = { text: '', left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+        lines.push(line);
+      }
+      line.text += value[index];
+      if (!blank && rect.width > 0) {
+        line.left = Math.min(line.left, rect.left);
+        line.right = Math.max(line.right, rect.right);
+        line.top = Math.min(line.top, rect.top);
+        line.bottom = Math.max(line.bottom, rect.bottom);
+      }
+    }
+  }
+  return lines.map((line) => ({ ...line, text: line.text.trim() }))
+    .filter((line) => line.text && line.right > line.left);
+}
+
+function makeTextFlight(sourceText, sourceRoot) {
+  const rect = sourceRoot?.getBoundingClientRect() || measureFlightText(sourceText);
   if (!rect?.width || !rect?.height) return null;
   const computed = getComputedStyle(sourceText);
   const flyer = document.createElement('bdi');
@@ -134,9 +172,9 @@ function makeTextFlight(sourceText) {
     margin: '0',
     padding: '0',
     display: 'block',
-    overflow: 'visible',
+    overflow: 'hidden',
     whiteSpace: 'nowrap',
-    textOverflow: 'clip',
+    textOverflow: 'ellipsis',
     fontFamily: computed.fontFamily,
     fontSize: computed.fontSize,
     fontWeight: computed.fontWeight,
@@ -193,6 +231,113 @@ function makeMediaFlight(sourceMedia) {
   return { flyer, rect };
 }
 
+function flyClippedText(flyer, { from, to, duration, easing }) {
+  const fontSize = parseFloat(getComputedStyle(flyer).fontSize) || 16;
+  const padX = fontSize * 0.12;
+  const padY = fontSize * 0.15;
+  flyer.style.padding = String(padY) + 'px ' + String(padX) + 'px';
+  flyer.style.width = String(from.width) + 'px';
+  const height = flyer.getBoundingClientRect().height;
+  const frame = (point) => ({
+    transform: 'translate(' + (point.left - padX * point.scale) + 'px,' +
+      (point.midY - (height * point.scale) / 2) + 'px) scale(' + point.scale + ')',
+    width: String(point.width) + 'px',
+  });
+  flyer.style.visibility = 'visible';
+  return flyer.animate([frame(from), frame(to)], {
+    duration,
+    easing,
+    fill: 'forwards',
+  });
+}
+
+function measureFlightTextWidth(reference, text) {
+  const clone = reference.cloneNode(false);
+  clone.textContent = text;
+  Object.assign(clone.style, {
+    position: 'fixed',
+    left: '-10000px',
+    top: '0',
+    width: 'max-content',
+    height: 'auto',
+    padding: '0',
+    margin: '0',
+    overflow: 'visible',
+    transform: 'none',
+    visibility: 'hidden',
+    whiteSpace: 'nowrap',
+  });
+  document.body.appendChild(clone);
+  const width = clone.getBoundingClientRect().width;
+  clone.remove();
+  return width;
+}
+
+function animateNameFlight(flight, target) {
+  const flyer = flight.nameFlyer;
+  const source = flight.nameSourceRect;
+  if (!flyer || !source || !target) return [];
+  const lines = getFlightTextLineBoxes(target);
+  if (!lines.length) return [];
+
+  const lineWidths = lines.map((line) => line.right - line.left);
+  const naturalWidths = lines.map((line) => measureFlightTextWidth(flyer, line.text));
+  const targetBox = target.getBoundingClientRect();
+  const sourceFont = parseFloat(getComputedStyle(flyer).fontSize);
+  const targetFont = parseFloat(getComputedStyle(target).fontSize);
+  const wholeLine = lines.length === 1 && (targetBox.width <= 0 || targetBox.width >= lineWidths[0] - 1);
+  const visibleWidth = !wholeLine && lines.length === 1 && targetBox.width > 0
+    ? Math.min(lineWidths[0], targetBox.width)
+    : lineWidths[0];
+  const scales = lines.map((line, index) => (
+    lines.length > 1 || wholeLine
+      ? lineWidths[index] / (naturalWidths[index] || 1)
+      : (sourceFont && targetFont ? targetFont / sourceFont : 0)
+  ));
+  if (scales.some((scale) => !Number.isFinite(scale) || scale < 0.2 || scale > 1.6)) return [];
+
+  const mid = (line) => (line.top + line.bottom) / 2;
+  const sourceMid = source.top + source.height / 2;
+  const endWidth = (index) => (lines.length > 1 || wholeLine)
+    ? naturalWidths[index]
+    : visibleWidth / scales[0];
+  const duration = 720;
+  const easing = 'cubic-bezier(.65,0,.25,1)';
+  const animations = [
+    flyClippedText(flyer, {
+      from: { left: source.left, midY: sourceMid, scale: 1, width: source.width },
+      to: { left: lines[0].left, midY: mid(lines[0]), scale: scales[0], width: endWidth(0) },
+      duration, easing,
+    }),
+  ];
+
+  if (lines.length > 1) {
+    flyer.style.textOverflow = 'clip';
+    lines.slice(1).forEach((line, index) => {
+      const lineFlyer = flyer.cloneNode(false);
+      lineFlyer.textContent = line.text;
+      lineFlyer.style.opacity = '0';
+      document.body.appendChild(lineFlyer);
+      flight.flyers.push(lineFlyer);
+      animations.push(flyClippedText(lineFlyer, {
+        from: { left: source.left, midY: sourceMid, scale: 1, width: 0 },
+        to: {
+          left: line.left,
+          midY: mid(line),
+          scale: scales[index + 1],
+          width: naturalWidths[index + 1],
+        },
+        duration, easing,
+      }));
+      animations.push(lineFlyer.animate(
+        [{ opacity: 0 }, { opacity: 1 }],
+        { duration: duration * 0.4, easing: 'linear', fill: 'forwards' }
+      ));
+    });
+  }
+  return animations;
+}
+
 export function cancelShopProductFlight() {
   if (activeProductFlight) cleanupProductFlight(activeProductFlight);
 }
@@ -207,15 +352,15 @@ export function beginShopProductFlight(productId, sourceElements) {
   if (!mediaElement?.isConnected || !nameRoot?.isConnected || !nameText?.isConnected) return false;
 
   const media = makeMediaFlight(mediaElement);
-  const name = makeTextFlight(nameText);
+  const name = makeTextFlight(nameText, nameRoot);
   if (!media && !name) return false;
 
   const flight = {
     productId: String(productId),
-    mediaFlyer: media ? media.flyer : null,
-    nameFlyer: name ? name.flyer : null,
-    mediaSourceRect: media ? media.rect : null,
-    nameSourceRect: name ? name.rect : null,
+    mediaFlyer: media?.flyer || null,
+    nameFlyer: name?.flyer || null,
+    mediaSourceRect: media?.rect || null,
+    nameSourceRect: name?.rect || null,
     flyers: [media?.flyer, name?.flyer].filter(Boolean),
     sources: [
       { element: mediaElement, visibility: mediaElement.style.visibility },
@@ -231,7 +376,8 @@ export function beginShopProductFlight(productId, sourceElements) {
   mediaElement.style.visibility = 'hidden';
   nameRoot.style.visibility = 'hidden';
   activeProductFlight = flight;
-  flight.fallbackTimer = window.setTimeout(() => cleanupProductFlight(flight), 1600);
+  document.documentElement.dataset.shopProductFlight = 'active';
+  flight.fallbackTimer = window.setTimeout(() => cleanupProductFlight(flight), 1800);
   return true;
 }
 
@@ -247,48 +393,43 @@ export function finishShopProductFlight(productId, targetRoot) {
   const targetName = targetRoot.querySelector('[data-shop-flight-target="name"]');
   const jobs = [];
 
-  const animateTo = (flyer, sourceRect, target, kind) => {
-    if (!flyer || !sourceRect || !target) return;
-    const targetRect = kind === 'name' ? measureFlightText(target) : target.getBoundingClientRect();
-    if (!targetRect?.width || !targetRect?.height || !sourceRect.width || !sourceRect.height) return;
-
-    flight.targets.push({ element: target, visibility: target.style.visibility });
-    target.style.visibility = 'hidden';
-
-    const dx = targetRect.left - sourceRect.left;
-    const dy = targetRect.top - sourceRect.top;
-    const sx = targetRect.width / sourceRect.width;
-    const sy = targetRect.height / sourceRect.height;
-    let frames;
-    if (kind === 'media') {
-      frames = [
+  if (flight.mediaFlyer && flight.mediaSourceRect && targetMedia) {
+    const targetRect = targetMedia.getBoundingClientRect();
+    const sourceRect = flight.mediaSourceRect;
+    if (targetRect.width && targetRect.height && sourceRect.width && sourceRect.height) {
+      flight.targets.push({ element: targetMedia, visibility: targetMedia.style.visibility });
+      targetMedia.style.visibility = 'hidden';
+      const dx = targetRect.left - sourceRect.left;
+      const dy = targetRect.top - sourceRect.top;
+      const sx = targetRect.width / sourceRect.width;
+      const sy = targetRect.height / sourceRect.height;
+      const animation = flight.mediaFlyer.animate([
         {
           transform: 'translate3d(0,0,0) scale(1,1)',
           borderRadius: getComputedStyle(flight.sources[0].element).borderRadius,
         },
         {
           transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')',
-          borderRadius: getComputedStyle(target).borderRadius,
+          borderRadius: getComputedStyle(targetMedia).borderRadius,
         },
-      ];
-    } else {
-      frames = [
-        { transform: 'translate3d(0,0,0) scale(1,1)' },
-        { transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')' },
-      ];
+      ], {
+        duration: 720,
+        easing: 'cubic-bezier(.65,0,.25,1)',
+        fill: 'forwards',
+      });
+      flight.animations.push(animation);
+      jobs.push(animation.finished.catch(() => undefined));
     }
+  }
 
-    const animation = flyer.animate(frames, {
-      duration: 720,
-      easing: 'cubic-bezier(.65,0,.25,1)',
-      fill: 'forwards',
+  if (flight.nameFlyer && targetName) {
+    flight.targets.push({ element: targetName, visibility: targetName.style.visibility });
+    targetName.style.visibility = 'hidden';
+    animateNameFlight(flight, targetName).forEach((animation) => {
+      flight.animations.push(animation);
+      jobs.push(animation.finished.catch(() => undefined));
     });
-    flight.animations.push(animation);
-    jobs.push(animation.finished.catch(() => undefined));
-  };
-
-  animateTo(flight.mediaFlyer, flight.mediaSourceRect, targetMedia, 'media');
-  animateTo(flight.nameFlyer, flight.nameSourceRect, targetName, 'name');
+  }
 
   if (!jobs.length) {
     cleanupProductFlight(flight);
