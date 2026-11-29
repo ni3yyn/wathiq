@@ -39,6 +39,7 @@ export default function ShopDrawer({
   const titleId = useId();
   const prefersReducedMotion = useShopReducedMotion();
   const readingDirection = dir === 'rtl' ? -1 : 1;
+  const drawerOffset = dir === 'rtl' ? '-100%' : '100%';
   const stepDirection = contentKey === 'checkout'
     ? readingDirection
     : contentKey === 'cart' ? -readingDirection : readingDirection;
@@ -119,9 +120,9 @@ export default function ShopDrawer({
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
-              initial={{ x: '100%' }}
+              initial={{ x: drawerOffset }}
               animate={{ x: 0 }}
-              exit={{ x: '100%' }}
+              exit={{ x: drawerOffset }}
               transition={transition}
               onClick={(event) => event.stopPropagation()}
             >

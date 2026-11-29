@@ -20,6 +20,7 @@ function LocationCombobox({ label, value, options, lang, dir, placeholder, disab
   const selected = options.find((option) => option.name === value);
   const selectedLabel = selected ? (lang === 'ar' ? selected.nameAr : selected.name) : '';
 
+
   useEffect(() => {
     if (!isOpen) setQuery(selectedLabel);
   }, [selectedLabel, isOpen]);
