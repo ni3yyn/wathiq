@@ -413,7 +413,7 @@ export default function ShopPage() {
                 {visibleProducts.map((product) => (
                   <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
                     added={addedProductId === product.id} onAdd={addToCart}
-                    onOpen={openProduct} />
+                    onOpen={openProduct} motionDuration={motionDuration} />
                 ))}
               </div>
             )}
