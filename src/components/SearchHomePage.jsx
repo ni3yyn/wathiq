@@ -19,6 +19,8 @@ import TreasureMapSection from './searchhomepage/TreasureMapSection';
 import ScientificCitationsSection from './searchhomepage/ScientificCitationsSection';
 import AnalysisReportDashboard from './searchhomepage/AnalysisReportDashboard';
 import SearchHomeModals from './searchhomepage/SearchHomeModals';
+import EditorialBlogSection from './searchhomepage/EditorialBlogSection';
+
 
 import '../SearchHomePage.css';
 import '../LandingPage.css';
@@ -52,6 +54,10 @@ const localTranslations = {
     error_image_not_cosmetic: 'لا تبدو هذه الصورة لمنتج تجميلي. جرّبي صورة لقائمة مكونات منتج.',
     error_image_unreadable: 'تعذّرت قراءة الصورة. قرّبي الكاميرا من القائمة في إضاءة جيدة وثبّتي يدك.',
     about: 'حول', blog: 'المدونة', privacy: 'الخصوصية', get_app: 'حمّلي التطبيق',
+    claims_h1_pre: 'عذراً، ليست لدينا ادعاءات', claims_sub: 'من فضلك اختاري فقط ما يدعيه المنتج',
+    claims_filter: 'ابحثي في الادعاءات…', claims_group_aria: 'ادعاءات المنتج', claims_cta: 'حلّلي المنتج',
+    claims_count: '{n} / {max} مختارة', claims_group_hair: 'الشعر', claims_group_skin: 'البشرة', claims_none: 'لا توجد ادعاءات مطابقة', claims_back: 'تغيير المنتج',
+    swipe_for_more: 'مرّري للمزيد'
   },
   en: {
     brand_name: 'Wathiq', entrance_h1: 'Look up your skincare or haircare product',
@@ -71,6 +77,10 @@ const localTranslations = {
     error_image_not_cosmetic: "This doesn't look like a cosmetic product. Try a photo of an ingredients list.",
     error_image_unreadable: "Couldn't read the image. Get closer to the list, in good light, and hold steady.",
     about: 'About', blog: 'Blog', privacy: 'Privacy', get_app: 'Get the app',
+    claims_h1_pre: 'Sorry, we have no claims for', claims_sub: 'Please pick only what the product claims',
+    claims_filter: 'Filter claims…', claims_group_aria: 'Product claims', claims_cta: 'Analyze product',
+    claims_count: '{n} / {max} selected', claims_group_hair: 'Hair', claims_group_skin: 'Skin & body', claims_none: 'No matching claims', claims_back: 'Change product',
+    swipe_for_more: 'Swipe for more'
   },
   fr: {
     brand_name: 'Wathiq', entrance_h1: 'Recherchez votre produit de soin peau ou cheveux',
@@ -91,6 +101,10 @@ const localTranslations = {
     error_image_not_cosmetic: 'Cela ne ressemble pas à un produit cosmétique. Essayez une photo de liste d’ingrédients.',
     error_image_unreadable: 'Image illisible. Rapprochez-vous de la liste, avec une bonne lumière, sans bouger.',
     about: 'À propos', blog: 'Blog', privacy: 'Confidentialité', get_app: 'Télécharger l’appli',
+    claims_h1_pre: 'Désolé, nous n’avons pas d’allégations pour', claims_sub: 'Choisissez uniquement ce que le produit revendique',
+    claims_filter: 'Filtrer les allégations…', claims_group_aria: 'Allégations du produit', claims_cta: 'Analyser le produit',
+    claims_count: '{n} / {max} choisies', claims_group_hair: 'Cheveux', claims_group_skin: 'Peau & corps', claims_none: 'Aucune allégation correspondante', claims_back: 'Changer de produit',
+    swipe_for_more: 'Glissez pour plus'
   },
 };
 
@@ -145,6 +159,16 @@ function looseRegex(query) {
 }
 const normalizeType = (x) => (VALID_TYPES.includes(x) ? x : 'skin_serum');
 const splitIngredients = (s) => (s || '').split(/[,;،\n]/).map(x => x.trim()).filter(x => x.length > 1);
+const getProductClaims = (p) => p?.marketingClaims || p?.marketing_claims || p?.claims || [];
+const claimLabel = (c) => (typeof c === 'string' ? c.trim() : String(c?.label ?? c?.text ?? c?.name ?? c?.title ?? c?.claim ?? '').trim());
+const CLAIMS_MAX = 4;          // selectable claims
+const CLAIMS_POOL = 200;       // safety cap only; the full claim set is shown
+const HAIR_TYPES = new Set(['shampoo', 'conditioner', 'hair_mask', 'hair_serum']);
+/* Claims that belong to the hair group; everything else (skin, sun, body) falls under the skin group. */
+const HAIR_CLAIMS = new Set(['مضاد لتساقط الشعر', 'تعزيز النمو', 'تكثيف الشعر', 'فك التشابك', 'مرطب للشعر', 'مخصص للشعر الجاف', 'تغذية الشعر', 'ترطيب مكثف', 'مخصص للشعر الدهني', 'مضاد للقشرة', 'مكافحة التجعد', 'إصلاح الشعر المتضرر', 'تقوية الشعر', 'حماية من الحرارة', 'تلميع ولمعان', 'تنعيم الشعر', 'حماية اللون']);
+const CLAIMS_FLIGHT_DELAY_MS = 140; // flyer waits briefly so the dropdown has started to close
+const CLAIMS_FLIGHT_MS = 900;
+const CLAIMS_EXIT_MS = 700;
 
 function getProductBrand(product) {
   if (!product || typeof product !== 'object') return '';
@@ -208,9 +232,14 @@ function extractServerError(res, body, t) {
   return { code: 'unreadable', message: t('error_image_unreadable'), retryable: false };
 }
 
+/* Scores and verdict come from the backend only. No defaults, no derived values: if the response does not carry
+   them as real numbers / a real string, the analysis fails visibly (retry) rather than showing an invented grade.
+   Note `?? / Number.isFinite` instead of `||`, so a genuine backend score of 0 stays 0. */
 const formatReport = (productData, rawINCI, fullData) => {
-  const efficacyScore = fullData.efficacy?.score || Math.min(98, Math.max(40, Math.round((fullData.oilGuardScore || 70) * 1.05)));
-  const safetyScore = fullData.safety?.score || Math.min(100, Math.max(30, Math.round(fullData.oilGuardScore || 75)));
+  const efficacyScore = fullData?.efficacy?.score;
+  const safetyScore = fullData?.safety?.score;
+  const verdict = typeof fullData?.finalVerdict === 'string' ? fullData.finalVerdict.trim() : '';
+  if (!Number.isFinite(efficacyScore) || !Number.isFinite(safetyScore) || !verdict) throw { evalFail: true };
   const sortedMk = [...(fullData.marketing_results || [])].sort((a, b) => {
     const getScore = (item) => {
       const s = item?.status ? item.status.toString() : '';
@@ -222,7 +251,7 @@ const formatReport = (productData, rawINCI, fullData) => {
     };
     return getScore(b) - getScore(a);
   });
-  return { product: productData, rawINCI, ingredientList: fullData.detected_ingredients || [], efficacyScore, safetyScore, verdict: fullData.finalVerdict || 'تركيبة عالية الجودة والفعالية', breakdown: fullData.scoreBreakdown || [], marketingResults: sortedMk };
+  return { product: productData, rawINCI, ingredientList: fullData.detected_ingredients || [], efficacyScore, safetyScore, verdict, breakdown: fullData.scoreBreakdown || [], marketingResults: sortedMk };
 };
 
 async function postJson(url, body, signal) {
@@ -273,7 +302,8 @@ function useAnalysisRunner(t, isAr) {
       const type = input.product.category?.id || 'skin_serum';
       const list = splitIngredients(input.product.ingredients);
       if (list.length === 0) { dispatch({ type: 'ERROR', error: { code: 'no_ingredients', message: t('no_ingredients'), retryable: false } }); return; }
-      const claims = input.product.claims?.length > 0 ? input.product.claims : getClaimsByProductType(type).slice(0, 4);
+      const productClaims = getProductClaims(input.product);
+      const claims = input.claims?.length > 0 ? input.claims : productClaims.length > 0 ? productClaims : getClaimsByProductType(type).slice(0, 4);
       prepared = { type, list, claims };
     }
     const repeat = cur.reportsShown >= 1;
@@ -376,17 +406,28 @@ function useSectionScroll(enabled, lockedRef, ctlRef) {
       };
       S.raf = requestAnimationFrame(step);
     };
-    const down = () => { if (!S.animating) go(measureTop); };
+    // contentTop() caches the boundary. Passing measureTop here forced a
+    // layout read on every animation frame while window.scrollTo was updating.
+    const down = () => { if (!S.animating) go(contentTop); };
     const up = () => { if (!S.animating) go(() => 0); };
     ctlRef.current = { down, up };
     const scheduleSettle = (delay = 160) => {
       clearTimeout(S.settle);
+      // Settling is only meaningful while a gesture has left us between the two
+      // snap points. Do not create timers during ordinary page scrolling.
+      const y = window.scrollY;
+      const top = contentTop();
+      if (y <= EDGE_PX || y >= top - EDGE_PX) return;
       S.settle = setTimeout(() => {
         if (lockedRef.current || S.animating || S.touch) return;
         const ae = document.activeElement;
         if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
-        const y = window.scrollY, top = measureTop();
-        if (y > EDGE_PX && y < top - EDGE_PX) go(y > top / 2 ? measureTop : () => 0);
+        const currentY = window.scrollY;
+        const currentTop = measureTop();
+        S.top = currentTop;
+        if (currentY > EDGE_PX && currentY < currentTop - EDGE_PX) {
+          go(currentY > currentTop / 2 ? contentTop : () => 0);
+        }
       }, delay);
     };
     const onWheel = (e) => {
@@ -438,8 +479,21 @@ function useSectionScroll(enabled, lockedRef, ctlRef) {
       const fn = on ? 'addEventListener' : 'removeEventListener';
       window[fn]('wheel', onWheel, { passive: false }); window[fn]('touchmove', onTouchMove, { passive: false });
     };
-    const updateArm = () => arm(window.scrollY < contentTop() + window.innerHeight * 0.7);
-    const onScroll = () => { updateArm(); if (!S.animating && !S.touch) scheduleSettle(); };
+    // The non-passive listeners exist only at the hero/content snap boundary
+    // (or during the programmatic tween). Beyond that edge, let native touch
+    // scrolling and momentum run without JavaScript interception.
+    const updateArm = () => {
+      const y = window.scrollY;
+      const top = contentTop();
+      arm(S.animating || y <= top + EDGE_PX);
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      const top = contentTop();
+      updateArm();
+      if (!S.animating && !S.touch && y > EDGE_PX && y < top - EDGE_PX) scheduleSettle();
+      else clearTimeout(S.settle);
+    };
     const onResize = () => { invalidate(); updateArm(); scheduleSettle(120); };
     const onVisible = () => { if (!document.hidden && S.animating) { cancelAnimationFrame(S.raf); endMove(); scheduleSettle(0); } };
     const hero = document.getElementById('entrance');
@@ -602,7 +656,7 @@ const SearchSuggestionDropdown = React.memo(function SearchSuggestionDropdown({ 
 });
 
 /* ───────────────────────── Search bar ───────────────────────── */
-function SearchBar({ variant = 'hero', value, onChange, onSelectProduct, onSubmitText, onImage, disabled, error, index, catalog, t }) {
+function SearchBar({ variant = 'hero', value, onChange, onSelectProduct, onSubmitText, onImage, disabled, error, index, catalog, t, filterMode = false, placeholder = '' }) {
   const uid = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [sel, setSel] = useState(-1);
@@ -613,7 +667,7 @@ function SearchBar({ variant = 'hero', value, onChange, onSelectProduct, onSubmi
   const optId = (i) => `${uid}-o${i}`;
   const nValue = useMemo(() => normalizeText(value), [value]);
   const separators = (value.match(/[,;،\n]/g) || []).length;
-  const isPastedList = value.length >= 40 && separators >= 3;
+  const isPastedList = !filterMode && value.length >= 40 && separators >= 3;
   const hl = useMemo(() => looseRegex(dq), [dq]);
   useEffect(() => {
     if (!nValue) { setDq(''); return; }
@@ -626,7 +680,7 @@ function SearchBar({ variant = 'hero', value, onChange, onSelectProduct, onSubmi
       out.push({ kind: 'paste' });
       return out;
     }
-    if (!dq || !index?.ready || !index?.engine || !index?.entryById) return out;
+    if (filterMode || !dq || !index?.ready || !index?.engine || !index?.entryById) return out;
 
     const fields = ['name', 'brand', 'productId', 'category', 'ingredients'];
     const boost = { name: 6, brand: 7, productId: 5, category: 1.25, ingredients: 0.35 };
@@ -670,8 +724,8 @@ function SearchBar({ variant = 'hero', value, onChange, onSelectProduct, onSubmi
       if (out.filter(row => row.kind === 'product').length >= 8) break;
     }
     return out;
-  }, [dq, index, isPastedList]);
-  const showList = isOpen && value.trim().length > 0;
+  }, [dq, index, isPastedList, filterMode]);
+  const showList = !filterMode && isOpen && value.trim().length > 0;
   const activeIdx = rows.length ? (sel >= 0 && sel < rows.length ? sel : 0) : -1;
   const [noMatchQuery, setNoMatchQuery] = useState('');
   useEffect(() => {
@@ -706,17 +760,20 @@ function SearchBar({ variant = 'hero', value, onChange, onSelectProduct, onSubmi
     if (row.kind === 'product') {
       const rowEl = document.getElementById(`${uid}-o${rowIndex}`);
       const nameEl = rowEl?.querySelector('.sb-row-name');
-      let r = null;
       if (nameEl) {
-        try { const rg = document.createRange(); rg.selectNodeContents(nameEl); const rc = rg.getClientRects(); r = rc.length === 1 ? rc[0] : nameEl.getBoundingClientRect(); }
-        catch { r = nameEl.getBoundingClientRect(); }
-      }
-      if (r && r.width > 0) {
-        origin = { left: r.left, top: r.top, width: r.width, height: r.height };
+        /* Visible text box: the text's own width, but never wider than the (ellipsised) element that clips it. */
+        const box = nameEl.getBoundingClientRect(); let r = box;
+        try {
+          const rg = document.createRange(); rg.selectNodeContents(nameEl); const rc = rg.getClientRects();
+          if (rc.length === 1 && rc[0].width > 0 && rc[0].width <= box.width) r = rc[0];
+        } catch { /* box fallback */ }
+        if (r.width > 0) {
+          origin = { left: r.left, top: r.top, width: r.width, height: r.height, fontSize: parseFloat(getComputedStyle(nameEl).fontSize) || 0 };
         const imageEl = rowEl?.querySelector('.sb-row-image img:not([hidden])');
         const imageRect = imageEl?.getBoundingClientRect();
         if (imageRect && imageEl?.complete && imageEl.naturalWidth > 0 && imageRect.width > 0 && imageRect.height > 0) {
           origin.image = { left: imageRect.left, top: imageRect.top, width: imageRect.width, height: imageRect.height };
+        }
         }
       }
     }
@@ -732,7 +789,7 @@ function SearchBar({ variant = 'hero', value, onChange, onSelectProduct, onSubmi
     } else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(i => Math.max(i - 1, 0)); }
     else if (e.key === 'Home' && sel >= 0) { e.preventDefault(); setSel(0); }
     else if (e.key === 'End' && sel >= 0) { e.preventDefault(); setSel(rows.length - 1); }
-    else if (e.key === 'Enter') { if (!showList || activeIdx < 0) return; e.preventDefault(); choose(rows[activeIdx]); }
+    else if (e.key === 'Enter') { if (!showList || activeIdx < 0) return; e.preventDefault(); choose(rows[activeIdx], activeIdx); }
     else if (e.key === 'Escape') { if (showList) setIsOpen(false); else if (value) onChange(''); }
   };
   return <div className={`search-bar-wrapper ${variant}`} ref={wrapRef}>
@@ -742,17 +799,16 @@ function SearchBar({ variant = 'hero', value, onChange, onSelectProduct, onSubmi
         <div className="sb-input-slot">
           <input type="text" dir="auto" value={value} disabled={disabled}
             onChange={e => { onChange(e.target.value); setSel(-1); setIsOpen(e.target.value.trim().length > 0); }}
-            onKeyDown={onKey} onFocus={() => { if (value.trim()) setIsOpen(true); }} placeholder=""
-            aria-label={t('search_aria')} role="combobox" autoComplete="off" enterKeyHint="search"
+            onKeyDown={onKey} onFocus={() => { if (value.trim()) setIsOpen(true); }} placeholder={filterMode ? placeholder : ''}
+            aria-label={filterMode ? placeholder : t('search_aria')} role="combobox" autoComplete="off" enterKeyHint="search"
             aria-expanded={showList} aria-controls={`${uid}-lb`} aria-autocomplete="list"
             aria-activedescendant={showList && activeIdx >= 0 ? optId(activeIdx) : undefined} />
-          <AnimatedProductPlaceholder catalog={catalog} paused={variant === 'compact' || value.length > 0 || isOpen} variant={variant} />
+          <AnimatedProductPlaceholder catalog={catalog} paused={variant === 'compact' || filterMode || value.length > 0 || isOpen} variant={variant} />
         </div>
-        <button type="button" className={`sb-btn-camera${capturing ? ' capturing' : ''}`} aria-label={t('scan_aria')} disabled={disabled} onClick={() => fileRef.current?.click()}>
+        <button type="button" className={`sb-btn-camera${capturing ? ' capturing' : ''}`} aria-label={t('scan_aria')} disabled={disabled || filterMode} onClick={() => fileRef.current?.click()}>
           <Viewfinder />
         </button>
-        <input type="file" accept="image/*" ref={fileRef} style={{ display: 'none' }} tabIndex={-1} aria-hidden="true"
-          onChange={(e) => {
+        <input type="file" accept="image/*;capture=camera" ref={fileRef} style={{ display: 'none' }} tabIndex={-1} aria-hidden="true"          onChange={(e) => {
             const f = e.target.files?.[0]; e.target.value = '';
             if (f) { setIsOpen(false); setCapturing(true); clearTimeout(capTimer.current); capTimer.current = setTimeout(() => setCapturing(false), 1500); onImage(f); }
           }} />
@@ -763,6 +819,146 @@ function SearchBar({ variant = 'hero', value, onChange, onSelectProduct, onSubmi
       />}
     </div>
     <div className="sb-error-line" role="alert">{error && <div className="sb-error-inner" key={error.message}><span>{error.message}</span>{error.retryable && <button type="button" onClick={error.onRetry}>{t('retry')}</button>}</div>}</div>
+  </div>;
+}
+
+/* Clip-expanding text flight. The flyer is a fixed, single-line, overflow-clipped box whose text is
+   never reflowed: position and scale ride on `transform` (compositor), while the clip width is tweened
+   alongside it. A long name therefore leaves its clipped (ellipsised) suggestion row, widens as it
+   travels, and lands in its clipped destination, and neither end ever has to match the text's natural width.
+   `from` / `to`: { left, midY, scale, width } where width is the clip width in flyer-local (unscaled) px. */
+function flyClippedText(fl, { from, to, duration, easing, color }) {
+  /* Breathing room inside the clip so serif overhang / descenders are never shaved; the box is shifted back by it. */
+  const fs = parseFloat(getComputedStyle(fl).fontSize) || 16; const px = fs * 0.12, py = fs * 0.15;
+  fl.style.padding = `${py}px ${px}px`; fl.style.width = `${from.width}px`;
+  const h = fl.getBoundingClientRect().height;
+  const frame = (p, c) => ({ transform: `translate(${p.left - px * p.scale}px, ${p.midY - (h * p.scale) / 2}px) scale(${p.scale})`, width: `${p.width}px`, ...(c ? { color: c } : {}) });
+  fl.style.visibility = 'visible';
+  return fl.animate([frame(from, color?.[0]), frame(to, color?.[1])], { duration, easing, fill: 'forwards' });
+}
+
+/* Splits an element's rendered text into its visual lines: { text, left, right, top, bottom } per line,
+   measured per character so wrapped destinations (a headline on two lines) can be matched line by line. */
+function getTextLineBoxes(el) {
+  const lines = []; const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const r = document.createRange(); let node;
+  while ((node = walker.nextNode())) {
+    const txt = node.nodeValue || '';
+    for (let i = 0; i < txt.length; i++) {
+      r.setStart(node, i); r.setEnd(node, i + 1);
+      const b = r.getClientRects()[0]; if (!b) continue;
+      const blank = /\s/.test(txt[i]); let line = lines[lines.length - 1];
+      if (!line || (!blank && b.height > 0 && Math.abs(b.top - line.top) > b.height * 0.85)) {
+        if (blank) { if (line) line.text += txt[i]; continue; }
+        line = { text: '', left: b.left, right: b.right, top: b.top, bottom: b.bottom }; lines.push(line);
+      }
+      line.text += txt[i];
+      if (!blank && b.width > 0) { line.left = Math.min(line.left, b.left); line.right = Math.max(line.right, b.right); line.top = Math.min(line.top, b.top); line.bottom = Math.max(line.bottom, b.bottom); }
+    }
+  }
+  return lines.map(l => ({ ...l, text: l.text.trim() })).filter(l => l.text && l.right > l.left);
+}
+
+/* ───────────────────────── Claims mode ───────────────────────── */
+/* Same geometry as flyClippedText (clipped single-line box, transform + width), but the landing box is re-read
+   every frame. The claims layout is still gliding while the name travels, so a one-off measurement would land
+   in the wrong place. */
+function flyClippedTextLive(fl, { from, getTo, duration, delay = 0, onDone, color }) {
+  const fs = parseFloat(getComputedStyle(fl).fontSize) || 16; const px = fs * 0.12, py = fs * 0.15;
+  fl.style.padding = `${py}px ${px}px`; fl.style.width = `${from.width}px`;
+  const h = fl.getBoundingClientRect().height;
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const apply = (p) => { fl.style.transform = `translate(${p.left - px * p.scale}px, ${p.midY - (h * p.scale) / 2}px) scale(${p.scale})`; fl.style.width = `${p.width}px`; };
+  apply(from);
+  if (color) fl.style.color = color[0];
+  fl.style.visibility = 'visible';
+  let raf = 0, stopped = false, colored = false; const t0 = performance.now() + delay;
+  const step = (now) => {
+    if (stopped) return;
+    const k = Math.min(1, Math.max(0, (now - t0) / duration)); const e = easeInOutCubic(k);
+    if (k > 0 && !colored && color) { colored = true; fl.style.transition = `color ${duration}ms linear`; fl.style.color = color[1]; }
+    const to = getTo();
+    if (!to) { onDone(); return; }
+    apply({ left: lerp(from.left, to.left, e), midY: lerp(from.midY, to.midY, e), scale: lerp(from.scale, to.scale, e), width: lerp(from.width, to.width, e) });
+    if (k < 1) raf = requestAnimationFrame(step); else onDone();
+  };
+  raf = requestAnimationFrame(step);
+  return { cancel() { stopped = true; cancelAnimationFrame(raf); } };
+}
+
+/* Product-name flight from the dropdown row into the claims headline. */
+function ClaimsFlight({ origin, targetRef, name, onLanded }) {
+  const flyerRef = useRef(null);
+  useLayoutEffect(() => {
+    const fl = flyerRef.current, tgt = targetRef.current;
+    if (!fl || !tgt || !origin || !origin.width) { onLanded(); return undefined; }
+    const cs = getComputedStyle(tgt); const tFont = parseFloat(cs.fontSize);
+    if (!tFont) { onLanded(); return undefined; }
+    fl.style.fontFamily = cs.fontFamily; fl.style.fontSize = cs.fontSize; fl.style.fontWeight = cs.fontWeight; fl.style.letterSpacing = cs.letterSpacing; fl.style.fontSynthesis = 'none';
+    const s0 = Math.min(1.2, Math.max(0.12, (origin.fontSize || tFont * 0.4) / tFont));
+    const from = { left: origin.left, midY: origin.top + origin.height / 2, scale: s0, width: origin.width / s0 };
+    const getTo = () => {
+      const rects = tgt.getClientRects(); if (rects.length !== 1 || !rects[0].width) return null;
+      const raw = rects[0]; const rtl = getComputedStyle(tgt).direction === 'rtl'; const pad = tFont * 0.12;
+      return { left: rtl ? raw.left + pad : raw.left, midY: raw.top + raw.height / 2, scale: 1, width: Math.max(0, raw.width - pad) };
+    };
+    const run = flyClippedTextLive(fl, { from, getTo, duration: CLAIMS_FLIGHT_MS, delay: CLAIMS_FLIGHT_DELAY_MS, onDone: onLanded, color: ['#14352b', '#047857'] });
+    return () => run.cancel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return createPortal(<span ref={flyerRef} className="ao-flyer" dir="auto" aria-hidden="true">{name}</span>, document.body);
+}
+
+function ClaimsPanel({ open, options, selected, query, onToggle, onSubmit, onBack, t }) {
+  const q = normalizeText(query);
+  const matches = (o) => !q || normalizeText(o.label).includes(q);
+  const full = selected.length >= CLAIMS_MAX;
+  const order = [...new Set(options.map(o => o.group))];
+  const [tab, setTab] = useState(order[0] || 'skin');
+  const scrollRef = useRef(null);
+  const stats = order.map(g => { const items = options.filter(o => o.group === g); return { g, items, shown: items.filter(matches).length, picked: items.filter(o => selected.includes(o.label)).length }; });
+  /* While filtering, a tab with no matches hands over to one that has some (derived, so clearing the filter restores the user's tab). */
+  const here = stats.find(x => x.g === tab);
+  const active = here && here.shown === 0 ? (stats.find(x => x.shown > 0)?.g || tab) : tab;
+  const go = (g) => { setTab(g); if (scrollRef.current) scrollRef.current.scrollTop = 0; };
+  const onTabKey = (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) || order.length < 2) return;
+    e.preventDefault();
+    const i = order.indexOf(active);
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? order.length - 1 : (i + 1) % order.length;
+    go(order[next]); e.currentTarget.querySelector(`[data-tab="${order[next]}"]`)?.focus();
+  };
+  const anyVisible = options.some(matches);
+  return <div className="claims-anchor">
+    <div className="claims-panel" aria-hidden={!open} {...inertProps(!open)}>
+      <div className="claims-tabs" role="tablist" aria-label={t('claims_group_aria')} onKeyDown={onTabKey}>
+        {stats.map(({ g, shown, picked }) => <button type="button" role="tab" key={g} data-tab={g} id={`claims-tab-${g}`} aria-controls={`claims-group-${g}`}
+          aria-selected={g === active} tabIndex={g === active ? 0 : -1} className={`claims-tab${g === active ? ' is-on' : ''}${shown === 0 ? ' is-empty' : ''}`} onClick={() => go(g)}>
+          <span className="claims-tab-label">{t(`claims_group_${g}`)}</span>
+          <span className="claims-tab-n">{shown}</span>
+          {picked > 0 && <span className="claims-tab-sel" aria-label={t('claims_count').replace('{n}', picked).replace('{max}', CLAIMS_MAX)}>{picked}</span>}
+        </button>)}
+        <span className="claims-count" aria-live="polite">{t('claims_count').replace('{n}', selected.length).replace('{max}', CLAIMS_MAX)}</span>
+      </div>
+      <div className="claims-scroll" ref={scrollRef}>
+        {stats.map(({ g, items }) => <section className="claims-group" key={g} role="tabpanel" id={`claims-group-${g}`} aria-labelledby={`claims-tab-${g}`} hidden={g !== active}>
+          <div className="claims-rows">
+            {items.map((o, i) => {
+              const on = selected.includes(o.label);
+              return <label key={o.label} hidden={!matches(o)} style={{ '--i': Math.min(i, 24) }} className={`claim${on ? ' is-on' : ''}${full && !on ? ' is-capped' : ''}`}>
+                <input type="checkbox" className="claim-input" checked={on} disabled={full && !on} onChange={() => onToggle(o.label)} />
+                <span className="claim-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.6l3 3 6-7.2" /></svg></span>
+                <span className="claim-text" dir="auto">{o.label}</span>
+              </label>;
+            })}
+          </div>
+        </section>)}
+        {!anyVisible && <p className="claims-empty" role="status">{t('claims_none')}</p>}
+      </div>
+      <div className="claims-actions">
+        <button type="button" className="btn-primary claims-cta" disabled={selected.length === 0} onClick={onSubmit}>{t('claims_cta')}</button>
+        <button type="button" className="claims-back" onClick={onBack}>{t('claims_back')}</button>
+      </div>
+    </div>
   </div>;
 }
 
@@ -777,7 +973,7 @@ function AnalysisOverlay({ state, t, cancel, exiting }) {
   const headlineRef = useRef(null); const flyerRef = useRef(null); const productFlyerRef = useRef(null); const productImageTargetRef = useRef(null); const outRef = useRef(null); const nameRef = useRef(null);
   useEffect(() => { const id = setTimeout(() => setIsSlow(true), 9000); return () => clearTimeout(id); }, []);
   const rawName = state.loaderName || t('loader_this_product');
-  const name = rawName.length > 42 ? `${rawName.slice(0, 39).trimEnd()}…` : rawName;
+const name = rawName;
   const questionLine = t('loader_q_line1') || ''; const parts = questionLine.split('{product}'); const isSearch = state.source === 'search';
   /* Word-by-word reveal: each word rises from below inside its own clip (see .ao-w in the CSS). */
   let wi = 0;
@@ -806,13 +1002,24 @@ function AnalysisOverlay({ state, t, cancel, exiting }) {
     const fl = flyerRef.current, tgt = nameRef.current, o = state.origin;
     const rects = tgt ? tgt.getClientRects() : [];
     if (!fl || !tgt || !o || rects.length !== 1 || typeof fl.animate !== 'function') { setLanded(true); return; }
-    const cs = getComputedStyle(tgt); fl.style.fontSize = cs.fontSize; fl.style.fontWeight = cs.fontWeight; fl.style.letterSpacing = cs.letterSpacing;
-    const tr = rects[0]; fl.style.maxWidth = `${tr.width}px`; fl.style.overflow = 'hidden'; fl.style.textOverflow = 'ellipsis';
-    const fr = fl.getBoundingClientRect();
-    if (!fr.width || Math.abs(fr.width - tr.width) > Math.max(8, tr.width * 0.06)) { setLanded(true); return; }
-    const s0 = Math.min(1, Math.max(0.12, o.width / fr.width)); const sx = o.left, sy = o.top + o.height / 2 - (fr.height * s0) / 2; const ex = tr.left, ey = tr.top + tr.height / 2 - fr.height / 2;
-    fl.style.visibility = 'visible'; const dur = Math.max(450, Math.min(900, H - 200));
-    const anim = fl.animate([{ transform: `translate(${sx}px, ${sy}px) scale(${s0})` }, { transform: `translate(${ex}px, ${ey}px) scale(1)` }], { duration: dur, easing: 'cubic-bezier(.65, 0, .25, 1)', fill: 'forwards' });
+    const cs = getComputedStyle(tgt); fl.style.fontFamily = cs.fontFamily; fl.style.fontSize = cs.fontSize; fl.style.fontWeight = cs.fontWeight; fl.style.letterSpacing = cs.letterSpacing; fl.style.fontSynthesis = 'none';
+    const trRaw = rects[0]; const tFont = parseFloat(cs.fontSize);
+if (!trRaw.width || !tFont || !o.width) { setLanded(true); return; }
+const isRtl = cs.direction === 'rtl';
+const trPx = tFont * 0.12;
+const tr = { 
+  left: isRtl ? trRaw.left + trPx : trRaw.left, 
+  top: trRaw.top, 
+  width: Math.max(0, trRaw.width - trPx), 
+  height: trRaw.height 
+};
+    const s0 = Math.min(1.2, Math.max(0.12, (o.fontSize || tFont * 0.4) / tFont));
+    const dur = Math.max(450, Math.min(900, H - 200));
+    const anim = flyClippedText(fl, {
+      from: { left: o.left, midY: o.top + o.height / 2, scale: s0, width: o.width / s0 },
+      to: { left: tr.left, midY: tr.top + tr.height / 2, scale: 1, width: tr.width },
+      duration: dur, easing: 'cubic-bezier(.65, 0, .25, 1)',
+    });
     anim.onfinish = () => setLanded(true); return () => anim.cancel();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -827,8 +1034,23 @@ function AnalysisOverlay({ state, t, cancel, exiting }) {
       { transform: `translate(${source.left}px, ${source.top}px) scale(${source.width / tr.width}, ${source.height / tr.height})` },
       { transform: `translate(${tr.left}px, ${tr.top}px) scale(1, 1)` },
     ], { duration: 680, easing: 'cubic-bezier(.65, 0, .25, 1)', fill: 'forwards' });
-    anim.onfinish = () => { fl.style.visibility = 'hidden'; target.style.opacity = '1'; setImageLanded(true); };
-    anim.oncancel = () => { fl.style.visibility = 'hidden'; target.style.opacity = '1'; };
+    anim.onfinish = () => { 
+  target.style.transition = 'none'; 
+  fl.style.visibility = 'hidden'; 
+  target.style.opacity = '1'; 
+  setImageLanded(true); 
+  
+  // Restore the CSS transition so the exit fade works perfectly later!
+  setTimeout(() => { if (target) target.style.transition = ''; }, 50);
+};
+
+anim.oncancel = () => { 
+  target.style.transition = 'none'; 
+  fl.style.visibility = 'hidden'; 
+  target.style.opacity = '1'; 
+  
+  setTimeout(() => { if (target) target.style.transition = ''; }, 50);
+};
     return () => anim.cancel();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -837,17 +1059,44 @@ function AnalysisOverlay({ state, t, cancel, exiting }) {
     const root = document.documentElement; delete root.dataset.nameFlight;
     const fl = outRef.current, src = nameRef.current, tgt = document.querySelector('#report .hud-name');
     if (!isSearch || !fl || !src || !tgt || typeof fl.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const sRects = src.getClientRects(); const range = document.createRange(); range.selectNodeContents(tgt); const tRects = range.getClientRects();
-    if (sRects.length !== 1 || tRects.length !== 1) return;
+    const sLines = getTextLineBoxes(src); if (!sLines.length) return;
+    const sRects = src.getClientRects(); if (sRects.length !== 1) return;
+const lines = getTextLineBoxes(tgt); if (!lines.length) return;
     const sCs = getComputedStyle(src), tCs = getComputedStyle(tgt);
-    fl.style.fontSize = sCs.fontSize; fl.style.fontWeight = sCs.fontWeight; fl.style.letterSpacing = sCs.letterSpacing;
-    const fr = fl.getBoundingClientRect(), s = sRects[0], tr = tRects[0]; if (!fr.width || !tr.width) return;
-    const scale = tr.width / fr.width; if (!isFinite(scale) || scale < 0.2 || scale > 1.6) return;
-    const sx = s.left, sy = s.top + s.height / 2 - fr.height / 2, ex = tr.left, ey = tr.top + tr.height / 2 - (fr.height * scale) / 2;
-    root.dataset.nameFlight = 'active'; fl.style.visibility = 'visible'; src.style.visibility = 'hidden';
-    const anim = fl.animate([{ transform: `translate(${sx}px, ${sy}px) scale(1)`, color: sCs.color }, { transform: `translate(${ex}px, ${ey}px) scale(${scale})`, color: tCs.color }], { duration: FLIGHT_OUT_MS, easing: 'cubic-bezier(.65, 0, .25, 1)', fill: 'forwards' });
-    const done = () => { root.dataset.nameFlight = 'done'; fl.style.visibility = 'hidden'; };
-    anim.onfinish = done; anim.oncancel = done; return () => anim.cancel();
+    fl.style.fontFamily = sCs.fontFamily; fl.style.fontSize = sCs.fontSize; fl.style.fontWeight = sCs.fontWeight; fl.style.letterSpacing = sCs.letterSpacing; fl.style.fontSynthesis = 'none';
+    fl.style.width = ''; const natW = fl.getBoundingClientRect().width;
+const sBox = sLines[0]; 
+const s = { left: sBox.left, top: sBox.top, width: sBox.right - sBox.left, height: sBox.bottom - sBox.top };
+const first = lines[0]; if (!natW || !s.width) return;    /* A destination that wraps is matched line by line: line 1 is the loader name itself (it keeps widening
+       and sheds its ellipsis early), every further line grows out of the same spot, so the full name builds up
+       smoothly instead of snapping in. Each line gets its own scale so its glyphs land exactly on the real line
+       (width / natural width), which is what removes the end-of-flight snap and clipping. */
+    const multi = lines.length > 1;
+    const measure = (text) => { const m = fl.cloneNode(false); m.textContent = text; m.style.width = ''; m.style.padding = '0'; document.body.appendChild(m); const w = m.getBoundingClientRect().width; m.remove(); return w; };
+    const lineW = lines.map(l => l.right - l.left);
+    const nat = multi ? lines.map(l => measure(l.text)) : [natW];
+    const tBox = tgt.getBoundingClientRect();
+    const whole = !multi && (tBox.width <= 0 || tBox.width >= lineW[0] - 1);
+    const visibleW = !multi && tBox.width > 0 ? Math.min(lineW[0], tBox.width) : lineW[0];
+    const sFont = parseFloat(sCs.fontSize), tFont = parseFloat(tCs.fontSize);
+    const scales = lines.map((l, i) => (multi || whole) ? lineW[i] / (nat[i] || 1) : (sFont && tFont ? tFont / sFont : 0));
+    if (scales.some(k => !isFinite(k) || k < 0.2 || k > 1.6)) return;
+    const endW = (i) => (multi || whole) ? nat[i] : visibleW / scales[0];
+    fl.style.display = 'block'; fl.style.overflow = 'hidden'; fl.style.textOverflow = 'ellipsis';
+    const mid = (l) => (l.top + l.bottom) / 2; const srcMid = s.top + s.height / 2;
+    const clones = lines.slice(1).map(() => fl.cloneNode(false));
+    clones.forEach((c, i) => { c.textContent = lines[i + 1].text; c.style.textOverflow = 'clip'; c.style.opacity = '0'; document.body.appendChild(c); });
+    root.dataset.nameFlight = 'active'; src.style.visibility = 'hidden';
+    const opts = { duration: FLIGHT_OUT_MS, easing: 'cubic-bezier(.65, 0, .25, 1)', color: [sCs.color, tCs.color] };
+    const anims = [flyClippedText(fl, { ...opts, from: { left: s.left, midY: srcMid, scale: 1, width: Math.min(s.width, natW) }, to: { left: first.left, midY: mid(first), scale: scales[0], width: endW(0) } })];
+    if (multi) anims.push(fl.animate([{ textOverflow: 'ellipsis' }, { textOverflow: 'clip' }], { duration: FLIGHT_OUT_MS * 0.2, fill: 'forwards' }));
+    clones.forEach((c, i) => {
+      const l = lines[i + 1];
+      anims.push(flyClippedText(c, { ...opts, from: { left: s.left, midY: srcMid, scale: 1, width: 0 }, to: { left: l.left, midY: mid(l), scale: scales[i + 1], width: endW(i + 1) } }));
+      anims.push(c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FLIGHT_OUT_MS * 0.4, easing: 'linear', fill: 'forwards' }));
+    });
+    const done = () => { root.dataset.nameFlight = 'done'; fl.style.visibility = 'hidden'; clones.forEach(c => c.remove()); };
+    anims[0].onfinish = done; anims[0].oncancel = done; return () => { anims.forEach(a => a.cancel()); clones.forEach(c => c.remove()); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exiting]);
   return <>
@@ -871,7 +1120,7 @@ function AnalysisOverlay({ state, t, cancel, exiting }) {
     </div>
     {flight && !landed && createPortal(<span ref={flyerRef} className="ao-flyer" dir="auto" aria-hidden="true">{name}</span>, document.body)}
     {imageFlight && !imageLanded && selectedProductImage && createPortal(<span ref={productFlyerRef} className="ao-product-flyer" aria-hidden="true"><img src={selectedProductImage} alt="" draggable="false" /></span>, document.body)}
-    {isSearch && createPortal(<span ref={outRef} className="ao-flyer ao-flyer-out" dir="auto" aria-hidden="true">{name}</span>, document.body)}
+    {isSearch && createPortal(<span ref={outRef} className="ao-flyer ao-flyer-out" dir="auto" aria-hidden="true">{rawName}</span>, document.body)}
   </>;
 }
 
@@ -981,6 +1230,74 @@ export default function SearchHomePage() {
   const reportReturnInProgress = useRef(false);
   const reportReturnTimer = useRef(null);
   const [showConversionModal, setShowConversionModal] = useState(false);
+  /* Claimless-product flow. `claimsProduct` keeps the claims DOM mounted; `claimsOpen` is the single switch that
+     drives every CSS transition via .entrance-center[data-mode]. It flips one frame after mount so the closed
+     styles are painted first and the transitions actually run. */
+  const [claimsProduct, setClaimsProduct] = useState(null);
+  const [claimsOpen, setClaimsOpen] = useState(false);
+  const [claimsLanded, setClaimsLanded] = useState(true);
+  const [claimsQuery, setClaimsQuery] = useState('');
+  const [claimsSelected, setClaimsSelected] = useState([]);
+  const claimsNameRef = useRef(null); const claimsExitTimer = useRef(null);
+  const landClaimsName = useCallback(() => setClaimsLanded(true), []);
+  const claimOptions = useMemo(() => {
+    if (!claimsProduct) return [];
+    const type = claimsProduct.product.category?.id || 'skin_serum';
+    const pull = (tp) => { try { const r = getClaimsByProductType(tp); return Array.isArray(r) ? r : []; } catch { return []; } };
+    const own = pull(type); const ownLabels = new Set(own.map(claimLabel));
+    const seen = new Set(); const items = [];
+    for (const c of [...own, ...VALID_TYPES.flatMap(pull)]) {   // the product type's own claims first, then the rest of the catalogue
+      const label = claimLabel(c);
+      if (!label || seen.has(label)) continue;
+      seen.add(label); items.push({ label, value: c, own: ownLabels.has(label), group: HAIR_CLAIMS.has(label) ? 'hair' : 'skin' });
+    }
+    const first = HAIR_TYPES.has(type) ? 'hair' : 'skin';   // the group that matches the product leads
+    return items.slice(0, CLAIMS_POOL).sort((a, b) => (a.group === first ? 0 : 1) - (b.group === first ? 0 : 1) || (b.own - a.own));
+  }, [claimsProduct]);
+  useEffect(() => {
+    if (!claimsProduct) return undefined;
+    let r2 = 0; const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => setClaimsOpen(true)); });
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+  }, [claimsProduct]);
+  useEffect(() => () => clearTimeout(claimsExitTimer.current), []);
+  const enterClaims = useCallback((product, origin) => {
+    clearTimeout(claimsExitTimer.current);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setClaimsSelected([]); setClaimsQuery(''); setSearchQuery('');
+    setClaimsLanded(!origin || reduced);
+    setClaimsProduct({ product, origin: reduced ? null : origin });
+  }, []);
+  const exitClaims = useCallback(() => {
+    setClaimsOpen(false); setClaimsQuery(''); setClaimsLanded(true);
+    clearTimeout(claimsExitTimer.current);
+    claimsExitTimer.current = setTimeout(() => { setClaimsProduct(null); setClaimsSelected([]); }, CLAIMS_EXIT_MS);
+  }, []);
+  const toggleClaim = useCallback((label) => {
+    setClaimsSelected(prev => prev.includes(label) ? prev.filter(l => l !== label) : prev.length >= CLAIMS_MAX ? prev : [...prev, label]);
+  }, []);
+  useEffect(() => {
+    if (!claimsOpen) return undefined;
+    const prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prevOverflow; };
+  }, [claimsOpen]);
+  useEffect(() => {
+    if (!claimsOpen || !isDesktopPointer()) return;
+    document.querySelector(state.view === 'entrance' ? '.search-bar-wrapper.hero input' : '.search-bar-wrapper.compact input')?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [claimsOpen]);
+  /* Only drop claims mode if entering 'report' view */
+  useEffect(() => {
+    if (state.view === 'report') {
+      clearTimeout(claimsExitTimer.current);
+      setClaimsOpen(false); setClaimsProduct(null); setClaimsSelected([]); setClaimsQuery(''); setClaimsLanded(true);
+    }
+  }, [state.view]);
+  useEffect(() => {
+    if (!claimsOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape' && !claimsQuery && state.status !== 'analyzing') exitClaims(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [claimsOpen, claimsQuery, state.status, exitClaims]);
   useEffect(() => {
     const ac = new AbortController();
     const load = () => fetch(CATALOG_URL, { signal: ac.signal }).then(r => r.json()).then(d => { if (Array.isArray(d) && d.length > 0) setCatalog(d); }).catch(() => { /* seed stays */ });
@@ -989,7 +1306,8 @@ export default function SearchHomePage() {
   }, []);
   // Measure the real global header so the docked search and report padding never overlap it.
   useEffect(() => {
-    const el = document.querySelector('.wathiq-header-nav'); const home = document.querySelector('.search-home-wrapper');
+    const el = document.querySelector('.wh-bar') || document.querySelector('.wathiq-header-nav'); 
+    const home = document.querySelector('.search-home-wrapper');
     if (!el || !home) return;
     const set = () => home.style.setProperty('--site-header-h', `${el.offsetHeight}px`);
     set(); const ro = new ResizeObserver(set); ro.observe(el);
@@ -1006,7 +1324,12 @@ export default function SearchHomePage() {
     const sel = state.view === 'entrance' ? '.search-bar-wrapper.hero input' : '.search-bar-wrapper.compact input';
     document.querySelector(sel)?.focus({ preventScroll: true });
   }, [state.error, state.view]);
-  useEffect(() => { if (state.outcome === 'success') setSearchQuery(''); }, [state.outcome, state.reportsShown]);
+  useEffect(() => {
+    if (state.outcome !== 'success') return;
+    setSearchQuery('');
+    clearTimeout(claimsExitTimer.current);
+    setClaimsOpen(false); setClaimsProduct(null); setClaimsSelected([]); setClaimsQuery(''); setClaimsLanded(true);
+  }, [state.outcome, state.reportsShown]);
   const compressingRef = useRef(false);
   const handleImage = useCallback(async (file) => {
     if (compressingRef.current || isBusy()) return;
@@ -1105,53 +1428,157 @@ useLayoutEffect(() => {
   const [searchMounted, setSearchMounted] = useState(false); const [searchActive, setSearchActive] = useState(false);
   useLayoutEffect(() => {
     if (!searchMounted && state.view !== 'report') return;
-    const hero = document.getElementById('entrance'); const stickySearch = document.querySelector('.sticky-search-wrapper');
+    const hero = document.getElementById('entrance');
+    const stickySearch = document.querySelector('.sticky-search-wrapper');
     if (!hero || !stickySearch) return;
-    stickySearch.style.setProperty('--hero-h', `${hero.offsetHeight || window.innerHeight}px`);
+    const heroH = hero.offsetHeight || window.innerHeight;
+    stickySearch.style.setProperty('--hero-h', `${heroH}px`);
+    const hasTimeline = typeof CSS !== 'undefined' && !!CSS.supports && CSS.supports('animation-timeline: scroll()');
+    if (!hasTimeline) {
+      const h = Math.min(1, Math.max(0, (window.scrollY / heroH - 0.3) / 0.5));
+      stickySearch.style.setProperty('--scroll-h', String(h));
+    }
   }, [searchMounted, state.view]);
   useEffect(() => {
     if (state.view !== 'entrance') { setSearchMounted(false); setSearchActive(false); return; }
-    const root = document.documentElement; root.classList.add('snap-scroll-root');
+    const root = document.documentElement;
+    root.classList.add('snap-scroll-root');
     const hero = document.getElementById('entrance');
     const hasTimeline = typeof CSS !== 'undefined' && !!CSS.supports && CSS.supports('animation-timeline: scroll()');
     const clamp01 = (v) => Math.min(1, Math.max(0, v));
-    let header = document.querySelector('.wathiq-header-nav'); let heroH = window.innerHeight || 1; let raf = 0;
+    let header = document.querySelector('.wathiq-header-nav');
+    let stickySearch = document.querySelector('.sticky-search-wrapper');
+    let heroH = window.innerHeight || 1;
+    let raf = 0;
+    let lastMounted = null;
+    let lastActive = null;
+    let lastHeaderInteractive = null;
+    let lastScrollP = null;
+    let lastScrollT = null;
+    let lastHeaderH = null;
+    let lastStickyH = null;
+
     const measure = () => {
-      heroH = (hero && hero.offsetHeight) || window.innerHeight || 1; const heroHeight = `${heroH}px`;
+      heroH = (hero && hero.offsetHeight) || window.innerHeight || 1;
+      const heroHeight = `${heroH}px`;
       if (hero) hero.style.setProperty('--hero-h', heroHeight);
       if (!header) header = document.querySelector('.wathiq-header-nav');
       if (header) header.style.setProperty('--hero-h', heroHeight);
-      const ss = document.querySelector('.sticky-search-wrapper'); if (ss) ss.style.setProperty('--hero-h', heroHeight);
+      if (!stickySearch) stickySearch = document.querySelector('.sticky-search-wrapper');
+      if (stickySearch) stickySearch.style.setProperty('--hero-h', heroHeight);
     };
-    const apply = () => {
-      raf = 0; const y = window.scrollY; const h = clamp01((y / heroH - 0.3) / 0.5);
-      const ss = document.querySelector('.sticky-search-wrapper'); if (ss) ss.style.setProperty('--hero-h', `${heroH}px`);
-      if (!hasTimeline) {
-        if (hero) { hero.style.setProperty('--scroll-p', String(clamp01(y / (0.5 * heroH)))); hero.style.setProperty('--scroll-t', String(clamp01(y / heroH))); }
-        if (ss) ss.style.setProperty('--scroll-h', String(h));
-        if (!header) header = document.querySelector('.wathiq-header-nav');
-        if (header) { header.style.setProperty('--scroll-h', String(h)); header.style.opacity = String(h); header.style.transform = `translateY(${(1 - h) * -100}%)`; }
-      }
-      setSearchMounted(prev => (prev === (y > 0) ? prev : y > 0));
-      setSearchActive(prev => (prev === (h > 0.6) ? prev : h > 0.6));
+
+    const syncHeaderInteraction = (interactive) => {
       if (!header) header = document.querySelector('.wathiq-header-nav');
-      if (header) { header.style.pointerEvents = h > 0.5 ? 'auto' : 'none'; header.toggleAttribute('inert', h <= 0.5); }
+      if (!header || lastHeaderInteractive === interactive) return;
+      lastHeaderInteractive = interactive;
+      header.style.pointerEvents = interactive ? 'auto' : 'none';
+      header.toggleAttribute('inert', !interactive);
     };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(apply); };
-    measure(); const ro = hero && 'ResizeObserver' in window ? new ResizeObserver(() => { measure(); apply(); }) : null; ro?.observe(hero);
-    window.addEventListener('scroll', onScroll, { passive: true }); apply();
+
+    const apply = () => {
+      raf = 0;
+      const y = window.scrollY;
+      const h = clamp01((y / heroH - 0.3) / 0.5);
+
+      // CSS scroll timelines own visual interpolation in modern browsers. The
+      // fallback writes progress only while those values actually change.
+      if (!hasTimeline) {
+        const scrollP = String(clamp01(y / (0.5 * heroH)));
+        const scrollT = String(clamp01(y / heroH));
+        if (hero && scrollP !== lastScrollP) {
+          hero.style.setProperty('--scroll-p', scrollP);
+          lastScrollP = scrollP;
+        }
+        if (hero && scrollT !== lastScrollT) {
+          hero.style.setProperty('--scroll-t', scrollT);
+          lastScrollT = scrollT;
+        }
+        if (!header) header = document.querySelector('.wathiq-header-nav');
+        if (header && h !== lastHeaderH) {
+          header.style.setProperty('--scroll-h', String(h));
+          header.style.opacity = String(h);
+          header.style.transform = `translateY(${(1 - h) * -100}%)`;
+          lastHeaderH = h;
+        }
+        if (!stickySearch && y > 0) stickySearch = document.querySelector('.sticky-search-wrapper');
+        if (stickySearch && h !== lastStickyH) {
+          stickySearch.style.setProperty('--scroll-h', String(h));
+          lastStickyH = h;
+        }
+      }
+
+      const mounted = y > 0;
+      if (mounted !== lastMounted) {
+        lastMounted = mounted;
+        setSearchMounted(mounted);
+      }
+      const active = h > 0.6;
+      if (active !== lastActive) {
+        lastActive = active;
+        setSearchActive(active);
+      }
+      syncHeaderInteraction(h > 0.5);
+    };
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y >= heroH) {
+        // All scroll progress reaches its final value at the hero boundary.
+        // Do not schedule a React/DOM rAF on every content scroll; run once only
+        // if a jump landed past the hero before the threshold states were synced.
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        const needsSync = lastMounted !== true || lastActive !== true || lastHeaderInteractive !== true ||
+          (!hasTimeline && (lastScrollP !== '1' || lastScrollT !== '1' || lastHeaderH !== 1 || lastStickyH !== 1));
+        if (needsSync) apply();
+        return;
+      }
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    measure();
+    const ro = hero && 'ResizeObserver' in window ? new ResizeObserver(() => { measure(); apply(); }) : null;
+    ro?.observe(hero);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    apply();
     return () => {
-      window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); ro?.disconnect(); root.classList.remove('snap-scroll-root');
-      if (hero) { hero.style.removeProperty('--hero-h'); hero.style.removeProperty('--scroll-p'); hero.style.removeProperty('--scroll-t'); }
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
+      root.classList.remove('snap-scroll-root');
+      if (hero) {
+        hero.style.removeProperty('--hero-h');
+        hero.style.removeProperty('--scroll-p');
+        hero.style.removeProperty('--scroll-t');
+      }
       const hd = header || document.querySelector('.wathiq-header-nav');
-      if (hd) { hd.style.removeProperty('--hero-h'); hd.style.removeProperty('--scroll-h'); hd.style.pointerEvents = 'auto'; hd.style.opacity = ''; hd.style.transform = ''; hd.removeAttribute('inert'); }
-      const ss = document.querySelector('.sticky-search-wrapper'); if (ss) { ss.style.removeProperty('--hero-h'); ss.style.removeProperty('--scroll-h'); }
+      if (hd) {
+        hd.style.removeProperty('--hero-h');
+        hd.style.removeProperty('--scroll-h');
+        hd.style.pointerEvents = 'auto';
+        hd.style.opacity = '';
+        hd.style.transform = '';
+        hd.removeAttribute('inert');
+      }
+      const ss = stickySearch || document.querySelector('.sticky-search-wrapper');
+      if (ss) {
+        ss.style.removeProperty('--hero-h');
+        ss.style.removeProperty('--scroll-h');
+      }
     };
   }, [state.view]);
   useEffect(() => {
     if (state.view !== 'report') return;
     const header = document.querySelector('.wathiq-header-nav'); if (!header) return;
     header.style.opacity = '1'; header.style.transform = 'translateY(0)'; header.style.pointerEvents = 'auto'; header.removeAttribute('inert');
+  }, [state.view]);
+  /* The footer links are taken out of flow (so claims mode can use that height); the hero reserves their measured height instead. */
+  useLayoutEffect(() => {
+    if (state.view !== 'entrance') return undefined;
+    const hero = document.getElementById('entrance'); const eb = hero?.querySelector('.entrance-bottom');
+    if (!hero || !eb) return undefined;
+    const set = () => hero.style.setProperty('--eb-h', `${eb.offsetHeight}px`);
+    set(); const ro = new ResizeObserver(set); ro.observe(eb);
+    return () => ro.disconnect();
   }, [state.view]);
   /* History: Back from a report returns to the entrance. */
   useEffect(() => {
@@ -1171,7 +1598,7 @@ useLayoutEffect(() => {
   /* From the top of a successful report, an upward gesture returns to the hero with the same tween duration.
      This is deliberately separate from (and does not alter) the existing hero/content scroll driver. */
   useEffect(() => {
-    if (state.view !== 'report' || showConversionModal) {
+    if (state.view !== 'report' || showConversionModal || claimsProduct) {
       clearTimeout(reportReturnTimer.current);
       reportReturnInProgress.current = false;
       setReportReturning(false);
@@ -1228,7 +1655,7 @@ useLayoutEffect(() => {
       window.removeEventListener('keydown', onKeyDown);
       clearTimeout(reportReturnTimer.current);
     };
-  }, [state.view, dispatch, showConversionModal]);
+  }, [state.view, dispatch, showConversionModal, claimsProduct]);
   /* Overlay lifecycle: success exits with a fade; errors and cancel unmount immediately. */
   const [ov, setOv] = useState({ mounted: false, exiting: false }); const ovMountedRef = useRef(false); const ovTimer = useRef(null);
   useEffect(() => { ovMountedRef.current = ov.mounted; }, [ov.mounted]); useEffect(() => () => clearTimeout(ovTimer.current), []);
@@ -1248,11 +1675,45 @@ useLayoutEffect(() => {
     document.querySelectorAll('.reveal:not(.is-in)').forEach(el => obs.observe(el));
     return () => obs.disconnect();
   }, [state.view]);
-  const handleSearchSelect = useCallback((product, origin) => runFlow({ type: 'search', product, origin }), [runFlow]);
+  /* Interception: a product with ingredients but no claims never starts the analysis directly. From the hero it
+     flips the hero (or, over a report, the claims block under the docked bar) into claims mode. */
+  const handleSearchSelect = useCallback((product, origin) => {
+    const claimless = getProductClaims(product).length === 0 && splitIngredients(product.ingredients).length > 0;
+    if (claimless) {
+      let from = origin;
+      // إذا كنا في صفحة التقرير أو كان المستخدم نازلاً في الصفحة: نصعد للقمة فوراً ونصفر التقرير
+      if (state.view !== 'entrance') {
+        dispatch({ type: 'RESET_VIEW' });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        from = null;
+      } else if (window.scrollY > 8) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        from = null;
+      }
+      enterClaims(product, from);
+      return;
+    }
+    runFlow({ type: 'search', product, origin });
+  }, [runFlow, enterClaims, state.view, dispatch]);
+  const submitClaims = useCallback(() => {
+    if (!claimsProduct || claimsSelected.length === 0 || isBusy()) return;
+    const el = claimsNameRef.current; let origin = null;
+    if (el && claimsLanded) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0) origin = { left: r.left, top: r.top, width: r.width, height: r.height, fontSize: parseFloat(getComputedStyle(el).fontSize) || 0 };
+    }
+    const claims = claimsSelected.map(l => claimOptions.find(o => o.label === l)?.value).filter(Boolean);
+    
+    // Instantly close claims mode so it slides away cleanly!
+    setClaimsOpen(false);
+    
+    runFlow({ type: 'search', product: claimsProduct.product, origin, claims });
+  }, [claimsProduct, claimsSelected, claimsLanded, claimOptions, runFlow, isBusy]);
+  const handleClaimsQuery = useCallback((v) => { setClaimsQuery(v); dispatch({ type: 'CLEAR_ERROR' }); }, [dispatch]);
   const handleSearchText = useCallback((text) => runFlow({ type: 'paste', text }), [runFlow]);
   const handleQueryChange = useCallback((v) => { setSearchQuery(v); dispatch({ type: 'CLEAR_ERROR' }); }, [dispatch]);
   const closeConversion = useCallback(() => setShowConversionModal(false), []); useHistoryLayer(showConversionModal, closeConversion);
-  useEffect(() => { lockedRef.current = state.status === 'analyzing' || showConversionModal; });
+  useEffect(() => { lockedRef.current = state.status === 'analyzing' || showConversionModal || !!claimsProduct; });
   useSectionScroll(state.view === 'entrance', lockedRef, scrollCtl);
   const scrollToContent = () => scrollCtl.current.down();
   const structData = useMemo(() => ({
@@ -1274,41 +1735,53 @@ useLayoutEffect(() => {
     return () => root.classList.remove('wathiq-analyzing');
   }, [analyzing]);
   const inlineError = state.error ? { ...state.error, onRetry: retry } : null;
-  const searchProps = { value: searchQuery, onChange: handleQueryChange, onSelectProduct: handleSearchSelect, onSubmitText: handleSearchText, onImage: handleImage, disabled: state.status === 'analyzing', index, catalog, t, error: inlineError };
+  const claimsActive = !!claimsProduct;
+  const reportClaims = claimsActive && state.view === 'report';
+  const claimsName = claimsProduct ? (getProductName(claimsProduct.product) || t('loader_this_product')) : '';
+  const claimsH1 = claimsProduct && <h1 className="entrance-h1 entrance-h1--claims" aria-hidden={!claimsOpen || undefined}>
+    {t('claims_h1_pre')}{' '}
+    <bdi ref={claimsNameRef} title={claimsName} style={{ opacity: claimsLanded ? 1 : 0 }}>{claimsName}</bdi>
+  </h1>;
+  const claimsSub = claimsProduct && <div className="claims-sub-wrap"><p className="claims-sub" aria-hidden={!claimsOpen || undefined}>{t('claims_sub')}</p></div>;
+  const claimsPanel = claimsProduct && <ClaimsPanel open={claimsOpen} options={claimOptions} selected={claimsSelected} query={claimsQuery}
+    onToggle={toggleClaim} onSubmit={submitClaims} onBack={exitClaims} t={t} />;
+  const searchProps = { filterMode: claimsActive, placeholder: t('claims_filter'), value: claimsActive ? claimsQuery : searchQuery, onChange: claimsActive ? handleClaimsQuery : handleQueryChange, onSelectProduct: handleSearchSelect, onSubmitText: handleSearchText, onImage: handleImage, disabled: state.status === 'analyzing', index, catalog, t, error: inlineError };
   return <div className={`search-home-wrapper${analyzing ? ' is-analyzing' : ''}`} data-view={state.view} dir={isAr ? 'rtl' : 'ltr'}>
     <SEO title={isAr ? 'وثيق | التحقق من ادعاءات المنتجات التجميلية' : 'Wathiq | Cosmetic Product Efficacy Search Engine'} description={isAr ? 'ابحثي عن أي منتج تجميلي واكتشف فاعليته وأمانه الحقيقي قبل الشراء مع محرك وثيق العلمي.' : 'Search any cosmetic product and discover whether it is truly worth buying.'} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structData) }} />
     {(state.view === 'report' || searchMounted) && <div className={`sticky-search-wrapper${reportBusy ? ' is-busy' : ''}`} data-view={state.view} {...inertProps((state.view === 'entrance' && !searchActive) || reportBusy)}><SearchBar variant="compact" {...searchProps} /></div>}
     {state.view === 'entrance' && <section id="entrance" className={state.status === 'analyzing' ? 'analyzing-fade' : ''}>
       <div className="entrance-brand"><img src={wathiqLogo} alt="" className="sh-logo" /><span className="sh-wordmark">{t('brand_name')}</span></div>
-      <div className="entrance-center">
-        <h1 className="entrance-h1" aria-label={t('entrance_h1')}>
+      <div className="entrance-center" data-mode={claimsOpen ? 'claims' : 'search'}>
+        <div className="entrance-heads">
+        <h1 className="entrance-h1 entrance-h1--search" aria-label={t('entrance_h1')} aria-hidden={claimsOpen || undefined} {...inertProps(claimsOpen)}>
           {t('entrance_h1').trim().split(/\s+/).map((word, i, words) => <React.Fragment key={`${i}-${word}`}><span className="hero-word" style={{ '--word-index': i }} aria-hidden="true"><span className="hero-word-rise"><span className="hero-word-inner">{word}</span></span></span>{i < words.length - 1 ? ' ' : null}</React.Fragment>)}
         </h1>
+        {!reportClaims && claimsH1}
+        </div>
+        {!reportClaims && claimsSub}
         <SearchBar variant="hero" {...searchProps} />
+        {!reportClaims && claimsPanel}
       </div>
-      <div className="entrance-bottom">
-        <button type="button" className="scroll-cue" aria-label={t('scroll_cue_aria')} onClick={scrollToContent}><ChevronDown size={24} aria-hidden="true" /></button>
+      <div className="entrance-bottom" {...inertProps(claimsOpen)}>
+        <button type="button" className="scroll-cue" aria-label={t('scroll_cue_aria')} onClick={scrollToContent}>
+          <span className="scroll-cue-text" aria-hidden="true">{t('swipe_for_more')}</span>
+          <ChevronDown size={20} aria-hidden="true" className="scroll-cue-icon" />
+        </button>
         <div className="entrance-links"><a href="/about">{t('about')}</a><a href="/blog">{t('blog')}</a><a href="/privacy">{t('privacy')}</a><a href={PLAY_STORE_URL} target="_blank" rel="noreferrer">{t('get_app')}</a></div>
       </div>
     </section>}
-    {state.view === 'report' && state.report && <section id="report" key={state.reportsShown} ref={reportRef} tabIndex={-1} className={`report-section entering${reportReturning ? ' report-returning' : ''}${reportBusy ? ' report-resetting' : ''}`} {...inertProps(reportBusy)}><AnalysisReportDashboard analysisResult={state.report} activeProduct={state.product} isAr={isAr} resultsRef={null} onSaveClick={() => setShowConversionModal(true)} /></section>}
+    {state.view === 'report' && state.report && <section id="report" key={state.reportsShown} ref={reportRef} tabIndex={-1} className={`report-section entering${reportReturning ? ' report-returning' : ''}${reportBusy || (reportClaims && claimsOpen) ? ' report-resetting' : ''}`} {...inertProps(reportBusy || (reportClaims && claimsOpen))}><AnalysisReportDashboard analysisResult={state.report} activeProduct={state.product} isAr={isAr} resultsRef={null} onSaveClick={() => setShowConversionModal(true)} /></section>}
+    {reportClaims && <div id="report-claims" className="report-claims" data-mode={claimsOpen ? 'claims' : 'search'} dir={isAr ? 'rtl' : 'ltr'}>
+      {claimsH1}{claimsSub}{claimsPanel}
+    </div>}
+    {claimsProduct && !claimsLanded && claimsProduct.origin && <ClaimsFlight key={claimsName} origin={claimsProduct.origin} targetRef={claimsNameRef} name={claimsName} onLanded={landClaimsName} />}
     <div id="content" {...inertProps(analyzing)}>
       <div className="reveal reveal--ticker"><LandingTicker /></div>
       <div className="reveal reveal--bento"><BentoFeaturesSection /></div>
       <div className="reveal reveal--treasure"><TreasureMapSection t={t} isRtl={isRtl} /></div>
       <div className="reveal reveal--citations"><ScientificCitationsSection t={t} isRtl={isRtl} /></div>
-      <section className="wathiq-blog-section reveal reveal--blog" dir={isRtl ? 'rtl' : 'ltr'}>
-        <div className="container"><header className="wathiq-section-header"><h2 className="wathiq-section-title">{t('blog_title_1')}<span className="wathiq-section-accent">{t('blog_title_mint')}</span></h2><p className="wathiq-section-subtitle">{t('blog_subtitle')}</p></header>
-          <div className="wathiq-blog-marquee" aria-label={t('blog_title_1')}><div className={`wathiq-blog-track ${isRtl ? 'wathiq-rtl-track' : 'wathiq-ltr-track'}`}>
-            {[...(allArticles[lang] || articlesAr), ...(allArticles[lang] || articlesAr)].map((article, idx) => <a href={`/blog/${article.slug}`} key={`${article.slug}-${idx}`} className={`wathiq-blog-card ${article.category === 'claims' ? 'wathiq-blog-card--claims' : 'wathiq-blog-card--science'}`} dir={isRtl ? 'rtl' : 'ltr'}>
-              <div className="wathiq-blog-card-meta"><span className="wathiq-blog-card-category">{article.category === 'claims' ? t('blog_cat_claims') : t('blog_cat_science')}</span><span className="wathiq-blog-card-read">{article.readTime} {t('blog_read_min')}</span></div>
-              <h3 className="wathiq-blog-card-title">{article.seo.title.split(' | ')[0]}</h3><p className="wathiq-blog-card-excerpt">{article.seo.description}</p>
-              <div className="wathiq-blog-card-footer"><span className="wathiq-blog-read-link">{t('blog_read_btn')} <span aria-hidden="true">{isRtl ? '←' : '→'}</span></span></div>
-            </a>)}
-          </div></div><div className="wathiq-blog-cta"><a href="/blog" className="wathiq-blog-cta-link">{t('blog_cta_btn')}</a></div>
-        </div>
-      </section>
+      <EditorialBlogSection t={t} isRtl={isRtl} />
       <section className="wathiq-footer-cta reveal reveal--footer" dir={isRtl ? 'rtl' : 'ltr'}>
         <div className="container wathiq-footer-cta-content"><div className="wathiq-footer-brand"><img src={wathiqLogo} alt="Wathiq" className="wathiq-footer-logo" /></div>
           <h2 className="wathiq-footer-headline">{t('footer_headline')}</h2><p className="wathiq-footer-subtitle">{t('footer_sub')}</p>

@@ -1,4 +1,7 @@
 /* --- START OF FILE SearchHomePage.css --- */
+/* Thmanyah typography: digital sans for UI + serif display for signature headings. */
+@import url("https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/sans.css");
+@import url("https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/serif-display.css");
 :root {
   --primary: #10b981;
   --primary-hover: #059669;
@@ -9,7 +12,7 @@
   --surface-border: rgba(255, 255, 255, 0.08);
   --surface-muted: rgba(255, 255, 255, 0.02);
   --text-muted: #94a3b8;
-  --font-main: 'Tajawal', sans-serif;
+  --font-main: 'Thmanyah Sans', sans-serif;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --space-sm: clamp(0.75rem, 0.6rem + 0.5vw, 1rem);
   --space-md: clamp(1.25rem, 1rem + 1vw, 2rem);
@@ -23,33 +26,49 @@
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible, [role="option"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 a:focus:not(:focus-visible), button:focus:not(:focus-visible), input:focus:not(:focus-visible), select:focus:not(:focus-visible), textarea:focus:not(:focus-visible) { outline: none; }
 
-/* ══════════ UNIFIED BACKGROUND ══════════
-   Applied to the main wrapper so it spans the whole page seamlessly.
-   background-attachment: fixed keeps it locked to the viewport (no scrolling). */
+/* ══════════ UNIFIED BACKGROUND (APP THEME GRADIENTS) ══════════ */
 .search-home-wrapper {
-  background-color: #f1f7f3;
-  background-image:
-    radial-gradient(ellipse 80% 60% at 95% -5%, rgba(150, 230, 180, 0.75) 0%, rgba(150, 230, 180, 0) 60%),
-    radial-gradient(ellipse 65% 55% at 15% 105%, rgba(140, 235, 185, 0.85) 0%, rgba(140, 235, 185, 0) 65%),
-    radial-gradient(ellipse 55% 50% at 25% 35%, rgba(210, 245, 215, 0.7) 0%, rgba(210, 245, 215, 0) 70%),
-    radial-gradient(ellipse 70% 60% at 95% 85%, rgba(160, 225, 185, 0.6) 0%, rgba(160, 225, 185, 0) 60%),
-    radial-gradient(circle 25vw at 60% 60%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 100%);
-  background-attachment: fixed;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
+  background-color: #F0F5F0;
+  background-image: none;
   min-height: 100vh;
   color: var(--ink, #14352b);
   font-family: var(--font-main);
   position: relative;
+  isolation: isolate;
   overflow-x: hidden;
+}
+
+.search-home-wrapper::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #F0F5F0;
+  background-image:
+    /* التدرج الأخضر الزمردي الغني في الزوايا */
+    radial-gradient(ellipse 80% 60% at 95% -5%, rgba(61, 146, 117, 0.30) 0%, rgba(61, 146, 117, 0) 60%),
+    radial-gradient(ellipse 70% 65% at 10% 105%, rgba(61, 146, 117, 0.25) 0%, rgba(61, 146, 117, 0) 65%),
+    
+    /* سحابة المينت الهادئة في الوسط والأطراف */
+    radial-gradient(ellipse 65% 55% at 20% 30%, rgba(200, 230, 215, 0.50) 0%, rgba(200, 230, 215, 0) 70%),
+    radial-gradient(ellipse 75% 65% at 90% 80%, rgba(200, 230, 215, 0.45) 0%, rgba(200, 230, 215, 0) 65%),
+    
+    /* بؤرة الضوء العاجية الناعمة في المركز */
+    radial-gradient(circle 28vw at 50% 50%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
 }
 
 /* ══════════ SECTION SCROLL (entrance view) ══════════
    One gesture moves between the hero and the content (JS tween in the page).
    No CSS scroll-snap: it would fight the programmatic scroll. */
-html.snap-scroll-root { overscroll-behavior-y: contain; }
-html.snap-scroll-root { scroll-behavior: auto; scroll-snap-type: none; }
+html.snap-scroll-root {
+  overscroll-behavior-y: contain;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+}
 html.snap-scroll-root .wathiq-header-nav { transition: none; will-change: transform, opacity; }
 
 /* ══════════ ENTRANCE ══════════ */
@@ -67,7 +86,7 @@ html.snap-scroll-root .wathiq-header-nav { transition: none; will-change: transf
 .entrance-brand, .ao-header { display: flex; align-items: center; gap: 10px; }
 .entrance-brand { position: absolute; top: 20px; inset-inline-start: 20px; height: 48px; z-index: 2; }
 .sh-logo { height: 36px; width: auto; display: block; }
-.sh-wordmark { font-weight: 800; font-size: 1.15rem; color: #fff; }
+.sh-wordmark { font-weight: 800; font-size: 1.5rem; color: #fff;   font-family: "Thmanyah Serif Display", serif; }
 .entrance-center { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 640px; padding: 0 16px; will-change: transform, opacity; }
 .entrance-h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem); font-weight: 700; line-height: 1.5; text-wrap: balance; text-align: center; margin: 0 0 24px; color: #fff; }
 .entrance-bottom { padding-bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
@@ -190,9 +209,33 @@ html.snap-scroll-root .wathiq-header-nav { transition: none; will-change: transf
 @keyframes ao-ing-read { 0% { color: rgba(148, 163, 184, .35); background-size: 0% 1.5px; } 40% { color: var(--primary); background-size: 100% 1.5px; } 100% { color: #e2e8f0; background-size: 100% 0; } }
 .ao-photo { position: relative; margin: 0 0 22px; border-radius: 14px; overflow: hidden; line-height: 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); animation: ao-photo-in 600ms var(--ease-out) 300ms backwards; }
 .ao-photo img { display: block; width: auto; height: auto; max-height: clamp(110px, 28vh, 260px); max-width: min(340px, 78vw); }
-.ao-scanline { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, rgba(16, 185, 129, .22)); border-bottom: 2px solid var(--primary); transform: translateY(-100%); opacity: 0; transition: opacity .3s linear; }
-.ao-photo.scanning .ao-scanline { opacity: 1; animation: ao-scan 1.8s cubic-bezier(.5, 0, .2, 1) infinite; }
-@keyframes ao-scan { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+/* ── Smooth, Bouncing Laser Scan Effect ── */
+.ao-scanline {
+  position: absolute;
+  inset: 0;
+  /* تدرج لوني يعطي إيحاء بضوء الماسح الضوئي (Scanner Glow) */
+  background: linear-gradient(to bottom, rgba(16, 185, 129, 0) 50%, rgba(16, 185, 129, 0.12) 85%, rgba(16, 185, 129, 0.35) 100%);
+  border-bottom: 2px solid #10b981;
+  box-shadow: 0 4px 16px -2px rgba(16, 185, 129, 0.6);
+  transform: translateY(-100%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  will-change: transform;
+}
+
+.ao-photo.scanning .ao-scanline {
+  opacity: 1;
+  /* 
+    ease-in-out: يجعله يبدأ ببطء ويتسارع في المنتصف ثم يتباطأ عند الحافة.
+    alternate: يجعله يرتد (ينزل ثم يصعد) بشكل مستمر ومترابط دون أي قفز!
+  */
+  animation: ao-scan-bounce 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes ao-scan-bounce {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(0%); }
+}
 @keyframes ao-photo-in { from { opacity: 0; transform: scale(.94); } }
 .ao-status-line { display: flex; align-items: center; justify-content: center; color: #cbd5e1; font-size: .95rem; min-height: 28px; }
 .ao-status-text { animation: ao-status-in 420ms var(--ease-out) backwards; }
@@ -228,7 +271,9 @@ html.snap-scroll-root .wathiq-header-nav { transition: none; will-change: transf
 }
 .search-home-wrapper #content { position: relative; color: var(--ink); background: transparent; }
 #entrance > * { position: relative; z-index: 1; }
-#entrance > .entrance-brand { position: absolute; z-index: 2; }
+#entrance > .entrance-brand { position: absolute; z-index: 20; }
+#entrance .entrance-center { position: relative; z-index: 10; } /* يرفع حقل البحث وقائمته للأعلى */
+#entrance .entrance-bottom { z-index: 1; }
 #entrance .entrance-h1, .analysis-overlay .ao-headline { color: var(--ink); }
 #entrance .sh-wordmark, .analysis-overlay .sh-wordmark { color: var(--ink); }
 .scroll-cue { color: var(--ink-muted); }
@@ -322,7 +367,7 @@ html.snap-scroll-root .wathiq-header-nav { transition: none; will-change: transf
 @keyframes ao-hot-underline { from { background-size: 0% 2px; } }
 .ao-flyer-out { z-index: 301; }
 .analysis-overlay .ao-header, .analysis-overlay .ao-center > :not(.ao-headline) { transition: opacity 320ms linear, transform 320ms var(--ease-out); }
-.analysis-overlay.exiting .ao-header, .analysis-overlay.exiting .ao-center > :not(.ao-headline) { opacity: 0; transform: translateY(-8px); }
+.analysis-overlay.exiting .ao-header, .analysis-overlay.exiting .ao-center > :not(.ao-headline) { opacity: 0 !important; transform: translateY(-8px); }
 .analysis-overlay.exiting .ao-line { animation: none; opacity: 0; transition: opacity 300ms linear; }
 .analysis-overlay.exiting, .analysis-overlay.flying.exiting { pointer-events: none; animation: ao-bg-out calc(var(--exit-ms, 1150ms) * .6) linear calc(var(--exit-ms, 1150ms) * .22) forwards; }
 @keyframes ao-bg-out { to { opacity: 0; } }
@@ -474,9 +519,6 @@ html.snap-scroll-root .wathiq-header-nav { transition: none; will-change: transf
   .search-bar-wrapper.compact .sb-dropdown li[role="option"] { animation: none !important; transition: none !important; translate: none; }
   .report-section { transition: none !important; }
 }
-
-/* --- END OF FILE SearchHomePage.css --- */
-
 /* ══════════ SMOOTH HERO WORD MOTION + CATALOG PLACEHOLDER ══════════
    Final overrides replace earlier word-motion experiments without touching
    the scroll-linked selectors or the scroll controller. */
@@ -615,7 +657,7 @@ html.snap-scroll-root .wathiq-header-nav { transition: none; will-change: transf
    between debounced-query updates and is not re-rendered by placeholder animation ticks. */
 .search-bar-wrapper .sb-dropdown-shell {
   position: absolute;
-  z-index: 50;
+  z-index: 100;
   top: calc(100% + 9px);
   inset-inline: 0;
   overflow: hidden;
@@ -677,19 +719,21 @@ html.snap-scroll-root .wathiq-header-nav { transition: none; will-change: transf
 }
 
 /* ══════════ MINISEARCH + INPUT TYPOGRAPHY FIX ══════════ */
-.search-bar-wrapper.hero .sb-input-slot input,
-.search-bar-wrapper.hero .sb-placeholder--hero {
-  font-family: var(--font-main);
-  font-size: clamp(1.2rem, 1rem + 1.1vw, 1.55rem);
-  font-weight: 500;
-  line-height: 1.35;
-}
-.search-bar-wrapper.compact .sb-input-slot input,
-.search-bar-wrapper.compact .sb-placeholder--compact {
-  font-family: var(--font-main);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.35;
+/* ONE font token per wrapper drives BOTH the real input and the animated
+   placeholder, so typed text can never render at a different size than the
+   hint. !important is deliberate: it beats the earlier rules that set the
+   input's font-size without touching the placeholder. */
+.search-bar-wrapper.hero    { --sb-input-font: clamp(1.2rem, 1rem + 1.1vw, 1.55rem); }
+.search-bar-wrapper.compact { --sb-input-font: clamp(1.1rem, 1rem + .5vw, 1.3rem); }
+
+.search-bar-wrapper .sb-input-slot input,
+.search-bar-wrapper .sb-input-slot .sb-placeholder {
+  font-family: var(--font-main) !important;
+  font-size: var(--sb-input-font, 1rem) !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  letter-spacing: normal;
+  -webkit-text-size-adjust: 100%;
 }
 .search-bar-wrapper .sb-placeholder { visibility: visible; }
 .search-bar-wrapper .sb-searching {
@@ -790,8 +834,6 @@ html.snap-scroll-root .wathiq-header-nav { transition: none; will-change: transf
 .sticky-search-wrapper[data-view] .search-bar-wrapper.compact .search-bar-inner::before { height: 1px; background: rgba(20, 53, 43, .22); animation: baseline-draw 900ms var(--ease-out) 200ms backwards; }
 .sticky-search-wrapper[data-view] .search-bar-wrapper.compact .search-bar-inner::after { height: 2px; background: #059669; transform: scaleX(0); transition: transform 700ms var(--ease-out); }
 .sticky-search-wrapper[data-view] .search-bar-wrapper.compact .search-bar-inner:focus-within::after { transform: scaleX(1); }
-.search-bar-wrapper.compact .sb-input-slot input,
-.search-bar-wrapper.compact .sb-placeholder--compact { font-size: clamp(1.1rem, 1rem + .5vw, 1.3rem); font-weight: 500; line-height: 1.35; }
 .sticky-search-wrapper[data-view] .search-bar-wrapper.compact .sb-placeholder--compact { color: rgba(20, 53, 43, .4); }
 .sticky-search-wrapper[data-view] .search-bar-wrapper.compact .sb-icon-search { color: var(--ink-muted); opacity: .55; margin: 0 12px 0 8px; margin-inline: 8px 12px; }
 .sticky-search-wrapper[data-view] .search-bar-wrapper.compact .sb-btn-camera { color: #059669; width: 48px; height: 48px; }
@@ -831,3 +873,402 @@ html.wathiq-analyzing .wathiq-header-nav {
   #entrance, #content { transition-duration: 150ms; }
   html.wathiq-analyzing .wathiq-header-nav { transform: none !important; transition-duration: 150ms !important; }
 }
+
+/* ══════════ MOBILE PER-ELEMENT NUDGE ══════════
+   Four independent knobs — tune each in isolation until the row is pixel-perfect,
+   then freeze the values. All four use `position: relative; top` (a real layout
+   offset), so the blinking caret and selection handles travel with their text.
+
+   • --sb-nudge-input       → typed text (the <input> itself)
+   • --sb-nudge-placeholder → the animated catalog hint (added on top of its -50% base)
+   • --sb-nudge-search      → magnifier glyph
+   • --sb-nudge-camera      → camera / image-picker glyph
+
+   The slot still gets its own knob (--sb-nudge-slot) so the input's box itself
+   can be nudged, and the placeholder position is derived from that knob plus its
+   own so the animated hint stays anchored to the input's real baseline. */
+@media (max-width: 640px) {
+  .search-bar-wrapper {
+    --sb-nudge-slot: 9px;          /* wrapper offset; moves input + placeholder baseline */
+    --sb-nudge-input: 0px;         /* extra nudge applied to the <input> alone */
+    --sb-nudge-placeholder: 0px;   /* extra nudge applied to the placeholder alone */
+    --sb-nudge-search: 6px;        /* magnifier glyph */
+    --sb-nudge-camera: 5px;        /* camera glyph */
+  }
+
+  .search-bar-wrapper .search-bar-inner > .sb-icon-search {
+    position: relative;
+    top: var(--sb-nudge-search, 0);
+  }
+
+  .search-bar-wrapper .search-bar-inner > .sb-input-slot {
+    position: relative;
+    top: var(--sb-nudge-slot, 0);
+  }
+
+  .search-bar-wrapper .search-bar-inner > .sb-input-slot > input {
+    position: relative;
+    top: var(--sb-nudge-input, 0);
+  }
+
+  .search-bar-wrapper .search-bar-inner > .sb-input-slot > .sb-placeholder {
+    /* Keep the -50% base (centres the placeholder in the slot) then add
+       the slot's offset + the placeholder's own offset. Because the slot
+       already moves, we only add the *delta* the placeholder needs on top
+       of the input, so the two can be tuned independently. */
+    transform: translate3d(
+      0,
+      calc(-50% + var(--sb-nudge-placeholder, 0) - var(--sb-nudge-input, 0) + var(--sb-nudge-slot, 0) - var(--sb-nudge-slot, 0)),
+      0
+    );
+  }
+
+  .search-bar-wrapper .search-bar-inner > .sb-btn-camera {
+    position: relative;
+    top: var(--sb-nudge-camera, 0);
+  }
+}
+
+@media (max-width: 640px) {
+  #entrance .sh-wordmark {
+    align-self: center;          /* ignore; see note below */
+    transform: translateY(3.5px);  /* ← the knob: push the name down */
+    font-size: 1.25rem;
+  }
+}
+
+/* ══════════ WATHIQ × THMANYAH TYPOGRAPHIC SYSTEM ══════════
+   Thmanyah Sans replaces Tajawal for the working UI; Serif Display is reserved
+   for brand-defining headlines so the page stays readable and product-like. */
+.search-home-wrapper {
+  font-family: "Thmanyah Sans", sans-serif;
+  font-synthesis: none;
+}
+.search-home-wrapper #entrance .entrance-h1,
+.search-home-wrapper .analysis-overlay .ao-headline,
+.search-home-wrapper .wathiq-section-title,
+.search-home-wrapper .wathiq-footer-headline {
+  font-family: "Thmanyah Serif Display", serif;
+  font-weight: 700;
+  font-synthesis: none;
+}
+.search-home-wrapper .wathiq-blog-card-title {
+  font-family: "Thmanyah Sans", sans-serif;
+  font-weight: 700;
+}
+.search-home-wrapper input,
+.search-home-wrapper textarea,
+.search-home-wrapper select,
+.search-home-wrapper button {
+  font-family: inherit;
+}
+
+/* ══════════ CLIP-EXPANDING NAME FLIGHT ══════════
+   The flyers are single-line clip boxes. flyClippedText() tweens their width together with transform,
+   so a long name widens from its clipped suggestion row into its clipped destination. */
+.ao-flyer { display: block; box-sizing: content-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; contain: layout paint; will-change: transform, width; }
+
+.analysis-overlay .ao-product-name {
+  padding-inline-end: 0.12em; /* Matches your JS flyer buffer (px = fs * 0.12) */
+}
+
+.entrance-subhead {
+  text-align: center;
+  font-size: clamp(0.9rem, 0.8rem + 0.4vw, 1.05rem);
+  color: #4f6d60;
+  margin: -12px auto 20px;
+  line-height: 1.5;
+  animation: rise-in 600ms var(--ease-out) 340ms backwards;
+}
+
+
+/* ══════════ CLAIMLESS PRODUCT FLOW: [data-mode="claims"] ══════════
+   One attribute drives a single choreographed motion (no JS timing except the name flyer):
+     0ms     search headline fades up and out; claims headline starts replacing it in the SAME grid cell,
+             so the cell height barely changes and nothing bounces
+     0ms     claims panel row opens (grid 0fr -> 1fr); the centred block re-centres, which IS the bar's glide
+     180ms   subheading row opens and fades in
+     420ms   pills stagger in
+   Heights animate with grid-template-rows (true content height, no dead max-height range) and everything
+   uses one symmetric ease-in-out so each element starts gently instead of snapping. `translate` is used for
+   the small slides because the existing :focus-within rule owns `transform` on .entrance-h1. */
+.entrance-center, .report-claims {
+  --claims-dur: 720ms;
+  --claims-ease: cubic-bezier(.65, 0, .35, 1);
+  --claims-soft: cubic-bezier(.22, .78, .2, 1);
+}
+
+/* Headlines share one grid cell. */
+.entrance-heads { display: grid; }
+.entrance-heads > .entrance-h1 { grid-area: 1 / 1; min-width: 0; }
+.search-home-wrapper #entrance .entrance-h1--search {
+  transition: transform 520ms var(--claims-soft), opacity 300ms linear, translate 400ms var(--claims-ease), visibility 0s linear 0s;
+}
+.search-home-wrapper #entrance [data-mode="claims"] .entrance-h1--search {
+  opacity: 0; translate: 0 -14px; visibility: hidden; pointer-events: none;
+  transition: transform 520ms var(--claims-soft), opacity 300ms linear, translate 400ms var(--claims-ease), visibility 0s linear 300ms;
+}
+.search-home-wrapper :is(#entrance, #report-claims) .entrance-h1--claims {
+  align-self: start; margin: 0; padding-block: .08em; overflow: hidden;
+  max-height: 0; opacity: 0; translate: 0 14px;
+  font-size: clamp(1.15rem, 1rem + 1vw, 1.55rem); line-height: 1.45;
+  transition: max-height var(--claims-dur) var(--claims-ease), opacity 420ms linear 220ms, translate 620ms var(--claims-ease) 160ms;
+}
+.search-home-wrapper #entrance [data-mode="claims"] .entrance-h1--claims,
+.search-home-wrapper #report-claims[data-mode="claims"] .entrance-h1--claims { max-height: 7em; opacity: 1; translate: 0 0; }
+.entrance-h1--claims bdi {
+  display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom;
+  color: var(--on-light-primary); padding-inline-end: .12em; /* same buffer the flyer uses */
+}
+
+/* Subheading: row opens to its real height, then text fades and slides down into it. */
+.claims-sub-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 620ms var(--claims-ease) 180ms; }
+.claims-sub {
+  min-height: 0; overflow: hidden; margin: 0; text-align: center; color: #4f6d60;
+  font-size: clamp(.85rem, .8rem + .3vw, .95rem); line-height: 1.5;
+  opacity: 0; translate: 0 -10px; transition: opacity 420ms linear 380ms, translate 620ms var(--claims-ease) 300ms;
+}
+[data-mode="claims"] .claims-sub-wrap { grid-template-rows: 1fr; }
+[data-mode="claims"] .claims-sub { opacity: 1; translate: 0 0; }
+
+/* Search bar: stays mounted; rises 16px and gains a little top margin while the block re-centres. */
+.search-bar-wrapper.hero { transition: transform var(--claims-dur) var(--claims-ease), margin var(--claims-dur) var(--claims-ease); }
+[data-mode="claims"] .search-bar-wrapper.hero { transform: translate3d(0, -16px, 0); margin-top: 14px; }
+.search-bar-wrapper.hero .sb-error-line { transition: min-height var(--claims-dur) var(--claims-ease); }
+[data-mode="claims"] .search-bar-wrapper.hero .sb-error-line { min-height: 0; }
+
+/* Claims panel: in flow, so its growing row is what lifts the bar. */
+.claims-anchor { display: grid; grid-template-rows: 0fr; margin-top: 0; transition: grid-template-rows var(--claims-dur) var(--claims-ease), margin-top var(--claims-dur) var(--claims-ease); }
+[data-mode="claims"] .claims-anchor { grid-template-rows: 1fr; margin-top: -8px; }
+.claims-panel {
+  min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 2px;
+  opacity: 0; translate: 0 18px; pointer-events: none;
+  transition: opacity 420ms linear 300ms, translate 620ms var(--claims-ease) 240ms;
+}
+[data-mode="claims"] .claims-panel { opacity: 1; translate: 0 0; pointer-events: auto; }
+.claims-back { background: none; border: 0; padding: 6px 2px; font: inherit; font-weight: 700; color: var(--on-light-primary); cursor: pointer; }
+/* Claims list: editorial checklist rows on hairlines (same language as the hero search baseline), grouped under
+   serif titles, in one tall scroll area that takes the viewport height left over by the headline and CTA. */
+.entrance-center { --claims-list-h: clamp(240px, calc(100svh - 372px), 780px); }
+.report-claims { --claims-list-h: clamp(220px, calc(100svh - 440px), 640px); }
+.claims-scroll {
+  max-height: var(--claims-list-h); overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 20px 2px;
+  scrollbar-width: thin; scrollbar-color: rgba(5, 150, 105, .5) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+}
+.claims-scroll::-webkit-scrollbar { width: 8px; }
+.claims-scroll::-webkit-scrollbar-track { background: transparent; margin-block: 4px; }
+.claims-scroll::-webkit-scrollbar-thumb { background: rgba(5, 150, 105, .42); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+.claims-scroll::-webkit-scrollbar-thumb:hover { background: rgba(5, 150, 105, .8); background-clip: padding-box; }
+.claims-group[hidden] { display: none; }
+.claims-group:not([hidden]) { animation: claims-swap 360ms var(--claims-soft) both; }
+@keyframes claims-swap { from { opacity: 0; translate: 0 8px; } }
+.claims-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); column-gap: 20px; }
+.claim {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 10px 8px; cursor: pointer; border-radius: 10px;
+  border-bottom: 1px solid rgba(20, 53, 43, .09); -webkit-tap-highlight-color: transparent;
+  opacity: 0; translate: 0 10px;
+  transition: opacity 380ms linear, translate 520ms var(--claims-soft), background-color 160ms linear;
+}
+.claim[hidden] { display: none; }
+[data-mode="claims"] .claim { opacity: 1; translate: 0 0; transition-delay: calc(420ms + var(--i, 0) * 14ms), calc(420ms + var(--i, 0) * 14ms), 0s; }
+.claim:hover { background-color: rgba(16, 185, 129, .06); }
+.claim::after { /* the hero's green baseline, sweeping in under a selected row */
+  content: ''; position: absolute; inset-inline: 8px; bottom: -1px; height: 2px; background: #059669;
+  transform: scaleX(0); transform-origin: var(--origin-start, left) center; transition: transform 520ms var(--claims-soft);
+}
+.claim.is-on::after { transform: scaleX(1); }
+.claim-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.claim-input:disabled { cursor: not-allowed; }
+.claim-mark {
+  flex: 0 0 22px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px;
+  border: 1.5px solid rgba(20, 53, 43, .35); background: transparent; transition: background-color 180ms linear, border-color 180ms linear;
+}
+.claim-mark svg { width: 14px; height: 14px; stroke: #fff; stroke-dasharray: 15; stroke-dashoffset: 15; transition: stroke-dashoffset 320ms var(--claims-soft) 40ms; }
+.claim.is-on .claim-mark { background: #059669; border-color: #059669; }
+.claim.is-on .claim-mark svg { stroke-dashoffset: 0; }
+.claim-input:focus-visible ~ .claim-mark { outline: 2px solid var(--primary); outline-offset: 2px; }
+.claim-text { font-size: 1rem; line-height: 1.35; font-weight: 500; color: var(--ink); transition: color 160ms linear; }
+.claim.is-on .claim-text { color: var(--on-light-primary); }
+.claim.is-capped { cursor: not-allowed; }
+.claim.is-capped:hover { background-color: transparent; }
+.claim.is-capped .claim-text { color: rgba(20, 53, 43, .38); }
+.claim.is-capped .claim-mark { border-color: rgba(20, 53, 43, .16); }
+.claims-empty { width: 100%; margin: 8px 0; text-align: center; color: var(--ink-muted); font-size: .9rem; }
+/* ── Sleek, Living Submit Button (No Shadow, Animated) ── */
+.claims-cta {
+  align-self: center;
+  min-width: min(260px, 100%);
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 14px !important;
+  padding: 12px 28px !important;
+  font-weight: 700 !important;
+  font-size: 0.95rem !important;
+  transition: all 220ms var(--claims-soft) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle, breathing pulse when enabled */
+.claims-cta:not(:disabled) {
+  animation: claims-cta-breathe 2.4s ease-in-out infinite;
+  cursor: pointer;
+}
+
+.claims-cta:not(:disabled):hover {
+  background: linear-gradient(135deg, #047857 0%, #065f46 100%) !important;
+  transform: translateY(-1.5px);
+  box-shadow: none !important;
+}
+
+.claims-cta:not(:disabled):active {
+  transform: translateY(0.5px) scale(0.985);
+}
+
+/* Flat, muted disabled state */
+.claims-cta:disabled {
+  background: rgba(20, 53, 43, 0.08) !important;
+  color: rgba(20, 53, 43, 0.35) !important;
+  border-color: rgba(20, 53, 43, 0.08) !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+@keyframes claims-cta-breathe {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.02); filter: brightness(1.1); }
+}
+
+/* The links/scroll cue make no sense mid-selection. They leave the flow so claims mode can reclaim their height;
+   the hero reserves the same (measured) height as padding, so the idle layout does not move. */
+#entrance .entrance-bottom { position: absolute; inset-inline: 0; bottom: 0; transition: opacity 300ms linear; }
+.search-home-wrapper #entrance .entrance-center {
+  padding-bottom: var(--eb-h, 118px);
+  transition: padding var(--claims-dur) var(--claims-ease);
+}
+.search-home-wrapper #entrance .entrance-center[data-mode="claims"] { padding-top: 56px; padding-bottom: 12px; }
+#entrance:has([data-mode="claims"]) .entrance-bottom { opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .search-bar-wrapper.hero, .search-bar-wrapper.hero .sb-error-line, .entrance-bottom, .entrance-heads > .entrance-h1,
+  .claims-sub-wrap, .claims-sub, .claims-anchor, .claims-panel, .claim, .claim::after, .claim-mark svg, .claims-tab::after { transition-duration: 150ms !important; transition-delay: 0s !important; }
+  .claim, .claims-panel, .claims-sub, .entrance-h1--claims, .entrance-h1--search { translate: none !important; scale: none !important; }
+}
+
+/* ── Same flow over a report: the docked bar stays put; the claims block opens right under it. ── */
+.report-claims {
+  position: fixed; z-index: 98; left: 0; right: 0; margin-inline: auto; width: min(520px, calc(100% - 32px));
+  top: calc(var(--site-header-h, 80px) + 24px + var(--compact-search-h, 56px) + 20px);
+  display: flex; flex-direction: column; pointer-events: none;
+}
+.report-claims > * { pointer-events: auto; }
+.search-home-wrapper #report-claims .entrance-h1 {
+  font-family: "Thmanyah Serif Display", serif; font-weight: 700; font-synthesis: none; color: var(--ink); text-align: center; text-wrap: balance;
+}
+.report-claims .claims-sub { margin-top: 0; }
+.report-claims .claims-anchor { margin-top: 0; }
+[data-mode="claims"].report-claims .claims-anchor { margin-top: 14px; }
+
+/* ── Group tabs: text on a hairline, the active one underlined with the hero's mint sweep. ── */
+.claims-tabs { display: flex; align-items: flex-end; gap: 24px; padding-inline: 2px; border-bottom: 1px solid rgba(20, 53, 43, .22); }
+.claims-tab {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 8px 2px 10px; background: none; border: 0; cursor: pointer;
+  font-family: "Thmanyah Serif Display", serif; font-weight: 700; font-size: 1.15rem; line-height: 1.3; color: var(--ink-muted); transition: color 200ms linear;
+}
+.claims-tab::after {
+  content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: #059669;
+  transform: scaleX(0); transform-origin: var(--origin-start, left) center; transition: transform 520ms var(--claims-soft);
+}
+.claims-tab:hover { color: var(--ink); }
+.claims-tab.is-on { color: var(--ink); }
+.claims-tab.is-on::after { transform: scaleX(1); }
+.claims-tab.is-empty:not(.is-on) { color: rgba(20, 53, 43, .35); cursor: default; }
+.claims-tab-n { font-family: var(--font-main); font-weight: 500; font-size: .78rem; color: var(--ink-muted); }
+.claims-tab-sel { min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: 99px; background: #059669; color: #fff; font: 700 .7rem/1 var(--font-main); }
+.claims-count { margin-inline-start: auto; align-self: center; font-size: .82rem; color: var(--ink-muted); }
+.claims-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 18px; }
+.claims-actions .claims-cta { align-self: auto; min-width: min(220px, 100%); }
+
+/* 1. Add vertical breathing room for dots of 'ي' and diacritics */
+.analysis-overlay .ao-product-name {
+  padding-block: 0.2em;
+  margin-block: -0.2em;
+}
+
+/* 2. Prevent the gradient reveal mask from fading out low descenders */
+.analysis-overlay .ao-w-name {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  overflow: visible;
+}
+
+/* Ensure claims elements fold away smoothly the moment analysis starts */
+.search-home-wrapper.is-analyzing .claims-anchor,
+.search-home-wrapper.is-analyzing .claims-sub-wrap,
+.search-home-wrapper.is-analyzing .entrance-h1--claims {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(-14px) !important;
+  transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out) !important;
+}
+
+/* ══════════ SCROLL CUE (SWIPE FOR MORE) ══════════ */
+.scroll-cue {
+  width: auto;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--ink-muted, #4f6d60);
+  transition: color 0.25s ease;
+  padding: 4px;
+}
+
+.scroll-cue:hover {
+  color: var(--ink, #14352b);
+}
+
+.scroll-cue-text {
+  font-family: var(--font-main, 'Thmanyah Sans', sans-serif);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  opacity: 0.85;
+}
+
+/* حركة تنبيهية ناعمة للسهم لتشجيع السحب للأسفل */
+.scroll-cue-icon {
+  animation: scroll-cue-bounce 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes scroll-cue-bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(5px); }
+  60% { transform: translateY(2.5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-icon { animation: none; }
+}
+
+/* ══════════ FIX COMPACT SEARCH VERTICAL CENTERING (MOBILE) ══════════ */
+@media (max-width: 640px) {
+  /* تصفير الإزاحات السفلية عن شريط البحث العائم ليعود للمنتصف تماماً */
+  .search-bar-wrapper.compact {
+    --sb-nudge-slot: 0px !important;
+    --sb-nudge-input: 0px !important;
+    --sb-nudge-placeholder: 0px !important;
+    --sb-nudge-search: 0px !important;
+    --sb-nudge-camera: 0px !important;
+  }
+}
+

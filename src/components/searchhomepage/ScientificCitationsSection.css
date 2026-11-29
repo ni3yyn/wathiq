@@ -1,95 +1,141 @@
-/* Editorial references: a transparent section with separators instead of cards. */
+/* ══════════ WATHIQ SCIENTIFIC CITATIONS LEDGER ══════════ */
 .wathiq-citations-section {
   --origin-start: left;
-  padding-block: clamp(3.25rem, 6vw, 5.25rem);
-  color: var(--section-ink, #f1f5f9);
+  padding-block: clamp(4rem, 8vw, 7rem);
+  color: var(--section-ink, #14352b);
+  font-family: "Thmanyah Sans", var(--font-main, system-ui, sans-serif) !important;
 }
 .wathiq-citations-section[dir="rtl"] { --origin-start: right; }
-.wathiq-citations-heading {
+
+/* شارة الترويسة العلوية الأنيقة */
+.citations-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  border-radius: 99px;
+  color: #047857;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.citations-badge-sparkle {
+  color: #10b981;
+}
+
+/* تنسيق الترويسة المركزية المتسقة مع باقي التطبيق */
+.wathiq-citations-section .citations-header {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto clamp(2.5rem, 5vw, 4rem);
   display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  max-width: 840px;
-  margin: 0 auto 1.75rem;
+  flex-direction: column;
+  align-items: center;
 }
-.wathiq-citations-mark {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--section-border, rgba(255,255,255,.12));
-  border-radius: 14px;
-  background: var(--section-soft, rgba(255,255,255,.03));
-  color: var(--section-accent, #10b981);
+
+.wathiq-citations-section .wathiq-section-title {
+  font-family: "Thmanyah Serif Display", "Thmanyah Sans", serif !important;
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.4rem);
+  font-weight: 700 !important;
+  line-height: 1.35;
+  color: #14352b;
+  margin: 0 0 10px;
+  text-align: center;
 }
-.wathiq-citations-title {
-  margin: 0;
-  color: var(--section-ink, #f1f5f9);
-  font-size: clamp(1.55rem, 1.2rem + 1vw, 2rem);
-  font-weight: 800;
-  line-height: 1.25;
-}
-.wathiq-citations-subtitle {
-  max-width: 700px;
-  margin: .55rem 0 0;
-  color: var(--section-muted, #cbd5e1);
-  font-size: 1rem;
+
+.wathiq-citations-section .wathiq-section-subtitle {
+  color: #4f6d60;
+  font-size: clamp(0.92rem, 0.85rem + 0.25vw, 1.05rem);
   line-height: 1.75;
+  margin: 0 auto;
+  max-width: 620px;
+  text-align: center;
+  text-wrap: balance;
 }
+
+/* قائمة المراجع العلمية ذات الخطوط الفاصلة المتحركة */
 .wathiq-citations-list {
   max-width: 840px;
   padding: 0;
   margin: 0 auto;
   list-style: none;
 }
+
 .wathiq-citations-list li {
   position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  padding-block: 1rem;
-  color: var(--section-ink, #f1f5f9);
+  padding-block: 1.2rem;
+  color: var(--section-ink, #14352b);
   font-size: .96rem;
   line-height: 1.7;
 }
+
 .wathiq-citations-list li::before {
   content: '';
   position: absolute;
   inset-block-start: 0;
   inset-inline: 0;
   height: 1px;
-  background: var(--section-border, rgba(255,255,255,.12));
+  background: var(--section-border, rgba(20, 53, 43, 0.12));
   transform: scaleX(1);
   transform-origin: var(--origin-start, left);
 }
+
 .wathiq-citations-list li:nth-child(1) { --rule-index: 0; }
 .wathiq-citations-list li:nth-child(2) { --rule-index: 1; }
 .wathiq-citations-list li:nth-child(3) { --rule-index: 2; }
 .wathiq-citations-list li:nth-child(4) { --rule-index: 3; }
+
 .reveal.is-in .wathiq-citations-list li::before {
   animation: wathiq-citation-rule 680ms var(--ease-out, cubic-bezier(.16,1,.3,1)) calc(120ms + var(--rule-index, 0) * 80ms) backwards;
 }
+
 @keyframes wathiq-citation-rule {
   from { opacity: 0; transform: scaleX(0); }
   to { opacity: 1; transform: scaleX(1); }
 }
-.wathiq-citation-copy { min-width: 0; }
+
+.wathiq-citation-copy { 
+  min-width: 0; 
+}
+
 .wathiq-citation-link {
-  color: var(--section-accent, #10b981);
-  font-weight: 800;
+  color: var(--section-accent, #047857);
+  font-weight: 700;
   text-decoration: none;
   text-decoration-thickness: 1px;
   text-underline-offset: .2em;
   overflow-wrap: anywhere;
+  transition: color 0.2s ease;
 }
-.wathiq-citation-link:hover, .wathiq-citation-link:focus-visible {
-  color: var(--section-ink, #f1f5f9);
+
+.wathiq-citation-link:hover, 
+.wathiq-citation-link:focus-visible {
+  color: var(--section-ink, #14352b);
   text-decoration: underline;
 }
-.wathiq-citation-desc { color: var(--section-muted, #cbd5e1); }
-.wathiq-citation-arrow { flex: 0 0 auto; margin-top: .25rem; color: var(--section-muted, #cbd5e1); }
+
+.wathiq-citation-desc { 
+  color: var(--section-muted, #4f6d60); 
+}
+
+.wathiq-citation-arrow { 
+  flex: 0 0 auto; 
+  margin-top: .25rem; 
+  color: var(--section-muted, #4f6d60); 
+  transition: transform 200ms ease;
+}
+
+.wathiq-citations-list li:hover .wathiq-citation-arrow {
+  transform: translate(2px, -2px);
+  color: var(--section-accent, #047857);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .reveal.is-in .wathiq-citations-list li::before { animation: none; opacity: 1; transform: none; }

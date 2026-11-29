@@ -467,81 +467,84 @@
 /* ================================================================
    LANGUAGE SWITCHER
    ================================================================ */
+/* ══════════ WATHIQ LANGUAGE SWITCHER (IVORY HEADER THEME) ══════════ */
 .blog-lang-switcher {
-  position: relative;
-  z-index: 200;
+  display: inline-flex;
+  align-items: center;
 }
 
 .blog-lang-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  background: transparent;
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  border-radius: 12px;
-  color: var(--primary);
-  font-family: var(--font-main);
-  font-size: 0.88rem;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  
+  /* Soft, organic tint that sits naturally on ivory */
+  background: rgba(20, 53, 43, 0.05) !important;
+  border: 1px solid rgba(20, 53, 43, 0.14) !important;
+  border-radius: 99px;
+  
+  /* Rich, crisp dark green text */
+  color: #14352b !important;
+  font-family: 'Thmanyah Sans', sans-serif !important;
+  font-size: 0.82rem;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  
   cursor: pointer;
-  transition: all 0.2s ease;
+  user-select: none;
+  box-shadow: none !important;
+  transition: all 220ms cubic-bezier(.16, 1, .3, 1);
 }
 
+/* ── Crisp Emerald Globe Icon ── */
+.blog-lang-globe {
+  color: #059669 !important; /* Vibrant emerald green */
+  flex-shrink: 0;
+  transition: transform 340ms cubic-bezier(.16, 1, .3, 1), color 200ms ease;
+}
+
+/* ── Hover State: Lifts with fresh mint glow ── */
 .blog-lang-btn:hover {
-  background: rgba(16, 185, 129, 0.08);
-  border-color: var(--primary);
+  background: rgba(16, 185, 129, 0.1) !important;
+  border-color: rgba(5, 150, 105, 0.35) !important;
+  color: #047857 !important;
 }
 
-.blog-lang-chevron {
-  font-size: 0.65rem;
-  transition: transform 0.2s;
+.blog-lang-btn:hover .blog-lang-globe {
+  transform: rotate(24deg) scale(1.08);
+  color: #047857 !important;
 }
 
-.blog-lang-chevron.open { transform: scaleY(-1); }
-
-.blog-lang-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  right: auto;
-  background: #1f3a33;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-  min-width: 180px;
-  animation: dropIn 0.15s ease;
+/* ── Active Press ── */
+.blog-lang-btn:active {
+  transform: scale(0.96);
+  background: rgba(16, 185, 129, 0.16) !important;
 }
 
-@keyframes dropIn {
-  from { opacity: 0; transform: translateY(-6px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* ── Language Code Typography ── */
+.blog-lang-tag {
+  display: inline-block;
+  line-height: 1;
+  color: #14352b; /* Deep forest green */
+  font-weight: 800;
+  animation: lang-tag-swap 220ms cubic-bezier(.16, 1, .3, 1) both;
 }
 
-.blog-lang-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 11px 16px;
-  background: none;
-  border: none;
-  color: #cbd5e1;
-  font-family: var(--font-main);
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: background 0.15s;
-  text-align: right;
+.blog-lang-btn:hover .blog-lang-tag {
+  color: #047857;
 }
 
-.blog-wrapper.ltr .blog-lang-option { text-align: left; }
-
-.blog-lang-option:hover { background: rgba(16, 185, 129, 0.07); }
-
-.blog-lang-option.active {
-  color: var(--primary);
-  font-weight: 700;
+@keyframes lang-tag-swap {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .blog-lang-check {
@@ -1280,3 +1283,4 @@
   font-size: 0.95rem;
   line-height: 1.6;
 }
+

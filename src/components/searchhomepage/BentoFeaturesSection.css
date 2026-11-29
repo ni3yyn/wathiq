@@ -1,513 +1,498 @@
-/* Wathiq feature bento: open surfaces, soft dividers, responsive editorial grid. */
-.wathiq-bento-section {
-  --bento-column-gap: clamp(1.35rem, 3vw, 2.8rem);
-  --bento-row-gap: clamp(2.65rem, 5vw, 4.25rem);
-  --bento-divider: var(--section-border, rgba(20, 53, 43, 0.16));
-  padding-block: clamp(3.5rem, 7vw, 6.5rem);
-  color: var(--section-ink, #173d31);
+/* ══════════ WATHIQ EDITORIAL CANVASES & BLOBS ══════════ */
+@import url("https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/sans.css");
+@import url("https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/serif-display.css");
+
+.wathiq-direct-section {
+  padding-block: clamp(3.5rem, 6vw, 6.5rem);
+  font-family: var(--font-main, 'Thmanyah Sans', sans-serif);
+  color: var(--ink, #14352b);
 }
 
-.wathiq-bento-grid {
+/* ── ضبط التوسيط الدقيق للترويسة في منتصف الشاشة ── */
+.wathiq-direct-section .wathiq-section-header {
   display: flex;
   flex-direction: column;
-  gap: var(--bento-row-gap);
-  min-width: 0;
-}
-
-/* Each row is its own grid so the dividers stay aligned with the actual layout. */
-.wathiq-bento-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--bento-column-gap);
-  min-width: 0;
-}
-
-.wathiq-bento-row:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  bottom: calc(var(--bento-row-gap) / -2);
-  height: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--bento-divider) 12%,
-    var(--bento-divider) 88%,
-    transparent 100%
-  );
-  opacity: .8;
-}
-
-.wathiq-bento-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  min-width: 0;
-  padding: .15rem 0 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  overflow-wrap: anywhere;
-  isolation: isolate;
-}
-
-/* A single quiet divider sits midway in the gutter, not on the card edge. */
-.wathiq-bento-row > .wathiq-bento-card:first-child::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset-block: 4%;
-  inset-inline-end: calc(var(--bento-column-gap) / -2);
-  width: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    var(--bento-divider) 14%,
-    var(--bento-divider) 86%,
-    transparent 100%
-  );
-  opacity: .75;
-}
-
-.wathiq-span-7 { grid-column: span 7; }
-.wathiq-span-5 { grid-column: span 5; }
-.wathiq-span-8 { grid-column: span 8; }
-.wathiq-span-4 { grid-column: span 4; }
-
-.wathiq-card-heading {
-  display: flex;
   align-items: center;
-  gap: .9rem;
-  min-width: 0;
-  margin-bottom: .75rem;
+  text-align: center;
+  width: 100%;
+  max-width: min(820px, 100%);
+  margin-inline: auto !important;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 
-.wathiq-card-heading h3 {
-  margin: 0;
-  color: var(--section-ink, #173d31);
-  font-size: clamp(1.05rem, .95rem + .35vw, 1.3rem);
-  font-weight: 800;
-  line-height: 1.4;
+.wathiq-direct-section .wathiq-section-title {
+  font-family: "Thmanyah Serif Display", "Thmanyah Sans", serif;
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #14352b;
+  margin: 0 0 12px;
+  text-align: center;
+  width: 100%;
 }
 
-.wathiq-card-heading-copy,
-.wathiq-card-heading > div:last-child { min-width: 0; }
-
-.wathiq-card-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--section-accent, #10a878) 10%, transparent);
+.wathiq-direct-section,
+.wathiq-direct-section .wathiq-section-gold {
+  color: #b45309;
 }
 
-.wathiq-card-icon svg { width: 21px; height: 21px; }
-.wathiq-icon-gold { color: var(--section-gold, #a97916); }
-.wathiq-icon-mint { color: var(--section-accent, #168969); }
-.wathiq-icon-purple { color: var(--section-violet, #8761bd); }
-
-.wathiq-card-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: .3rem;
-  margin-bottom: .25rem;
-  color: var(--section-gold, #a97916);
-  font-size: .78rem;
-  font-weight: 800;
-}
-
-.wathiq-card-eyebrow svg { fill: currentColor; }
-
-.wathiq-bento-description {
-  margin: .15rem 0 1.1rem;
-  color: var(--section-muted, #687e75);
-  font-size: 1rem;
+.wathiq-direct-section .wathiq-section-subtitle {
+  font-family: "Thmanyah Sans", sans-serif;
+  font-size: clamp(0.92rem, 0.85rem + 0.25vw, 1.05rem);
+  color: #4f6d60;
+  margin: 0 auto !important;
   line-height: 1.75;
+  text-align: center;
+  max-width: min(680px, 100%);
+  text-wrap: balance;
 }
 
-.wathiq-demo {
-  min-width: 0;
-  padding: 0;
-  border: 0;
+/* ── شبكة العناصر الأربعة ── */
+.wathiq-direct-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1.4rem, 2.5vw, 2.8rem);
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* ── حركة الظهور المتسلسل مع التمرير ── */
+.wathiq-direct-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   background: transparent;
-  color: var(--section-ink, #173d31);
-  text-align: start;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 700ms cubic-bezier(.16, 1, .3, 1),
+              transform 700ms cubic-bezier(.16, 1, .3, 1);
+  transition-delay: calc(var(--item-index, 0) * 110ms);
 }
 
-.wathiq-demo-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+.reveal.is-in .wathiq-direct-item,
+.reveal.is-in .wathiq-direct-banner {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.wathiq-live-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  max-width: 100%;
-  margin: .05rem 0 1rem;
-  padding: .38rem .72rem;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--section-accent, #168969) 9%, transparent);
-  color: var(--section-accent, #168969);
-  font-size: .75rem;
-  font-weight: 800;
-  line-height: 1.4;
+/* ── حركة الطفو العامة للرسومات ── */
+.wathiq-direct-visual,
+.wathiq-direct-banner-visual {
+  will-change: transform;
 }
 
-.wathiq-live-dot {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
-  border-radius: 50%;
-  background: currentColor;
+.wathiq-direct-item:nth-child(1) .wathiq-direct-visual {
+  animation: svg-gentle-float-1 5s ease-in-out infinite;
 }
 
-.wathiq-demo-heading-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-width: 0;
-  margin-bottom: .8rem;
+.wathiq-direct-item:nth-child(2) .wathiq-direct-visual {
+  animation: svg-gentle-float-2 5.6s ease-in-out infinite 0.7s;
 }
 
-.wathiq-demo-heading-copy { min-width: 0; }
-
-.wathiq-demo-title {
-  color: var(--section-ink, #173d31);
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1.4;
+.wathiq-direct-item:nth-child(3) .wathiq-direct-visual {
+  animation: svg-gentle-float-1 5.2s ease-in-out infinite 1.4s;
 }
 
-.wathiq-demo-muted {
-  color: var(--section-muted, #71877e);
-  font-size: .83rem;
-  line-height: 1.6;
+.wathiq-direct-item:nth-child(4) .wathiq-direct-visual {
+  animation: svg-gentle-float-2 5.8s ease-in-out infinite 2.1s;
 }
 
-.wathiq-score-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .1rem;
-  flex: 0 0 auto;
-  min-width: 88px;
-  padding: .6rem .8rem;
-  border: 0;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--section-accent, #168969) 8%, transparent);
+.wathiq-direct-banner-visual {
+  animation: svg-gentle-float-1 5.4s ease-in-out infinite 1s;
 }
 
-.wathiq-score-tile strong {
-  color: var(--section-accent, #168969);
-  font-size: 1.2rem;
-  line-height: 1.2;
+@keyframes svg-gentle-float-1 {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(1.6deg); }
 }
 
-.wathiq-score-tile span {
-  color: var(--section-accent, #168969);
-  font-size: .72rem;
-  font-weight: 700;
+@keyframes svg-gentle-float-2 {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(-1.6deg); }
 }
 
-/* Internal separators are deliberately faded gradients rather than borders. */
-.wathiq-demo-rule {
-  position: relative;
-  padding-top: 1rem;
-  border: 0;
+/* Hover lives on the <svg> itself. The item's own transform belongs to the
+   reveal animation (and its delay), and the visual's to the float animation,
+   so neither can be reused for hover without fighting. */
+.wathiq-direct-svg,
+.wathiq-direct-phone {
+  transition: transform 500ms cubic-bezier(.16, 1, .3, 1);
 }
 
-.wathiq-demo-rule::before {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--bento-divider), transparent);
-  opacity: .75;
+@media (hover: hover) and (pointer: fine) {
+  .wathiq-direct-item:hover .wathiq-direct-svg,
+  .wathiq-direct-banner:hover .wathiq-direct-phone {
+    transform: translateY(-3px) scale(1.06);
+  }
+
+  .wathiq-direct-item:hover .wathiq-svg-blob,
+  .wathiq-direct-banner:hover .wathiq-svg-blob {
+    transform: scale(1.06) rotate(2deg);
+  }
 }
 
-.wathiq-claim-row { display: flex; align-items: flex-start; gap: .65rem; }
-.wathiq-status-icon { flex: 0 0 auto; margin-top: .15rem; }
-.wathiq-status-ok,
-.wathiq-status-copy,
-.wathiq-demo-label-ok { color: var(--section-ok, #168969); }
-.wathiq-status-copy { margin-top: .08rem; font-size: .78rem; font-weight: 700; }
-.wathiq-demo-description { margin-top: .8rem; color: var(--section-muted, #71877e); font-size: .84rem; line-height: 1.65; }
-.wathiq-demo-label-ok { margin-top: .6rem; font-size: .82rem; font-weight: 800; }
-
-.wathiq-demo-chip-ok {
-  margin-top: .35rem;
-  padding: .48rem .65rem;
-  border: 0;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--section-ok, #168969) 9%, transparent);
-  color: var(--section-ok, #168969);
-  font-size: .8rem;
-  font-weight: 700;
-  text-align: center;
+.wathiq-svg-blob {
+  transition: transform 500ms cubic-bezier(.16, 1, .3, 1);
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
-.wathiq-dashboard-heading { margin-bottom: 1rem; }
-.wathiq-greeting { font-size: 1.1rem; }
-.wathiq-dashboard-tagline { display: flex; align-items: center; gap: .55rem; min-width: 0; }
-
-.wathiq-round-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--section-accent, #168969) 9%, transparent);
-  color: var(--section-accent, #168969);
-}
-
-.wathiq-demo-alert-banner {
-  display: flex;
-  align-items: center;
-  gap: .8rem;
-  padding: .95rem;
-  border: 0;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--section-warn, #a97916) 8%, transparent);
-}
-
-.wathiq-alert-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--section-warn, #a97916) 10%, transparent);
-  color: var(--section-warn, #a97916);
-}
-
-.wathiq-demo-alert-banner h3 {
-  margin: 0 0 .2rem;
-  color: var(--section-warn, #a97916);
-  font-size: 1rem;
-  line-height: 1.4;
-}
-
-.wathiq-demo-alert-banner p { margin: 0; color: var(--section-muted, #71877e); font-size: .82rem; line-height: 1.6; }
-
-.wathiq-routine-tabs {
-  display: flex;
-  gap: .3rem;
-  margin-bottom: .9rem;
-  padding: .25rem;
-  border: 0;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--section-accent, #168969) 7%, transparent);
-}
-
-.wathiq-routine-tab {
+/* ── منطقة الأيقونة ── */
+.wathiq-direct-visual {
+  width: 112px;
+  height: 112px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .4rem;
-  flex: 1;
-  min-width: 0;
-  padding: .6rem .3rem;
-  border-radius: 10px;
-  color: var(--section-muted, #71877e);
-  font-size: .83rem;
-  line-height: 1.4;
+  margin-bottom: 0.45rem;
 }
 
-.wathiq-routine-tab.is-active {
-  background: var(--section-button-bg, #ccebdc);
-  color: var(--section-button-ink, #164637);
-  font-weight: 800;
+.wathiq-direct-svg {
+  width: 104px;
+  height: 104px;
+  display: block;
 }
 
-.wathiq-routine-step {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: .8rem;
-  padding: .85rem;
-  border: 0;
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--section-accent, #168969) 6%, transparent);
+/* ── الحركات الميكروية لكل رسمة ── */
+
+/* مشتركة: بريق النجمة */
+.wathiq-sparkle-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: micro-sparkle-twinkle 3.2s ease-in-out infinite;
 }
 
-.wathiq-routine-step::before {
-  content: '';
-  position: absolute;
-  inset-block: .7rem;
-  inset-inline-start: 0;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--section-accent, #168969);
-  opacity: .75;
-  transform: scaleY(0);
-  transform-origin: center top;
-  transition: transform 180ms var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+@keyframes micro-sparkle-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+  50% { transform: scale(1.22) rotate(14deg); opacity: 1; }
 }
 
-.wathiq-routine-step:hover::before { transform: scaleY(1); }
-
-.wathiq-step-number {
-  display: grid;
-  place-items: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 40px;
-  border: 0;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--section-accent, #168969) 10%, transparent);
-  color: var(--section-accent, #168969);
-  font-size: 1.1rem;
-  font-weight: 900;
+/* 1. مخصص لك: مدار يدور ببطء حول الملف الشخصي */
+.wathiq-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: micro-orbit-spin 40s linear infinite;
 }
 
-.wathiq-routine-step h3 { margin: 0 0 .12rem; color: var(--section-ink, #173d31); font-size: 1rem; line-height: 1.4; }
+@keyframes micro-orbit-spin {
+  to { transform: rotate(360deg); }
+}
 
-.wathiq-encyclopedia-heading { align-items: flex-start; margin-bottom: 1rem; }
-.wathiq-encyclopedia-heading h2,
-.wathiq-catalog-demo h2,
-.wathiq-community-demo h2 {
+/* 2. المجتمع: السؤال والجواب يطفوان بالتناوب */
+.wathiq-chat-bubble-group {
+  animation: micro-bubble-float 2.8s ease-in-out infinite;
+}
+
+.wathiq-chat-bubble-group--b {
+  animation-delay: 1.2s;
+}
+
+@keyframes micro-bubble-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* 3. فحص الادعاءات: الشارة تنبض، المكبر يتمايل، وعلامة الصح تُرسم */
+.wathiq-claim-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: micro-claim-pulse 3.4s ease-in-out infinite;
+}
+
+@keyframes micro-claim-pulse {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.07) rotate(-5deg); }
+}
+
+.wathiq-magnifier-unit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: micro-magnifier-sway 4s ease-in-out infinite;
+}
+
+@keyframes micro-magnifier-sway {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(-4deg); }
+  70% { transform: rotate(2.5deg); }
+}
+
+.wathiq-check-draw {
+  stroke-dasharray: 1;
+  animation: micro-check-draw 4s ease-in-out infinite;
+}
+
+@keyframes micro-check-draw {
+  0%, 12% { stroke-dashoffset: 1; }
+  38%, 88% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 1; }
+}
+
+/* 4. بناء الروتين: المنتجات تطفو بالتناوب والمسار المتقطع يتدفق */
+.wathiq-routine-tube {
+  animation: micro-tube-float 3.4s ease-in-out infinite;
+}
+
+.wathiq-routine-serum {
+  animation: micro-serum-float 3.4s ease-in-out infinite 0.4s;
+}
+
+.wathiq-routine-jar {
+  animation: micro-tube-float 3.4s ease-in-out infinite 0.8s;
+}
+
+@keyframes micro-serum-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes micro-tube-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.8px); }
+}
+
+.wathiq-routine-arc {
+  animation: micro-arc-flow 2.4s linear infinite;
+}
+
+@keyframes micro-arc-flow {
+  to { stroke-dashoffset: -14; }
+}
+
+/* 5. التطبيق: نجمة الشاشة وبطاقات المزايا الطافية */
+.wathiq-phone-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: micro-star-radiance 4.5s ease-in-out infinite;
+}
+
+@keyframes micro-star-radiance {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.8; }
+  50% { transform: scale(1.24) rotate(18deg); opacity: 1; }
+}
+
+.wathiq-app-tile {
+  animation: micro-tile-float 3.6s ease-in-out infinite;
+}
+
+.wathiq-app-tile--b {
+  animation-delay: 0.9s;
+}
+
+.wathiq-app-tile--c {
+  animation-delay: 1.8s;
+}
+
+@keyframes micro-tile-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* ── العناوين والنصوص ── */
+.wathiq-direct-title {
+  font-family: "Thmanyah Serif Display", "Thmanyah Sans", serif;
+  font-size: clamp(1.15rem, 1rem + 0.3vw, 1.35rem);
+  font-weight: 700;
+  color: #14352b;
+  margin: 0 0 8px;
+  line-height: 1.3;
+}
+
+.wathiq-direct-desc {
+  font-family: "Thmanyah Sans", sans-serif;
+  font-size: clamp(0.86rem, 0.8rem + 0.15vw, 0.93rem);
+  line-height: 1.7;
+  color: #4f6d60;
   margin: 0;
-  color: var(--section-ink, #173d31);
-  font-size: 1.2rem;
-  line-height: 1.4;
+  max-width: 26ch;
 }
 
-.wathiq-type-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  max-width: 55%;
-  padding: .4rem .65rem;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--section-accent, #168969) 8%, transparent);
-  color: var(--section-accent, #168969);
-  font-size: .76rem;
-  font-weight: 800;
-  line-height: 1.4;
-}
-
-.wathiq-type-chip-purple {
-  background: color-mix(in srgb, var(--section-violet, #8761bd) 9%, transparent);
-  color: var(--section-violet, #8761bd);
-}
-
-.wathiq-benefits-block { margin-top: .15rem; padding-top: 1rem; }
-.wathiq-benefits-heading { display: flex; align-items: center; gap: .6rem; margin-bottom: .8rem; }
-.wathiq-benefits-heading > span { width: 3px; height: 17px; flex: 0 0 3px; border-radius: 99px; background: var(--section-accent, #168969); }
-.wathiq-benefits-heading h3 { margin: 0; color: var(--section-ink, #173d31); font-size: .95rem; }
-.wathiq-benefit-row { display: flex; align-items: center; gap: .65rem; }
-.wathiq-benefit-score { color: var(--section-ink, #173d31); font-size: .82rem; font-weight: 800; white-space: nowrap; }
-.wathiq-benefit-track { height: 6px; flex: 1; min-width: 20px; overflow: hidden; border-radius: 99px; background: var(--section-track-bg, rgba(20, 53, 43, .1)); }
-.wathiq-benefit-track span { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--section-accent, #168969); }
-.wathiq-benefit-name { max-width: 38%; color: var(--section-muted, #71877e); font-size: .78rem; line-height: 1.45; }
-
-.wathiq-catalog-demo { min-height: 132px; }
-.wathiq-catalog-demo .wathiq-demo-center { margin-bottom: .8rem; }
-.wathiq-catalog-balance {
+/* ── الشريط السفلي العريض ── */
+.wathiq-direct-banner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: .8rem;
-  padding: .8rem;
-  border: 0;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--section-violet, #8761bd) 7%, transparent);
+  justify-content: center;
+  gap: clamp(1.2rem, 3vw, 2.6rem);
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 1rem clamp(1.2rem, 3vw, 2.4rem);
+  border: 1px solid rgba(20, 53, 43, 0.08);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 700ms cubic-bezier(.16, 1, .3, 1),
+              transform 700ms cubic-bezier(.16, 1, .3, 1);
+  transition-delay: calc(var(--item-index, 4) * 110ms);
 }
 
-.wathiq-catalog-score { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
-.wathiq-catalog-score span { color: var(--section-muted, #71877e); font-size: .78rem; }
-.wathiq-catalog-score strong { display: inline-flex; align-items: center; gap: .35rem; color: var(--section-gold, #a97916); font-size: 1.3rem; }
-.wathiq-catalog-score svg { fill: currentColor; }
-.wathiq-community-demo { display: flex; align-items: center; justify-content: center; min-height: 132px; }
-.wathiq-community-demo .wathiq-demo-center { max-width: 25rem; }
-.wathiq-community-demo p { margin: .25rem 0 0; }
-
-@keyframes wathiq-card-enter {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+.wathiq-direct-banner-visual {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.reveal.is-in .wathiq-bento-card {
-  animation: wathiq-card-enter 680ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)) calc(var(--card-index, 0) * 70ms) both;
+.wathiq-direct-phone {
+  width: 92px;
+  height: 92px;
+  display: block;
 }
 
-@media (max-width: 900px) {
-  .wathiq-bento-section {
-    --bento-column-gap: clamp(1.2rem, 3vw, 2rem);
-    --bento-row-gap: clamp(2.25rem, 4vw, 3rem);
+.wathiq-direct-banner-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: start;
+  max-width: 580px;
+}
+
+.wathiq-direct-banner-title {
+  font-family: "Thmanyah Serif Display", "Thmanyah Sans", serif;
+  font-size: clamp(1.2rem, 1.05rem + 0.35vw, 1.45rem);
+  font-weight: 700;
+  color: #14352b;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.wathiq-direct-banner-desc {
+  font-family: "Thmanyah Sans", sans-serif;
+  font-size: clamp(0.88rem, 0.82rem + 0.15vw, 0.95rem);
+  line-height: 1.65;
+  color: #4f6d60;
+  margin: 0;
+}
+
+/* ── التجاوب مع مختلف أحجام الشاشات ── */
+@media (max-width: 1024px) {
+  .wathiq-direct-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.8rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .wathiq-direct-grid {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+    margin-bottom: 2rem;
   }
 
-  .wathiq-bento-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wathiq-span-7,
-  .wathiq-span-5,
-  .wathiq-span-8,
-  .wathiq-span-4 { grid-column: span 1; }
-
-  .wathiq-bento-description { font-size: .95rem; }
-  .wathiq-bento-row > .wathiq-bento-card:first-child::before { inset-block: 2%; }
-}
-
-@media (max-width: 560px) {
-  .wathiq-bento-section {
-    --bento-row-gap: 2.25rem;
-    padding-block: 3.25rem;
+  /* illustration on the start side, title + description beside it
+     (follows dir: right in Arabic, left in French/English) */
+  .wathiq-direct-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 0.9rem;
+    align-items: center;
+    text-align: start;
   }
 
-  /* Flatten the row wrappers so every card gets an equal mobile rhythm. */
-  .wathiq-bento-grid { gap: var(--bento-row-gap); }
-  .wathiq-bento-row { display: contents; }
-
-  .wathiq-bento-card,
-  .wathiq-span-7,
-  .wathiq-span-5,
-  .wathiq-span-8,
-  .wathiq-span-4 { grid-column: auto; }
-
-  .wathiq-bento-card { padding: 0 0 .15rem; }
-  .wathiq-bento-row > .wathiq-bento-card:first-child::before { display: none; }
-
-  .wathiq-bento-grid .wathiq-bento-row > .wathiq-bento-card::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    bottom: calc(var(--bento-row-gap) / -2);
-    height: 1px;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent, var(--bento-divider), transparent);
-    opacity: .8;
+  .wathiq-direct-item .wathiq-direct-visual {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 84px;
+    height: 84px;
+    margin-bottom: 0;
   }
 
-  .wathiq-bento-row--community > .wathiq-bento-card:last-child::after { display: none; }
+  .wathiq-direct-svg {
+    width: 78px;
+    height: 78px;
+  }
 
-  .wathiq-demo { padding: 0; }
-  .wathiq-demo-heading-row { gap: .6rem; }
-  .wathiq-type-chip { max-width: 48%; }
-  .wathiq-encyclopedia-heading h2 { font-size: 1.05rem; }
-  .wathiq-benefit-row { gap: .45rem; }
-  .wathiq-benefit-name { max-width: 35%; }
+  .wathiq-direct-title {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin-bottom: 4px;
+    font-size: 1.1rem;
+  }
+
+  .wathiq-direct-desc {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    max-width: none;
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  /* bottom banner: same side-by-side layout, full width */
+  .wathiq-direct-banner {
+    flex-direction: row;
+    align-items: center;
+    text-align: start;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border-radius: 24px;
+  }
+
+  .wathiq-direct-banner-visual {
+    width: 76px;
+    height: 76px;
+  }
+
+  .wathiq-direct-phone {
+    width: 72px;
+    height: 72px;
+  }
+
+  .wathiq-direct-banner-content {
+    text-align: start;
+    min-width: 0;
+  }
+
+  .wathiq-direct-banner-title {
+    font-size: 1.1rem;
+  }
+
+  .wathiq-direct-banner-desc {
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
 }
 
+/* احترام تفضيل تقليل الحركة */
 @media (prefers-reduced-motion: reduce) {
-  .reveal.is-in .wathiq-bento-card { animation: none; }
-  .wathiq-routine-step::before { transform: none; transition: opacity 120ms linear; }
-  .wathiq-routine-step:hover::before { transform: none; opacity: .8; }
+  .wathiq-direct-item,
+  .wathiq-direct-banner,
+  .wathiq-direct-visual,
+  .wathiq-direct-banner-visual,
+  .wathiq-direct-svg,
+  .wathiq-direct-phone,
+  .wathiq-svg-blob,
+  .wathiq-sparkle-star,
+  .wathiq-orbit,
+  .wathiq-chat-bubble-group,
+  .wathiq-claim-badge,
+  .wathiq-magnifier-unit,
+  .wathiq-check-draw,
+  .wathiq-routine-tube,
+  .wathiq-routine-serum,
+  .wathiq-routine-jar,
+  .wathiq-routine-arc,
+  .wathiq-phone-star,
+  .wathiq-app-tile {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .wathiq-check-draw {
+    stroke-dashoffset: 0 !important;
+  }
 }

@@ -1,32 +1,44 @@
 /* Home-only editorial sections. They inherit the single #content aurora tile. */
+
 .wathiq-section-header {
   max-width: 780px;
   margin: 0 auto clamp(2.25rem, 5vw, 3.5rem);
   text-align: center;
 }
+
 .wathiq-section-title {
   margin: 0 0 .6rem;
-  color: var(--section-ink, #f1f5f9);
+  color: var(--section-ink, #14352b);
+  font-family: "Thmanyah Serif Display", var(--heading-font, serif) !important;
   font-size: clamp(2rem, 1.45rem + 2.3vw, 3.25rem);
-  font-weight: 800;
+  font-weight: 700 !important;
   line-height: 1.18;
   text-wrap: balance;
+  font-synthesis: none;
 }
+
 .wathiq-section-subtitle {
   max-width: 660px;
   margin: 0 auto;
-  color: var(--section-muted, #cbd5e1);
+  color: var(--section-muted, #4f6d60);
   font-size: clamp(1rem, .94rem + .35vw, 1.15rem);
   line-height: 1.75;
 }
-.wathiq-section-accent { color: var(--section-accent, #10b981); }
-.wathiq-section-gold { color: var(--section-gold, #fbbf24); }
 
+.wathiq-section-accent { color: var(--section-accent, #047857); }
+.wathiq-section-gold { color: var(--section-gold, #b45309); }
+
+/* ──────────────────────────────────────────────────────────
+   BLOG SECTION
+   ────────────────────────────────────────────────────────── */
 .wathiq-blog-section {
   padding-block: clamp(3rem, 6vw, 5rem) 4rem;
-  color: var(--section-ink, #f1f5f9);
+  color: var(--section-ink, #14352b);
+  font-family: "Thmanyah Sans", var(--font-main, system-ui, -apple-system, sans-serif) !important;
 }
+
 .wathiq-blog-section .wathiq-section-header { margin-bottom: 2rem; }
+
 .wathiq-blog-marquee {
   position: relative;
   display: flex;
@@ -35,6 +47,7 @@
   overflow: hidden;
   direction: ltr;
 }
+
 .wathiq-blog-marquee::before, .wathiq-blog-marquee::after {
   content: '';
   position: absolute;
@@ -43,61 +56,159 @@
   width: clamp(28px, 7vw, 100px);
   pointer-events: none;
 }
-.wathiq-blog-marquee::before { inset-inline-start: 0; background: linear-gradient(to right, color-mix(in srgb, var(--ivory) 100%, transparent), transparent); }
-.wathiq-blog-marquee::after { inset-inline-end: 0; background: linear-gradient(to left, color-mix(in srgb, var(--ivory) 100%, transparent), transparent); }
+
+/* Note: These gradients fade the edges into the light background */
+.wathiq-blog-marquee::before { 
+  inset-inline-start: 0; 
+  background: linear-gradient(to right, var(--ivory, #F8FAF5), transparent); 
+}
+.wathiq-blog-marquee::after { 
+  inset-inline-end: 0; 
+  background: linear-gradient(to left, var(--ivory, #F8FAF5), transparent); 
+}
+
 .wathiq-blog-track { display: flex; flex: 0 0 auto; gap: 1rem; width: max-content; }
 .wathiq-ltr-track { animation: wathiq-blog-ltr 34s linear infinite; }
 .wathiq-rtl-track { animation: wathiq-blog-rtl 34s linear infinite; }
+
 .wathiq-blog-marquee:hover .wathiq-blog-track,
 .wathiq-blog-marquee:focus-within .wathiq-blog-track { animation-play-state: paused; }
+
 .wathiq-blog-card {
   display: flex;
   flex: 0 0 clamp(270px, 25vw, 350px);
   flex-direction: column;
   min-width: 0;
   padding: 1.4rem;
-  border: var(--r-line, 1px solid rgba(255,255,255,.12));
+  border: 1px solid var(--section-border, rgba(20, 53, 43, 0.12));
   border-radius: 20px;
-  background: var(--glass, rgba(255,255,255,.03));
-  color: var(--section-ink, #f1f5f9);
+  background: var(--glass, rgba(255, 254, 250, 0.78));
+  color: var(--section-ink, #14352b);
   text-align: start;
   text-decoration: none;
-  box-shadow: var(--glass-shadow, 0 8px 32px rgba(0,0,0,.15));
+  box-shadow: 0 4px 18px -8px rgba(20, 53, 43, 0.08);
   overflow-wrap: anywhere;
-  transition: transform 180ms ease;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
+
 .wathiq-blog-card:hover, .wathiq-blog-card:focus-visible {
-  border-color: color-mix(in srgb, var(--section-accent, #10b981) 35%, transparent);
+  border-color: rgba(4, 120, 87, 0.35);
   transform: translateY(-3px);
+  box-shadow: 0 8px 24px -8px rgba(20, 53, 43, 0.15);
 }
+
 .wathiq-blog-card-meta { display: flex; justify-content: space-between; align-items: center; gap: .8rem; margin-bottom: 1.1rem; }
-.wathiq-blog-card-category { color: var(--section-accent, #10b981); font-size: .78rem; font-weight: 800; }
-.wathiq-blog-card--claims .wathiq-blog-card-category { color: var(--section-gold, #fbbf24); }
-.wathiq-blog-card-read { color: var(--section-muted, #cbd5e1); font-size: .76rem; white-space: nowrap; }
-.wathiq-blog-card-title { margin: 0 0 .75rem; color: var(--section-ink, #f1f5f9); font-size: 1.15rem; font-weight: 800; line-height: 1.45; }
-.wathiq-blog-card-excerpt { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; margin: 0 0 1.2rem; color: var(--section-muted, #cbd5e1); font-size: .9rem; line-height: 1.7; }
-.wathiq-blog-card-footer { display: flex; justify-content: flex-start; margin-top: auto; padding-top: .7rem; border-top: 1px solid var(--section-border, rgba(255,255,255,.12)); }
-.wathiq-blog-read-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--section-accent, #10b981); font-size: .85rem; font-weight: 800; }
+.wathiq-blog-card-category { color: var(--section-accent, #047857); font-size: .78rem; font-weight: 800; }
+
+.wathiq-blog-card--claims .wathiq-blog-card-category { color: var(--section-gold, #b45309); }
+
+.wathiq-blog-card-read { color: var(--section-muted, #4f6d60); font-size: .76rem; white-space: nowrap; }
+
+.wathiq-blog-card-title { 
+  margin: 0 0 .75rem; 
+  color: var(--section-ink, #14352b); 
+  font-family: "Thmanyah Serif Display", var(--heading-font, serif) !important;
+  font-size: 1.15rem; 
+  font-weight: 700 !important; 
+  line-height: 1.45; 
+  font-synthesis: none;
+}
+
+.wathiq-blog-card-excerpt { 
+  display: -webkit-box; 
+  overflow: hidden; 
+  -webkit-box-orient: vertical; 
+  -webkit-line-clamp: 4; 
+  margin: 0 0 1.2rem; 
+  color: var(--section-muted, #4f6d60); 
+  font-size: .9rem; 
+  line-height: 1.7; 
+}
+
+.wathiq-blog-card-footer { 
+  display: flex; 
+  justify-content: flex-start; 
+  margin-top: auto; 
+  padding-top: .7rem; 
+  border-top: 1px solid var(--section-border, rgba(20, 53, 43, 0.12)); 
+}
+
+.wathiq-blog-read-link { 
+  display: inline-flex; 
+  align-items: center; 
+  gap: .35rem; 
+  color: var(--section-accent, #047857); 
+  font-size: .85rem; 
+  font-weight: 800; 
+}
+
 .wathiq-blog-cta { text-align: center; }
-.wathiq-blog-cta-link { color: var(--section-accent, #10b981); font-weight: 800; text-decoration: none; text-underline-offset: .2em; }
-.wathiq-blog-cta-link:hover, .wathiq-blog-cta-link:focus-visible { text-decoration: underline; }
+
+.wathiq-blog-cta-link { 
+  color: var(--section-accent, #047857); 
+  font-weight: 800; 
+  text-decoration: none; 
+  text-underline-offset: .2em; 
+}
+
+.wathiq-blog-cta-link:hover, .wathiq-blog-cta-link:focus-visible { 
+  text-decoration: underline; 
+}
+
 @keyframes wathiq-blog-ltr { from { transform: translateX(0); } to { transform: translateX(calc(-50% - .5rem)); } }
 @keyframes wathiq-blog-rtl { from { transform: translateX(calc(-50% - .5rem)); } to { transform: translateX(0); } }
 
+
+/* ──────────────────────────────────────────────────────────
+   FOOTER CTA
+   ────────────────────────────────────────────────────────── */
 .wathiq-footer-cta {
   position: relative;
   overflow: hidden;
   padding: clamp(3.5rem, 7vw, 6rem) 1rem clamp(3rem, 5vw, 4rem);
   text-align: center;
-  color: var(--section-ink, #f1f5f9);
+  color: var(--section-ink, #14352b);
+  font-family: "Thmanyah Sans", var(--font-main, system-ui, -apple-system, sans-serif) !important;
 }
+
 .wathiq-footer-cta-content { display: flex; flex-direction: column; align-items: center; }
-.wathiq-footer-logo { display: block; width: auto; height: clamp(92px, 11vw, 140px); margin-bottom: 1.25rem; }
-.wathiq-footer-headline { max-width: 900px; margin: 0 0 .8rem; color: var(--section-gold, #fbbf24); font-size: clamp(1.9rem, 1.35rem + 2.5vw, 2.75rem); font-weight: 900; line-height: 1.22; text-wrap: balance; }
-.wathiq-footer-subtitle { max-width: 650px; margin: 0 0 2rem; color: var(--section-muted, #cbd5e1); font-size: 1.05rem; line-height: 1.75; }
+
+.wathiq-footer-logo { 
+  display: block; 
+  width: auto; 
+  height: clamp(92px, 11vw, 140px); 
+  margin-bottom: 1.25rem; 
+}
+
+.wathiq-footer-headline { 
+  max-width: 900px; 
+  margin: 0 0 .8rem; 
+  color: var(--section-gold, #b45309); 
+  font-family: "Thmanyah Serif Display", var(--heading-font, serif) !important;
+  font-size: clamp(1.9rem, 1.35rem + 2.5vw, 2.75rem); 
+  font-weight: 700 !important; 
+  line-height: 1.22; 
+  text-wrap: balance; 
+  font-synthesis: none;
+}
+
+.wathiq-footer-subtitle { 
+  max-width: 650px; 
+  margin: 0 0 2rem; 
+  color: var(--section-muted, #4f6d60); 
+  font-size: 1.05rem; 
+  line-height: 1.75; 
+}
+
 .wathiq-footer-actions { display: flex; justify-content: center; width: 100%; }
 .wathiq-footer-actions .btn-primary { min-width: 190px; }
 
+
+/* ──────────────────────────────────────────────────────────
+   RESPONSIVE & REDUCED MOTION
+   ────────────────────────────────────────────────────────── */
 @media (max-width: 560px) {
   .wathiq-blog-section { padding-block: 2.75rem 3rem; }
   .wathiq-blog-card { padding: 1.1rem; border-radius: 17px; }
@@ -105,6 +216,7 @@
   .wathiq-blog-marquee::before, .wathiq-blog-marquee::after { width: 22px; }
   .wathiq-footer-cta { padding-inline: 1rem; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .wathiq-blog-track { width: 100%; animation: none; flex-wrap: wrap; justify-content: center; }
   .wathiq-blog-card { flex-basis: min(100%, 350px); }

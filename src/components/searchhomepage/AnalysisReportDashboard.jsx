@@ -5,9 +5,6 @@ import './AnalysisReportDashboard.css';
 
 // ══════════════════════════════════════════════════════════════
 // ENTRANCE CHOREOGRAPHY
-// Milliseconds after the loader starts to hand over (the overlay is fully opaque for the first ~250ms).
-// The product name is not in this list: it flies in from the loader headline (see AnalysisOverlay),
-// and `.hud-name` simply fades in on its own if that flight is not possible.
 // ══════════════════════════════════════════════════════════════
 const T = { thumb: 300, brand: 380, cat: 520, verdict: 600, ringA: 700, ringB: 860, save: 980, divider: 900, claims: 1000, footer: 1250 };
 const d = (ms) => ({ '--d': `${ms}ms` });
@@ -25,7 +22,7 @@ const useCountUp = (target, duration = 1300, delay = 0) => {
       const start = performance.now();
       const tick = (now) => {
         const p = Math.min(1, (now - start) / duration);
-        setValue(Math.round(target * (1 - Math.pow(1 - p, 4)))); // same family of ease as the ring's CSS curve
+        setValue(Math.round(target * (1 - Math.pow(1 - p, 4)))); 
         if (p < 1) raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
@@ -43,7 +40,6 @@ const getScoreLevel = (score, isAr) => {
   return { label: isAr ? 'ضعيف' : 'Weak', tone: 'og-danger' };
 };
 
-// Colours chosen for the light aurora surface (the dark-theme ones are too pale on ivory)
 const TONE_COLORS = {
   'og-success': '#047857',
   'og-success-alt': '#059669',
@@ -53,9 +49,6 @@ const TONE_COLORS = {
 
 // ══════════════════════════════════════════════════════════════
 // SCORE RING
-// The ring draws itself with a CSS stroke animation and the number counts up on the same delay and
-// a matching ease, so the two always finish together. The number is SVG <text> with
-// dominant-baseline="central" so it centres on real glyph metrics.
 // ══════════════════════════════════════════════════════════════
 const HUDProgress = ({ value, color, size = 76, delay = 0 }) => {
   const shown = useCountUp(value, 1300, delay);
@@ -112,7 +105,7 @@ export default function AnalysisReportDashboard({
             )}
           </div>
 
-          {/* Titles & verdict. No element in this column may carry a transform: the name's landing spot is measured. */}
+          {/* Titles & verdict */}
           <div className="hud-product-details">
             <div className="hud-titles">
               <span className="hud-brand ur-in" style={d(T.brand)}>{activeProduct?.brand || 'Wathiq Engine'}</span>
@@ -153,10 +146,10 @@ export default function AnalysisReportDashboard({
         </div>
       </div>
 
-      {/* Hairline that draws itself in from the reading-start edge, like the hero's search baseline */}
+      {/* Hairline that draws itself in from the reading-start edge */}
       {hasClaims && <hr className="ur-divider" style={d(T.divider)} />}
 
-      {/* Marketing claims. Kept on a deep-green panel so its (dark-theme) styling stays legible on the light surface. */}
+      {/* Marketing claims */}
       {hasClaims && (
         <div className="ur-claims-panel ur-in" style={d(T.claims)}>
           <MarketingClaimsSection marketingResults={analysisResult.marketingResults} isAr={isAr} />

@@ -1,0 +1,252 @@
+/* ══════════ WATHIQ POLISHED MARQUEE (NO BORDERS, SOFT EDGES) ══════════ */
+@import url("https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/sans.css");
+@import url("https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/serif-display.css");
+
+.editorial-blog-section {
+  padding-block: clamp(3.5rem, 6vw, 6rem);
+  font-family: var(--font-main, 'Thmanyah Sans', sans-serif);
+  color: var(--ink, #14352b);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── ترويسة القسم المركزية ── */
+.editorial-blog-header {
+  text-align: center;
+  margin-bottom: clamp(2rem, 4vw, 3.2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.editorial-blog-title {
+  font-family: "Thmanyah Serif Display", "Thmanyah Sans", serif;
+  font-size: clamp(1.55rem, 1.3rem + 1vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #14352b;
+  margin: 0 0 10px;
+  text-align: center;
+}
+
+.editorial-blog-accent {
+  color: #047857;
+}
+
+.editorial-blog-subtitle {
+  font-family: "Thmanyah Sans", sans-serif;
+  font-size: clamp(0.9rem, 0.84rem + 0.2vw, 1.02rem);
+  color: #4f6d60;
+  margin: 0 auto;
+  max-width: 620px;
+  line-height: 1.7;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ── حاوية الشريط مع التلاشي الضبابي للجانبين (Soft Edge Fade) ── */
+.editorial-marquee-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding-block: 0.8rem 1.6rem;
+  
+  /* تدرج القناع للتلاشي الانسيابي على الحواف */
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+.editorial-marquee-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  will-change: transform;
+}
+
+/* حركة انسيابية هادئة جداً للقراءة المريحة */
+.track-ltr {
+  animation: blog-marquee-ltr 48s linear infinite;
+}
+
+.track-rtl {
+  animation: blog-marquee-rtl 48s linear infinite;
+}
+
+/* ── البطاقة المصغرة الخفيفة (Compact, No Borders, Organic) ── */
+.editorial-compact-card {
+  flex: 0 0 clamp(260px, 25vw, 305px);
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.35rem;
+  
+  /* زجاج عاجي ناعم جداً ممتزج بالأرضية */
+  background: rgba(255, 255, 255, 0.65);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  
+  /* إلغاء أي حدود حادة */
+  border: none !important;
+  border-radius: 20px;
+  
+  /* ظل سحابي فائق الرقة بدلاً من الصندوقية */
+  box-shadow: 0 10px 24px -12px rgba(20, 53, 43, 0.08);
+  
+  text-decoration: none;
+  color: inherit;
+  transition: transform 320ms cubic-bezier(.16, 1, .3, 1),
+              background-color 300ms ease,
+              box-shadow 320ms ease;
+}
+
+.editorial-compact-card:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 18px 36px -14px rgba(20, 53, 43, 0.13);
+}
+
+/* ── الميتاداتا المصغرة ── */
+.compact-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.compact-card-tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.tag--claims {
+  background: rgba(180, 83, 9, 0.08);
+  color: #b45309;
+}
+
+.tag--science {
+  background: rgba(16, 185, 129, 0.08);
+  color: #047857;
+}
+
+.compact-card-read {
+  font-size: 0.74rem;
+  color: #71877e;
+  font-weight: 500;
+}
+
+/* ── النصوص داخل البطاقة المصغرة ── */
+.compact-card-title {
+  font-family: "Thmanyah Serif Display", "Thmanyah Sans", serif;
+  font-size: clamp(0.98rem, 0.92rem + 0.2vw, 1.12rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #14352b;
+  margin: 0 0 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 200ms ease;
+}
+
+.editorial-compact-card:hover .compact-card-title {
+  color: #047857;
+}
+
+.compact-card-desc {
+  font-family: "Thmanyah Sans", sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: #527063;
+  margin: 0 0 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* سطرين فقط لمظهر مدمج وأنيق */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+/* ── الرابط السفلي ── */
+.compact-card-footer {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.compact-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #059669;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: gap 200ms ease;
+}
+
+.compact-card-arrow {
+  transition: transform 200ms ease;
+}
+
+.editorial-compact-card:hover .compact-card-link {
+  gap: 9px;
+  color: #047857;
+}
+
+/* ── زر تصفح جميع المقالات السفلي ── */
+.editorial-blog-cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.8rem;
+}
+
+.editorial-all-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border-radius: 99px;
+  background: rgba(20, 53, 43, 0.05);
+  border: 1px solid rgba(20, 53, 43, 0.1);
+  color: #14352b;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 240ms cubic-bezier(.16, 1, .3, 1);
+}
+
+.editorial-all-btn:hover {
+  background: #ffffff;
+  border-color: #059669;
+  color: #047857;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(20, 53, 43, 0.12);
+}
+
+/* ── كود حركة الدوران اللانهائية (Infinite Marquee) ── */
+@keyframes blog-marquee-ltr {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes blog-marquee-rtl {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(50%, 0, 0); }
+}
+
+/* ── تقليل الحركة لمن يفضل ذلك ── */
+@media (prefers-reduced-motion: reduce) {
+  .editorial-marquee-wrap {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .editorial-marquee-track {
+    animation: none !important;
+  }
+  .editorial-compact-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}

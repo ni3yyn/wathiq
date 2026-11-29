@@ -1,269 +1,187 @@
 /* =============================================================================
-   WATHIQ HEADER — Borderless, editorial, at home on the aurora homepage.
-   No boxes. No shadows. No glass. One hairline, and typography does the rest.
-   Aligned to the same max-width column as the page content.
+   WATHIQ HEADER — Morphing Connected Tween Card (Pure CSS Grid Animation)
    ============================================================================= */
 
+@import url("https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/sans.css");
+@import url("https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/serif-display.css");
+
 .wathiq-header-nav {
-  /* Match the token set the homepage exposes so the header is literally part of it */
   --wh-ink: #14352b;
   --wh-ink-muted: #4f6d60;
   --wh-ink-faint: rgba(20, 53, 43, 0.42);
-  --wh-line: rgba(20, 53, 43, 0.12);
-  --wh-accent: #059669;
-  --wh-danger: #e11d48;
-  --wh-max: 1200px;
-  --wh-pad: clamp(16px, 4vw, 32px);
+  --wh-bg-glass: rgba(255, 254, 250, 0.951);
+  --wh-bg-glass-scrolled: rgba(255, 254, 250, 0.927);
+  --wh-bg-card-open: rgba(250, 252, 246, 0.921); /* More translucent, lets aurora bleed through */
+  --wh-line: rgba(20, 53, 43, 0.09);
+  --wh-accent: #047857;
+  --wh-max: 1100px;
+  --wh-pad: clamp(14px, 3vw, 24px);
   --wh-ease: cubic-bezier(0.16, 1, 0.3, 1);
-
+  
   position: fixed;
   inset-inline: 0;
-  top: 0;
+  top: 16px;
   z-index: 1000;
-  direction: rtl;
-  font-family: var(--font-main, 'Tajawal', sans-serif);
-  color: var(--wh-ink);
-
-  /* Transparent by default: the page shows through. The hairline is drawn
-     by ::after, so the bar itself never paints a background. */
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-
-  /* The homepage already animates opacity/transform for the entrance view;
-     only transition things that the header itself owns (color, rule, bg). */
-  transition: 
-    color 0.3s var(--wh-ease),
-    background 0.3s var(--wh-ease),
-    backdrop-filter 0.3s var(--wh-ease);
-}
-
-.wathiq-header-nav.ltr {
-  direction: ltr;
-}
-
-/* A single hairline baseline appears once the page has left the hero.
-   It is drawn from the reading edge and settles in, matching the hero input. */
-.wathiq-header-nav::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--wh-line);
-  transform: scaleX(0);
-  transform-origin: var(--wh-origin, right) center;
-  transition: transform 0.5s var(--wh-ease), background 0.3s var(--wh-ease);
-  pointer-events: none;
-}
-
-.wathiq-header-nav.ltr {
-  --wh-origin: left;
-}
-
-.wathiq-header-nav.is-scrolled::after {
-  transform: scaleX(1);
-  background: linear-gradient(
-    to var(--wh-origin, right),
-    transparent 0%,
-    var(--wh-line) 18%,
-    var(--wh-line) 82%,
-    transparent 100%
-  );
-}
-
-/* Light modern glass for the scrolled state */
-.wathiq-header-nav.is-scrolled {
-  background: rgba(248, 250, 245, 0.75);
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
-}
-
-/* ─── Layout: one column, split like a masthead ─── */
-.wathiq-header-container {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  justify-content: center;
+  padding: 0 var(--wh-pad);
+  direction: rtl;
+  font-family: "Thmanyah Sans", sans-serif;
+  font-synthesis: none;
+  color: var(--wh-ink);
+  pointer-events: none;
+  height: auto; /* تم إلغاء الارتفاع الثابت لمنع تمدد الصفحة */
+}
+
+.wathiq-header-nav.ltr { direction: ltr; }
+
+.wathiq-header-nav *,
+.wh-shelf,
+.wh-shelf * {
+  font-family: "Thmanyah Sans", sans-serif;
+  font-synthesis: none;
+}
+
+/* ── البطاقة المتحولة (Morphing Connected Card) ── */
+.wathiq-header-card {
+  pointer-events: auto;
+  position: relative;
+  z-index: 1002;
   width: 100%;
   max-width: var(--wh-max);
   margin: 0 auto;
-  padding: 0 var(--wh-pad);
-  height: 68px;
+  background-color: var(--wh-bg-glass);
   box-sizing: border-box;
+  border-radius: 100px; /* شكل الكبسولة المغلقة */
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden; /* ضروري لعملية التمدد وتدوير الحواف */
+
+
+  /* حركة التحول المورفولوجي الانسيابي للبطاقة بأكملها */
+  transition: 
+    border-radius 460ms var(--wh-ease), 
+    background 380ms var(--wh-ease), 
+    border-color 380ms var(--wh-ease),
+    box-shadow 460ms var(--wh-ease);
 }
 
-/* ─── Brand: wordmark + small mark, no pill ─── */
+.wathiq-header-nav.is-scrolled .wathiq-header-card {
+  background: var(--wh-bg-glass-scrolled);
+  box-shadow: 0 12px 40px -12px rgba(20, 53, 43, 0.15);
+  border-color: rgba(20, 53, 43, 0.12);
+}
+
+/* ── الشريط العلوي الدائم داخل الكبسولة ── */
+.wh-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 20px;
+  position: relative;
+  z-index: 2;
+}
+
+/* خط فاصل ناعم يظهر فقط عند تمدد البطاقة في وضع الهاتف */
+.wh-bar::after {
+  content: '';
+  position: absolute;
+  inset-inline: 18px;
+  bottom: 0;
+  height: 1px;
+  background: rgba(20, 53, 43, 0.08);
+  opacity: 0;
+  transform: scaleX(0.85);
+  transform-origin: center;
+  transition: opacity 300ms var(--wh-ease), transform 350ms var(--wh-ease);
+}
+
+/* ── البراند / اللوجو ── */
 .wh-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-decoration: none;
   color: inherit;
   flex-shrink: 0;
   outline: none;
+  padding: 4px 8px 4px 0;
 }
 
-.wh-brand-logo {
-  height: 34px; /* Increased from 26px */
-  width: auto;
-  display: block;
-  /* The logo already carries the mint accent in the mark */
-  filter: none;
-}
+.wh-brand-logo { height: 28px; width: auto; display: block; }
 
 .wh-brand-name {
-  font-family: 'Amiri', serif;
-  font-weight: 800;
-  font-size: 1.7rem; /* Increased from 1.35rem */
-  line-height: 1;
-  letter-spacing: 0.01em;
+  font-family: "Thmanyah Serif Display", serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
   color: var(--wh-ink);
-  padding-bottom: 4px; /* optical baseline alignment with the mark */
+  font-synthesis: none;
 }
 
-.wh-brand:focus-visible {
-  outline: 2px solid var(--wh-accent);
-  outline-offset: 4px;
-  border-radius: 4px;
+.wh-brand:focus-visible { 
+  outline: 2px solid var(--wh-accent); 
+  outline-offset: 4px; 
+  border-radius: 8px; 
 }
 
-/* ─── Desktop group ─── */
-.wh-desktop {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  min-width: 0;
-}
-
-.wh-links {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
+/* ── روابط الديسكتوب ── */
+.wh-desktop { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.wh-links { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
 
 .wh-link {
   position: relative;
   display: inline-block;
-  padding: 8px 10px;
+  padding: 8px 12px;
   color: var(--wh-ink-muted);
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.22s var(--wh-ease);
+  border-radius: 99px;
+  transition: color 0.22s var(--wh-ease), background 0.22s var(--wh-ease);
   outline: none;
 }
 
-/* The underline grows from the reading edge — the same gesture as the hero input */
-.wh-link::after {
-  content: '';
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 2px;
-  height: 1px;
-  background: var(--wh-accent);
-  transform: scaleX(0);
-  transform-origin: var(--wh-origin, right) center;
-  transition: transform 0.32s var(--wh-ease);
-}
-
-.wathiq-header-nav.ltr .wh-link::after {
-  transform-origin: left center;
-}
-
-.wh-link:hover {
+.wh-link:hover, .wh-link.is-active {
   color: var(--wh-ink);
+  background: rgba(20, 53, 43, 0.05);
 }
 
-.wh-link:hover::after,
-.wh-link.is-active::after {
-  transform: scaleX(1);
-}
+.wh-link:focus-visible { outline: 2px solid var(--wh-accent); outline-offset: 2px; }
 
-.wh-link.is-active {
-  color: var(--wh-ink);
-}
+.wh-rule { width: 1px; height: 18px; background: var(--wh-line); flex-shrink: 0; margin: 0 8px; }
+.wh-utility { display: flex; align-items: center; gap: 12px; }
 
-.wh-link:focus-visible {
-  outline: 2px solid var(--wh-accent);
-  outline-offset: 2px;
-  border-radius: 4px;
-  color: var(--wh-ink);
-}
-
-/* The only vertical line in the header: a hairline between nav and utility */
-.wh-rule {
-  width: 1px;
-  height: 18px;
-  background: var(--wh-line);
-  flex-shrink: 0;
-}
-
-.wh-utility {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-/* ─── Download: a text action with a small arrow, not a candy button ─── */
+/* ── زر التحميل ── */
 .wh-download {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 2px;
-  background: none;
+  padding: 8px 16px;
+  background: var(--wh-ink);
   border: 0;
-  border-radius: 0;
+  border-radius: 99px;
   cursor: pointer;
-  color: var(--wh-ink);
-  font-family: inherit;
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  color: #ffffff;
+  font-family: "Thmanyah Sans", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
   white-space: nowrap;
-  position: relative;
-  transition: color 0.22s var(--wh-ease);
+  transition: background 0.22s var(--wh-ease), transform 0.22s var(--wh-ease);
   outline: none;
 }
 
-.wh-download > svg:first-of-type {
-  color: var(--wh-accent);
-  transition: transform 0.25s var(--wh-ease);
-}
+.wh-download > svg { color: #ffffff; opacity: 0.8; transition: opacity 0.25s var(--wh-ease); }
+.wh-download-arrow { opacity: 0; transform: translate(-3px, 3px); transition: opacity 0.22s var(--wh-ease), transform 0.25s var(--wh-ease) !important; }
+.wh-download:hover { background: var(--wh-accent); transform: translateY(-1px); }
+.wh-download:hover > svg { opacity: 1; }
+.wh-download:hover .wh-download-arrow { opacity: 1; transform: translate(0, 0); }
+.wh-download:focus-visible { outline: 2px solid var(--wh-accent); outline-offset: 4px; }
 
-.wh-download-arrow {
-  color: var(--wh-ink-muted);
-  opacity: 0;
-  transform: translate(-3px, 3px);
-  transition: opacity 0.22s var(--wh-ease), transform 0.25s var(--wh-ease);
-}
-
-.wh-download:hover {
-  color: var(--wh-accent);
-}
-
-.wh-download:hover > svg:first-of-type {
-  transform: translateY(1px);
-}
-
-.wh-download:hover .wh-download-arrow {
-  opacity: 1;
-  transform: translate(0, 0);
-}
-
-.wh-download:focus-visible {
-  outline: 2px solid var(--wh-accent);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-
-/* ─── Mobile toggle: minimal icon, no chrome ─── */
+/* ── زر الموبايل المتحوّل (Morphing Icon) ── */
 .wh-mobile-toggle {
   display: none;
   align-items: center;
@@ -271,218 +189,204 @@
   width: 40px;
   height: 40px;
   padding: 0;
-  background: none;
+  background: transparent;
   border: 0;
-  border-radius: 4px;
+  border-radius: 50%;
   color: var(--wh-ink);
   cursor: pointer;
-  transition: color 0.2s var(--wh-ease);
   outline: none;
+  position: relative;
 }
 
-.wh-mobile-toggle:hover {
-  color: var(--wh-accent);
-}
+.wh-mobile-toggle:hover { background: rgba(20, 53, 43, 0.06); }
+.wh-mobile-toggle:focus-visible { outline: 2px solid var(--wh-accent); }
 
-.wh-mobile-toggle:focus-visible {
-  outline: 2px solid var(--wh-accent);
-  outline-offset: 2px;
-}
-
-/* ─── Mobile breakpoint ─── */
-@media (max-width: 900px) {
-  .wathiq-header-container {
-    height: 60px;
-    gap: 16px;
-  }
-
-  .wh-desktop {
-    display: none;
-  }
-
-  .wh-mobile-toggle {
-    display: inline-flex;
-  }
-
-  .wh-brand-logo {
-    height: 40px; /* Increased from 24px */
-  }
-
-  .wh-brand-name {
-    font-size: 2rem; /* Increased from 1.2rem */
-  }
-
-  /* Fully opaque mobile header when the dropdown is open */
-  .wathiq-header-nav.is-open {
-    background: #f8faf5;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   MOBILE DRAWER
-   A full-bleed sheet that fades and rises from the top. No card, no shadow,
-   no border — just the page's ivory and the hairline language.
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.wh-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 998;
-  background: rgba(20, 53, 43, 0.18);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-.wh-drawer {
-  position: fixed;
-  inset-inline: 0;
-  top: 60px; /* sits directly under the bar height on mobile */
-  z-index: 999;
-  background: #f8faf5; /* the homepage ivory, opaque so the sheet reads cleanly */
-  padding: 8px var(--wh-pad) 28px;
-  border: 0;
-  border-top: 1px solid var(--wh-line);
-  border-radius: 0;
-  box-shadow: none;
-  box-sizing: border-box;
-  max-height: calc(100svh - 60px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.wh-drawer-links {
-  list-style: none;
-  margin: 0;
-  padding: 8px 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.wh-drawer-link {
-  display: block;
-  padding: 14px 2px;
-  color: var(--wh-ink-muted);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(20, 53, 43, 0.08);
-  transition: color 0.2s var(--wh-ease);
-  outline: none;
-}
-
-.wh-drawer-links li:last-child .wh-drawer-link {
-  border-bottom: 0;
-}
-
-.wh-drawer-link:hover,
-.wh-drawer-link.is-active {
-  color: var(--wh-ink);
-}
-
-.wh-drawer-link.is-active {
-  font-weight: 700;
-}
-
-.wh-drawer-link:focus-visible {
-  outline: 2px solid var(--wh-accent);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.wh-drawer-foot {
-  margin-top: 12px;
-  padding-top: 18px;
-  border-top: 1px solid var(--wh-line);
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.wh-drawer-lang {
+.wh-toggle-icon {
+  position: relative;
+  width: 22px;
+  height: 22px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.wh-drawer-lang-label {
-  color: var(--wh-ink-faint);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-/* Block variant used inside the drawer: full-width, but still a text action */
-.wh-download--block {
-  width: 100%;
   justify-content: center;
-  padding: 14px 12px;
-  border-top: 1px solid var(--wh-line);
-  border-bottom: 1px solid var(--wh-line);
-  color: var(--wh-ink);
-  font-size: 0.95rem;
 }
 
-.wh-download--block:hover {
-  color: var(--wh-accent);
+.wh-icon-menu, 
+.wh-icon-close {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition: transform 340ms var(--wh-ease), opacity 240ms ease;
 }
 
-.wh-download--block .wh-download-arrow {
+.wh-icon-close {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+
+.wh-toggle-icon.is-active .wh-icon-menu {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.6);
+}
+
+.wh-toggle-icon.is-active .wh-icon-close {
   opacity: 1;
-  transform: none;
-  color: var(--wh-ink-muted);
+  transform: rotate(0deg) scale(1);
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   INTEGRATION WITH THE HOMEPAGE
-   The entrance view hides the header via the page's own scroll variables
-   (see SearchHomePage: it writes opacity/transform from --scroll-h). When
-   those variables are driving the header, don't let our hairline play against
-   a hidden bar, and keep the header out of the hit-testing layer until it's
-   actually visible.
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* When the homepage's entrance view is active, its scroll effect owns opacity
-   and pointer-events. We just keep the hairline quiet while opacity is low. */
-.search-home-wrapper[data-view='entrance'] ~ header .wathiq-header-nav::after,
-.search-home-wrapper[data-view='entrance'] .wathiq-header-nav::after {
-  transition: opacity 0.3s var(--wh-ease);
+/* ── الرف المتصل (The Connected Expanding Shelf) ── */
+.wh-shelf {
+  display: none;
 }
 
-/* Inside the aurora homepage, the header text picks up the same ink tokens.
-   This block is a safety net in case the page's token cascade drifts. */
-.search-home-wrapper ~ .wathiq-header-nav,
-.search-home-wrapper + .wathiq-header-nav {
-  --wh-ink: var(--ink, #14352b);
-  --wh-ink-muted: var(--ink-muted, #4f6d60);
-  --wh-line: var(--section-border, rgba(20, 53, 43, 0.12));
-  --wh-accent: var(--on-light-primary, #059669);
-}
+/* ── قواعد الشاشات الصغيرة والهواتف (Mobile Tween Mode) ── */
+@media (max-width: 960px) {
+  .wh-desktop { display: none; }
+  .wh-mobile-toggle { display: inline-flex; }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   REDUCED MOTION
-   The header only ever fades or draws its hairline. No movement otherwise.
-   ═══════════════════════════════════════════════════════════════════════════ */
-@media (prefers-reduced-motion: reduce) {
-  .wathiq-header-nav,
-  .wathiq-header-nav::after,
-  .wh-link::after,
-  .wh-download > svg:first-of-type,
-  .wh-download-arrow,
-  .wh-brand {
-    transition: none;
+  .wh-bar {
+    padding: 0 12px 0 18px;
+  }
+  .wh-brand-logo { height: 30px; }
+  .wh-brand-name { font-size: 1.2rem; }
+
+  /* ── هندسة التمدد الفيزيائي باستخدام CSS Grid ── */
+  .wh-shelf {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 460ms var(--wh-ease);
   }
 
-  .wh-link::after {
-    transform: scaleX(0);
-    transition: none;
+  .wh-shelf-inner {
+    min-height: 0; /* ضروري جداً لكي يعمل تمدد الـ Grid بدون مشاكل */
+    overflow: hidden;
   }
 
-  .wh-link:hover::after,
-  .wh-link.is-active::after {
+  .wh-mobile-nav {
+    max-height: calc(100svh - 110px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px 16px 20px;
+    box-sizing: border-box;
+  }
+
+  /* ── حالة التحول عند الفتح: الكبسولة تصبح بطاقة متصلة وممتدة ── */
+  .wathiq-header-nav.is-open .wathiq-header-card {
+    /* الزوايا العلوية تبقى مقوسة وناعمة كمرساة ثابتة، والأسفل هو ما ينسدل بـ 28px */
+    border-radius: 42px 42px 28px 28px; 
+    background: var(--wh-bg-card-open);
+    border-color: rgba(20, 53, 43, 0.14);
+    box-shadow: 0 24px 60px -12px rgba(20, 53, 43, 0.26);
+  }
+
+  .wathiq-header-nav.is-open .wh-bar::after {
+    opacity: 1;
     transform: scaleX(1);
+  }
+
+  /* فتح الرف */
+  .wathiq-header-nav.is-open .wh-shelf {
+    grid-template-rows: 1fr;
+  }
+
+  /* الروابط الداخلية بتدفق متسلسل ناعم (Staggered Entrance) */
+  .wh-mobile-links {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .wh-mobile-links li {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 280ms var(--wh-ease), transform 360ms var(--wh-ease);
+    transition-delay: 0s;
+  }
+
+  .wathiq-header-nav.is-open .wh-mobile-links li {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: calc(100ms + var(--item-idx, 0) * 36ms);
+  }
+
+  .wh-mobile-link { 
+    display: block; 
+    padding: 13px 16px; 
+    border-radius: 14px;
+    color: var(--wh-ink-muted); 
+    font-size: 0.98rem; 
+    font-weight: 600; 
+    text-decoration: none; 
+    transition: background 0.18s ease, color 0.18s ease; 
+    outline: none; 
+  }
+
+  .wh-mobile-link:hover, 
+  .wh-mobile-link.is-active { 
+    background: rgba(20, 53, 43, 0.06);
+    color: var(--wh-ink); 
+  }
+  
+  .wh-mobile-link:focus-visible { outline: 2px solid var(--wh-accent); }
+
+  /* ذيل القائمة المتصلة (تبديل اللغة وزر التطبيق) */
+  .wh-mobile-foot { 
+    margin-top: 14px; 
+    padding-top: 14px; 
+    border-top: 1px solid rgba(20, 53, 43, 0.08); 
+    display: flex; 
+    flex-direction: column; 
+    gap: 14px; 
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 280ms var(--wh-ease), transform 360ms var(--wh-ease);
+    transition-delay: 0s;
+  }
+
+  .wathiq-header-nav.is-open .wh-mobile-foot {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 340ms;
+  }
+
+  .wh-mobile-lang { 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    padding: 0 6px; 
+  }
+  
+  .wh-mobile-lang-label { 
+    color: var(--wh-ink-faint); 
+    font-size: 0.88rem; 
+    font-weight: 600; 
+  }
+
+  .wh-download--block { 
+    width: 100%; 
+    justify-content: center; 
+    padding: 13px; 
+    font-size: 0.95rem; 
+    border-radius: 14px;
+    background: #047857;
+  }
+  
+  .wh-download--block .wh-download-arrow { display: none; }
+}
+
+/* ── تقليل الحركة (Reduced Motion) ── */
+@media (prefers-reduced-motion: reduce) {
+  .wathiq-header-card,
+  .wh-shelf,
+  .wh-mobile-links li,
+  .wh-mobile-foot,
+  .wh-icon-menu,
+  .wh-icon-close,
+  .wh-bar::after { 
+    transition: none !important; 
+    transform: none !important; 
+    opacity: 1 !important; 
   }
 }

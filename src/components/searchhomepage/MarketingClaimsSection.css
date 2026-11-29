@@ -1,3 +1,7 @@
+/* Thmanyah typography pairing: Sans for analysis UI, Serif Display for section heading. */
+@import url("https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/sans.css");
+@import url("https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/serif-display.css");
+
 /* ══════════════════════════════════════════════════════════════
    MarketingClaimsSection.css
    Claims as an editorial list on the light aurora surface (same ink-on-ivory language as the hero):
@@ -14,6 +18,7 @@
   --c-ok-alt: #059669;
   --c-warn: #b45309;
   --c-bad: #e11d48;
+  --c-info: var(--ink-muted, #4f6d60);
   --c-ease: var(--ease-out, cubic-bezier(.16, 1, .3, 1));
 
   padding: 0 1rem;
@@ -99,6 +104,7 @@
 .og-accent-og-success-alt { --st: var(--c-ok-alt); }
 .og-accent-og-warning     { --st: var(--c-warn); }
 .og-accent-og-danger      { --st: var(--c-bad); }
+.og-accent-og-info        { --st: var(--c-info); }
 
 /* status bar on the start edge: grows on hover, stays while open */
 .ur-claim-table-wrapper::before {
@@ -152,12 +158,16 @@
   padding: 4px 11px;
   border-radius: 99px;
   display: inline-block;
-  white-space: nowrap;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 .og-bg-pill-og-success     { background: rgba(4, 120, 87, 0.11); }
 .og-bg-pill-og-success-alt { background: rgba(5, 150, 105, 0.11); }
 .og-bg-pill-og-warning     { background: rgba(180, 83, 9, 0.11); }
 .og-bg-pill-og-danger      { background: rgba(225, 29, 72, 0.1); }
+.og-bg-pill-og-info        { background: rgba(20, 53, 43, 0.07); }
 
 .ur-confidence-badge { font-size: 0.72rem; font-weight: 700; color: var(--c-muted); white-space: nowrap; }
 
@@ -203,6 +213,8 @@
 .css-accordion.expanded .ur-claim-expanded-inner > :nth-child(2) { animation-delay: 200ms; }
 .css-accordion.expanded .ur-claim-expanded-inner > :nth-child(3) { animation-delay: 280ms; }
 .css-accordion.expanded .ur-claim-expanded-inner > :nth-child(4) { animation-delay: 360ms; }
+.css-accordion.expanded .ur-claim-expanded-inner > :nth-child(5) { animation-delay: 440ms; }
+.css-accordion.expanded .ur-claim-expanded-inner > :nth-child(6) { animation-delay: 520ms; }
 
 /* No box: the uppercase label + hairline underneath gives the block a header,
    the same way section rules are drawn elsewhere on the homepage. */
@@ -262,6 +274,7 @@
 .ur-claims-section .og-icon-og-success-alt, .ur-claims-section .og-text-og-success-alt { color: var(--c-ok-alt); }
 .ur-claims-section .og-icon-og-warning, .ur-claims-section .og-text-og-warning, .ur-claims-section .og-text-warning { color: var(--c-warn); }
 .ur-claims-section .og-icon-og-danger, .ur-claims-section .og-text-og-danger, .ur-claims-section .og-text-danger { color: var(--c-bad); }
+.ur-claims-section .og-icon-og-info, .ur-claims-section .og-text-og-info, .ur-claims-section .ur-text-muted { color: var(--c-info); }
 
 /* ── Mobile ── */
 @media (max-width: 768px) {
@@ -300,3 +313,71 @@
   .css-accordion.expanded .ur-claim-expanded-inner > * { animation: none; }
   .ur-claim-table-wrapper::before, .ur-toggle-chevron, .ur-claim-table-wrapper .css-accordion { transition: none; }
 }
+
+/* ── THMANYAH TYPE SYSTEM ─────────────────────────────────────── */
+.ur-claims-section {
+  font-family: "Thmanyah Sans", sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+/* Section title gets the same restrained editorial serif as Wathiq's hero. */
+.ur-claims-section .ur-section-title {
+  font-family: "Thmanyah Serif Display", serif;
+  font-size: 1.28rem;
+  font-weight: 500;
+  line-height: 1.45;
+  font-synthesis: none;
+}
+
+/* Claims, verdicts and table labels use calmer medium weights. */
+.ur-claims-section .ur-th,
+.ur-claims-section .ur-claim-title,
+.ur-claims-section .ur-status-pill,
+.ur-claims-section .ur-text-more,
+.ur-claims-section .ur-explanation-label,
+.ur-claims-section .ur-clean-actives-label,
+.ur-claims-section .ur-active-name,
+.ur-claims-section .ur-active-conc {
+  font-family: "Thmanyah Sans", sans-serif;
+  font-weight: 600;
+  font-synthesis: none;
+}
+
+.ur-claims-section .ur-confidence-badge,
+.ur-claims-section .ur-actives-text-preview,
+.ur-claims-section .ur-no-actives,
+.ur-claims-section .ur-claim-explanation,
+.ur-claims-section .ur-reason-item,
+.ur-claims-section .ur-advice-list,
+.ur-claims-section .ur-clean-actives-list {
+  font-family: "Thmanyah Sans", sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+/* ══════════ CLAIM DETAIL (v2 backend structure) ══════════
+   Headline first, then what supports the claim next to what weakens it, then notes and one footnote. */
+.ur-claim-headline {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  font-weight: 500;
+  color: var(--c-ink);
+}
+.ur-evidence-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 28px; }
+.ur-evidence-cols:empty { display: none; }
+.ur-evidence-cols.is-two { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.ur-ev-col { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.ur-evidence-cols.is-two .ur-ev-col { border-top: 2px solid var(--c-line); padding-top: 10px; }
+.ur-evidence-cols.is-two .ur-ev-col.is-for { border-top-color: var(--c-ok); }
+.ur-evidence-cols.is-two .ur-ev-col.is-against { border-top-color: var(--c-bad); }
+.ur-evidence-cols.is-two .ur-ev-col.is-against-minor { border-top-color: var(--c-warn); }
+.ur-ev-title { margin: 0; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em; color: var(--c-muted); }
+.ur-notes { margin-top: 4px; }
+.ur-notes .ur-reason-item { font-size: 0.86rem; color: var(--c-muted); }
+.ur-foot { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: 0.78rem; line-height: 1.6; color: var(--c-muted); }
+.ur-foot svg { flex-shrink: 0; margin-top: 3px; }
+.ur-claims-section .ur-claim-headline,
+.ur-claims-section .ur-ev-title { font-family: "Thmanyah Sans", sans-serif; font-synthesis: none; }
+bdi[dir="ltr"] { unicode-bidi: isolate; }

@@ -1,18 +1,18 @@
 import React from 'react';
-import { FlaskConical, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Sparkles } from 'lucide-react';
 import './ScientificCitationsSection.css';
 
 export default function ScientificCitationsSection({ t, isRtl }) {
   return (
     <section className="wathiq-citations-section" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="container">
-        <div className="wathiq-citations-heading">
-          <span className="wathiq-citations-mark"><FlaskConical size={21} aria-hidden="true" /></span>
-          <div>
-            <h2 className="wathiq-citations-title">{t('citations_title')}</h2>
-            <p className="wathiq-citations-subtitle">{t('citations_sub')}</p>
-          </div>
-        </div>
+        {/* ترويسة تسقة مركزية مطابقة لباقي أقسام التطبيق */}
+        <header className="wathiq-section-header citations-header">
+          <h2 className="wathiq-section-title">{t('citations_title')}</h2>
+          <p className="wathiq-section-subtitle">{t('citations_sub')}</p>
+        </header>
+
+        {/* قائمة المراجع الفاصلة */}
         <ul className="wathiq-citations-list">
           <li>
             <div className="wathiq-citation-copy">

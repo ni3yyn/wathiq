@@ -1,6 +1,7 @@
 html {
   height: 100%;
-  background-color: radial-gradient(circle at center, #3e5e56 0%, #29403b 100%);
+  background: radial-gradient(circle at center, #3e5e56 0%, #29403b 100%);
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -10,7 +11,6 @@ body {
   
   /* Background Color Logic */
   background: radial-gradient(circle at center, #3e5e56 0%, #29403b 100%);
-  background-attachment: fixed;
 
   -webkit-font-smoothing: antialiased;
   
@@ -24,6 +24,17 @@ body[style*="overflow: hidden"],
 body.modal-open {
   overflow: hidden !important;
   touch-action: none;
+}
+
+@media (max-width: 768px), (hover: none) {
+  .nav-fixed,
+  .sticky-search-wrapper .search-bar-inner {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .nav-fixed { background: rgba(20, 32, 29, 0.97); }
+  .text-mint { animation: none; background-position: 50% center; }
+  .bento-card, .treasure-node { will-change: auto; }
 }
 
 /* Lenis Smooth Scroll Setup */
