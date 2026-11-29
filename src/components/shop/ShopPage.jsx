@@ -6,8 +6,7 @@ import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
 import WathiqFooter from '../WathiqFooter';
 import {
-  ShopCartPanel, ShopCheckoutForm, ShopOrderConfirmation,
-  ShopProductCard, ShopSectionHeading, ShopProductDetails,
+  ShopPurchaseDrawer, ShopProductCard, ShopSectionHeading, ShopProductDetails,
 } from './components';
 import { getShopCopy, formatShopPrice, getProductSearchText, normalizeShopProduct } from './shopUtils';
 import { SHOP_PRODUCT_TYPES } from './shopCatalog';
@@ -41,11 +40,10 @@ export default function ShopPage() {
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = getShopCopy(lang);
-  const pageRef = useRef(null);
-  const viewStageRef = useRef(null);
   const catalogRef = useRef(null);
   const categoryTabsRef = useRef(null);
   const previousProductIdRef = useRef(productId);
+  const initialViewRef = useRef(true);
   const locationStateRef = useRef(location.state);
   locationStateRef.current = location.state;
   const addedTimerRef = useRef(null);
@@ -114,68 +112,42 @@ export default function ShopPage() {
     }
   }, [search, activeCategory]);
 
-  // Product entry moves to the top; returning to the catalog restores the exact previous viewport.
-  // useLayoutEffect runs after the new view is committed but before the browser paints it.
+  // Product entry is immediate and quiet. Returning restores the exact catalog viewport.
   useLayoutEffect(() => {
     const previousProductId = previousProductIdRef.current;
     previousProductIdRef.current = productId;
+    const isInitialView = initialViewRef.current;
+    initialViewRef.current = false;
 
-    if (productId && !previousProductId) {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    const scrollWithoutAnimation = (top) => {
+      const root = document.documentElement;
+      const oldBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, top);
+      root.style.scrollBehavior = oldBehavior;
+    };
+
+    if (productId) {
+      if (isInitialView || !previousProductId) scrollWithoutAnimation(0);
       return;
     }
-    if (productId || !previousProductId) return;
-
-    const stage = viewStageRef.current;
-    const savedHeight = Number(readShopSessionValue('wathiq-shop-stage-height', '0'));
-    if (stage && Number.isFinite(savedHeight) && savedHeight > 0) {
-      stage.style.minHeight = Math.max(savedHeight, stage.getBoundingClientRect().height) + 'px';
-    }
+    if (!previousProductId) return;
 
     const savedScroll = Number(readShopSessionValue('wathiq-shop-scroll', ''));
-    if (!Number.isFinite(savedScroll) || savedScroll < 0) return;
-
-    const root = document.documentElement;
-    const previousScrollBehavior = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    window.scrollTo(0, savedScroll);
-    root.style.scrollBehavior = previousScrollBehavior;
-
     const savedCategoryScroll = Number(readShopSessionValue('wathiq-shop-category-scroll', '0'));
-
     try {
       window.sessionStorage.removeItem('wathiq-shop-scroll');
-      window.sessionStorage.removeItem('wathiq-shop-stage-height');
       window.sessionStorage.removeItem('wathiq-shop-category-scroll');
+      window.sessionStorage.removeItem('wathiq-shop-stage-height');
     } catch { /* session storage is optional */ }
-    const releaseFrame = window.requestAnimationFrame(() => {
+
+    if (Number.isFinite(savedScroll) && savedScroll >= 0) scrollWithoutAnimation(savedScroll);
+    const restoreFrame = window.requestAnimationFrame(() => {
       if (categoryTabsRef.current && Number.isFinite(savedCategoryScroll)) {
         categoryTabsRef.current.scrollLeft = savedCategoryScroll;
       }
-      if (viewStageRef.current) viewStageRef.current.style.minHeight = '';
     });
-    return () => window.cancelAnimationFrame(releaseFrame);
-  }, [productId, prefersReducedMotion]);
-
-  useEffect(() => {
-    const onPopState = () => {
-      const nextUrl = new URL(window.location.href);
-      const nextPath = nextUrl.pathname.replace(/\/+$/, '');
-      const nextPathProductId = nextPath.startsWith('/shop/')
-        ? decodeProductId(nextPath.slice('/shop/'.length).split('/')[0] || '')
-        : '';
-      const nextHasProduct = Boolean(nextUrl.searchParams.get('product') || nextPathProductId);
-
-      // Lock only when Back/Forward crosses the catalog/detail boundary.
-      // Moving between two detail pages or opening/closing a drawer should not restore catalog height.
-      if (Boolean(productId) === nextHasProduct || !viewStageRef.current) return;
-      const savedHeight = Number(readShopSessionValue('wathiq-shop-stage-height', '0'));
-      if (Number.isFinite(savedHeight) && savedHeight > 0) {
-        viewStageRef.current.style.minHeight = savedHeight + 'px';
-      }
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    return () => window.cancelAnimationFrame(restoreFrame);
   }, [productId]);
 
   useLayoutEffect(() => {
@@ -235,14 +207,6 @@ export default function ShopPage() {
   }, [products, search, activeCategory]);
 
   const selectedProduct = productId ? products.find((product) => product.id === productId) || null : null;
-  const relatedProducts = useMemo(() => {
-    if (!selectedProduct) return [];
-    return products
-      .filter((product) => product.id !== selectedProduct.id)
-      .sort((a, b) => Number(b.categoryId === selectedProduct.categoryId) - Number(a.categoryId === selectedProduct.categoryId))
-      .slice(0, 4);
-  }, [products, selectedProduct]);
-
   const productSchema = useMemo(() => {
     if (!selectedProduct) return undefined;
     return {
@@ -263,74 +227,31 @@ export default function ShopPage() {
   }, [selectedProduct]);
 
   const openProduct = useCallback((product) => {
-    const stage = viewStageRef.current;
-    const currentHeight = Math.ceil(stage?.getBoundingClientRect().height || 0);
-    if (stage && currentHeight > 0) stage.style.minHeight = currentHeight + 'px';
+    try {
+      window.sessionStorage.setItem('wathiq-shop-scroll', String(window.scrollY));
+      window.sessionStorage.setItem('wathiq-shop-category-scroll', String(categoryTabsRef.current?.scrollLeft || 0));
+    } catch { /* session storage is optional */ }
 
-    const fromCatalog = !productId;
-    if (fromCatalog) {
-      setSkipCatalogReveal(true);
-      try {
-        window.sessionStorage.setItem('wathiq-shop-scroll', String(window.scrollY));
-        window.sessionStorage.setItem('wathiq-shop-stage-height', String(currentHeight));
-        window.sessionStorage.setItem('wathiq-shop-category-scroll', String(categoryTabsRef.current?.scrollLeft || 0));
-      } catch { /* storage is optional */ }
-    }
+    setSkipCatalogReveal(true);
+    const root = document.documentElement;
+    const oldBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = oldBehavior;
 
-    const nextState = productId
-      ? { ...(location.state || {}), shopProductParent: true }
-      : { shopCatalogEntry: true };
-    navigate('/shop?product=' + encodeURIComponent(product.id), { state: nextState });
-  }, [navigate, productId, location.state]);
+    navigate('/shop?product=' + encodeURIComponent(product.id), {
+      state: { shopCatalogEntry: true },
+    });
+  }, [navigate]);
 
   const backToCatalog = useCallback(() => {
-    const cameFromProduct = location.state?.shopProductParent === true;
-    const cameFromCatalog = location.state?.shopCatalogEntry === true;
-
-    if (cameFromProduct) {
-      navigate(-1);
-      return;
-    }
-    if (cameFromCatalog) {
-      const stage = viewStageRef.current;
-      const savedHeight = Number(readShopSessionValue('wathiq-shop-stage-height', '0'));
-      if (stage && Number.isFinite(savedHeight) && savedHeight > 0) {
-        stage.style.minHeight = savedHeight + 'px';
-      }
+    if (location.state?.shopCatalogEntry === true) {
       navigate(-1);
       return;
     }
     navigate('/shop', { replace: true });
   }, [location.state, navigate]);
 
-  const releaseViewStageHeight = useCallback(() => {
-    const stage = viewStageRef.current;
-    if (!stage) return;
-
-    let fallbackTimer = null;
-    let released = false;
-    let checkScrollPosition = () => {};
-    const release = () => {
-      if (released) return;
-      released = true;
-      stage.style.minHeight = '';
-      window.removeEventListener('scroll', checkScrollPosition);
-      window.removeEventListener('scrollend', release);
-      if (fallbackTimer) window.clearTimeout(fallbackTimer);
-    };
-    checkScrollPosition = () => {
-      if (window.scrollY <= 8) release();
-    };
-
-    if (window.scrollY <= 8) {
-      release();
-      return;
-    }
-
-    window.addEventListener('scroll', checkScrollPosition, { passive: true });
-    if ('onscrollend' in window) window.addEventListener('scrollend', release, { once: true });
-    fallbackTimer = window.setTimeout(release, 1800);
-  }, []);
 
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
@@ -440,16 +361,8 @@ export default function ShopPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [productId, skipCatalogReveal]);
 
-  // Let only the shared product image/title finish morphing before releasing the
-  // catalog-height hold; the surrounding catalog/detail containers stay still.
-  useEffect(() => {
-    if (!productId) return undefined;
-    const timer = window.setTimeout(releaseViewStageHeight, motionDuration * 1000);
-    return () => window.clearTimeout(timer);
-  }, [productId, releaseViewStageHeight, motionDuration]);
-
   return (
-    <div className={'search-home-wrapper wathiq-shop' + (itemCount > 0 ? ' has-floating-cart' : '')} ref={pageRef} dir={dir}>
+    <div className={'search-home-wrapper wathiq-shop' + (!productId && itemCount > 0 ? ' has-floating-cart' : '')} dir={dir}>
       <SEO
         title={selectedProduct
           ? selectedProduct.name + ' | ' + (isRtl ? 'المتجر' : lang === 'fr' ? 'Boutique' : 'Shop')
@@ -460,140 +373,117 @@ export default function ShopPage() {
         lang={lang}
       />
 
-      <main className="shop-main">
+      <main className={'shop-main' + (productId ? ' shop-main--detail' : '')}>
         <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
-        <div className="shop-container">
-          <div
-            ref={viewStageRef}
-            className="shop-view-stage"
-          >
-            <AnimatePresence initial={false}>
-              {productId ? (
-                <section
-                  key={'shop-product-' + productId}
-                  className="shop-view-transition shop-detail-transition"
-                >
-                  <ShopProductDetails
-                    product={selectedProduct}
-                    relatedProducts={relatedProducts}
-                    state={catalogState}
-                    lang={lang}
-                    copy={copy}
-                    dir={dir}
-                    itemCount={itemCount}
-                    cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
-                    onBack={backToCatalog}
-                    onOpen={openProduct}
-                    onOpenCart={() => openDrawer('cart')}
-                    onAdd={addToCart}
-                    onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
-                    addedProductId={addedProductId}
-                    motionDuration={motionDuration}
-                  />
-                </section>
-              ) : (
-                <div
-                  key="shop-catalog"
-                  className="shop-view-transition shop-catalog-transition"
-                >
-                  <div className="shop-masthead">
-            <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
-            <button
-              type="button"
-              className="shop-cart-trigger"
-              onClick={() => openDrawer('cart')}
-              aria-label={copy.cart + ' (' + itemCount + ')'}
-              aria-haspopup="dialog"
-            >
-              <ShoppingBag size={19} strokeWidth={1.7} aria-hidden="true" />
-              <span>{copy.cart}</span>
-              <span className="shop-cart-count" aria-live="polite">{itemCount}</span>
-            </button>
+        {productId ? (
+          <div className="shop-container shop-detail-container">
+            <ShopProductDetails
+              key={productId}
+              product={selectedProduct}
+              state={catalogState}
+              lang={lang}
+              copy={copy}
+              dir={dir}
+              itemCount={itemCount}
+              cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
+              onBack={backToCatalog}
+              onOpenCart={() => openDrawer('cart')}
+              onAdd={addToCart}
+              onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
+              addedProductId={addedProductId}
+            />
           </div>
-
-          <div className="shop-toolbar">
-            <div className="shop-category-tabs" ref={categoryTabsRef} role="group" aria-label={copy.all}>
-              {categories.map((category) => (
-                <button key={category.id} type="button" data-category={category.id}
-                  aria-pressed={activeCategory === category.id}
-                  className={'shop-category-tab' + (activeCategory === category.id ? ' is-active' : '')}
-                  onClick={() => setActiveCategory(category.id)}>
-                  {category.label}
-                </button>
-              ))}
-            </div>
-            <label className="shop-search-field">
-              <Search size={17} aria-hidden="true" />
-              <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-                placeholder={copy.search} aria-label={copy.search} />
-            </label>
-          </div>
-
-          <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
-            {catalogState === 'loading' && (
-              <div className="shop-product-grid" aria-label={copy.loading}>
-                {Array.from({ length: 6 }).map((_, index) => (
-                  <div className="shop-product-skeleton" key={index}>
-                    <div className="shop-skeleton-media" />
-                    <div className="shop-product-skeleton-copy">
-                      <div className="shop-skeleton-line shop-skeleton-line--name" />
-                      <div className="shop-skeleton-purchase">
-                        <div className="shop-skeleton-line shop-skeleton-line--price" />
-                        <div className="shop-skeleton-line shop-skeleton-line--action" />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-            {catalogState === 'error' && (
-              <div className="shop-empty-state" role="alert">
-                <RotateCcw size={28} strokeWidth={1.3} aria-hidden="true" />
-                <h2>{copy.loadError}</h2><p>{copy.loadErrorDescription}</p>
-                <button type="button" className="shop-button shop-button--quiet" onClick={() => { setCatalogState("loading"); setRetryToken((value) => value + 1); }}>
-                  {copy.retry}
+        ) : (
+          <div className="shop-container">
+            <div className="shop-view-stage shop-catalog-transition">
+              <div className="shop-masthead">
+                <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
+                <button type="button" className="shop-cart-trigger" onClick={() => openDrawer('cart')}
+                  aria-label={copy.cart + ' (' + itemCount + ')'} aria-haspopup="dialog">
+                  <ShoppingBag size={19} strokeWidth={1.7} aria-hidden="true" />
+                  <span>{copy.cart}</span><span className="shop-cart-count" aria-live="polite">{itemCount}</span>
                 </button>
               </div>
-            )}
-            {catalogState === 'empty' && (
-              <div className="shop-empty-state">
-                <ShoppingBag size={30} strokeWidth={1.3} aria-hidden="true" />
-                <h2>{copy.noProducts}</h2><p>{copy.noProductsDescription}</p>
-              </div>
-            )}
-            {catalogState === 'ready' && (
-              <div className="shop-product-grid">
-                <AnimatePresence mode="popLayout">
-                  {visibleProducts.map((product, index) => (
-                    <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
-                      added={addedProductId === product.id} onAdd={addToCart}
-                      onOpen={openProduct} motionDuration={motionDuration}
-                      revealIndex={index} revealKey={activeCategory}
-                      revealEnabled={!skipCatalogReveal} />
+              <div className="shop-toolbar">
+                <div className="shop-category-tabs" ref={categoryTabsRef} role="group" aria-label={copy.all}>
+                  {categories.map((category) => (
+                    <button key={category.id} type="button" data-category={category.id}
+                      aria-pressed={activeCategory === category.id}
+                      className={'shop-category-tab' + (activeCategory === category.id ? ' is-active' : '')}
+                      onClick={() => setActiveCategory(category.id)}>
+                      {category.label}
+                    </button>
                   ))}
-                </AnimatePresence>
-              </div>
-            )}
-            {filteredEmpty && (
-              <div className="shop-empty-state shop-empty-state--compact">
-                <Search size={26} strokeWidth={1.3} aria-hidden="true" />
-                <h2>{copy.noResults}</h2><p>{copy.noResultsDescription}</p>
-                <button type="button" className="shop-button shop-button--quiet"
-                  onClick={() => { setSearch(''); setActiveCategory('all'); }}>{copy.all}</button>
-              </div>
-            )}
-          </section>
-
-
                 </div>
-              )}
-            </AnimatePresence>
+                <label className="shop-search-field">
+                  <Search size={17} aria-hidden="true" />
+                  <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+                    placeholder={copy.search} aria-label={copy.search} />
+                </label>
+              </div>
+              <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
+                {catalogState === 'loading' && (
+                  <div className="shop-product-grid" aria-label={copy.loading}>
+                    {Array.from({ length: 6 }).map((_, index) => (
+                      <div className="shop-product-skeleton" key={index}>
+                        <div className="shop-skeleton-media" />
+                        <div className="shop-product-skeleton-copy">
+                          <div className="shop-skeleton-line shop-skeleton-line--name" />
+                          <div className="shop-skeleton-purchase">
+                            <div className="shop-skeleton-line shop-skeleton-line--price" />
+                            <div className="shop-skeleton-line shop-skeleton-line--action" />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {catalogState === 'error' && (
+                  <div className="shop-empty-state" role="alert">
+                    <RotateCcw size={28} strokeWidth={1.3} aria-hidden="true" />
+                    <h2>{copy.loadError}</h2><p>{copy.loadErrorDescription}</p>
+                    <button type="button" className="shop-button shop-button--quiet" onClick={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}>
+                      {copy.retry}
+                    </button>
+                  </div>
+                )}
+                {catalogState === 'empty' && (
+                  <div className="shop-empty-state">
+                    <ShoppingBag size={30} strokeWidth={1.3} aria-hidden="true" />
+                    <h2>{copy.noProducts}</h2><p>{copy.noProductsDescription}</p>
+                  </div>
+                )}
+                {catalogState === 'ready' && (
+                  <div className="shop-product-grid">
+                    <AnimatePresence mode="popLayout">
+                      {visibleProducts.map((product, index) => (
+                        <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
+                          added={addedProductId === product.id} onAdd={addToCart}
+                          onOpen={openProduct} motionDuration={motionDuration}
+                          revealIndex={index} revealKey={activeCategory}
+                          revealEnabled={!skipCatalogReveal} />
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                )}
+                {filteredEmpty && (
+                  <div className="shop-empty-state shop-empty-state--compact">
+                    <Search size={26} strokeWidth={1.3} aria-hidden="true" />
+                    <h2>{copy.noResults}</h2><p>{copy.noResultsDescription}</p>
+                    <button type="button" className="shop-button shop-button--quiet"
+                      onClick={() => { setSearch(''); setActiveCategory('all'); }}>{copy.all}</button>
+                  </div>
+                )}
+              </section>
+            </div>
           </div>
-        </div>
+        )}
+      </main>
       </main>
 
-      <WathiqFooter />
+      {!productId && <WathiqFooter />}
 
+      {!productId && (
       <AnimatePresence initial={false}>
         {itemCount > 0 ? (
           <motion.button
@@ -624,16 +514,14 @@ export default function ShopPage() {
           </motion.button>
         ) : null}
       </AnimatePresence>
+      )}
 
-      <ShopCartPanel open={drawerView === 'cart'} onClose={closeDrawer} cart={cart} subtotal={subtotal}
-        lang={lang} copy={copy} onQuantityChange={updateQuantity} onRemove={removeFromCart}
-        onCheckout={handleCheckout} dir={dir} />
-      <ShopCheckoutForm open={drawerView === 'checkout'} onClose={closeDrawer}
-        onBack={() => { setOrderError(''); navigate(-1); }} onSubmit={handlePlaceOrder}
-        isSubmitting={isSubmitting} error={orderError} cart={cart} subtotal={subtotal}
-        lang={lang} copy={copy} dir={dir} />
-      <ShopOrderConfirmation open={drawerView === 'success'} onClose={closeDrawer}
-        order={completedOrder} copy={copy} dir={dir} />
+      <ShopPurchaseDrawer view={drawerView} onClose={closeDrawer}
+        onBackToCart={() => { setOrderError(''); navigate(-1); }}
+        onSubmit={handlePlaceOrder} isSubmitting={isSubmitting} error={orderError}
+        cart={cart} subtotal={subtotal} lang={lang} copy={copy} dir={dir}
+        onQuantityChange={updateQuantity} onRemove={removeFromCart}
+        onCheckout={handleCheckout} order={completedOrder} />
     </div>
   );
 }
