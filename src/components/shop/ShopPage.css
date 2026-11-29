@@ -969,3 +969,105 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 @media (prefers-reduced-motion:reduce) {
   .shop-input-shell, .shop-input-shell::after, .shop-delivery-option { transition:none !important; }
 }
+
+/* Wathiq contour geometry: a graduated, softly squared radius family. */
+.wathiq-shop {
+  --wathiq-radius-control: 15px;
+  --wathiq-radius-option: 14px;
+  --wathiq-radius-surface: 22px;
+  --wathiq-radius-panel: 31px;
+  --wathiq-radius-feature: 35px;
+}
+.shop-drawer-step {
+  width: 100%;
+  min-height: 100%;
+  will-change: transform, opacity;
+}
+.shop-drawer {
+  border-radius: 31px 31px 31px 13px;
+}
+.shop-drawer-empty-art { border-radius: 27px 27px 27px 10px; }
+.shop-cart-image { border-radius: 21px 21px 21px 9px; }
+.shop-checkout-summary { border-radius: 23px 23px 23px 10px; }
+.shop-delivery-option { border-radius: 19px 19px 19px 9px; }
+.shop-button { border-radius: 18px 18px 18px 9px; }
+.shop-button--primary { border-radius: 19px 19px 19px 9px; }
+.shop-button--quiet { border-radius: 16px 16px 16px 8px; }
+.shop-quantity-control { border-radius: 17px 17px 17px 8px; }
+
+/* Keep the delete action comfortably padded and its label visually substantial. */
+.shop-remove-button {
+  min-height: 36px;
+  padding: 7px 12px;
+  gap: 7px;
+  border-radius: 14px 14px 14px 7px;
+  font-size: .76rem;
+  font-weight: 700;
+}
+
+/* The menu is portalled to the viewport so no form or drawer can clip it. */
+.shop-location-menu--floating {
+  position: fixed;
+  z-index: 5600;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid rgba(20,53,43,.09);
+  border-radius: 23px 23px 23px 10px;
+  background: rgba(255,254,250,.985);
+  box-shadow: 0 22px 58px -24px rgba(20,53,43,.34), 0 4px 14px rgba(20,53,43,.07);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20,53,43,.18) transparent;
+  animation: shop-location-menu-enter .2s cubic-bezier(.16,1,.3,1) both;
+}
+.shop-location-menu--floating[data-placement="above"] {
+  transform-origin: bottom center;
+}
+.shop-location-menu--floating[data-placement="below"] {
+  transform-origin: top center;
+}
+.shop-location-option {
+  flex: 0 0 auto;
+  min-height: 50px;
+  padding: 10px 13px;
+  gap: 14px;
+  border-radius: 14px 14px 14px 7px;
+  text-align: start;
+}
+.shop-location-option span { font-size: .86rem; font-weight: 750; }
+.shop-location-option small { font-size: .73rem; white-space: nowrap; }
+.shop-location-control.is-open-above .shop-input-affix--trailing {
+  transform: translateY(-50%) rotate(180deg);
+}
+@keyframes shop-location-menu-enter {
+  from { opacity: 0; scale: .985; translate: 0 7px; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
+}
+
+@supports (corner-shape: squircle) {
+  .shop-drawer,
+  .shop-drawer-empty-art,
+  .shop-cart-image,
+  .shop-checkout-summary,
+  .shop-delivery-option,
+  .shop-button,
+  .shop-remove-button,
+  .shop-quantity-control,
+  .shop-location-menu--floating,
+  .shop-location-option {
+    corner-shape: squircle;
+  }
+}
+@media (max-width: 640px) {
+  .shop-drawer {
+    border-radius: 34px 34px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-location-menu--floating { animation: none; }
+}
