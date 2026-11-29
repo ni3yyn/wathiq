@@ -499,16 +499,20 @@ textarea.shop-form-input { min-height:84px; }
 
 
 /* Two fixed panes: the catalog glides right while the selected product arrives from the left. */
+/* The active pane alone participates in grid sizing; the outgoing pane is overlaid.
+   This removes JS-measured heights and prevents hidden catalog content reserving space. */
 .shop-view-stage {
-  position:relative; width:100%; min-height:1px;
-  overflow-x:clip; overflow-y:visible;
-  transition:height .34s cubic-bezier(.22,1,.36,1);
+  position:relative; display:grid; grid-template-columns:minmax(0,1fr);
+  width:100%; min-height:1px; overflow-x:clip; overflow-y:visible;
 }
 .shop-catalog-pane, .shop-detail-pane {
-  position:absolute; inset-block-start:0; inset-inline:0;
-  width:100%; min-width:0; backface-visibility:hidden;
+  grid-area:1 / 1; position:relative; width:100%; min-width:0;
+  backface-visibility:hidden;
 }
 .shop-catalog-pane { z-index:1; }
+.shop-catalog-pane.is-inactive {
+  position:absolute; inset-block-start:0; inset-inline:0;
+}
 .shop-detail-pane { z-index:2; }
 
 /* The selected card keeps its exact grid footprint as the shared image/title travel away. */
@@ -547,7 +551,6 @@ textarea.shop-form-input { min-height:84px; }
   }
 }
 @media (prefers-reduced-motion:reduce) {
-  .shop-view-stage { transition:none !important; }
   .shop-product-media, .shop-detail-image, .shop-product-name-motion { transition:none !important; }
 }
 
