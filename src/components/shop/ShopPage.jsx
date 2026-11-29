@@ -53,6 +53,7 @@ export default function ShopPage() {
   const [retryToken, setRetryToken] = useState(0);
   const [search, setSearch] = useState(() => readShopSessionValue('wathiq-shop-search', ''));
   const [activeCategory, setActiveCategory] = useState(() => readShopSessionValue('wathiq-shop-category', 'all'));
+  const [catalogHasMounted, setCatalogHasMounted] = useState(() => !productId);
   const previousCategoryRef = useRef(activeCategory);
   const [cart, setCart] = useState(() => {
     try {
@@ -176,6 +177,12 @@ export default function ShopPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [activeCategory, productId, prefersReducedMotion]);
 
+  // Keep the catalog mounted after its first visit; hiding it during detail navigation
+  // avoids rebuilding every card when the visitor returns.
+  useEffect(() => {
+    if (!productId) setCatalogHasMounted(true);
+  }, [productId]);
+
   // Refresh saved cart snapshots against the live catalog so prices, names and availability stay current.
   useEffect(() => {
     if (catalogState !== 'ready' && catalogState !== 'empty') return;
@@ -232,6 +239,7 @@ export default function ShopPage() {
       window.sessionStorage.setItem('wathiq-shop-category-scroll', String(categoryTabsRef.current?.scrollLeft || 0));
     } catch { /* session storage is optional */ }
 
+    setCatalogHasMounted(true);
     setSkipCatalogReveal(true);
     const root = document.documentElement;
     const oldBehavior = root.style.scrollBehavior;
@@ -245,6 +253,7 @@ export default function ShopPage() {
   }, [navigate]);
 
   const backToCatalog = useCallback(() => {
+    setCatalogHasMounted(true);
     if (location.state?.shopCatalogEntry === true) {
       navigate(-1);
       return;
@@ -375,7 +384,7 @@ export default function ShopPage() {
 
       <main className={'shop-main' + (productId ? ' shop-main--detail' : '')}>
         <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
-        {productId ? (
+        {productId && (
           <div className="shop-container shop-detail-container">
             <ShopProductDetails
               key={productId}
@@ -393,8 +402,9 @@ export default function ShopPage() {
               addedProductId={addedProductId}
             />
           </div>
-        ) : (
-          <div className="shop-container">
+        )}
+        {catalogHasMounted && (
+          <div className="shop-container" hidden={Boolean(productId)}>
             <div className="shop-view-stage shop-catalog-transition">
               <div className="shop-masthead">
                 <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
