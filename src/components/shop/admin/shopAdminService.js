@@ -1,4 +1,3 @@
-import { auth } from '../../../firebase';
 import { supabase, SUPABASE_FUNCTIONS_URL, SUPABASE_PUBLISHABLE_KEY } from '../../../supabaseClient';
 import { ORDER_STATUSES } from './shopAdminUtils';
 import { getShopProductType, resolveShopProductType } from '../shopCatalog';
@@ -9,21 +8,19 @@ const CLOUDINARY_SIGNING_URL = `${SUPABASE_FUNCTIONS_URL}/cloudinary-signer`;
 const WATHIQ_ADMIN_UID = 'Nlek1lx0lqUKD5zgWqUdcqacleX2';
 
 const requireShopAdmin = async () => {
-  const user = auth.currentUser;
-  if (!user || user.uid !== WATHIQ_ADMIN_UID) {
-    throw new Error('SHOP_ADMIN_REQUIRED');
-  }
-  const token = await user.getIdTokenResult(true);
-  if (token.claims?.role !== 'authenticated') {
-    throw new Error('SHOP_SUPABASE_AUTH_CLAIM_MISSING');
-  }
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error('SHOP_ADMIN_AUTH_REQUIRED');
+
+  const { data: allowed, error: accessError } = await supabase.rpc('is_shop_admin');
+  if (accessError) throw new Error('SHOP_ADMIN_AUTH_CHECK_FAILED');
+  if (allowed !== true) throw new Error('SHOP_ADMIN_REQUIRED');
   return user;
 };
 
 const callCloudinarySigner = async (path, body = {}) => {
   if (!CLOUDINARY_SIGNING_URL) throw new Error('SHOP_CLOUDINARY_NOT_CONFIGURED');
-  const user = auth.currentUser;
-  if (!user) throw new Error('SHOP_CLOUDINARY_AUTH_REQUIRED');
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError || !session?.access_token) throw new Error('SHOP_CLOUDINARY_AUTH_REQUIRED');
 
   let response;
   try {
@@ -31,7 +28,7 @@ const callCloudinarySigner = async (path, body = {}) => {
       method: 'POST',
       headers: {
         apikey: SUPABASE_PUBLISHABLE_KEY,
-        Authorization: 'Bearer ' + await user.getIdToken(),
+        Authorization: 'Bearer ' + session.access_token,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
