@@ -100,7 +100,6 @@ function ShopProductCard({
             aria-label={(copy.details || 'Details') + ': ' + product.name}>
             <span
               className="shop-product-name-motion"
-              style={{ viewTransitionName: selected ? 'none' : getShopViewTransitionName('title', product.id) }}
             >
               <span
                 ref={nameViewportRef}

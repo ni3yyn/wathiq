@@ -26,6 +26,9 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      - name: Lint JavaScript and JSX
+        run: yarn lint
+
       - name: Verify Supabase Cloudinary signer health
         shell: bash
         env:
