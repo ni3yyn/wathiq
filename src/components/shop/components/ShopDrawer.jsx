@@ -13,6 +13,21 @@ export default function ShopDrawer({
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches);
   const offset = prefersReducedMotion ? 0 : (dir === 'rtl' ? -28 : 28);
   const enterOffset = isMobile ? { x: 0, y: prefersReducedMotion ? 0 : 24 } : { x: offset, y: 0 };
+  const readingDirection = dir === 'rtl' ? -1 : 1;
+  const stepDirection = contentKey === 'checkout'
+    ? readingDirection
+    : contentKey === 'cart' ? -readingDirection : 0;
+  const stepVariants = {
+    enter: (direction) => ({
+      x: direction * (prefersReducedMotion ? 0 : 34),
+      opacity: prefersReducedMotion ? 1 : 0,
+    }),
+    center: { x: 0, opacity: 1 },
+    exit: (direction) => ({
+      x: direction * (prefersReducedMotion ? 0 : -34),
+      opacity: prefersReducedMotion ? 1 : 0,
+    }),
+  };
 
   useEffect(() => {
     if (!open) return undefined;
@@ -107,7 +122,23 @@ export default function ShopDrawer({
               </button>
             </div>
             <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
-              {children}
+              <AnimatePresence mode="wait" initial={false} custom={stepDirection}>
+                <motion.div
+                  key={contentKey || 'shop-drawer-content'}
+                  className="shop-drawer-step"
+                  custom={stepDirection}
+                  variants={stepVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.3,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  {children}
+                </motion.div>
+              </AnimatePresence>
             </div>
             {footer ? <div className="shop-drawer-footer-shell">{footer}</div> : null}
           </motion.aside>
