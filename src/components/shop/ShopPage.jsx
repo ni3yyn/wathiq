@@ -123,7 +123,7 @@ export default function ShopPage() {
 
   // The shop owns its own per-history-entry restoration while mounted. This prevents
   // browser auto-restoration racing the route's content-sized pane transition.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!('scrollRestoration' in window.history)) return undefined;
     const previousMode = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
