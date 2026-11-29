@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export default function ShopBagToggle({
   active = false,
@@ -8,6 +8,8 @@ export default function ShopBagToggle({
   className = '',
   variant = 'card',
 }) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <motion.button
       type="button"
@@ -22,7 +24,7 @@ export default function ShopBagToggle({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      whileTap={disabled ? undefined : { scale: 0.92 }}
+      whileTap={disabled || prefersReducedMotion ? undefined : { scale: 0.92 }}
       transition={{ type: 'spring', stiffness: 520, damping: 25, mass: 0.55 }}
     >
       <svg viewBox="0 0 32 32" width="25" height="25" fill="none"
