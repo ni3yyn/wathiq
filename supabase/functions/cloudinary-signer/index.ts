@@ -11,7 +11,9 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 const encoder = new TextEncoder();
 
-let cachedJwks: JsonWebKey[] | null = null;
+type FirebaseJwk = JsonWebKey & { kid?: string };
+
+let cachedJwks: FirebaseJwk[] | null = null;
 let cachedJwksAt = 0;
 
 function base64UrlToBytes(value: string): Uint8Array {
@@ -25,7 +27,7 @@ function decodeJwtSegment(value: string): Record<string, unknown> {
   return JSON.parse(new TextDecoder().decode(base64UrlToBytes(value)));
 }
 
-async function loadJwks(force = false): Promise<JsonWebKey[]> {
+async function loadJwks(force = false): Promise<FirebaseJwk[]> {
   if (!force && cachedJwks && Date.now() - cachedJwksAt < 60 * 60 * 1000) {
     return cachedJwks;
   }
@@ -40,7 +42,7 @@ async function loadJwks(force = false): Promise<JsonWebKey[]> {
     throw new Error("FIREBASE_KEYS_INVALID");
   }
 
-  cachedJwks = payload.keys as JsonWebKey[];
+  cachedJwks = payload.keys as FirebaseJwk[];
   cachedJwksAt = Date.now();
   return cachedJwks;
 }
