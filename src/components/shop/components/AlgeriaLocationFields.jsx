@@ -203,8 +203,8 @@ function LocationCombobox({ label, value, options, lang, dir, placeholder, disab
   );
 }
 
-export default function AlgeriaLocationFields({ values, errors, onChange, lang, copy }) {
-  const dir = lang === 'ar' ? 'rtl' : 'ltr';
+export default function AlgeriaLocationFields({ values, errors, onChange, lang, copy, dir: suppliedDir }) {
+  const dir = suppliedDir || (lang === 'ar' ? 'rtl' : 'ltr');
   const [dataset, setDataset] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
 
