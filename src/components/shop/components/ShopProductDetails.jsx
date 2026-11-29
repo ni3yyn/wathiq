@@ -8,7 +8,7 @@ import ShopProductCard from './ShopProductCard';
 
 export default function ShopProductDetails({
   product, relatedProducts = [], state, lang, copy, dir, itemCount, cartQuantity = 0, motionDuration = 0.62,
-  onBack, onOpen, onOpenCart, onAdd, onRetry, cartNotice, addedProductId,
+  onBack, onOpen, onOpenCart, onAdd, onRetry, addedProductId,
 }) {
   const [quantity, setQuantity] = useState(1);
   const [imageFailed, setImageFailed] = useState(false);
@@ -68,8 +68,6 @@ export default function ShopProductDetails({
         </button>
       </div>
 
-      {cartNotice ? <p className="shop-cart-notice" role="status">{cartNotice}</p> : null}
-
       <div className="shop-detail-layout">
         <div className="shop-detail-gallery">
           <motion.div
@@ -101,7 +99,7 @@ export default function ShopProductDetails({
             <strong>{formatShopPrice(product.price, lang)}</strong>
             {product.compareAtPrice > product.price
               ? <del>{formatShopPrice(product.compareAtPrice, lang)}</del>
-              : null}
+              : <del className="shop-detail-price-placeholder" aria-hidden="true">&nbsp;</del>}
           </div>
 
           <div className={'shop-detail-availability' + (canAdd ? ' is-available' : ' is-unavailable')}>
