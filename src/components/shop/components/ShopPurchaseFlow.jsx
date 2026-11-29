@@ -20,17 +20,27 @@ function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove
       </div>
     );
   }
+
   return (
-    <div className="shop-cart-list">
-      {cart.map(({ product, quantity }) => (
+    <div className="shop-cart-list" aria-label={copy.cart}>
+      {cart.map(({ product, quantity }, index) => (
         <article className="shop-cart-item" key={product.id}>
           <div className="shop-cart-image">
-            {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : <ShoppingBag size={20} aria-hidden="true" />}
+            {product.imageUrl
+              ? <img src={product.imageUrl} alt="" loading="lazy" decoding="async" />
+              : <ShoppingBag size={24} strokeWidth={1.3} aria-hidden="true" />}
           </div>
+
           <div className="shop-cart-item-main">
-            <p className="shop-cart-item-brand">{product.brand || product.categoryLabel}</p>
-            <h3>{product.name}</h3>
-            <strong>{formatShopPrice(product.price * quantity, lang)}</strong>
+            <div className="shop-cart-item-heading">
+              <div className="shop-cart-item-identity">
+                <p className="shop-cart-item-brand">{product.brand || product.categoryLabel}</p>
+                <h3 dir="auto"><bdi>{product.name}</bdi></h3>
+                <span className="shop-cart-item-unit-price">{formatShopPrice(product.price, lang)}</span>
+              </div>
+              <strong className="shop-cart-item-line-total">{formatShopPrice(product.price * quantity, lang)}</strong>
+            </div>
+
             <div className="shop-cart-item-actions">
               <div className="shop-quantity-control" aria-label={product.name}>
                 <button type="button" onClick={() => onQuantityChange(product, quantity - 1)} aria-label={copy.decrease}>
@@ -42,9 +52,11 @@ function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove
                   <Plus size={14} aria-hidden="true" />
                 </button>
               </div>
-              <button type="button" className="shop-remove-button" onClick={() => onRemove(product.id)}>
+              <button type="button" className="shop-remove-button"
+                onClick={() => onRemove(product.id)} aria-label={copy.remove + ': ' + product.name}>
                 <Trash2 size={14} aria-hidden="true" /><span>{copy.remove}</span>
               </button>
+              <span className="shop-cart-item-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             </div>
           </div>
         </article>
@@ -142,11 +154,17 @@ export function ShopPurchaseDrawer({
     ? { title: copy.checkoutTitle, eyebrow: copy.cart, description: copy.checkoutDescription }
     : view === 'success'
       ? { title: copy.successTitle, eyebrow: copy.orderNumber, description: copy.successDescription }
-      : { title: copy.cart, eyebrow: itemCount + ' ' + copy.items, description: copy.deliveryNote };
+      : { title: copy.cart, eyebrow: itemCount + ' ' + copy.items, description: '' };
 
   const footer = view === 'cart' && cart.length > 0 ? (
     <div className="shop-drawer-footer shop-cart-footer">
-      <div className="shop-cart-footer-total"><span>{copy.subtotal}</span><strong>{formatShopPrice(subtotal, lang)}</strong></div>
+      <div className="shop-cart-footer-total">
+        <div className="shop-cart-footer-total-copy">
+          <span>{copy.subtotal}</span>
+          <small>{itemCount + ' ' + copy.items}</small>
+        </div>
+        <strong>{formatShopPrice(subtotal, lang)}</strong>
+      </div>
       <p>{copy.deliveryNote}</p>
       <button type="button" className="shop-button shop-button--primary shop-button--wide" onClick={onCheckout}>{copy.checkout}</button>
     </div>
