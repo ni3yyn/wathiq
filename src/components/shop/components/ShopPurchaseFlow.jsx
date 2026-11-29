@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft, ArrowRight, Check, LoaderCircle, MapPin, Minus, PackageCheck,
   Plus, ShoppingBag, Trash2, Truck, X
@@ -6,36 +7,20 @@ import {
 import { formatShopPrice, validateShopCheckout } from '../shopUtils';
 
 export function ShopDrawer({ open, onClose, title, eyebrow, description, children, dir, closeLabel }) {
-  const [shouldRender, setShouldRender] = useState(open);
-  const [visible, setVisible] = useState(false);
   const panelRef = useRef(null);
-  const returnFocusRef = useRef(null);
   const titleId = useId();
-
-  useEffect(() => {
-    let frame = 0;
-    let timer;
-    if (open) {
-      returnFocusRef.current = document.activeElement;
-      setShouldRender(true);
-      frame = window.requestAnimationFrame(() => setVisible(true));
-    } else {
-      setVisible(false);
-      timer = window.setTimeout(() => setShouldRender(false), 280);
-    }
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      if (timer) window.clearTimeout(timer);
-    };
-  }, [open]);
+  const prefersReducedMotion = useReducedMotion();
+  const offset = prefersReducedMotion ? 0 : (dir === 'rtl' ? -28 : 28);
 
   useEffect(() => {
     if (!open) return undefined;
+    const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const focusTimer = window.setTimeout(() => {
       panelRef.current?.querySelector('button:not([disabled]), input:not([disabled]), textarea:not([disabled])')?.focus();
     }, 40);
+
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -57,39 +42,56 @@ export function ShopDrawer({ open, onClose, title, eyebrow, description, childre
         first.focus();
       }
     };
+
     document.addEventListener('keydown', onKeyDown);
     return () => {
       window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', onKeyDown);
-      returnFocusRef.current?.focus?.();
+      previousFocus?.focus?.();
     };
   }, [open, onClose]);
 
-  if (!shouldRender) return null;
   return (
-    <div className={'shop-drawer-layer' + (visible ? ' is-visible' : '')} dir={dir} onClick={onClose}>
-      <aside
-        ref={panelRef}
-        className="shop-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="shop-drawer-heading">
-          <div>
-            {eyebrow && <p className="shop-eyebrow">{eyebrow}</p>}
-            <h2 id={titleId}>{title}</h2>
-            {description && <p className="shop-drawer-description">{description}</p>}
-          </div>
-          <button type="button" className="shop-drawer-close" onClick={onClose} aria-label={closeLabel}>
-            <X size={20} aria-hidden="true" />
-          </button>
-        </div>
-        <div className="shop-drawer-content">{children}</div>
-      </aside>
-    </div>
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="wathiq-shop-drawer-layer"
+          className="shop-drawer-layer"
+          dir={dir}
+          initial={{ opacity: 0, backgroundColor: 'rgba(16,32,26,0)' }}
+          animate={{ opacity: 1, backgroundColor: 'rgba(16,32,26,.24)' }}
+          exit={{ opacity: 0, backgroundColor: 'rgba(16,32,26,0)' }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: 'easeOut' }}
+          onClick={onClose}
+        >
+          <motion.aside
+            ref={panelRef}
+            className="shop-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            initial={{ x: offset }}
+            animate={{ x: 0 }}
+            exit={{ x: offset }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.34, ease: [0.16, 1, 0.3, 1] }}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="shop-drawer-heading">
+              <div>
+                {eyebrow && <p className="shop-eyebrow">{eyebrow}</p>}
+                <h2 id={titleId}>{title}</h2>
+                {description && <p className="shop-drawer-description">{description}</p>}
+              </div>
+              <button type="button" className="shop-drawer-close" onClick={onClose} aria-label={closeLabel}>
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="shop-drawer-content">{children}</div>
+          </motion.aside>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 

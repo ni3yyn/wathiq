@@ -21,7 +21,6 @@ export default function ShopPage() {
 
   const [rawProducts, setRawProducts] = useState([]);
   const [catalogState, setCatalogState] = useState('loading');
-  const [catalogError, setCatalogError] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
@@ -40,7 +39,6 @@ export default function ShopPage() {
 
   useEffect(() => {
     setCatalogState('loading');
-    setCatalogError(null);
     return subscribeToShopProducts(
       (nextProducts) => {
         setRawProducts(nextProducts);
@@ -48,7 +46,6 @@ export default function ShopPage() {
       },
       (error) => {
         console.error('[Wathiq Shop] Product subscription failed:', error);
-        setCatalogError(error);
         setCatalogState('error');
       }
     );
@@ -227,7 +224,7 @@ export default function ShopPage() {
               <div className="shop-empty-state" role="alert">
                 <RotateCcw size={28} strokeWidth={1.3} aria-hidden="true" />
                 <h2>{copy.loadError}</h2><p>{copy.loadErrorDescription}</p>
-                <button type="button" className="shop-button shop-button--quiet" onClick={() => setRetryToken((value) => value + 1)}>
+                <button type="button" className="shop-button shop-button--quiet" onClick={() => { setCatalogState("loading"); setRetryToken((value) => value + 1); }}>
                   {copy.retry}
                 </button>
               </div>
