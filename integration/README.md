@@ -198,7 +198,7 @@ All 16 types accepted by the engine:
 
 When you're ready to add rate limiting, CORS per-domain, and keep the upstream key server-side:
 
-1. Deploy a proxy (Express / Next.js API route / Vercel serverless / Cloudflare Worker)
+1. Deploy a proxy (Express / Next.js API route / Vercel serverless / Supabase Edge Function)
 2. The proxy sits between the widget and `oilguard-backend.vercel.app`
 3. In every client, change only:
    - `apiUrl` → `https://your-proxy.example.com/api/wathiq/analyze`
