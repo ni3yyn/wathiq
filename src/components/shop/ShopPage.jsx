@@ -467,7 +467,7 @@ export default function ShopPage() {
             ref={viewStageRef}
             className="shop-view-stage"
           >
-            <AnimatePresence initial={false} mode="popLayout">
+            <AnimatePresence initial={false}>
               {productId ? (
                 <section
                   key={'shop-product-' + productId}
@@ -565,10 +565,11 @@ export default function ShopPage() {
               <div className="shop-product-grid">
                 <AnimatePresence mode="popLayout">
                   {visibleProducts.map((product, index) => (
-                    <ShopProductCard key={activeCategory + ':' + product.id} product={product} lang={lang} copy={copy}
+                    <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
                       added={addedProductId === product.id} onAdd={addToCart}
                       onOpen={openProduct} motionDuration={motionDuration}
-                      revealIndex={index} revealEnabled={!skipCatalogReveal} />
+                      revealIndex={index} revealKey={activeCategory}
+                      revealEnabled={!skipCatalogReveal} />
                   ))}
                 </AnimatePresence>
               </div>
