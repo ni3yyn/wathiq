@@ -201,8 +201,8 @@ export default function ShopPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [activeCategory, productId, prefersReducedMotion]);
 
-  // Keep the catalog mounted after its first visit; hiding it during detail navigation
-  // avoids rebuilding every card when the visitor returns.
+  // Keep the catalog mounted off-canvas after its first visit so cards and the selected
+  // product's shared image/title anchors are ready for the reverse transition.
   useEffect(() => {
     if (!productId) setCatalogHasMounted(true);
   }, [productId]);
@@ -237,15 +237,19 @@ export default function ShopPage() {
     ));
   }, [products, search, activeCategory]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const stage = viewStageRef.current;
     const activePane = productId ? detailPaneRef.current : catalogPaneRef.current;
-    if (!stage || !activePane || typeof ResizeObserver === 'undefined') return undefined;
+    if (!stage || !activePane) return undefined;
 
-    const observer = new ResizeObserver(() => {
+    const syncHeight = () => {
       const nextHeight = Math.max(1, Math.ceil(activePane.scrollHeight));
       stage.style.height = nextHeight + 'px';
-    });
+    };
+    syncHeight();
+
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(syncHeight);
     observer.observe(activePane);
     return () => observer.disconnect();
   }, [productId, catalogHasMounted, catalogState, visibleProducts.length, lang]);
