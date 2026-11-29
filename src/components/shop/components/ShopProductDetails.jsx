@@ -6,7 +6,7 @@ import {
 import { formatShopPrice } from '../shopUtils';
 
 export default function ShopProductDetails({
-  product, state, lang, copy, dir, itemCount, cartQuantity = 0,
+  product, state, lang, copy, dir, itemCount, cartQuantity = 0, motionDuration = 0.38,
   onBack, onOpenCart, onAdd, onRetry, addedProductId,
 }) {
   const [quantity, setQuantity] = useState(1);
@@ -67,7 +67,7 @@ export default function ShopProductDetails({
           <motion.div
             className="shop-detail-image"
             layoutId={'wathiq-product-media-' + product.id}
-            transition={{ layout: { duration: 0.38, ease: [0.16, 1, 0.3, 1] } }}
+            transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
           >
             {product.imageUrl && !imageFailed
               ? <img src={product.imageUrl} alt={product.name} decoding="async" fetchPriority="high" onError={() => setImageFailed(true)} />
@@ -85,7 +85,7 @@ export default function ShopProductDetails({
           <h1 className="shop-detail-title" dir="auto">
             <motion.span
               layoutId={'wathiq-product-title-' + product.id}
-              transition={{ layout: { duration: 0.38, ease: [0.16, 1, 0.3, 1] } }}
+              transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
             >{product.name}</motion.span>
           </h1>
 
