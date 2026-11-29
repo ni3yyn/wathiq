@@ -140,13 +140,13 @@ export default function ShopPage() {
     window.scrollTo(0, savedScroll);
     root.style.scrollBehavior = previousScrollBehavior;
 
+    const savedCategoryScroll = Number(readShopSessionValue('wathiq-shop-category-scroll', '0'));
+
     try {
       window.sessionStorage.removeItem('wathiq-shop-scroll');
       window.sessionStorage.removeItem('wathiq-shop-stage-height');
       window.sessionStorage.removeItem('wathiq-shop-category-scroll');
     } catch { /* session storage is optional */ }
-
-    const savedCategoryScroll = Number(readShopSessionValue('wathiq-shop-category-scroll', '0'));
     const releaseFrame = window.requestAnimationFrame(() => {
       if (categoryTabsRef.current && Number.isFinite(savedCategoryScroll)) {
         categoryTabsRef.current.scrollLeft = savedCategoryScroll;
