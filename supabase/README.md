@@ -51,23 +51,25 @@ The Firebase ID token is used only when an authenticated administrator performs 
 3. Firebase admin ID tokens must contain the custom claim `role: "authenticated"` so PostgREST maps them to the `authenticated` database role. After claim provisioning, the administrator should sign out and back in (or refresh the ID token) so the updated claim is included.
 4. Do not add a broad user-created hook or synchronize all Firebase users for this shop integration.
 
-RLS checks the signed token issuer, audience, subject, role, and administrator email:
+RLS on product writes, private orders, order items, and order history uses the single administrator allowlist. Older broad Firebase-JWT policies were removed because permissive PostgreSQL policies are OR-combined. The public checkout RPC is SECURITY INVOKER and delegates its validated transaction to a SECURITY DEFINER implementation in the non-exposed `app_private` schema. RLS checks the signed token issuer, audience, subject, role, and administrator email:
 - issuer: `https://securetoken.google.com/whatheeq`
 - audience: `whatheeq`
 - administrator allow-list: `ni3yyn@gmail.com`
 
 Never use Firebase user-editable profile metadata or browser-supplied role fields for authorization.
 
-## Environment
+## Production client configuration
 
-The future shop client uses these Vite environment variables:
+The production shop client already uses Supabase. It reads these optional Vite overrides, with the Wathiq project URL and publishable key as safe defaults in `src/supabaseClient.js`:
 
 ```dotenv
 VITE_SUPABASE_URL=https://dvztflgwbadqytpewtmu.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
-The publishable key is safe for browser applications; never put a Supabase secret/service-role key in frontend code or Vite variables. Keep local values in an untracked `.env.local` and configure production values as GitHub Actions secrets only when the shop adapter is ready to cut over.
+The publishable key is intended for browser use and is protected by RLS. Never place a Supabase secret or service-role key in frontend code or a `VITE_*` variable.
+
+Product image uploads additionally require the repository secret `VITE_CLOUDINARY_SIGNING_URL` containing the deployed Cloudinary Worker base URL. The Firebase Hosting workflow passes only that public Worker URL to the Vite build; Cloudinary credentials remain encrypted Worker secrets.
 
 ## Current production state
 
