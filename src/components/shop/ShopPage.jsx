@@ -121,6 +121,17 @@ export default function ShopPage() {
     }
   }, [search, activeCategory]);
 
+  // The shop owns its own per-history-entry restoration while mounted. This prevents
+  // browser auto-restoration racing the route's content-sized pane transition.
+  useEffect(() => {
+    if (!('scrollRestoration' in window.history)) return undefined;
+    const previousMode = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => {
+      window.history.scrollRestoration = previousMode;
+    };
+  }, []);
+
   // Scroll ownership is explicit: use Lenis when present, otherwise the native window.
   const scrollToY = useCallback((top) => {
     const safeTop = Math.max(0, Number(top) || 0);
