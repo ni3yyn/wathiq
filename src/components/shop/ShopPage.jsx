@@ -323,7 +323,7 @@ export default function ShopPage() {
                   initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -10 }}
-                  transition={{ duration: prefersReducedMotion ? 0 : 0.44, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: motionDuration, ease: [0.16, 1, 0.3, 1] }}
                   onAnimationComplete={() => {
                     if (viewStageRef.current) viewStageRef.current.style.minHeight = '';
                   }}
