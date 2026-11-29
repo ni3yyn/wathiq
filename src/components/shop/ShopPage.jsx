@@ -381,10 +381,30 @@ export default function ShopPage() {
     setCart((current) => current.filter((item) => item.product.id !== productId));
   }, []);
 
-  const closeDrawer = useCallback(() => {
+  const openDrawer = useCallback((view = 'cart') => {
+    if (drawerView === 'closed' && !window.history.state?.wathiqShopDrawer) {
+      const nextUrl = window.location.pathname + window.location.search + '#shop-cart';
+      window.history.pushState(
+        { ...(window.history.state || {}), wathiqShopDrawer: true },
+        '',
+        nextUrl
+      );
+    }
+    setDrawerView(view);
+  }, [drawerView]);
+
+  const closeDrawer = useCallback((fromHistory = false) => {
     setDrawerView('closed');
     setOrderError('');
+    if (!fromHistory && window.history.state?.wathiqShopDrawer) window.history.back();
   }, []);
+
+  useEffect(() => {
+    if (drawerView === 'closed') return undefined;
+    const onDrawerBack = () => closeDrawer(true);
+    window.addEventListener('popstate', onDrawerBack);
+    return () => window.removeEventListener('popstate', onDrawerBack);
+  }, [drawerView, closeDrawer]);
 
   const handleCheckout = useCallback(() => {
     setOrderError('');
@@ -452,7 +472,7 @@ export default function ShopPage() {
                     cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
                     onBack={backToCatalog}
                     onOpen={openProduct}
-                    onOpenCart={() => setDrawerView('cart')}
+                    onOpenCart={() => openDrawer('cart')}
                     onAdd={addToCart}
                     onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
                     addedProductId={addedProductId}
@@ -473,7 +493,7 @@ export default function ShopPage() {
             <button
               type="button"
               className="shop-cart-trigger"
-              onClick={() => setDrawerView('cart')}
+              onClick={() => openDrawer('cart')}
               aria-label={copy.cart + ' (' + itemCount + ')'}
               aria-haspopup="dialog"
             >
