@@ -1,78 +1,87 @@
-# Wathiq Supabase foundation
+# Wathiq Shop — Supabase boundary
 
-Project: \`Wathiq\`  
-Project ref: \`dvztflgwbadqytpewtmu\`  
-Region: \`eu-west-3\` (Paris)  
-Firebase project ID: \`whatheeq\`
+Project: `Wathiq`  
+Project ref: `dvztflgwbadqytpewtmu`  
+Region: `eu-west-3` (Paris)  
+Firebase project ID: `whatheeq`
 
 This is a separate Supabase project. It is not the TajerTrack project.
 
-## Architecture
+## Explicit system boundary
 
-- **Supabase PostgreSQL:** Wathiq application database.
-- **Firebase Authentication:** remains the identity provider; Firebase UIDs are stored as text in \`profiles.id\`.
-- **Cloudinary:** the only shop image provider. Postgres stores Cloudinary delivery URLs and public IDs, never image binaries.
-- **Firebase Hosting:** remains the website hosting provider during migration.
+**Supabase is used only for the Wathiq online shop.** It is not a replacement for Firebase and must not become the database for the rest of the website.
 
-## Database areas
+- **Firebase / Firestore remains the system of record** for authentication, user accounts and profiles, saved products, product analysis, contributions, notifications, mail/notification queues, app configuration, release/version metadata, missing-ingredient reports, analytics, and every other non-shop feature.
+- **Firebase Hosting** remains the website hosting provider.
+- **Firebase Storage and Firebase services** remain in place for existing non-shop features and assets.
+- **Supabase PostgreSQL** owns only shop products, customer orders, order items, and order-status history.
+- **Firebase Authentication remains the identity provider** for the shop administrator. Supabase validates the Firebase ID token for private shop operations; Supabase Auth does not replace Firebase Auth.
+- **Cloudinary is the only shop product-image provider.** Supabase stores Cloudinary URLs and public IDs, never image binaries. Supabase Storage is not used for shop images.
+
+Do not move, copy, delete, or rewrite non-shop Firebase collections because of this Supabase project.
+
+## Shop database
 
 | Table | Purpose |
 |---|---|
-| \`profiles\` | User profile, preferences, routines, onboarding and device metadata |
-| \`saved_products\` | User-owned saved products and ingredient analysis |
-| \`shop_products\` | Publicly readable active shop catalogue; admin-managed |
-| \`shop_orders\` | Customer orders and private customer details |
-| \`shop_order_items\` | Immutable order-line snapshots and prices |
-| \`shop_order_status_history\` | Auditable status changes |
-| \`contributions\` | User submissions with admin moderation |
-| \`notifications\` | User-owned notification inbox |
-| \`mail_queue\` | Private outbound notification queue |
-| \`app_config\` | Public version/maintenance/notification copy |
-| \`releases\` | Public app release metadata |
-| \`missing_ingredients\` | Admin ingredient reports |
-| \`analytics_events\`, \`analytics_sessions\`, \`analytics_downloads\` | Append-only analytics |
+| `shop_products` | Public catalogue; only active products are visible without admin access |
+| `shop_orders` | Customer order and private delivery/contact details |
+| `shop_order_items` | Product and price snapshots captured when an order is placed |
+| `shop_order_status_history` | Auditable status transitions for each order |
 
-All 15 public tables have RLS enabled. Public users can read only active shop products, public app configuration and release metadata, and can submit analytics records. Shop order creation uses the \`place_shop_order\` RPC: the database re-reads product prices and snapshots the purchased product lines server-side. Order/customer records are never publicly readable.
+All four public tables have RLS enabled. The database also has a private `app_private` schema containing shop-only rate-limit state and implementation functions. It is not part of the Data API.
+
+Public users can read active products and submit an order through the `place_shop_order` RPC. That RPC re-reads product prices and stock in PostgreSQL, creates the order and immutable line-item snapshots, and rate-limits repeated requests by phone number. Order/customer records and order-history rows are admin-only.
 
 ## Realtime
 
-Postgres Changes is enabled through the \`supabase_realtime\` publication for:
+Postgres Changes is enabled only for:
 
-\`profiles\`, \`saved_products\`, \`shop_products\`, \`shop_orders\`, \`contributions\`, \`notifications\`, \`app_config\`, \`releases\`, and \`missing_ingredients\`.
+- `shop_products`
+- `shop_orders`
 
-The Realtime events remain subject to the same RLS policies as ordinary reads. Private operational queues and analytics tables are intentionally not published.
+Order items and status history are loaded with their parent order by the admin interface. No profile, notification, app-config, analytics, or other non-shop table is published to Realtime.
 
-## Firebase Authentication bridge — required before app cutover
+## Firebase administrator bridge
 
-1. In the Supabase Dashboard open **Authentication → Third-Party Auth** and add **Firebase**.
-2. Set the Firebase Project ID to **\`whatheeq\`**. The Supabase CLI config in this folder records the same provider configuration for local development.
-3. Firebase ID tokens must contain the custom claim \`role: "authenticated"\`. Supabase uses this claim to assign the Postgres \`authenticated\` role. Without it, Firebase tokens map to \`anon\` and cannot access private Wathiq tables.
-4. Assign this claim to existing Firebase users using the helper in \`tools/firebase-claims\`. Preserve any existing custom claims.
-5. Add a server-side Firebase Auth user-created hook before switching new sign-ups to Supabase-backed reads/writes. The initial application still uses Firestore; this database foundation does not switch production traffic.
+The Firebase ID token is used only when an authenticated administrator performs private shop operations.
 
-RLS validates the signed token issuer, audience and role:
-- issuer: \`https://securetoken.google.com/whatheeq\`
-- audience: \`whatheeq\`
-- subject: Firebase UID
-- admin allow-list: the current Wathiq admin email \`ni3yyn@gmail.com\`, matching the existing \`AdminRoute\`.
+1. In the Supabase Dashboard, open **Authentication → Third-Party Auth** and add Firebase with project ID **`whatheeq`**.
+2. Firebase admin ID tokens must contain the custom claim `role: "authenticated"` so PostgREST maps them to the `authenticated` database role.
+3. The helper in `tools/firebase-claims` is deliberately scoped to the allowlisted administrator email `ni3yyn@gmail.com`. It preserves existing server-set custom claims and does not enumerate or modify other Firebase users.
+4. Do not add a broad user-created hook or synchronize all Firebase users for this shop integration.
+
+RLS checks the signed token issuer, audience, subject, role, and administrator email:
+- issuer: `https://securetoken.google.com/whatheeq`
+- audience: `whatheeq`
+- administrator allow-list: `ni3yyn@gmail.com`
 
 Never use Firebase user-editable profile metadata or browser-supplied role fields for authorization.
 
 ## Environment
 
-Use the Supabase project URL and publishable key as Vite environment variables:
+The future shop client uses these Vite environment variables:
 
-\`\`\`dotenv
+```dotenv
 VITE_SUPABASE_URL=https://dvztflgwbadqytpewtmu.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-\`\`\`
+```
 
-The publishable key is safe for browser applications; never put a Supabase secret/service-role key in frontend code or Vite variables. Keep local values in an untracked \`.env.local\` and configure production values as GitHub Actions secrets when the application bridge is implemented.
+The publishable key is safe for browser applications; never put a Supabase secret/service-role key in frontend code or Vite variables. Keep local values in an untracked `.env.local` and configure production values as GitHub Actions secrets only when the shop adapter is ready to cut over.
+
+## Migration and current production state
+
+The first database bootstrap was broader than the requested scope. The forward migration `20261129131134_scope_supabase_to_shop_only.sql` removes those unrelated tables from Supabase. The current live database and generated types now contain only the four shop tables.
+
+**The production site has not been switched to Supabase yet.** The existing shop storefront and admin services still use Firestore. Existing shop products and orders have not been imported. Keep Firestore shop collections intact until:
+1. Existing Firestore shop products and orders are exported and backed up.
+2. Product image URLs/assets are checked and moved to Cloudinary where required by the Cloudinary-only database constraint.
+3. Products, orders and line items are imported with stable IDs and verified counts/relationships.
+4. The shop client is switched to Supabase and tested against the production Firebase admin account.
+5. The storefront, checkout RPC, admin CRUD, Realtime subscriptions and order-status history all pass verification.
+
+Only after a verified shop cutover may the old Firestore shop collections be considered for archival. **Do not delete them as part of this project setup.**
 
 ## Migrations
 
-The migration files are versioned under \`supabase/migrations\`. They correspond to the migration history already applied to the Wathiq Supabase project. Run \`supabase migration list\` after linking the CLI to this project; do not run the migrations against TajerTrack.
-
-## Current boundary
-
-The schema and Realtime publication are provisioned and verified. The existing Wathiq app still reads/writes Firestore. Do not remove Firestore, change Firebase Auth, or switch app services until the Firebase third-party integration, custom claims, migration/import, and feature-by-feature adapter tests are complete.
+Migration files are versioned under `supabase/migrations` and match the Wathiq Supabase project history. Apply them only to project `dvztflgwbadqytpewtmu`; never link this directory to TajerTrack.
