@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { X } from 'lucide-react';
 
 export default function ShopDrawer({
   open, onClose, title, eyebrow, description, children, dir, closeLabel, contentKey,
