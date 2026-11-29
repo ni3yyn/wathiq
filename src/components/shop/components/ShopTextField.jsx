@@ -11,7 +11,7 @@ export default function ShopTextField({
   return (
     <div className={['shop-form-field', 'shop-input-field', className].filter(Boolean).join(' ')}>
       {label ? <label className="shop-input-label" htmlFor={fieldId}>{label}</label> : null}
-      <span className={['shop-input-shell', shellClassName].filter(Boolean).join(' ')}>
+      <div className={['shop-input-shell', shellClassName].filter(Boolean).join(' ')}>
         {leading ? <span className="shop-input-affix shop-input-affix--leading" aria-hidden="true">{leading}</span> : null}
         <Control
           {...controlProps}
@@ -21,7 +21,7 @@ export default function ShopTextField({
         />
         {trailing ? <span className="shop-input-affix shop-input-affix--trailing" aria-hidden="true">{trailing}</span> : null}
         {children}
-      </span>
+      </div>
       {error ? <small className="shop-field-error">{error}</small> : null}
     </div>
   );

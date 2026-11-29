@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Download, ArrowUpRight } from 'lucide-react';
+import { Menu, X, Download, ArrowUpRight, ShoppingBag } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import LanguageSwitcher from './Blog/LanguageSwitcher';
 import wathiqLogo from '../assets/wathiq-logo.png';
@@ -23,6 +23,7 @@ const WathiqHeader = () => {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [shopCartCount, setShopCartCount] = useState(0);
   const isRTL = lang === 'ar';
   const navRef = useRef(null);
 
@@ -33,6 +34,15 @@ const WathiqHeader = () => {
   useEffect(() => {
     setIsOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const syncCart = (event) => {
+      const count = Number(event.detail?.count);
+      setShopCartCount(Number.isFinite(count) ? Math.max(0, count) : 0);
+    };
+    window.addEventListener('wathiq:shop-cart-update', syncCart);
+    return () => window.removeEventListener('wathiq:shop-cart-update', syncCart);
+  }, []);
 
   // إغلاق عند النقر خارج البطاقة أو الضغط على زر Escape
   useEffect(() => {
@@ -160,6 +170,18 @@ const WathiqHeader = () => {
             <span className="wh-rule" aria-hidden="true" />
 
             <div className="wh-utility">
+              {location.pathname.startsWith('/shop') && (
+                <button
+                  type="button"
+                  className="wh-shop-cart"
+                  onClick={() => window.dispatchEvent(new Event('wathiq:shop-open-cart'))}
+                  aria-label={lang === 'ar' ? 'فتح سلة التسوق' : lang === 'fr' ? 'Ouvrir le panier' : 'Open shopping bag'}
+                  title={lang === 'ar' ? 'السلة' : lang === 'fr' ? 'Panier' : 'Bag'}
+                >
+                  <ShoppingBag size={19} strokeWidth={1.8} aria-hidden="true" />
+                  {shopCartCount > 0 ? <span className="wh-shop-cart-count">{shopCartCount > 99 ? '99+' : shopCartCount}</span> : null}
+                </button>
+              )}
               <LanguageSwitcher />
               <button type="button" className="wh-download" onClick={handleDownload}>
                 <Download size={15} aria-hidden="true" />

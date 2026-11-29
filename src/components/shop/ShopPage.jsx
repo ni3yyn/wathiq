@@ -554,6 +554,16 @@ export default function ShopPage() {
     setDrawerView(view);
   }, [drawerView, location.pathname, location.search, location.state, navigate]);
 
+  useEffect(() => {
+    const handleHeaderCartOpen = () => openDrawer('cart');
+    window.addEventListener('wathiq:shop-open-cart', handleHeaderCartOpen);
+    return () => window.removeEventListener('wathiq:shop-open-cart', handleHeaderCartOpen);
+  }, [openDrawer]);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('wathiq:shop-cart-update', { detail: { count: itemCount } }));
+  }, [itemCount]);
+
   const closeDrawer = useCallback(() => {
     setDrawerView('closed');
     setOrderError('');
@@ -610,7 +620,7 @@ export default function ShopPage() {
   }, [productId, skipCatalogReveal]);
 
   return (
-    <div className="search-home-wrapper wathiq-shop has-floating-cart" dir={dir}>
+    <div className={'search-home-wrapper wathiq-shop has-floating-cart' + (productId ? ' is-product-detail' : '')} dir={dir}>
       <SEO
         title={selectedProduct
           ? selectedProduct.name + ' | ' + (isRtl ? 'المتجر' : lang === 'fr' ? 'Boutique' : 'Shop')
@@ -636,11 +646,6 @@ export default function ShopPage() {
               <div className="shop-container">
                 <div className="shop-masthead">
                   <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
-                  <button type="button" className="shop-cart-trigger" onClick={() => openDrawer('cart')}
-                    aria-label={copy.cart + ' (' + itemCount + ')'} aria-haspopup="dialog">
-                    <ShoppingBag size={19} strokeWidth={1.7} aria-hidden="true" />
-                    <span>{copy.cart}</span><span className="shop-cart-count" aria-live="polite">{itemCount}</span>
-                  </button>
                 </div>
 
                 <div className="shop-toolbar">

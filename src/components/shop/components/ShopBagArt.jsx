@@ -15,8 +15,8 @@ export default function ShopBagArt({ active = false, className = '' }) {
         d="M25 27V22.4C25 17.9 28.1 15 32 15C35.9 15 39 17.9 39 22.4V27"
         stroke="#163f33" strokeWidth="2.7" strokeLinecap="round" />
       <path className="shop-bag-toggle__brand-mark"
-        d="M23.8 35.5L27.5 42L32 37.2L36.5 42L40.2 35.5"
-        stroke="#163f33" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        d="M32 34V45M26.5 39.5H37.5"
+        stroke="#163f33" strokeWidth="2.7" strokeLinecap="round" />
       <path className="shop-bag-toggle__check"
         d="M23.5 39.3L29.2 45L41.1 32.8"
         pathLength="1" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />

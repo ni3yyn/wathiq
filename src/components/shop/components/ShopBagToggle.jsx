@@ -5,6 +5,7 @@ export default function ShopBagToggle({
   active = false,
   disabled = false,
   label,
+  text,
   onClick,
   className = '',
   variant = 'card',
@@ -29,6 +30,7 @@ export default function ShopBagToggle({
       transition={{ type: 'spring', stiffness: 480, damping: 24, mass: 0.58 }}
     >
       <ShopBagArt active={active} />
+      {text ? <span className="shop-bag-toggle__text">{text}</span> : null}
       <span className="shop-sr-only">{label}</span>
     </motion.button>
   );

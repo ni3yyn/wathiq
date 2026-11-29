@@ -57,10 +57,6 @@ export default function ShopProductDetails({
         <button type="button" className="shop-detail-back" onClick={onBack}>
           <BackIcon size={17} aria-hidden="true" /><span>{copy.backToShop}</span>
         </button>
-        <button type="button" className="shop-detail-cart" onClick={onOpenCart} aria-label={copy.cart + ' (' + itemCount + ')'}>
-          <ShoppingBag size={18} aria-hidden="true" /><span>{copy.cart}</span>
-          <span className="shop-cart-count">{itemCount}</span>
-        </button>
       </div>
 
       <div className="shop-detail-layout">
@@ -133,6 +129,7 @@ export default function ShopProductDetails({
               active={isInCart}
               disabled={!canToggle}
               label={product.name + ' — ' + (isInCart ? copy.remove : product.inStock ? copy.add : copy.unavailable)}
+              text={isInCart ? copy.remove : copy.add}
               onClick={(event) => onAdd(product, quantity, event.currentTarget)}
             />
           </div>
