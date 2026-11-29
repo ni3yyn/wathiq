@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useLenis } from 'lenis/react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Search, ShoppingBag, RotateCcw } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
@@ -22,6 +23,8 @@ const readShopSessionValue = (key, fallback = null) => {
   }
 };
 
+const shopScrollKey = (locationKey, suffix) => `wathiq-shop-scroll:${locationKey || 'default'}:${suffix}`;
+
 const decodeProductId = (value) => {
   try { return decodeURIComponent(value); } catch { return value; }
 };
@@ -30,6 +33,7 @@ export default function ShopPage() {
   const { lang = 'ar' } = useLang();
   const location = useLocation();
   const navigate = useNavigate();
+  const lenis = useLenis();
   const normalizedPath = location.pathname.replace(/\/+$/, '');
   const pathProductId = normalizedPath.startsWith('/shop/')
     ? decodeProductId(normalizedPath.slice('/shop/'.length).split('/')[0] || '')
@@ -45,7 +49,6 @@ export default function ShopPage() {
   const copy = getShopCopy(lang);
   const catalogRef = useRef(null);
   const categoryTabsRef = useRef(null);
-  const viewStageRef = useRef(null);
   const catalogPaneRef = useRef(null);
   const detailPaneRef = useRef(null);
   const previousProductIdRef = useRef(productId);
@@ -119,61 +122,58 @@ export default function ShopPage() {
     }
   }, [search, activeCategory]);
 
-  // Keep only the active pane's height in document flow while both panes stay mounted.
-  useLayoutEffect(() => {
-    const stage = viewStageRef.current;
-    const activePane = productId ? detailPaneRef.current : catalogPaneRef.current;
-    if (!stage || !activePane) return;
-
-    const nextHeight = Math.max(1, Math.ceil(activePane.scrollHeight));
-    if (productId) {
-      stage.style.height = nextHeight + 'px';
+  // Scroll ownership is explicit: use Lenis when present, otherwise the native window.
+  const scrollToY = useCallback((top) => {
+    const safeTop = Math.max(0, Number(top) || 0);
+    if (lenis?.scrollTo) {
+      lenis.scrollTo(safeTop, { immediate: true, force: true });
     } else {
-      const oldTransition = stage.style.transition;
-      stage.style.transition = 'none';
-      stage.style.height = nextHeight + 'px';
-      stage.getBoundingClientRect();
-      stage.style.transition = oldTransition;
+      window.scrollTo({ top: safeTop, left: 0, behavior: 'instant' });
     }
-  }, [productId, catalogHasMounted]);
+  }, [lenis]);
 
-  // Product entry is immediate and quiet. Returning restores the exact catalog viewport.
+  // Product entry starts at the top; Back restores the exact history-entry viewport.
   useLayoutEffect(() => {
     const previousProductId = previousProductIdRef.current;
     previousProductIdRef.current = productId;
     const isInitialView = initialViewRef.current;
     initialViewRef.current = false;
 
-    const scrollWithoutAnimation = (top) => {
-      const root = document.documentElement;
-      const oldBehavior = root.style.scrollBehavior;
-      root.style.scrollBehavior = 'auto';
-      window.scrollTo(0, top);
-      root.style.scrollBehavior = oldBehavior;
-    };
-
     if (productId) {
-      if (isInitialView || !previousProductId) scrollWithoutAnimation(0);
-      return;
+      if (isInitialView || !previousProductId) scrollToY(0);
+      return undefined;
     }
-    if (!previousProductId) return;
+    if (!previousProductId) return undefined;
 
-    const savedScroll = Number(readShopSessionValue('wathiq-shop-scroll', ''));
-    const savedCategoryScroll = Number(readShopSessionValue('wathiq-shop-category-scroll', '0'));
+    const scrollKey = shopScrollKey(location.key, 'y');
+    const categoryKey = shopScrollKey(location.key, 'category');
+    const savedScrollRaw = readShopSessionValue(scrollKey);
+    const savedCategoryRaw = readShopSessionValue(categoryKey);
+    const savedScroll = savedScrollRaw === null ? null : Number(savedScrollRaw);
+    const savedCategoryScroll = savedCategoryRaw === null ? null : Number(savedCategoryRaw);
+
     try {
-      window.sessionStorage.removeItem('wathiq-shop-scroll');
-      window.sessionStorage.removeItem('wathiq-shop-category-scroll');
-      window.sessionStorage.removeItem('wathiq-shop-stage-height');
+      window.sessionStorage.removeItem(scrollKey);
+      window.sessionStorage.removeItem(categoryKey);
     } catch { /* session storage is optional */ }
 
-    if (Number.isFinite(savedScroll) && savedScroll >= 0) scrollWithoutAnimation(savedScroll);
-    const restoreFrame = window.requestAnimationFrame(() => {
-      if (categoryTabsRef.current && Number.isFinite(savedCategoryScroll)) {
-        categoryTabsRef.current.scrollLeft = savedCategoryScroll;
-      }
+    let firstFrame = 0;
+    let secondFrame = 0;
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        if (savedScroll !== null && Number.isFinite(savedScroll) && savedScroll >= 0) {
+          scrollToY(savedScroll);
+        }
+        if (categoryTabsRef.current && savedCategoryScroll !== null && Number.isFinite(savedCategoryScroll)) {
+          categoryTabsRef.current.scrollLeft = savedCategoryScroll;
+        }
+      });
     });
-    return () => window.cancelAnimationFrame(restoreFrame);
-  }, [productId]);
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [productId, location.key, scrollToY]);
 
   useLayoutEffect(() => {
     const previousCategory = previousCategoryRef.current;
@@ -201,24 +201,40 @@ export default function ShopPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [activeCategory, productId, prefersReducedMotion]);
 
-  // Bring the detail toolbar (and therefore the product image) into the first viewport.
-  // The catalog scroll position is saved before navigation and restored on Back below.
+  // Align the detail toolbar below the real fixed header after the route has committed.
+  // Two frames let the grid/absolute-pane switch and Motion projection settle first.
   useLayoutEffect(() => {
     if (!productId) return undefined;
-    const frame = window.requestAnimationFrame(() => {
-      const toolbar = detailPaneRef.current?.querySelector('.shop-detail-toolbar');
-      if (!toolbar) return;
-      const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
-      const targetTop = Math.max(0, window.scrollY + toolbar.getBoundingClientRect().top - headerBottom - 12);
-      const root = document.documentElement;
-      const oldBehavior = root.style.scrollBehavior;
-      root.style.scrollBehavior = 'auto';
-      window.scrollTo(0, targetTop);
-      root.style.scrollBehavior = oldBehavior;
-      toolbar.querySelector('button')?.focus({ preventScroll: true });
+    let firstFrame = 0;
+    let secondFrame = 0;
+    let cancelled = false;
+
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        if (cancelled) return;
+        const pane = detailPaneRef.current;
+        const toolbar = pane?.querySelector('.shop-detail-toolbar');
+        if (!toolbar) return;
+
+        const header = document.querySelector('.wathiq-header-nav');
+        const headerBottom = header?.getBoundingClientRect().bottom || 0;
+        const currentScroll = Number.isFinite(lenis?.scroll) ? lenis.scroll : window.scrollY;
+        const targetTop = Math.max(
+          0,
+          currentScroll + toolbar.getBoundingClientRect().top - headerBottom - 12
+        );
+
+        scrollToY(targetTop);
+        toolbar.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
+      });
     });
-    return () => window.cancelAnimationFrame(frame);
-  }, [productId, catalogState]);
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [productId, selectedProduct?.id, catalogState, lenis, scrollToY]);
 
   // Keep the catalog mounted off-canvas after its first visit so cards and the selected
   // product's shared image/title anchors are ready for the reverse transition.
@@ -295,8 +311,9 @@ export default function ShopPage() {
 
   const openProduct = useCallback((product) => {
     try {
-      window.sessionStorage.setItem('wathiq-shop-scroll', String(window.scrollY));
-      window.sessionStorage.setItem('wathiq-shop-category-scroll', String(categoryTabsRef.current?.scrollLeft || 0));
+      const currentScroll = Number.isFinite(lenis?.scroll) ? lenis.scroll : window.scrollY;
+      window.sessionStorage.setItem(shopScrollKey(location.key, 'y'), String(currentScroll));
+      window.sessionStorage.setItem(shopScrollKey(location.key, 'category'), String(categoryTabsRef.current?.scrollLeft || 0));
     } catch { /* session storage is optional */ }
 
     setCatalogHasMounted(true);
@@ -307,7 +324,7 @@ export default function ShopPage() {
     navigate('/shop?product=' + encodeURIComponent(product.id), {
       state: { shopCatalogEntry: true },
     });
-  }, [navigate]);
+  }, [lenis, location.key, navigate]);
 
   const backToCatalog = useCallback(() => {
     setCatalogHasMounted(true);
@@ -441,11 +458,11 @@ export default function ShopPage() {
 
       <main className={'shop-main' + (productId ? ' shop-main--detail' : '')}>
         <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
-        <div className="shop-view-stage" ref={viewStageRef}>
+        <div className="shop-view-stage">
           {catalogHasMounted && (
             <motion.div
               ref={catalogPaneRef}
-              className="shop-catalog-pane"
+              className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
               initial={false}
               animate={{ x: productId ? '100%' : '0%' }}
               transition={pageTransition}
@@ -547,7 +564,7 @@ export default function ShopPage() {
                 className="shop-detail-pane"
                 initial={initialViewRef.current ? false : { x: '-100%' }}
                 animate={{ x: '0%' }}
-                exit={{ x: '-100%' }}
+                exit={{ x: '-100%', position: 'absolute' }}
                 transition={pageTransition}
               >
                 <div className="shop-container shop-detail-container">
