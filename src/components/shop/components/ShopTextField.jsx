@@ -1,28 +1,39 @@
 import { useId } from 'react';
+import { AlertCircle } from 'lucide-react';
 
 export default function ShopTextField({
-  id, label, as = 'input', error, leading, trailing, children,
+  id, fieldKey, label, as = 'input', error, leading, trailing, children,
   className = '', shellClassName = '', controlClassName = '', ...controlProps
 }) {
   const generatedId = useId();
   const fieldId = id || generatedId;
+  const errorId = error ? `${fieldId}-error` : undefined;
+  const describedBy = [controlProps['aria-describedby'], errorId].filter(Boolean).join(' ') || undefined;
   const Control = as === 'textarea' ? 'textarea' : 'input';
+  const fieldClasses = ['shop-form-field', 'shop-input-field', className, error ? 'has-error' : ''].filter(Boolean).join(' ');
+  const shellClasses = ['shop-input-shell', shellClassName, error ? 'has-error' : ''].filter(Boolean).join(' ');
 
   return (
-    <div className={['shop-form-field', 'shop-input-field', className].filter(Boolean).join(' ')}>
+    <div className={fieldClasses} data-field={fieldKey || undefined}>
       {label ? <label className="shop-input-label" htmlFor={fieldId}>{label}</label> : null}
-      <div className={['shop-input-shell', shellClassName].filter(Boolean).join(' ')}>
+      <div className={shellClasses}>
         {leading ? <span className="shop-input-affix shop-input-affix--leading" aria-hidden="true">{leading}</span> : null}
         <Control
           {...controlProps}
           id={fieldId}
           className={['shop-text-control', controlClassName].filter(Boolean).join(' ')}
           aria-invalid={error ? 'true' : controlProps['aria-invalid']}
+          aria-describedby={describedBy}
         />
         {trailing ? <span className="shop-input-affix shop-input-affix--trailing" aria-hidden="true">{trailing}</span> : null}
         {children}
       </div>
-      {error ? <small className="shop-field-error">{error}</small> : null}
+      {error ? (
+        <small id={errorId} className="shop-field-error" role="status">
+          <AlertCircle size={13} aria-hidden="true" />
+          <span>{error}</span>
+        </small>
+      ) : null}
     </div>
   );
 }

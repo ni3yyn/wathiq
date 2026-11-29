@@ -9,7 +9,7 @@ const normalizeSearch = (value) => String(value || '')
   .toLocaleLowerCase()
   .trim();
 
-function LocationCombobox({ label, value, options, lang, dir, placeholder, disabled = false, error, onSelect, emptyLabel }) {
+function LocationCombobox({ fieldKey, label, value, options, lang, dir, placeholder, disabled = false, error, onSelect, emptyLabel }) {
   const rootRef = useRef(null);
   const menuRef = useRef(null);
   const listId = React.useId();
@@ -141,6 +141,8 @@ function LocationCombobox({ label, value, options, lang, dir, placeholder, disab
     <>
       <div ref={rootRef}>
         <ShopTextField
+          fieldKey={fieldKey}
+          name={fieldKey}
           label={label}
           className="shop-location-field"
           shellClassName={
@@ -227,6 +229,7 @@ export default function AlgeriaLocationFields({ values, errors, onChange, lang, 
   return (
     <div className="shop-form-grid shop-checkout-locations">
       <LocationCombobox
+        fieldKey="wilaya"
         label={copy.wilaya}
         value={values.wilaya}
         options={wilayas}
@@ -244,6 +247,7 @@ export default function AlgeriaLocationFields({ values, errors, onChange, lang, 
         }}
       />
       <LocationCombobox
+        fieldKey="commune"
         label={copy.commune}
         value={values.commune}
         options={communes}

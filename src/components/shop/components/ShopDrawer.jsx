@@ -39,7 +39,7 @@ export default function ShopDrawer({
   const titleId = useId();
   const prefersReducedMotion = useShopReducedMotion();
   const readingDirection = dir === 'rtl' ? -1 : 1;
-  const drawerOffset = dir === 'rtl' ? '-100%' : '100%';
+  // The drawer is anchored to the right edge in both locales.
   const stepDirection = contentKey === 'checkout'
     ? readingDirection
     : contentKey === 'cart' ? -readingDirection : readingDirection;
@@ -120,9 +120,9 @@ export default function ShopDrawer({
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
-              initial={{ x: drawerOffset }}
+              initial={{ x: '100%' }}
               animate={{ x: 0 }}
-              exit={{ x: drawerOffset }}
+              exit={{ x: '100%' }}
               transition={transition}
               onClick={(event) => event.stopPropagation()}
             >
@@ -137,24 +137,24 @@ export default function ShopDrawer({
                 </button>
               </div>
 
-              <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
-                <AnimatePresence mode="wait" initial={false} custom={stepDirection}>
-                  <motion.div
-                    key={contentKey || 'shop-drawer-content'}
-                    className="shop-drawer-step"
-                    custom={stepDirection}
-                    variants={stepVariants}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
-                    transition={stepMotion}
-                  >
-                    {children}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+              <AnimatePresence mode="wait" initial={false} custom={stepDirection}>
+                <motion.div
+                  key={contentKey || 'shop-drawer-content'}
+                  className="shop-drawer-stage"
+                  custom={stepDirection}
+                  variants={stepVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={stepMotion}
+                >
+                  <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
+                    <div className="shop-drawer-step">{children}</div>
+                  </div>
 
-              {footer ? <div className="shop-drawer-footer-shell">{footer}</div> : null}
+                  {footer ? <div className="shop-drawer-footer-shell">{footer}</div> : null}
+                </motion.div>
+              </AnimatePresence>
             </motion.aside>
           </motion.div>
         )}

@@ -1562,3 +1562,110 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   .shop-cart-item-heading { gap:8px; }
   .shop-cart-item-line-total { font-size:.8rem; }
 }
+
+
+/* Checkout stage: content and the anchored footer move as one continuous surface. */
+.shop-drawer-stage {
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  width:100%;
+  min-height:0;
+  overflow:hidden;
+}
+.shop-drawer-content {
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.shop-drawer-footer-shell { flex:0 0 auto; }
+.shop-drawer-step { width:100%; min-height:100%; }
+
+/* The location list lives in document.body, outside the shop theme root. */
+.shop-location-menu--floating {
+  color:#14352b;
+  font-family:"Thmanyah Sans",var(--font-main,sans-serif);
+}
+.shop-location-option,
+.shop-location-option span { color:#14352b !important; }
+.shop-location-option small { color:#4f6d60 !important; }
+.shop-location-empty { color:#4f6d60; }
+
+/* Branded, field-level validation. */
+.shop-form-field { scroll-margin-block:18px; }
+.shop-form-field.has-error .shop-input-label { color:#8d453b; }
+.shop-input-shell.has-error {
+  border-color:rgba(161,75,64,.52);
+  box-shadow:0 0 0 3px rgba(161,75,64,.055);
+  animation:shop-field-error-nudge .28s cubic-bezier(.2,.8,.2,1);
+}
+.shop-input-shell.has-error::after {
+  background:#a14b40;
+  transform:scaleX(1);
+}
+.shop-field-error {
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+  margin:2px 3px 0;
+  color:#963e35;
+  font-size:.74rem;
+  font-weight:700;
+  line-height:1.6;
+  animation:shop-field-error-enter .22s cubic-bezier(.16,1,.3,1) both;
+}
+.shop-field-error svg { flex:0 0 auto; margin-top:3px; }
+.shop-validation-summary {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:12px 14px;
+  border:1px solid rgba(161,75,64,.13);
+  border-radius:var(--wathiq-radius-surface);
+  background:rgba(161,75,64,.065);
+  color:#8d453b;
+  font-size:.81rem;
+  font-weight:650;
+  line-height:1.65;
+  animation:shop-field-error-enter .24s cubic-bezier(.16,1,.3,1) both;
+}
+.shop-validation-summary svg { flex:0 0 auto; margin-top:2px; }
+.shop-checkout-footer .shop-submit-button-content {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  width:100%;
+}
+.shop-checkout-footer .shop-submit-button-content svg { flex:0 0 auto; }
+.shop-checkout-footer .shop-button--primary.is-invalid {
+  box-shadow:0 0 0 3px rgba(161,75,64,.13),0 10px 26px -18px rgba(4,120,87,.55);
+}
+.shop-drawer-heading h2 {
+  font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;
+}
+.shop-drawer {
+  border-radius:0;
+  border-top-left-radius:31px;
+  border-bottom-left-radius:13px;
+  border-top-right-radius:0;
+  border-bottom-right-radius:0;
+}
+@keyframes shop-field-error-nudge {
+  0%,100% { transform:translateX(0); }
+  28% { transform:translateX(-2px); }
+  68% { transform:translateX(2px); }
+}
+@keyframes shop-field-error-enter {
+  from { opacity:0; transform:translateY(4px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-input-shell.has-error,
+  .shop-field-error,
+  .shop-validation-summary {
+    animation:none !important;
+    transform:none !important;
+  }
+}
