@@ -54,6 +54,7 @@ export default function ShopPage() {
   const detailPaneRef = useRef(null);
   const floatingCartRef = useRef(null);
   const floatingCartMarkRef = useRef(null);
+  const floatingCartCountRef = useRef(null);
   const flightParticlesRef = useRef(new Set());
   const previousProductIdRef = useRef(productId);
   const initialViewRef = useRef(true);
@@ -357,8 +358,8 @@ export default function ShopPage() {
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
-  // A short, branded flight from the pressed control to the persistent bag.
-  // Web Animations keeps particles independent of React renders and page layout.
+  // A slower, legible stream of Wathiq-shaped motes travels into the floating bag.
+  // The reward pulse is deliberately delayed until the final mote arrives.
   const animateCartFlight = useCallback((sourceElement) => {
     const cartTarget = floatingCartRef.current;
     if (prefersReducedMotion || !sourceElement?.isConnected || !cartTarget?.isConnected || typeof document === 'undefined') return;
@@ -371,17 +372,68 @@ export default function ShopPage() {
     const startY = sourceRect.top + sourceRect.height / 2;
     const deltaX = targetRect.left + targetRect.width / 2 - startX;
     const deltaY = targetRect.top + targetRect.height / 2 - startY;
-    const offsets = [[-7, 2], [7, -5], [-3, -8], [9, 6]];
-    const sizes = [19, 15, 17, 13];
+    const arc = Math.max(42, Math.min(104, Math.hypot(deltaX, deltaY) * 0.13));
+    const colors = ['#35b98d', '#f2c25b', '#8cb9a5', '#3d6759'];
+    const marks = [
+      'M16 3C16 3 7 13 7 19.4C7 25 11 29 16 29C21 29 25 25 25 19.4C25 13 16 3 16 3Z',
+      'M16 2C18.2 10 22 13.8 30 16C22 18.2 18.2 22 16 30C13.8 22 10 18.2 2 16C10 13.8 13.8 10 16 2Z',
+      'M16 3A13 13 0 1 0 16 29A13 13 0 1 0 16 3ZM9.5 16.5L14 21L23 11.5',
+      'M5 8C9 12 11 18 16 25C21 18 23 12 27 8',
+    ];
 
-    offsets.forEach(([offsetX, offsetY], index) => {
+    const rewardCartArrival = () => {
+      if (!cartTarget.isConnected) return;
+      const ring = document.createElement('span');
+      ring.className = 'shop-cart-arrival-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      cartTarget.appendChild(ring);
+
+      const ringAnimation = ring.animate([
+        { transform: 'scale(.72)', opacity: .95 },
+        { transform: 'scale(1.48)', opacity: 0 },
+      ], { duration: 760, easing: 'cubic-bezier(.16,1,.3,1)' });
+      ringAnimation.onfinish = () => ring.remove();
+      ringAnimation.oncancel = () => ring.remove();
+
+      const cartMark = floatingCartMarkRef.current;
+      if (cartMark?.animate) {
+        cartMark.animate([
+          { transform: 'translateY(0) rotate(0) scale(1)' },
+          { transform: 'translateY(-5px) rotate(-8deg) scale(1.18)' },
+          { transform: 'translateY(1px) rotate(5deg) scale(.96)' },
+          { transform: 'translateY(0) rotate(0) scale(1)' },
+        ], { duration: 760, easing: 'cubic-bezier(.16,1,.3,1)' });
+      }
+
+      const countBadge = floatingCartCountRef.current;
+      if (countBadge) {
+        countBadge.animate([
+          { transform: 'scale(.72)', filter: 'brightness(1)' },
+          { transform: 'scale(1.34)', filter: 'brightness(1.18)' },
+          { transform: 'scale(1)', filter: 'brightness(1)' },
+        ], { duration: 680, easing: 'cubic-bezier(.16,1,.3,1)' });
+      }
+    };
+
+    marks.forEach((path, index) => {
       const particle = document.createElement('span');
       particle.className = 'shop-flight-particle';
       particle.setAttribute('aria-hidden', 'true');
-      particle.textContent = index === 0 ? 'و' : '';
-      particle.style.left = (startX + offsetX) + 'px';
-      particle.style.top = (startY + offsetY) + 'px';
-      particle.style.setProperty('--flight-size', sizes[index] + 'px');
+      particle.style.left = (startX - 15 + (index % 2) * 9) + 'px';
+      particle.style.top = (startY - 15 + Math.floor(index / 2) * 8) + 'px';
+
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 32 32');
+      svg.setAttribute('aria-hidden', 'true');
+      const glyph = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      glyph.setAttribute('d', path);
+      glyph.setAttribute('fill', index === 2 ? 'none' : colors[index]);
+      glyph.setAttribute('stroke', '#163f33');
+      glyph.setAttribute('stroke-width', index === 2 ? '2.2' : '1.8');
+      glyph.setAttribute('stroke-linecap', 'round');
+      glyph.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(glyph);
+      particle.appendChild(svg);
       document.body.appendChild(particle);
       flightParticlesRef.current.add(particle);
 
@@ -395,31 +447,30 @@ export default function ShopPage() {
       }
 
       try {
-        const arc = Math.max(22, Math.min(54, Math.abs(deltaX) * 0.12));
         const animation = particle.animate([
-          { transform: 'translate3d(0,0,0) scale(.28) rotate(-18deg)', opacity: 0, offset: 0 },
-          { transform: `translate3d(${deltaX * .22}px,${deltaY * .18 - arc}px,0) scale(1) rotate(24deg)`, opacity: .98, offset: .24 },
-          { transform: `translate3d(${deltaX * .58}px,${deltaY * .58 - arc * .82}px,0) scale(.82) rotate(94deg)`, opacity: .9, offset: .6 },
-          { transform: `translate3d(${deltaX * .84}px,${deltaY * .88 - 10}px,0) scale(.56) rotate(158deg)`, opacity: .78, offset: .84 },
-          { transform: `translate3d(${deltaX}px,${deltaY}px,0) scale(.18) rotate(220deg)`, opacity: 0, offset: 1 },
-        ], { duration: 680 + index * 38, delay: index * 42, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
-        animation.onfinish = cleanup;
+          { transform: 'translate3d(0,0,0) scale(.42) rotate(-22deg)', opacity: 0, offset: 0 },
+          { transform: 'translate3d(0,-5px,0) scale(.8) rotate(-8deg)', opacity: .98, offset: .12 },
+          { transform: `translate3d(${deltaX * .18}px,${deltaY * .13 - arc}px,0) scale(1.08) rotate(28deg)`, opacity: 1, offset: .32 },
+          { transform: `translate3d(${deltaX * .49}px,${deltaY * .46 - arc * .86}px,0) scale(.96) rotate(84deg)`, opacity: .96, offset: .58 },
+          { transform: `translate3d(${deltaX * .78}px,${deltaY * .78 - arc * .36}px,0) scale(.84) rotate(142deg)`, opacity: .94, offset: .8 },
+          { transform: `translate3d(${deltaX}px,${deltaY}px,0) scale(.56) rotate(205deg)`, opacity: .82, offset: .94 },
+          { transform: `translate3d(${deltaX}px,${deltaY}px,0) scale(.2) rotate(250deg)`, opacity: 0, offset: 1 },
+        ], {
+          duration: 1320 + index * 90,
+          delay: index * 68,
+          easing: 'cubic-bezier(.22,1,.36,1)',
+          fill: 'both',
+        });
+        animation.onfinish = () => {
+          cleanup();
+          if (index === marks.length - 1) rewardCartArrival();
+        };
         animation.oncancel = cleanup;
       } catch {
         cleanup();
+        if (index === marks.length - 1) rewardCartArrival();
       }
     });
-
-    const cartMark = floatingCartMarkRef.current;
-    if (cartMark?.animate) {
-      try {
-        cartMark.animate([
-          { transform: 'translateY(0) scale(1)', filter: 'drop-shadow(0 0 0 rgba(4,120,87,0))' },
-          { transform: 'translateY(-2px) scale(1.13)', filter: 'drop-shadow(0 3px 5px rgba(4,120,87,.24))' },
-          { transform: 'translateY(0) scale(1)', filter: 'drop-shadow(0 0 0 rgba(4,120,87,0))' },
-        ], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
-      } catch { /* Decorative feedback must never interrupt cart state. */ }
-    }
   }, [prefersReducedMotion]);
 
   const announceCartChange = useCallback((message) => {
@@ -702,7 +753,7 @@ export default function ShopPage() {
         onClick={() => openDrawer('cart')}
       >
         <span ref={floatingCartMarkRef} className="shop-floating-cart-mark"><ShoppingBag size={23} strokeWidth={1.7} aria-hidden="true" /></span>
-        {itemCount > 0 ? <span className="shop-floating-cart-count">{itemCount > 99 ? '99+' : itemCount}</span> : null}
+        <span ref={floatingCartCountRef} className={'shop-floating-cart-count' + (itemCount > 0 ? '' : ' is-empty')} aria-hidden={itemCount === 0}>{itemCount > 0 ? (itemCount > 99 ? '99+' : itemCount) : ''}</span>
       </motion.button>
 
       <ShopPurchaseDrawer view={drawerView} onClose={closeDrawer}
