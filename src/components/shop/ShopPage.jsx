@@ -399,8 +399,8 @@ export default function ShopPage() {
 
   useEffect(() => {
     if (location.state?.wathiqShopDrawer && location.hash === '#shop-cart') {
-      setDrawerView('cart');
-    } else if (drawerView !== 'closed') {
+      setDrawerView((current) => current === 'closed' ? 'cart' : current);
+    } else {
       setDrawerView('closed');
     }
   }, [location.state, location.hash]);
