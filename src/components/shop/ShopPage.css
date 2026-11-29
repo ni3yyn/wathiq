@@ -970,13 +970,17 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   .shop-input-shell, .shop-input-shell::after, .shop-delivery-option { transition:none !important; }
 }
 
-/* Wathiq contour geometry: a graduated, softly squared radius family. */
+/* Wathiq contour geometry: graduated proportions with one softly offset corner. */
+:root {
+  --wathiq-radius-popover: 23px 23px 23px 10px;
+  --wathiq-radius-popover-option: 14px 14px 14px 7px;
+}
 .wathiq-shop {
-  --wathiq-radius-control: 15px;
-  --wathiq-radius-option: 14px;
-  --wathiq-radius-surface: 22px;
-  --wathiq-radius-panel: 31px;
-  --wathiq-radius-feature: 35px;
+  --wathiq-radius-control: 18px 18px 18px 9px;
+  --wathiq-radius-option: 14px 14px 14px 7px;
+  --wathiq-radius-surface: 23px 23px 23px 10px;
+  --wathiq-radius-panel: 31px 31px 31px 13px;
+  --wathiq-radius-feature: 35px 35px 35px 13px;
 }
 .shop-drawer-step {
   width: 100%;
@@ -984,23 +988,23 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   will-change: transform, opacity;
 }
 .shop-drawer {
-  border-radius: 31px 31px 31px 13px;
+  border-radius: var(--wathiq-radius-panel);
 }
-.shop-drawer-empty-art { border-radius: 27px 27px 27px 10px; }
-.shop-cart-image { border-radius: 21px 21px 21px 9px; }
-.shop-checkout-summary { border-radius: 23px 23px 23px 10px; }
-.shop-delivery-option { border-radius: 19px 19px 19px 9px; }
-.shop-button { border-radius: 18px 18px 18px 9px; }
-.shop-button--primary { border-radius: 19px 19px 19px 9px; }
+.shop-drawer-empty-art { border-radius: var(--wathiq-radius-feature); }
+.shop-cart-image { border-radius: var(--wathiq-radius-feature); }
+.shop-checkout-summary { border-radius: var(--wathiq-radius-surface); }
+.shop-delivery-option { border-radius: var(--wathiq-radius-control); }
+.shop-button { border-radius: var(--wathiq-radius-control); }
+.shop-button--primary { border-radius: var(--wathiq-radius-control); }
 .shop-button--quiet { border-radius: 16px 16px 16px 8px; }
-.shop-quantity-control { border-radius: 17px 17px 17px 8px; }
+.shop-quantity-control { border-radius: var(--wathiq-radius-option); }
 
 /* Keep the delete action comfortably padded and its label visually substantial. */
 .shop-remove-button {
   min-height: 36px;
   padding: 7px 12px;
   gap: 7px;
-  border-radius: 14px 14px 14px 7px;
+  border-radius: var(--wathiq-radius-option);
   font-size: .76rem;
   font-weight: 700;
 }
@@ -1016,7 +1020,7 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   overscroll-behavior: contain;
   padding: 8px;
   border: 1px solid rgba(20,53,43,.09);
-  border-radius: 23px 23px 23px 10px;
+  border-radius: var(--wathiq-radius-popover);
   background: rgba(255,254,250,.985);
   box-shadow: 0 22px 58px -24px rgba(20,53,43,.34), 0 4px 14px rgba(20,53,43,.07);
   -webkit-backdrop-filter: blur(18px);
@@ -1036,7 +1040,7 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   min-height: 50px;
   padding: 10px 13px;
   gap: 14px;
-  border-radius: 14px 14px 14px 7px;
+  border-radius: var(--wathiq-radius-popover-option);
   text-align: start;
 }
 .shop-location-option span { font-size: .86rem; font-weight: 750; }
