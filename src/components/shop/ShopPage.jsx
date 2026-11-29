@@ -46,6 +46,8 @@ export default function ShopPage() {
   const catalogRef = useRef(null);
   const categoryTabsRef = useRef(null);
   const previousProductIdRef = useRef(productId);
+  const locationStateRef = useRef(location.state);
+  locationStateRef.current = location.state;
   const addedTimerRef = useRef(null);
 
   const [rawProducts, setRawProducts] = useState([]);
@@ -405,8 +407,8 @@ export default function ShopPage() {
   const closeDrawer = useCallback(() => {
     setDrawerView('closed');
     setOrderError('');
-    if (location.state?.wathiqShopDrawer) navigate(-1);
-  }, [location.state, navigate]);
+    if (locationStateRef.current?.wathiqShopDrawer) navigate(-1);
+  }, [navigate]);
 
   useEffect(() => {
     if (location.state?.wathiqShopDrawer && location.hash === '#shop-cart') {
