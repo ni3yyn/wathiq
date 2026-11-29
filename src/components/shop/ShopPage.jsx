@@ -418,7 +418,10 @@ export default function ShopPage() {
   }, [navigate]);
 
   useLayoutEffect(() => {
-    if (location.state?.wathiqShopDrawer && location.hash === '#shop-cart') {
+    if (
+      location.state?.wathiqShopDrawer &&
+      (location.hash === '#shop-cart' || location.hash === '#shop-checkout')
+    ) {
       const nextDrawerView = location.state.wathiqShopDrawerStep === 'checkout' ? 'checkout' : 'cart';
       setDrawerView((current) => current === nextDrawerView ? current : nextDrawerView);
     } else {
