@@ -1,9 +1,0 @@
-name = "wathiq-cloudinary-signer"
-main = "src/index.js"
-compatibility_date = "2026-11-29"
-workers_dev = true
-
-[vars]
-FIREBASE_PROJECT_ID = "whatheeq"
-ADMIN_EMAIL = "ni3yyn@gmail.com"
-ALLOWED_ORIGINS = "https://wathiq.web.app,http://localhost:5173"
