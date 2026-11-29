@@ -5,7 +5,7 @@ The Shop checkout uses the bundled searchable location hierarchy in `algeriaLoca
 - 69 wilayas
 - 1,541 communes
 - Arabic and Latin/French names
-- Stable numeric IDs in the bundled data; checkout persists canonical Latin names in the existing Firestore string fields `wilaya` and `commune`.
+- Stable numeric IDs in the bundled data; checkout persists canonical Latin wilaya and commune names with the Supabase shop order.
 
 ## Upstream source
 
@@ -17,7 +17,7 @@ Upstream license: MIT. Copyright (c) 2025 Algeria Wilayas Dataset.
 
 MIT License
 
-Copyright (c) 2025 Algeria Wilayas Dataset
+Copyright (c) 2025 Algeria Wilayas Dataset.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -36,4 +36,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
