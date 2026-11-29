@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
-import { useShopReducedMotion, useShopExitPresence } from './shopMotion';
+import { useShopReducedMotion, useShopExitPresence, beginShopProductFlight } from './shopMotion';
 import { Search, ShoppingBag, RotateCcw } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
@@ -45,7 +45,7 @@ export default function ShopPage() {
   const prefersReducedMotion = useShopReducedMotion();
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
-  const copy = getShopCopy(lang);
+  const copy = useMemo(() => getShopCopy(lang), [lang]);
   const catalogRef = useRef(null);
   const categoryTabsRef = useRef(null);
   const detailPaneRef = useRef(null);
@@ -360,13 +360,14 @@ export default function ShopPage() {
     };
   }, [selectedProduct]);
 
-  const openProduct = useCallback((product) => {
+  const openProduct = useCallback((product, sourceElements) => {
     try {
       const currentScroll = window.scrollY;
       window.sessionStorage.setItem(shopScrollKey(location.key, 'y'), String(currentScroll));
       window.sessionStorage.setItem(shopScrollKey(location.key, 'category'), String(categoryTabsRef.current?.scrollLeft || 0));
     } catch { /* session storage is optional */ }
 
+    beginShopProductFlight(product.id, sourceElements);
     setCatalogHasMounted(true);
     setSkipCatalogReveal(true);
     // Move focus out of the catalog before it becomes aria-hidden.
@@ -374,19 +375,18 @@ export default function ShopPage() {
 
     navigate('/shop?product=' + encodeURIComponent(product.id), {
       state: { shopCatalogEntry: true },
-      viewTransition: !prefersReducedMotion,
     });
-  }, [location.key, navigate, prefersReducedMotion]);
+  }, [location.key, navigate]);
 
   const backToCatalog = useCallback(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     setCatalogHasMounted(true);
     if (location.state?.shopCatalogEntry === true) {
-      navigate(-1, { viewTransition: !prefersReducedMotion });
+      navigate(-1);
       return;
     }
-    navigate('/shop', { replace: true, viewTransition: !prefersReducedMotion });
-  }, [location.state, navigate, prefersReducedMotion]);
+    navigate('/shop', { replace: true });
+  }, [location.state, navigate]);
 
 
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -643,6 +643,11 @@ export default function ShopPage() {
     }
   }, [cart, copy.orderError, isSubmitting]);
 
+  const retryCatalog = useCallback(() => {
+    setCatalogState('loading');
+    setRetryToken((value) => value + 1);
+  }, []);
+
   const filteredEmpty = catalogState === 'ready' && visibleProducts.length === 0;
 
   // Do not replay card entrance motion when Back restores the catalog.
@@ -717,7 +722,7 @@ export default function ShopPage() {
                     <div className="shop-empty-state" role="alert">
                       <RotateCcw size={28} strokeWidth={1.3} aria-hidden="true" />
                       <h2>{copy.loadError}</h2><p>{copy.loadErrorDescription}</p>
-                      <button type="button" className="shop-button shop-button--quiet" onClick={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}>
+                      <button type="button" className="shop-button shop-button--quiet" onClick={retryCatalog}>
                         {copy.retry}
                       </button>
                     </div>
@@ -771,7 +776,7 @@ export default function ShopPage() {
                     cartQuantity={cart.find((item) => item.product.id === detailProduct?.id)?.quantity || 0}
                     onBack={backToCatalog}
                     onAdd={addToCart}
-                    onRetry={() => { setCatalogState('loading'); setRetryToken((value) => value + 1); }}
+                    onRetry={retryCatalog}
                   />
                 </div>
               </div>
