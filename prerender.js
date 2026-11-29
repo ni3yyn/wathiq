@@ -41,6 +41,7 @@ const routesToPrerender = [
   '/courses/ingredient-mastery',
   '/courses/formulation-basics',
   '/courses/build-your-brand',
+  '/shop',
   '/app'
 ];
 
