@@ -32,7 +32,10 @@ export default function ShopProductCard({ product, lang, copy, onAdd, onOpen, ad
         </div>
         <h2 className="shop-product-name">
           <button type="button" className="shop-product-name-button" onClick={() => onOpen?.(product)}>
-            {product.name}
+            <motion.span
+              layoutId={'wathiq-product-title-' + product.id}
+              transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
+            >{product.name}</motion.span>
           </button>
         </h2>
         {product.description && <p className="shop-product-description">{product.description}</p>}
