@@ -6,9 +6,8 @@ import SEO from '../SEO';
 import WathiqFooter from '../WathiqFooter';
 import {
   ShopCartPanel, ShopCheckoutForm, ShopOrderConfirmation,
-  ShopProductCard, ShopSectionHeading,
+  ShopProductCard, ShopSectionHeading, ShopProductDetails,
 } from './components';
-import ShopProductDetails from './components/ShopProductDetails';
 import { getShopCopy, formatShopPrice, getProductSearchText, normalizeShopProduct } from './shopUtils';
 import { SHOP_PRODUCT_TYPES } from './shopCatalog';
 import { createShopOrder, subscribeToShopProducts } from './shopService';
