@@ -498,65 +498,57 @@ textarea.shop-form-input { min-height:84px; }
 
 
 
-/* Shared-layout stage: transform/opacity driven by Motion; size changes are FLIP animated. */
-.shop-view-stage { position:relative; width:100%; }
-.shop-view-transition { width:100%; }
-.shop-detail-transition { transform-origin:50% 0; }
+/* Two fixed panes: the catalog glides right while the selected product arrives from the left. */
+.shop-view-stage {
+  position:relative; width:100%; min-height:1px;
+  overflow-x:clip; overflow-y:visible;
+  transition:height .34s cubic-bezier(.22,1,.36,1);
+}
+.shop-catalog-pane, .shop-detail-pane {
+  position:absolute; inset-block-start:0; inset-inline:0;
+  width:100%; min-width:0; backface-visibility:hidden;
+}
+.shop-catalog-pane { z-index:1; }
+.shop-detail-pane { z-index:2; }
 
-/* Wathiq floating mini-cart: soft botanical glass, restrained green accents and a clear total. */
+/* The selected card keeps its exact grid footprint as the shared image/title travel away. */
+.shop-product-card.is-detail-placeholder { background:transparent; pointer-events:none; }
+.shop-product-card.is-detail-placeholder .shop-product-purchase { visibility:hidden; }
+.shop-product-card.is-detail-placeholder .shop-product-name-track { animation-play-state:paused !important; }
+
+/* Reserve room for the small fixed cart and keep the footer clear of it. */
 .wathiq-shop.has-floating-cart .shop-main {
-  padding-bottom:calc(2rem + 92px);
+  padding-bottom:calc(2rem + 76px);
 }
 .shop-floating-cart {
-  position:fixed; z-index:1100; inset-inline:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px));
-  display:grid; grid-template-columns:52px minmax(0,1fr) auto 30px; align-items:center;
-  gap:12px; width:min(440px,calc(100% - 32px)); min-height:74px; margin-inline:auto;
-  padding:10px 13px; border:1px solid rgba(5,150,105,.22); border-radius:16px;
-  background:rgba(250,253,250,.94); color:var(--shop-ink);
-  box-shadow:0 18px 52px -26px rgba(12,45,33,.32), 0 3px 12px rgba(20,53,43,.06);
-  -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2);
-  text-align:start; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  position:fixed; z-index:1100; left:max(18px, env(safe-area-inset-left, 0px));
+  right:auto; bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  display:grid; place-items:center; width:56px; height:56px; padding:0;
+  border:1px solid rgba(5,150,105,.24); border-radius:50%;
+  background:rgba(250,253,250,.96); color:#047857;
+  box-shadow:0 12px 34px -18px rgba(12,45,33,.42), 0 2px 8px rgba(20,53,43,.08);
+  -webkit-backdrop-filter:blur(16px) saturate(1.15); backdrop-filter:blur(16px) saturate(1.15);
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
-.shop-floating-cart:hover { border-color:rgba(5,150,105,.42); background:rgba(253,255,253,.97); }
+.shop-floating-cart:hover { border-color:rgba(5,150,105,.46); background:rgba(253,255,253,.99); }
 .shop-floating-cart:focus-visible { outline:2px solid #059669; outline-offset:4px; }
-.shop-floating-cart-image {
-  display:grid; place-items:center; width:52px; height:52px; overflow:hidden;
-  border-radius:12px; background:rgba(5,150,105,.08); color:#047857;
-}
-.shop-floating-cart-image img { display:block; width:100%; height:100%; padding:4px; object-fit:contain; }
-.shop-floating-cart-copy { display:flex; flex-direction:column; min-width:0; gap:3px; }
-.shop-floating-cart-copy strong {
-  overflow:hidden; color:#14352b; font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;
-  font-size:.98rem; font-weight:800; line-height:1.25; text-overflow:ellipsis; white-space:nowrap;
-}
-.shop-floating-cart-copy small { overflow:hidden; color:#4f6d60; font-size:.73rem; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
-.shop-floating-cart-total {
-  color:#14352b; font-size:.9rem; font-weight:850; font-variant-numeric:tabular-nums; white-space:nowrap;
-}
 .shop-floating-cart-count {
-  display:grid; place-items:center; width:28px; height:28px; border-radius:50%;
-  background:rgba(5,150,105,.1); color:#047857; font-size:.74rem; font-weight:850; font-variant-numeric:tabular-nums;
+  position:absolute; top:-4px; right:-4px; display:grid; place-items:center;
+  min-width:21px; height:21px; padding:0 5px; border:2px solid #fbfdfb;
+  border-radius:99px; background:#047857; color:#fff; font-size:.67rem;
+  font-weight:850; line-height:1; font-variant-numeric:tabular-nums;
 }
 @media (max-width:640px) {
-  .wathiq-shop.has-floating-cart .shop-main { padding-bottom:calc(2rem + 84px); }
+  .wathiq-shop.has-floating-cart .shop-main { padding-bottom:calc(2rem + 70px); }
   .shop-floating-cart {
-    inset-inline:12px; bottom:calc(10px + env(safe-area-inset-bottom, 0px));
-    grid-template-columns:46px minmax(0,1fr) auto 28px; gap:9px;
-    width:calc(100% - 24px); min-height:66px; padding:8px 10px; border-radius:14px;
+    left:max(13px, env(safe-area-inset-left, 0px));
+    bottom:calc(13px + env(safe-area-inset-bottom, 0px));
+    width:52px; height:52px;
   }
-  .shop-floating-cart-image { width:46px; height:46px; border-radius:10px; }
-  .shop-floating-cart-copy strong { font-size:.9rem; }
-  .shop-floating-cart-copy small { font-size:.68rem; }
-  .shop-floating-cart-total { font-size:.79rem; }
-  .shop-floating-cart-count { width:26px; height:26px; font-size:.7rem; }
-}
-@media (max-width:370px) {
-  .shop-floating-cart { grid-template-columns:42px minmax(0,1fr) auto 26px; gap:7px; padding-inline:8px; }
-  .shop-floating-cart-image { width:42px; height:42px; }
-  .shop-floating-cart-total { font-size:.73rem; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .shop-view-transition, .shop-product-media, .shop-detail-image { transition:none !important; }
+  .shop-view-stage { transition:none !important; }
+  .shop-product-media, .shop-detail-image, .shop-product-name-motion { transition:none !important; }
 }
 
 .shop-product-name-button > span, .shop-detail-title > span {
