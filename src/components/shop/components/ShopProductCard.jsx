@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ImageOff, Plus, Check } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
 
 export default function ShopProductCard({
   product, lang, copy, onAdd, onOpen, added, motionDuration = 0.62,
-  revealIndex = 0, revealEnabled = true,
+  revealIndex = 0, revealKey = '', revealEnabled = true,
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   const [longName, setLongName] = useState(false);
   const nameViewportRef = useRef(null);
   const nameTextRef = useRef(null);
+  const previousRevealKeyRef = useRef(revealKey);
+  const [revealActive, setRevealActive] = useState(true);
   const addLabel = added ? copy.added : copy.add;
   const marqueeEnabled = motionDuration > 0;
   const staggerDelay = revealEnabled ? Math.min(Math.max(0, revealIndex), 8) * 0.055 : 0;
@@ -44,18 +46,35 @@ export default function ShopProductCard({
     };
   }, [product.name]);
 
+  useLayoutEffect(() => {
+    if (previousRevealKeyRef.current === revealKey) return undefined;
+    previousRevealKeyRef.current = revealKey;
+    if (!revealEnabled || motionDuration <= 0) return undefined;
+
+    setRevealActive(false);
+    const frame = window.requestAnimationFrame(() => setRevealActive(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, [revealKey, revealEnabled, motionDuration]);
+
   const isDiscounted = Number(product.compareAtPrice) > Number(product.price);
 
   return (
     <motion.article
       className="shop-product-card"
-      initial={motionDuration > 0 && revealEnabled ? { opacity: 0, y: 12 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
-      transition={{
-        opacity: { duration: motionDuration > 0 ? 0.26 : 0, delay: staggerDelay },
-        y: { duration: motionDuration > 0 ? 0.42 : 0, delay: staggerDelay, ease: [0.16, 1, 0.3, 1] },
+      initial={motionDuration > 0 && revealEnabled ? 'hidden' : false}
+      animate={revealActive ? 'visible' : 'hidden'}
+      variants={{
+        hidden: { opacity: 0, y: 12, transition: { duration: 0 } },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: {
+            opacity: { duration: motionDuration > 0 ? 0.26 : 0, delay: staggerDelay },
+            y: { duration: motionDuration > 0 ? 0.42 : 0, delay: staggerDelay, ease: [0.16, 1, 0.3, 1] },
+          },
+        },
       }}
+      exit={{ opacity: 0, y: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
     >
       <button type="button" className="shop-product-media-button" onClick={() => onOpen?.(product)}
         aria-label={(copy.details || 'Details') + ': ' + product.name}>
