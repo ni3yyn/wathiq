@@ -334,7 +334,7 @@ export const saveShopProduct = async ({ productId, payload, imageFile }) => {
   }
 
   try {
-    const row = toSupabaseProduct(data, user.uid);
+    const row = toSupabaseProduct(data, user.id);
     if (productId) {
       const { data: updated, error } = await supabase
         .from('shop_products')
@@ -371,7 +371,7 @@ export const setShopProductActive = async (productId, isActive) => {
   const user = await requireShopAdmin();
   const { data, error } = await supabase
     .from('shop_products')
-    .update({ is_active: isActive === true, updated_by: user.uid })
+    .update({ is_active: isActive === true, updated_by: user.id })
     .eq('id', productId)
     .select('id')
     .maybeSingle();
@@ -413,7 +413,7 @@ export const updateShopOrder = async ({
     total_dzd: fee === null || normalizedSubtotal === null ? null : normalizedSubtotal + fee,
     delivery_cost_status: fee === null ? 'to_be_confirmed' : 'confirmed',
     status_updated_at: new Date().toISOString(),
-    status_updated_by: user.uid,
+    status_updated_by: user.id,
   };
   if (adminNote !== undefined) update.admin_note = String(adminNote || '').trim().slice(0, 1000) || null;
 
