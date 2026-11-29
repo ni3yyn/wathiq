@@ -4,7 +4,9 @@ The Shop is a public web feature mounted at `/shop`. It reuses the shared Wathiq
 
 ## Product catalogue
 
-Products live in Firestore collection `shop_products`. Product types are a fixed taxonomy shared by the admin and storefront:
+The current production storefront still reads from the Firestore collection `shop_products`. Its target database after the controlled shop-only cutover is the Wathiq Supabase project documented in `supabase/README.md`. No non-shop collection is part of that move.
+
+Product types are a fixed taxonomy shared by the admin and storefront:
 
 - Skincare
 - Hair care
@@ -24,17 +26,19 @@ The brand field uses suggestions for commonly stocked international beauty and p
 
 ## Product images
 
-New uploads use Cloudinary for delivery, automatic format selection and quality optimization. Upload signatures and asset deletion are provided by the Cloudflare Worker in `cloudflare/cloudinary-signer`; the Cloudinary API secret never enters the frontend. Follow `cloudflare/cloudinary-signer/README.md` to configure Worker secrets, deploy it and add the GitHub Actions secret `VITE_CLOUDINARY_SIGNING_URL`.
+New image uploads use Cloudinary for delivery, automatic format selection and quality optimization. Upload signatures and asset deletion are provided by the Cloudflare Worker in `cloudflare/cloudinary-signer`; the Cloudinary API secret never enters the frontend.
 
-Existing Firebase Storage URLs and external HTTPS image URLs remain supported. Cloudinary assets are tracked with `imageProvider` and `imagePublicId`, enabling old image cleanup after replacement or product deletion.
+The current Firestore catalogue may still contain legacy Firebase Storage URLs or external HTTPS image URLs. These are not eligible for direct import into the Supabase shop schema: the controlled migration must move/replace those images in Cloudinary first and preserve their Cloudinary public IDs. Supabase stores image metadata only; it does not store image binaries and does not use Supabase Storage.
 
 ## Checkout locations
 
 Checkout uses a bundled searchable hierarchy of 69 wilayas and 1,541 communes with Arabic and Latin/French names. It is sourced from [Mohamed-gp/algeria_69_wilayas](https://github.com/Mohamed-gp/algeria_69_wilayas), v2.0.0 (2026-07-31), MIT licensed. See `data/README.md` for the attribution and license.
 
-Checkout persists canonical Latin wilaya and commune names into the existing `customer.wilaya` and `customer.commune` string fields, preserving compatibility with the current Firestore order schema.
+Checkout persists canonical Latin wilaya and commune names into the current `customer.wilaya` and `customer.commune` string fields.
 
-## Firestore collections
+## Shop data and cutover
+
+The current production source of truth for both shop collections remains Firestore:
 
 ### `shop_products`
 
@@ -44,13 +48,14 @@ Product documents include localized `name`, `description`, taxonomy-backed `cate
 
 Checkout creates a manual order request with customer delivery details, product/price snapshots, quantities, line totals and subtotal. Delivery fee and final total remain unconfirmed until the administrator contacts the customer.
 
-This is not a payment integration or trusted stock-reservation flow. Client prices are display/order-request snapshots, not authoritative payment values.
+The target Supabase model separates orders from `shop_order_items` and `shop_order_status_history`, preserving line-item snapshots and an auditable status trail. The Supabase checkout RPC validates customer details, re-reads active product prices and stock, calculates totals server-side and applies phone-based rate limits.
+
+**Do not delete or stop reading the Firestore shop collections until the export, Cloudinary image migration, import verification, Supabase client cutover and production checkout/admin tests all pass.** All non-shop Firebase features remain unchanged.
 
 ## Security and production operations
 
 - Public users may read active products only.
 - Only the administrator may create, edit, publish, hide or delete products.
-- Checkout may create a validated order request; only the administrator may read or manage orders.
+- The Supabase target allows order requests through its validated RPC; only the administrator may read or manage orders.
 - Cloudinary signing and deletion require a verified Firebase ID token for the allowlisted administrator.
-- Before enabling payments or automatic fulfilment, move order creation to a trusted backend, re-read authoritative prices and stock, calculate totals server-side, and add abuse controls such as Firebase App Check.
-
+- This shop flow does not collect payment or represent a completed payment.
