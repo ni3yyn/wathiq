@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, MapPin } from 'lucide-react';
+import ShopTextField from './ShopTextField';
 
 const normalizeSearch = (value) => String(value || '')
   .normalize('NFD')
@@ -63,32 +64,33 @@ function LocationCombobox({ label, value, options, lang, placeholder, disabled =
   };
 
   return (
-    <label className={'shop-form-field shop-location-field' + (error ? ' has-error' : '')}>
-      <span>{label}</span>
-      <div className="shop-location-control" ref={rootRef}>
-        <MapPin size={16} className="shop-location-icon" aria-hidden="true" />
-        <input
-          className={'shop-form-input shop-location-input' + (error ? ' has-error' : '')}
-          type="text"
-          value={query}
-          placeholder={placeholder}
-          autoComplete="off"
-          disabled={disabled}
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={isOpen && !disabled}
-          aria-controls={listId}
-          aria-invalid={!!error}
-          onFocus={() => !disabled && setIsOpen(true)}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActiveIndex(0);
-            setIsOpen(true);
-            onSelect('');
-          }}
-          onKeyDown={handleKeyDown}
-        />
-        <ChevronDown size={15} className="shop-location-chevron" aria-hidden="true" />
+    <div ref={rootRef}>
+      <ShopTextField
+        label={label}
+        className="shop-location-field"
+        shellClassName="shop-location-control"
+        controlClassName="shop-location-input"
+        type="text"
+        value={query}
+        placeholder={placeholder}
+        autoComplete="off"
+        disabled={disabled}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={isOpen && !disabled}
+        aria-controls={listId}
+        error={error}
+        leading={<MapPin size={16} />}
+        trailing={<ChevronDown size={15} />}
+        onFocus={() => !disabled && setIsOpen(true)}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setActiveIndex(0);
+          setIsOpen(true);
+          onSelect('');
+        }}
+        onKeyDown={handleKeyDown}
+      >
         {isOpen && !disabled && (
           <div className="shop-location-menu" id={listId} role="listbox" aria-label={label}>
             {filteredOptions.length ? filteredOptions.map((option, index) => (
@@ -107,9 +109,8 @@ function LocationCombobox({ label, value, options, lang, placeholder, disabled =
             )) : <p className="shop-location-empty">{emptyLabel}</p>}
           </div>
         )}
-      </div>
-      {error ? <small className="shop-field-error">{error}</small> : null}
-    </label>
+      </ShopTextField>
+    </div>
   );
 }
 

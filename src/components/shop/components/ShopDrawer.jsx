@@ -1,16 +1,18 @@
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 
 export default function ShopDrawer({
-  open, onClose, title, eyebrow, description, children, dir, closeLabel, contentKey,
+  open, onClose, title, eyebrow, description, children, footer, dir, closeLabel, contentKey,
 }) {
   const panelRef = useRef(null);
   const contentRef = useRef(null);
   const titleId = useId();
   const prefersReducedMotion = useReducedMotion();
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches);
   const offset = prefersReducedMotion ? 0 : (dir === 'rtl' ? -28 : 28);
+  const enterOffset = isMobile ? { x: 0, y: prefersReducedMotion ? 0 : 24 } : { x: offset, y: 0 };
 
   useEffect(() => {
     if (!open) return undefined;
@@ -52,6 +54,18 @@ export default function ShopDrawer({
     };
   }, [open, onClose]);
 
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 640px)');
+    const update = (event) => setIsMobile(event.matches);
+    setIsMobile(media.matches);
+    if (media.addEventListener) media.addEventListener('change', update);
+    else media.addListener(update);
+    return () => {
+      if (media.removeEventListener) media.removeEventListener('change', update);
+      else media.removeListener(update);
+    };
+  }, []);
+
   useLayoutEffect(() => {
     if (open && contentRef.current) contentRef.current.scrollTop = 0;
   }, [open, contentKey]);
@@ -76,9 +90,9 @@ export default function ShopDrawer({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            initial={{ x: offset }}
-            animate={{ x: 0 }}
-            exit={{ x: offset }}
+            initial={enterOffset}
+            animate={{ x: 0, y: 0 }}
+            exit={enterOffset}
             transition={{ duration: prefersReducedMotion ? 0 : 0.26, ease: [0.16, 1, 0.3, 1] }}
             onClick={(event) => event.stopPropagation()}
           >
@@ -95,6 +109,7 @@ export default function ShopDrawer({
             <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
               {children}
             </div>
+            {footer ? <div className="shop-drawer-footer-shell">{footer}</div> : null}
           </motion.aside>
         </motion.div>
       )}

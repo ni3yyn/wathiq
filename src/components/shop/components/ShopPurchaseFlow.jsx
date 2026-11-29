@@ -2,17 +2,18 @@ import { useState } from 'react';
 import ShopDrawer from './ShopDrawer';
 export { ShopDrawer };
 import {
-  ArrowLeft, ArrowRight, Check, LoaderCircle, MapPin, Minus, PackageCheck,
-  Plus, ShoppingBag, Trash2, Truck
+  ArrowLeft, Check, LoaderCircle, MapPin, Minus, PackageCheck, Plus,
+  ShoppingBag, Trash2, Truck
 } from 'lucide-react';
 import { formatShopPrice, validateShopCheckout } from '../shopUtils';
 import AlgeriaLocationFields from './AlgeriaLocationFields';
+import ShopTextField from './ShopTextField';
 
-function ShopCartContent({ onClose, cart, subtotal, lang, copy, onQuantityChange, onRemove, onCheckout }) {
+function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove }) {
   if (cart.length === 0) {
     return (
       <div className="shop-drawer-empty">
-        <ShoppingBag size={34} strokeWidth={1.3} aria-hidden="true" />
+        <div className="shop-drawer-empty-art"><ShoppingBag size={34} strokeWidth={1.35} aria-hidden="true" /></div>
         <h3>{copy.cartEmpty}</h3>
         <p>{copy.cartEmptyDescription}</p>
         <button type="button" className="shop-button shop-button--quiet" onClick={onClose}>{copy.continueShopping}</button>
@@ -20,42 +21,35 @@ function ShopCartContent({ onClose, cart, subtotal, lang, copy, onQuantityChange
     );
   }
   return (
-    <>
-      <div className="shop-cart-list">
-        {cart.map(({ product, quantity }) => (
-          <article className="shop-cart-item" key={product.id}>
-            <div className="shop-cart-image">
-              {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : <ShoppingBag size={20} aria-hidden="true" />}
-            </div>
-            <div className="shop-cart-item-main">
-              <p className="shop-cart-item-brand">{product.brand || product.categoryLabel}</p>
-              <h3>{product.name}</h3>
-              <strong>{formatShopPrice(product.price * quantity, lang)}</strong>
-              <div className="shop-cart-item-actions">
-                <div className="shop-quantity-control" aria-label={product.name}>
-                  <button type="button" onClick={() => onQuantityChange(product, quantity - 1)} aria-label={copy.decrease}>
-                    <Minus size={14} aria-hidden="true" />
-                  </button>
-                  <span aria-live="polite">{quantity}</span>
-                  <button type="button" onClick={() => onQuantityChange(product, quantity + 1)}
-                    disabled={product.stock !== null && quantity >= product.stock} aria-label={copy.increase}>
-                    <Plus size={14} aria-hidden="true" />
-                  </button>
-                </div>
-                <button type="button" className="shop-remove-button" onClick={() => onRemove(product.id)}>
-                  <Trash2 size={14} aria-hidden="true" /><span>{copy.remove}</span>
+    <div className="shop-cart-list">
+      {cart.map(({ product, quantity }) => (
+        <article className="shop-cart-item" key={product.id}>
+          <div className="shop-cart-image">
+            {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : <ShoppingBag size={20} aria-hidden="true" />}
+          </div>
+          <div className="shop-cart-item-main">
+            <p className="shop-cart-item-brand">{product.brand || product.categoryLabel}</p>
+            <h3>{product.name}</h3>
+            <strong>{formatShopPrice(product.price * quantity, lang)}</strong>
+            <div className="shop-cart-item-actions">
+              <div className="shop-quantity-control" aria-label={product.name}>
+                <button type="button" onClick={() => onQuantityChange(product, quantity - 1)} aria-label={copy.decrease}>
+                  <Minus size={14} aria-hidden="true" />
+                </button>
+                <span aria-live="polite">{quantity}</span>
+                <button type="button" onClick={() => onQuantityChange(product, quantity + 1)}
+                  disabled={product.stock !== null && quantity >= product.stock} aria-label={copy.increase}>
+                  <Plus size={14} aria-hidden="true" />
                 </button>
               </div>
+              <button type="button" className="shop-remove-button" onClick={() => onRemove(product.id)}>
+                <Trash2 size={14} aria-hidden="true" /><span>{copy.remove}</span>
+              </button>
             </div>
-          </article>
-        ))}
-      </div>
-      <div className="shop-cart-summary">
-        <div className="shop-cart-subtotal"><span>{copy.subtotal}</span><strong>{formatShopPrice(subtotal, lang)}</strong></div>
-        <p>{copy.deliveryNote}</p>
-        <button type="button" className="shop-button shop-button--primary shop-button--wide" onClick={onCheckout}>{copy.checkout}</button>
-      </div>
-    </>
+          </div>
+        </article>
+      ))}
+    </div>
   );
 }
 
@@ -63,16 +57,13 @@ const INITIAL_VALUES = {
   fullName: '', phone: '', wilaya: '', commune: '', address: '', deliveryMethod: 'home', notes: '',
 };
 
-function ShopCheckoutContent({ onBack, onSubmit, isSubmitting, error, cart, subtotal, lang, copy, dir }) {
+function ShopCheckoutContent({ onSubmit, error, cart, subtotal, lang, copy, formId }) {
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
-  const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
-
   const updateField = (field, value) => {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   };
-
   const handleSubmit = (event) => {
     event.preventDefault();
     const nextErrors = validateShopCheckout(values, copy);
@@ -80,9 +71,8 @@ function ShopCheckoutContent({ onBack, onSubmit, isSubmitting, error, cart, subt
     if (Object.keys(nextErrors).length === 0) onSubmit(values);
   };
 
-  const inputClass = (field) => 'shop-form-input' + (errors[field] ? ' has-error' : '');
   return (
-    <form className="shop-checkout-form" onSubmit={handleSubmit} noValidate>
+    <form id={formId} className="shop-checkout-form" onSubmit={handleSubmit} noValidate>
       <div className="shop-checkout-summary">
         <div>
           <span>{cart.reduce((sum, item) => sum + item.quantity, 0) + ' ' + copy.items}</span>
@@ -90,19 +80,15 @@ function ShopCheckoutContent({ onBack, onSubmit, isSubmitting, error, cart, subt
         </div>
         <p>{copy.deliveryNote}</p>
       </div>
-      <label className="shop-form-field">
-        <span>{copy.fullName}</span>
-        <input className={inputClass('fullName')} name="name" autoComplete="name" value={values.fullName}
-          onChange={(event) => updateField('fullName', event.target.value)} maxLength={120} required aria-invalid={!!errors.fullName} />
-        {errors.fullName && <small className="shop-field-error">{errors.fullName}</small>}
-      </label>
-      <label className="shop-form-field">
-        <span>{copy.phone}</span>
-        <input className={inputClass('phone')} type="tel" name="tel" inputMode="tel" autoComplete="tel"
-          placeholder="05 / 06 / 07" value={values.phone} onChange={(event) => updateField('phone', event.target.value)}
-          maxLength={24} required aria-invalid={!!errors.phone} />
-        {errors.phone && <small className="shop-field-error">{errors.phone}</small>}
-      </label>
+      <div className="shop-form-grid shop-checkout-contact">
+        <ShopTextField label={copy.fullName} name="name" autoComplete="name"
+          value={values.fullName} onChange={(event) => updateField('fullName', event.target.value)}
+          maxLength={120} required error={errors.fullName} />
+        <ShopTextField label={copy.phone} type="tel" name="tel" inputMode="tel" autoComplete="tel"
+          placeholder="05 / 06 / 07" value={values.phone}
+          onChange={(event) => updateField('phone', event.target.value)}
+          maxLength={24} required error={errors.phone} />
+      </div>
       <AlgeriaLocationFields values={values} errors={errors} onChange={updateField} lang={lang} copy={copy} />
       <fieldset className="shop-delivery-options">
         <legend>{copy.deliveryMethod}</legend>
@@ -117,28 +103,15 @@ function ShopCheckoutContent({ onBack, onSubmit, isSubmitting, error, cart, subt
           <MapPin size={19} aria-hidden="true" /><span>{copy.officePickup}</span>
         </label>
       </fieldset>
-      <label className="shop-form-field">
-        <span>{values.deliveryMethod === 'home' ? copy.address : copy.addressOptional}</span>
-        <textarea className={inputClass('address')} name="street-address" autoComplete="street-address" rows={2}
-          value={values.address} onChange={(event) => updateField('address', event.target.value)}
-          maxLength={500} required={values.deliveryMethod === 'home'} aria-invalid={!!errors.address} />
-        {errors.address && <small className="shop-field-error">{errors.address}</small>}
-      </label>
-      <label className="shop-form-field">
-        <span>{copy.notes}</span>
-        <textarea className="shop-form-input" name="notes" rows={2} value={values.notes}
-          onChange={(event) => updateField('notes', event.target.value)} placeholder={copy.notesPlaceholder} maxLength={500} />
-      </label>
-      {error && <p className="shop-submit-error" role="alert">{error}</p>}
-      <div className="shop-checkout-actions">
-        <button type="button" className="shop-button shop-button--quiet" onClick={onBack} disabled={isSubmitting}>
-          <BackIcon size={16} aria-hidden="true" />{copy.backToCart}
-        </button>
-        <button type="submit" className="shop-button shop-button--primary" disabled={isSubmitting || cart.length === 0}>
-          {isSubmitting ? <LoaderCircle size={17} className="shop-spinner" aria-hidden="true" /> : null}
-          {isSubmitting ? copy.sending : copy.placeOrder}
-        </button>
-      </div>
+      <ShopTextField label={values.deliveryMethod === 'home' ? copy.address : copy.addressOptional}
+        as="textarea" name="street-address" autoComplete="street-address" rows={2}
+        value={values.address} onChange={(event) => updateField('address', event.target.value)}
+        maxLength={500} required={values.deliveryMethod === 'home'} error={errors.address} />
+      <ShopTextField label={copy.notes} as="textarea" name="notes" rows={2}
+        value={values.notes} onChange={(event) => updateField('notes', event.target.value)}
+        placeholder={copy.notesPlaceholder} maxLength={500} />
+      {error ? <p className="shop-submit-error" role="alert">{error}</p> : null}
+      <span className="shop-checkout-end-spacer" aria-hidden="true" />
     </form>
   );
 }
@@ -163,23 +136,38 @@ export function ShopPurchaseDrawer({
 }) {
   const isOpen = view !== 'closed';
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const formId = 'wathiq-shop-checkout-form';
   const config = view === 'checkout'
     ? { title: copy.checkoutTitle, eyebrow: copy.cart, description: copy.checkoutDescription }
     : view === 'success'
       ? { title: copy.successTitle, eyebrow: copy.orderNumber, description: copy.successDescription }
       : { title: copy.cart, eyebrow: itemCount + ' ' + copy.items, description: copy.deliveryNote };
 
+  const footer = view === 'cart' && cart.length > 0 ? (
+    <div className="shop-drawer-footer shop-cart-footer">
+      <div className="shop-cart-footer-total"><span>{copy.subtotal}</span><strong>{formatShopPrice(subtotal, lang)}</strong></div>
+      <p>{copy.deliveryNote}</p>
+      <button type="button" className="shop-button shop-button--primary shop-button--wide" onClick={onCheckout}>{copy.checkout}</button>
+    </div>
+  ) : view === 'checkout' ? (
+    <div className="shop-drawer-footer shop-checkout-footer">
+      <button type="button" className="shop-button shop-button--quiet" onClick={onBackToCart} disabled={isSubmitting}>
+        <ArrowLeft size={16} aria-hidden="true" /><span>{copy.backToCart}</span>
+      </button>
+      <button type="submit" form={formId} className="shop-button shop-button--primary" disabled={isSubmitting || cart.length === 0}>
+        {isSubmitting ? <LoaderCircle size={17} className="shop-spinner" aria-hidden="true" /> : null}
+        <span>{isSubmitting ? copy.sending : copy.placeOrder}</span>
+      </button>
+    </div>
+  ) : null;
+
   return (
     <ShopDrawer open={isOpen} onClose={onClose} title={config.title} eyebrow={config.eyebrow}
-      description={config.description} dir={dir} closeLabel={copy.close} contentKey={view}>
-      {view === 'cart' && (
-        <ShopCartContent onClose={onClose} cart={cart} subtotal={subtotal} lang={lang} copy={copy}
-          onQuantityChange={onQuantityChange} onRemove={onRemove} onCheckout={onCheckout} />
-      )}
-      {view === 'checkout' && (
-        <ShopCheckoutContent onBack={onBackToCart} onSubmit={onSubmit} isSubmitting={isSubmitting}
-          error={error} cart={cart} subtotal={subtotal} lang={lang} copy={copy} dir={dir} />
-      )}
+      description={config.description} dir={dir} closeLabel={copy.close} contentKey={view} footer={footer}>
+      {view === 'cart' && <ShopCartContent onClose={onClose} cart={cart} lang={lang} copy={copy}
+        onQuantityChange={onQuantityChange} onRemove={onRemove} />}
+      {view === 'checkout' && <ShopCheckoutContent formId={formId} onSubmit={onSubmit} error={error}
+        cart={cart} subtotal={subtotal} lang={lang} copy={copy} />}
       {view === 'success' && <ShopSuccessContent onClose={onClose} order={order} copy={copy} />}
     </ShopDrawer>
   );
