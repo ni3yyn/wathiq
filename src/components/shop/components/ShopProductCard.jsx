@@ -5,7 +5,7 @@ import { formatShopPrice } from '../shopUtils';
 
 export default function ShopProductCard({
   product, lang, copy, onAdd, onOpen, added, motionDuration = 0.62,
-  revealIndex = 0, revealKey = '', revealEnabled = true,
+  revealIndex = 0, revealKey = '', revealEnabled = true, selected = false,
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   const [longName, setLongName] = useState(false);
@@ -60,7 +60,7 @@ export default function ShopProductCard({
 
   return (
     <motion.article
-      className="shop-product-card"
+      className={'shop-product-card' + (selected ? ' is-detail-placeholder' : '')}
       initial={motionDuration > 0 && revealEnabled ? 'hidden' : false}
       animate={revealActive ? 'visible' : 'hidden'}
       variants={{
@@ -78,7 +78,11 @@ export default function ShopProductCard({
     >
       <button type="button" className="shop-product-media-button" onClick={() => onOpen?.(product)}
         aria-label={(copy.details || 'Details') + ': ' + product.name}>
-        <div className="shop-product-media">
+        <motion.div
+          className="shop-product-media"
+          layoutId={'wathiq-product-media-' + product.id}
+          transition={{ layout: { duration: motionDuration > 0 ? Math.min(motionDuration, 0.38) : 0, ease: [0.16, 1, 0.3, 1] } }}
+        >
           {product.imageUrl && !imageFailed ? (
             <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async"
               onError={() => setImageFailed(true)} />
@@ -87,14 +91,18 @@ export default function ShopProductCard({
               <ImageOff size={28} strokeWidth={1.4} />
             </div>
           )}
-        </div>
+        </motion.div>
       </button>
 
       <div className="shop-product-copy">
         <h2 className="shop-product-name">
           <button type="button" className="shop-product-name-button" onClick={() => onOpen?.(product)}
             aria-label={(copy.details || 'Details') + ': ' + product.name}>
-            <span className="shop-product-name-motion">
+            <motion.span
+              className="shop-product-name-motion"
+              layoutId={'wathiq-product-title-' + product.id}
+              transition={{ layout: { duration: motionDuration > 0 ? Math.min(motionDuration, 0.38) : 0, ease: [0.16, 1, 0.3, 1] } }}
+            >
               <span
                 ref={nameViewportRef}
                 className={'shop-product-name-viewport' +
@@ -108,7 +116,7 @@ export default function ShopProductCard({
                   ) : null}
                 </span>
               </span>
-            </span>
+            </motion.span>
           </button>
         </h2>
 
