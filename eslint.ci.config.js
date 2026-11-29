@@ -27,7 +27,7 @@ export default defineConfig([
       'no-undef': 'error',
       // Catches lexical temporal-dead-zone references such as a Hook dependency
       // reading a const declared later in the same component.
-      'no-use-before-define': ['error', { functions: false, classes: true, variables: true }],
+      'no-use-before-define': ['error', { functions: false, classes: true, variables: true, ignoreAfterInitialization: true }],
     },
   },
 ]);

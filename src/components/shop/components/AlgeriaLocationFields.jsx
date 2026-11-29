@@ -20,6 +20,16 @@ function LocationCombobox({ label, value, options, lang, dir, placeholder, disab
   const selected = options.find((option) => option.name === value);
   const selectedLabel = selected ? (lang === 'ar' ? selected.nameAr : selected.name) : '';
 
+  const filteredOptions = useMemo(() => {
+    const needle = normalizeSearch(query);
+    if (!needle) return options.slice(0, 60);
+    return options.filter((option) => (
+      normalizeSearch(option.name).includes(needle)
+      || normalizeSearch(option.nameAr).includes(needle)
+    )).slice(0, 60);
+  }, [options, query]);
+
+
 
   useEffect(() => {
     if (!isOpen) setQuery(selectedLabel);
@@ -100,14 +110,7 @@ function LocationCombobox({ label, value, options, lang, dir, placeholder, disab
     };
   }, [isOpen, disabled, filteredOptions.length, dir]);
 
-  const filteredOptions = useMemo(() => {
-    const needle = normalizeSearch(query);
-    if (!needle) return options.slice(0, 60);
-    return options.filter((option) => (
-      normalizeSearch(option.name).includes(needle)
-      || normalizeSearch(option.nameAr).includes(needle)
-    )).slice(0, 60);
-  }, [options, query]);
+
 
   const choose = (option) => {
     onSelect(option.name);
