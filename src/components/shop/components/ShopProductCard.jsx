@@ -96,10 +96,31 @@ function ShopProductCard({
               <ImageOff size={28} strokeWidth={1.4} />
             </div>
           )}
+          {(product.featured || isDiscounted || !product.inStock) ? (
+            <div className="shop-product-badges" aria-hidden="true">
+              {product.featured ? <span className="shop-product-badge shop-product-badge--featured">{copy.featured}</span> : <span />}
+              {!product.inStock ? (
+                <span className="shop-product-badge shop-product-badge--unavailable">{copy.unavailable}</span>
+              ) : isDiscounted ? (
+                <span className="shop-product-badge shop-product-badge--discount">
+                  −{Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100).toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ')}%
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </motion.div>
       </button>
 
       <div className="shop-product-copy">
+        <div className="shop-product-meta">
+          {product.brand ? (
+            <span className="shop-product-brand" title={product.brand} dir="auto">{product.brand}</span>
+          ) : (
+            <span className="shop-product-brand is-empty" aria-hidden="true">&nbsp;</span>
+          )}
+          <span className="shop-product-category" title={product.categoryLabel} dir="auto">{product.categoryLabel}</span>
+        </div>
+
         <h2 className="shop-product-name">
           <button type="button" className="shop-product-name-button"
             onClick={() => onOpen?.(product)}
@@ -125,6 +146,11 @@ function ShopProductCard({
             </motion.span>
           </button>
         </h2>
+
+        <p className={'shop-product-description' + (product.description ? '' : ' is-empty')}
+          title={product.description || undefined}>
+          {product.description || <span aria-hidden="true">&nbsp;</span>}
+        </p>
 
         <div className="shop-product-purchase">
           <div className="shop-product-price-wrap">
