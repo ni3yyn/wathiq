@@ -192,7 +192,7 @@ export default function ShopDrawer({
               const panelTitleId = outgoing ? `${titleId}-previous` : titleId;
               return (
                 <section
-                  key={`${content.contentKey || 'purchase'}-${outgoing ? 'outgoing' : 'current'}`}
+                  key={content.contentKey || 'purchase'}
                   className="shop-purchase-flow-panel"
                   dir={content.dir}
                   aria-hidden={outgoing ? 'true' : undefined}
