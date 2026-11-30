@@ -1193,6 +1193,8 @@ export default function ShopPage() {
 
       <ShopDrawer
         open={filtersOpen}
+        prewarm
+        motionPreset="right-swipe"
         onClose={closeFiltersDrawer}
         title={copy.filters}
         eyebrow={copy.filtersEyebrow}

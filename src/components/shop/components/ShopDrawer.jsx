@@ -7,11 +7,13 @@ export default function ShopDrawer({
   open, onClose, title, eyebrow, description, children, footer, dir, closeLabel, contentKey,
   compactHeader = false,
   prewarm = false,
+  motionPreset = 'default',
 }) {
   const panelRef = useRef(null);
   const contentRef = useRef(null);
   const titleId = useId();
   const prefersReducedMotion = useShopReducedMotion();
+  const usesRightSwipe = compactHeader || motionPreset === 'right-swipe';
   const [isMounted, setIsMounted] = useState(() => Boolean(open || prewarm));
   const [isVisible, setIsVisible] = useState(false);
   const [previousContent, setPreviousContent] = useState(null);
@@ -171,7 +173,7 @@ export default function ShopDrawer({
       dir={displayedContent.dir}
     >
       <div
-        className={'shop-drawer-layer' + (isVisible ? ' is-open' : '') + (displayedContent.compactHeader ? ' shop-drawer-layer--purchase' : '')}
+        className={'shop-drawer-layer' + (isVisible ? ' is-open' : '') + (displayedContent.compactHeader ? ' shop-drawer-layer--purchase' : '') + (usesRightSwipe ? ' shop-drawer-layer--right-swipe' : '')}
         dir={displayedContent.dir}
         style={{ direction: 'ltr' }}
         aria-hidden={!isVisible}
@@ -180,7 +182,7 @@ export default function ShopDrawer({
       >
         <aside
           ref={panelRef}
-          className={'shop-drawer' + (displayedContent.compactHeader ? ' shop-drawer--purchase' : '')}
+          className={'shop-drawer' + (displayedContent.compactHeader ? ' shop-drawer--purchase' : '') + (usesRightSwipe ? ' shop-drawer--right-swipe' : '')}
           dir={displayedContent.dir}
           role="dialog"
           aria-modal="true"
