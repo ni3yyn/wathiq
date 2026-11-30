@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import StatCard from './StatCard';
+import ShopPrimaryButton from '../../components/ShopPrimaryButton';
 import {
   formatAdminDate, formatAdminMoney, getOrderStatus, productName, ORDER_STATUSES,
 } from '../shopAdminUtils';
@@ -28,9 +29,9 @@ export default function AdminOverview({
           <p>{copy.subtitle}</p>
         </div>
         <div className="shop-admin-quick-actions">
-          <button type="button" className="shop-admin-primary-button" onClick={onCreateProduct}>
+          <ShopPrimaryButton type="button" className="shop-admin-primary-button" onClick={onCreateProduct}>
             <span>{copy.quickAddProduct}</span>
-          </button>
+          </ShopPrimaryButton>
           <button type="button" className="shop-admin-secondary-button" onClick={onViewOrders}>
             <span>{copy.reviewOrders}</span>
           </button>

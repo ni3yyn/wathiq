@@ -1,0 +1,82 @@
+/* One primary action system shared by the Wathiq shop and its admin. */
+.shop-primary-button,
+.shop-primary-button.shop-button {
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:43px;
+  padding:9px 16px;
+  border:0 !important;
+  border-radius:14px 14px 14px 6px !important;
+  background:#087b5b !important;
+  color:#fff !important;
+  font-family:inherit;
+  font-size:.81rem !important;
+  font-weight:800 !important;
+  line-height:1.4;
+  letter-spacing:normal;
+  text-align:center;
+  text-decoration:none;
+  box-shadow:none;
+  cursor:pointer;
+  transition:background .18s ease,color .18s ease,transform .18s ease,opacity .18s ease;
+}
+.shop-primary-button:hover:not(:disabled) {
+  background:#06694e !important;
+  color:#fff !important;
+}
+.shop-primary-button:active:not(:disabled) { transform:scale(.98); }
+.shop-primary-button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+.shop-primary-button.shop-button--wide { width:100%; }
+
+/* Keep the same geometry in admin quick actions, drawers and sign-in. */
+.shop-admin .shop-primary-button.shop-admin-primary-button,
+.shop-admin .shop-primary-button.shop-admin-auth-submit,
+.shop-admin .shop-admin-quick-actions .shop-primary-button.shop-admin-primary-button {
+  min-height:43px !important;
+  padding:9px 16px !important;
+  border:0 !important;
+  border-radius:14px 14px 14px 6px !important;
+  background:#087b5b !important;
+  color:#fff !important;
+  font-size:.81rem !important;
+  font-weight:800 !important;
+  box-shadow:none !important;
+}
+.shop-admin .shop-primary-button.shop-admin-primary-button:hover:not(:disabled),
+.shop-admin .shop-primary-button.shop-admin-auth-submit:hover:not(:disabled) {
+  background:#06694e !important;
+}
+.shop-admin .shop-primary-button.shop-admin-auth-submit {
+  width:100%;
+  margin-top:3px;
+}
+.shop-admin .shop-admin-drawer-footer-actions .shop-primary-button.shop-admin-primary-button {
+  min-width:118px;
+  min-height:43px !important;
+}
+.shop-admin .shop-primary-button:focus-visible,
+.shop-primary-button:focus-visible {
+  outline:3px solid rgba(8,123,91,.25);
+  outline-offset:3px;
+}
+
+/* A footer CTA stays full-width, but no longer changes to a different button design. */
+.shop-cart-footer .shop-primary-button.shop-button--primary,
+.shop-checkout-footer .shop-primary-button.shop-button--primary {
+  min-height:43px !important;
+  padding:9px 16px !important;
+  border:0 !important;
+  border-radius:14px 14px 14px 6px !important;
+  background:#087b5b !important;
+  color:#fff !important;
+  box-shadow:none;
+}
+.shop-checkout-footer .shop-primary-button.shop-button--primary.is-invalid {
+  box-shadow:0 0 0 3px rgba(161,75,64,.13),0 10px 26px -18px rgba(4,120,87,.55);
+}

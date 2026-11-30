@@ -5,6 +5,7 @@ import { useLang } from '../../../context/LangContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SEO from '../../SEO';
 import AdminDrawer from './components/AdminDrawer';
+import ShopPrimaryButton from '../components/ShopPrimaryButton';
 import {
   AdminOrders, AdminOverview, AdminProducts, AdminDashboardLayout, OrderDetails, ProductEditor,
 } from './components';
@@ -192,9 +193,9 @@ export default function ShopAdminPage() {
                 dir="ltr"
               />
             </label>
-            <button className="shop-admin-auth-submit" type="submit" disabled={submitting}>
+            <ShopPrimaryButton className="shop-admin-auth-submit" type="submit" disabled={submitting}>
               {submitting ? copy.submitting : copy.submit}
-            </button>
+            </ShopPrimaryButton>
           </form>
         </main>
       </div>
@@ -501,11 +502,11 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
           <div className="shop-admin-drawer-footer-actions">
             <button type="button" className="shop-admin-secondary-button"
               onClick={closeDrawer} disabled={drawerSaving}>{copy.cancel}</button>
-            <button type="submit" form="wathiq-shop-admin-product-form"
+            <ShopPrimaryButton type="submit" form="wathiq-shop-admin-product-form"
               className="shop-admin-primary-button" disabled={drawerSaving}>
               <Save size={16} aria-hidden="true" />
               <span>{drawerSaving ? copy.loading : drawer?.product ? copy.update : copy.create}</span>
-            </button>
+            </ShopPrimaryButton>
           </div>
         }
       >
@@ -528,11 +529,11 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
           <div className="shop-admin-drawer-footer-actions">
             <button type="button" className="shop-admin-secondary-button"
               onClick={closeDrawer} disabled={drawerSaving}>{copy.close}</button>
-            <button type="submit" form="wathiq-shop-admin-order-form"
+            <ShopPrimaryButton type="submit" form="wathiq-shop-admin-order-form"
               className="shop-admin-primary-button" disabled={drawerSaving}>
               <CheckCircle2 size={16} aria-hidden="true" />
               <span>{drawerSaving ? copy.loading : copy.updateOrder}</span>
-            </button>
+            </ShopPrimaryButton>
           </div>
         }
       >

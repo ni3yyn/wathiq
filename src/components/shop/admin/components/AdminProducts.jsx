@@ -3,6 +3,7 @@ import {
   CheckSquare, Eye, EyeOff, ImageOff, Package, Pencil, Plus, Search, Trash2, X,
 } from 'lucide-react';
 import { formatAdminMoney, productName, timestampToDate } from '../shopAdminUtils';
+import ShopPrimaryButton from '../../components/ShopPrimaryButton';
 
 const productUnavailable = (product) => product.inStock === false ||
   (typeof product.stock === 'number' && product.stock <= 0);
@@ -117,9 +118,9 @@ export default function AdminProducts({
         <p className="shop-admin-results-summary">
           <strong>{filtered.length}</strong> {copy.searchResults} · {products.length} {copy.products.toLocaleLowerCase()}
         </p>
-        <button type="button" className="shop-admin-primary-button" onClick={onCreate}>
+        <ShopPrimaryButton type="button" className="shop-admin-primary-button" onClick={onCreate}>
           <Plus size={17} aria-hidden="true" /><span>{copy.newProduct}</span>
-        </button>
+        </ShopPrimaryButton>
       </div>
 
       <div className="shop-admin-toolbar">

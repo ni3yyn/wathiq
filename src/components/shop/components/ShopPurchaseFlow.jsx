@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
 import ShopDrawer from './ShopDrawer';
+import ShopPrimaryButton from './ShopPrimaryButton';
 export { ShopDrawer };
 import {
   AlertCircle, ArrowLeft, ArrowRight, Check, LoaderCircle, MapPin, Minus, PackageCheck, Plus,
@@ -163,7 +164,7 @@ function ShopSuccessContent({ onClose, order, copy }) {
       </div>
       <PackageCheck size={42} strokeWidth={1.2} aria-hidden="true" />
       <p>{copy.confirmationNote}</p>
-      <button type="button" className="shop-button shop-button--primary shop-button--wide" onClick={onClose}>{copy.close}</button>
+      <ShopPrimaryButton type="button" className="shop-button shop-button--primary shop-button--wide" onClick={onClose}>{copy.close}</ShopPrimaryButton>
     </div>
   );
 }
@@ -223,14 +224,15 @@ export function ShopPurchaseDrawer({
         <strong>{formatShopPrice(subtotal, lang)}</strong>
       </div>
       <p>{copy.deliveryNote}</p>
-      <button type="button" className="shop-button shop-button--primary shop-button--wide" onClick={onCheckout}>{copy.checkout}</button>
+      <ShopPrimaryButton type="button" className="shop-button shop-button--primary shop-button--wide" onClick={onCheckout}>{copy.checkout}</ShopPrimaryButton>
     </div>
   ) : view === 'checkout' ? (
     <div className="shop-drawer-footer shop-checkout-footer">
       <button type="button" className="shop-button shop-button--quiet" onClick={onBackToCart} disabled={isSubmitting}>
         <BackIcon size={16} aria-hidden="true" /><span>{copy.backToCart}</span>
       </button>
-      <motion.button
+      <ShopPrimaryButton
+        as={motion.button}
         type="submit"
         form={formId}
         className={'shop-button shop-button--primary' + (hasCheckoutErrors ? ' is-invalid' : '')}
@@ -251,7 +253,7 @@ export function ShopPurchaseDrawer({
             <span>{isSubmitting ? copy.sending : hasCheckoutErrors ? copy.reviewFields : copy.placeOrder}</span>
           </motion.span>
         </AnimatePresence>
-      </motion.button>
+      </ShopPrimaryButton>
     </div>
   ) : null;
 

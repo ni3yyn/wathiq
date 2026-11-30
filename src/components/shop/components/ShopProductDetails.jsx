@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
 import ShopBagToggle from './ShopBagToggle';
+import ShopPrimaryButton from './ShopPrimaryButton';
 
 function ShopProductDetails({
   product, state, lang, copy, dir, cartQuantity = 0, motionDuration = 0.38,
@@ -46,7 +47,7 @@ function ShopProductDetails({
         <ShoppingBag size={30} strokeWidth={1.4} />
         <h1>{copy.productNotFound}</h1>
         <p>{copy.productNotFoundDescription}</p>
-        <button type="button" className="shop-button shop-button--primary" onClick={onBack}>{copy.backToShop}</button>
+        <ShopPrimaryButton type="button" className="shop-button shop-button--primary" onClick={onBack}>{copy.backToShop}</ShopPrimaryButton>
       </section>
     );
   }
