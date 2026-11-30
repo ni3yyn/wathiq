@@ -3656,3 +3656,78 @@ textarea.shop-text-control {
     transform:var(--shop-casino-target,translate3d(0,0,0));
   }
 }
+
+
+/* Checkout validation messages replace field values inside the control. */
+.shop-input-shell { isolation:isolate; }
+.shop-field-error-overlay {
+  position:absolute;
+  z-index:3;
+  inset:0;
+  display:flex;
+  min-width:0;
+  align-items:center;
+  gap:8px;
+  padding:10px 12px;
+  overflow:hidden;
+  background:rgba(255,247,244,.985);
+  color:#a14b40;
+  font-family:"Thmanyah Sans",sans-serif;
+  font-size:.78rem;
+  font-weight:700;
+  line-height:1.35;
+  pointer-events:none;
+  opacity:0;
+  visibility:hidden;
+  transform:translate3d(0,calc(100% + 2px),0);
+  transition:
+    transform 360ms cubic-bezier(.16,1,.3,1),
+    opacity 220ms ease,
+    visibility 0s linear 360ms;
+}
+.shop-field-error-overlay > svg { flex:0 0 auto; }
+.shop-field-error-overlay > span {
+  display:-webkit-box;
+  min-width:0;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  overflow-wrap:anywhere;
+}
+.shop-input-shell.has-error .shop-field-error-overlay,
+.shop-location-field.has-error .shop-location-control > .shop-field-error-overlay {
+  opacity:1;
+  visibility:visible;
+  transform:translate3d(0,0,0);
+  transition:
+    transform 360ms cubic-bezier(.16,1,.3,1),
+    opacity 220ms ease,
+    visibility 0s;
+}
+.shop-input-shell:focus-within .shop-field-error-overlay,
+.shop-location-control:has(.shop-dropdown-trigger[aria-expanded="true"]) > .shop-field-error-overlay {
+  opacity:0;
+  visibility:hidden;
+  transform:translate3d(0,-105%,0);
+  transition:
+    transform 250ms cubic-bezier(.2,.8,.2,1),
+    opacity 160ms ease,
+    visibility 0s linear 250ms;
+}
+.shop-location-control { width:100%; min-width:0; }
+.shop-location-field.has-error .shop-dropdown-trigger {
+  box-shadow:inset 0 0 0 1px rgba(161,75,64,.38);
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-field-error-overlay {
+    transition:none !important;
+    transform:none !important;
+  }
+  .shop-input-shell:not(.has-error) .shop-field-error-overlay,
+  .shop-location-field:not(.has-error) .shop-field-error-overlay,
+  .shop-input-shell:focus-within .shop-field-error-overlay,
+  .shop-location-control:has(.shop-dropdown-trigger[aria-expanded="true"]) > .shop-field-error-overlay {
+    display:none;
+  }
+}
