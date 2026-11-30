@@ -165,17 +165,24 @@ export default function ShopDropdown({
         closeMenu(true);
       }
     };
+    const onViewportScroll = (event) => {
+      // The dropdown is itself portalled and scrollable. Ignore its internal
+      // scroll events so list movement never triggers layout/position work.
+      if (menuRef.current?.contains(event.target)) return;
+      updatePosition();
+    };
+
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, true);
+    window.addEventListener('scroll', onViewportScroll, true);
     window.visualViewport?.addEventListener('resize', updatePosition);
     window.visualViewport?.addEventListener('scroll', updatePosition);
     return () => {
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, true);
+      window.removeEventListener('scroll', onViewportScroll, true);
       window.visualViewport?.removeEventListener('resize', updatePosition);
       window.visualViewport?.removeEventListener('scroll', updatePosition);
     };
@@ -252,6 +259,7 @@ export default function ShopDropdown({
       ref={menuRef}
       id={baseId + '-menu'}
       className={['shop-dropdown-menu', menuClassName, position?.openAbove ? 'is-above' : '', position ? 'is-positioned' : '', !isOpen ? 'is-closing' : ''].filter(Boolean).join(' ')}
+      data-lenis-prevent
       style={{
         top: position?.top ?? 0,
         left: position?.left ?? 0,
