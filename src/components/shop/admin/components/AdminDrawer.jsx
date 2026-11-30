@@ -2,36 +2,96 @@ import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
-export default function AdminDrawer({ open, onClose, title, eyebrow, description, children, dir = 'ltr', closeLabel }) {
+export default function AdminDrawer({
+  open, onClose, title, eyebrow, description, children, footer,
+  dir = 'ltr', closeLabel,
+}) {
   const panelRef = useRef(null);
+  const scrollRef = useRef(null);
   const titleId = useId();
+
   useEffect(() => {
     if (!open) return undefined;
+
     const previousFocus = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const focusFrame = window.requestAnimationFrame(() => {
-      const first = panelRef.current?.querySelector('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),a[href]');
-      (first || panelRef.current)?.focus?.();
-    });
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
-      if (event.key !== 'Tab' || !panelRef.current) return;
-      const focusable = Array.from(panelRef.current.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])'));
-      if (!focusable.length) { event.preventDefault(); panelRef.current.focus(); return; }
-      const first = focusable[0], last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    const page = document.documentElement;
+    const body = document.body;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const previousPageOverflow = page.style.overflow;
+    const previousPageOverscroll = page.style.overscrollBehavior;
+    const previousBodyStyles = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+      overscrollBehavior: body.style.overscrollBehavior,
     };
+
+    // Lock the document at its current position; body overflow alone does not
+    // prevent the page from moving on iOS and other touch browsers.
+    page.style.overflow = 'hidden';
+    page.style.overscrollBehavior = 'none';
+    body.style.position = 'fixed';
+    body.style.top = '-' + scrollY + 'px';
+    body.style.left = '-' + scrollX + 'px';
+    body.style.right = '0';
+    body.style.width = '100%';
+    body.style.overflow = 'hidden';
+    body.style.overscrollBehavior = 'none';
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      const firstControl = panelRef.current?.querySelector(
+        'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href]'
+      );
+      (firstControl || panelRef.current)?.focus?.();
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    });
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab' || !panelRef.current) return;
+      const focusable = Array.from(panelRef.current.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      ));
+      if (!focusable.length) {
+        event.preventDefault();
+        panelRef.current.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
     document.addEventListener('keydown', onKeyDown);
     return () => {
       window.cancelAnimationFrame(focusFrame);
-      document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', onKeyDown);
+      page.style.overflow = previousPageOverflow;
+      page.style.overscrollBehavior = previousPageOverscroll;
+      Object.entries(previousBodyStyles).forEach(([key, value]) => {
+        body.style[key] = value;
+      });
+      window.scrollTo(scrollX, scrollY);
       if (previousFocus?.isConnected) previousFocus.focus?.();
     };
   }, [open, onClose]);
+
   if (!open || typeof document === 'undefined') return null;
+
   return createPortal(
     <div className="shop-admin-drawer-root" dir="ltr">
       <div className="shop-admin-drawer-backdrop" onClick={(event) => {
@@ -49,9 +109,13 @@ export default function AdminDrawer({ open, onClose, title, eyebrow, description
               <X size={20} aria-hidden="true" />
             </button>
           </header>
-          <div className="shop-admin-drawer-body">{children}</div>
+          <div ref={scrollRef} className="shop-admin-drawer-body" data-lenis-prevent>
+            {children}
+          </div>
+          {footer ? <footer className="shop-admin-drawer-footer">{footer}</footer> : null}
         </aside>
       </div>
-    </div>, document.body
+    </div>,
+    document.body
   );
 }

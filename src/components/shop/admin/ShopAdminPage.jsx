@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { AlertCircle, ShoppingBag } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Save, ShoppingBag } from 'lucide-react';
 import { useLang } from '../../../context/LangContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SEO from '../../SEO';
@@ -221,6 +221,7 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
   const shopDataRef = useRef(shopData);
   shopDataRef.current = shopData;
   const [drawer, setDrawer] = useState(null);
+  const [drawerSaving, setDrawerSaving] = useState(false);
   const pendingDrawerRef = useRef(null);
   const locationRef = useRef(location);
   locationRef.current = location;
@@ -294,6 +295,7 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
   }), [products, orders, inventory]);
 
   const openDrawer = useCallback((nextDrawer) => {
+    setDrawerSaving(false);
     pendingDrawerRef.current = nextDrawer;
     setDrawer(nextDrawer);
     const currentLocation = locationRef.current;
@@ -495,10 +497,22 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
         description={drawer?.product ? copy.edit : copy.newProduct}
         dir={dir}
         closeLabel={copy.close}
+        footer={
+          <div className="shop-admin-drawer-footer-actions">
+            <button type="button" className="shop-admin-secondary-button"
+              onClick={closeDrawer} disabled={drawerSaving}>{copy.cancel}</button>
+            <button type="submit" form="wathiq-shop-admin-product-form"
+              className="shop-admin-primary-button" disabled={drawerSaving}>
+              <Save size={16} aria-hidden="true" />
+              <span>{drawerSaving ? copy.loading : drawer?.product ? copy.update : copy.create}</span>
+            </button>
+          </div>
+        }
       >
         {drawer?.type === 'product' ? (
           <ProductEditor key={drawer.product?.id || 'new-shop-product'} product={drawer.product}
-            lang={lang} copy={copy} onSave={handleSaveProduct} onClose={closeDrawer} />
+            formId="wathiq-shop-admin-product-form" lang={lang} copy={copy}
+            onSave={handleSaveProduct} onSavingChange={setDrawerSaving} />
         ) : null}
       </AdminDrawer>
 
@@ -510,10 +524,22 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
         description={copy.customerInfo}
         dir={dir}
         closeLabel={copy.close}
+        footer={
+          <div className="shop-admin-drawer-footer-actions">
+            <button type="button" className="shop-admin-secondary-button"
+              onClick={closeDrawer} disabled={drawerSaving}>{copy.close}</button>
+            <button type="submit" form="wathiq-shop-admin-order-form"
+              className="shop-admin-primary-button" disabled={drawerSaving}>
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span>{drawerSaving ? copy.loading : copy.updateOrder}</span>
+            </button>
+          </div>
+        }
       >
         {drawer?.type === 'order' ? (
           <OrderDetails key={drawer.order.id} order={drawer.order} lang={lang} copy={copy}
-            onSave={handleSaveOrder} onClose={closeDrawer} />
+            formId="wathiq-shop-admin-order-form" onSave={handleSaveOrder}
+            onSavingChange={setDrawerSaving} />
         ) : null}
       </AdminDrawer>
     </>

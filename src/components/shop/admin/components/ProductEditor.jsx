@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ImagePlus, Save, UploadCloud } from 'lucide-react';
+import { ImagePlus, UploadCloud } from 'lucide-react';
 import { SHOP_BRANDS, SHOP_PRODUCT_TYPES, resolveShopProductType } from '../../shopCatalog';
 
 const CONTENT_LOCALES = [
@@ -23,7 +23,7 @@ const localizedValue = (value, currentLang) => {
   };
 };
 
-export default function ProductEditor({ product, lang, copy, onSave, onClose }) {
+export default function ProductEditor({ product, lang, copy, onSave, formId, onSavingChange }) {
   const [form, setForm] = useState(() => ({
     name: localizedValue(product?.name, lang),
     description: localizedValue(product?.description, lang),
@@ -117,6 +117,7 @@ export default function ProductEditor({ product, lang, copy, onSave, onClose }) 
     };
 
     setSaving(true);
+    onSavingChange?.(true);
     try {
       await onSave({
         productId: product?.id || null,
@@ -135,12 +136,13 @@ export default function ProductEditor({ product, lang, copy, onSave, onClose }) 
       setError(messages[saveError?.message] || copy.saveError);
     } finally {
       setSaving(false);
+      onSavingChange?.(false);
     }
   };
 
   const currentImage = previewUrl || form.imageUrl;
   return (
-    <form className="shop-admin-editor" onSubmit={handleSubmit}>
+    <form id={formId} className="shop-admin-editor" onSubmit={handleSubmit}>
       <section className="shop-admin-localized-section">
         <div className="shop-admin-localized-heading">
           <strong>{copy.name}</strong>
@@ -273,12 +275,6 @@ export default function ProductEditor({ product, lang, copy, onSave, onClose }) 
       </div>
 
       {error ? <p className="shop-admin-form-error" role="alert">{error}</p> : null}
-      <div className="shop-admin-form-actions">
-        <button type="button" className="shop-admin-secondary-button" onClick={onClose} disabled={saving}>{copy.cancel}</button>
-        <button type="submit" className="shop-admin-primary-button" disabled={saving}>
-          <Save size={16} aria-hidden="true" /><span>{saving ? copy.loading : product ? copy.update : copy.create}</span>
-        </button>
-      </div>
     </form>
   );
 }

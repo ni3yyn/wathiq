@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { CheckCircle2, MapPin, Package, Phone, Truck } from 'lucide-react';
+import { MapPin, Package, Phone, Truck } from 'lucide-react';
 import {
   formatAdminDate, formatAdminMoney, getOrderStatus, ORDER_STATUSES,
 } from '../shopAdminUtils';
 
-export default function OrderDetails({ order, lang, copy, onSave, onClose }) {
+export default function OrderDetails({ order, lang, copy, onSave, formId, onSavingChange }) {
   const [status, setStatus] = useState(getOrderStatus(order));
   const [deliveryFeeDzd, setDeliveryFeeDzd] = useState(
     order.deliveryFeeDzd === null || order.deliveryFeeDzd === undefined ? '' : String(order.deliveryFeeDzd)
@@ -14,12 +14,14 @@ export default function OrderDetails({ order, lang, copy, onSave, onClose }) {
   const customer = order.customer || {};
   const items = Array.isArray(order.items) ? order.items : [];
 
-  const handleSave = async () => {
+  const handleSave = async (event) => {
+    event.preventDefault();
     if (deliveryFeeDzd !== '' && (!Number.isFinite(Number(deliveryFeeDzd)) || Number(deliveryFeeDzd) < 0)) {
       setError(copy.priceRequired);
       return;
     }
     setSaving(true);
+    onSavingChange?.(true);
     setError('');
     try {
       await onSave({
@@ -32,6 +34,7 @@ export default function OrderDetails({ order, lang, copy, onSave, onClose }) {
       setError(copy.orderSaveError);
     } finally {
       setSaving(false);
+      onSavingChange?.(false);
     }
   };
 
@@ -40,7 +43,7 @@ export default function OrderDetails({ order, lang, copy, onSave, onClose }) {
   const total = fee === null ? null : amount + fee;
 
   return (
-    <div className="shop-admin-order-details">
+    <form id={formId} className="shop-admin-order-details" onSubmit={handleSave}>
       <div className="shop-admin-order-detail-summary">
         <div><span>{copy.orderNumber}</span><strong>{order.orderNumber || order.id}</strong></div>
         <div><span>{copy.date}</span><strong>{formatAdminDate(order.createdAt, lang)}</strong></div>
@@ -94,12 +97,6 @@ export default function OrderDetails({ order, lang, copy, onSave, onClose }) {
       </section>
 
       {error ? <p className="shop-admin-form-error" role="alert">{error}</p> : null}
-      <div className="shop-admin-form-actions">
-        <button type="button" className="shop-admin-secondary-button" onClick={onClose} disabled={saving}>{copy.close}</button>
-        <button type="button" className="shop-admin-primary-button" onClick={handleSave} disabled={saving}>
-          <CheckCircle2 size={16} aria-hidden="true" /><span>{saving ? copy.loading : copy.updateOrder}</span>
-        </button>
-      </div>
-    </div>
+    </form>
   );
 }
