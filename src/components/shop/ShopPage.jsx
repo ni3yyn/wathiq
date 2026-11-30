@@ -61,10 +61,11 @@ export default function ShopPage() {
     : '';
   const productId = new URLSearchParams(location.search).get('product') || pathProductId;
   const prefersReducedMotion = useShopReducedMotion();
-  const motionDuration = prefersReducedMotion ? 0 : 0.62;
+  // Keep the shared image/title morph and the two-page slide in one 680ms rhythm.
+  const motionDuration = prefersReducedMotion ? 0 : 0.68;
   const pageTransition = prefersReducedMotion
     ? { duration: 0 }
-    : { type: 'tween', duration: 0.34, ease: [0.22, 1, 0.36, 1] };
+    : { type: 'tween', duration: 0.68, ease: [0.22, 1, 0.36, 1] };
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = useMemo(() => getShopCopy(lang), [lang]);
