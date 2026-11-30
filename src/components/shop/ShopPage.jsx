@@ -748,9 +748,9 @@ export default function ShopPage() {
 
       if (typeof ring.animate === 'function') {
         const ringAnimation = ring.animate([
-          { transform: 'scale(.62)', opacity: .98 },
-          { transform: 'scale(1.82)', opacity: 0 },
-        ], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' });
+          { transform: 'scale(.88)', opacity: .68 },
+          { transform: 'scale(1.36)', opacity: 0 },
+        ], { duration: 560, easing: 'cubic-bezier(.16,1,.3,1)' });
         ringAnimation.onfinish = () => ring.remove();
         ringAnimation.oncancel = () => ring.remove();
       } else {
@@ -761,10 +761,10 @@ export default function ShopPage() {
       if (cartMark?.animate) {
         cartMark.animate([
           { transform: 'translateY(0) rotate(0) scale(1)' },
-          { transform: 'translateY(-8px) rotate(-11deg) scale(1.2)' },
-          { transform: 'translateY(2px) rotate(6deg) scale(.96)' },
+          { transform: 'translateY(-3px) rotate(-4deg) scale(1.055)' },
+          { transform: 'translateY(1px) rotate(2deg) scale(.99)' },
           { transform: 'translateY(0) rotate(0) scale(1)' },
-        ], { duration: 660, easing: 'cubic-bezier(.16,1,.3,1)' });
+        ], { duration: 560, easing: 'cubic-bezier(.16,1,.3,1)' });
       }
 
     };

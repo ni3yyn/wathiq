@@ -60,7 +60,7 @@ export default function ShopBagArt({ active = false, className = '', bare = fals
             d="M12 31C9 20 18 10 31 9C44 7 55 17 55 30C56 43 46 55 32 56C18 57 9 46 12 31Z"
             fill="#deefe6" />
           <path className="shop-bag-toggle__sparkle"
-            d="M48 8C48 12 51 14 54 14C51 14 48 17 48 21C48 17 45 14 42 14C45 14 48 12 48 8Z"
+            d="M16 8C16 12 19 14 22 14C19 14 16 17 16 21C16 17 13 14 10 14C13 14 16 12 16 8Z"
             fill="#f2c25b" stroke="#163f33" strokeWidth="1.6" strokeLinejoin="round" />
           <path className="shop-bag-toggle__bag"
             d="M20 26H44L46.4 49.5C46.55 51.1 45.3 52.5 43.7 52.5H20.3C18.7 52.5 17.45 51.1 17.6 49.5L20 26Z"

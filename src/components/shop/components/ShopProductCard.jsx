@@ -128,8 +128,8 @@ function ShopProductCard({
       </div>
 
       <div className="shop-product-copy">
-        <h2 className="shop-product-name">
-          <button type="button" className="shop-product-name-button"
+        <h2 className={"shop-product-name" + (longName ? " is-long" : "")}>
+          <button type="button" className={"shop-product-name-button" + (longName ? " is-long" : "")}
             onClick={() => onOpen?.(product)}
             aria-label={(copy.details || 'Details') + ': ' + product.name}>
             <span className="shop-product-name-motion">

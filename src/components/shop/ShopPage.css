@@ -193,9 +193,9 @@
 }
 .shop-flight-particle svg { display:block; width:25px; height:25px; overflow:visible; filter:drop-shadow(0 1px 1px rgba(22,63,51,.16)); }
 .shop-cart-arrival-ring {
-  position:absolute; inset:-8px; border:2px solid rgba(53,185,141,.92);
+  position:absolute; inset:-4px; border:1.35px solid rgba(53,185,141,.52);
   border-radius:50%; pointer-events:none;
-  box-shadow:0 0 0 4px rgba(53,185,141,.09),0 0 18px rgba(53,185,141,.16);
+  box-shadow:0 0 0 2px rgba(53,185,141,.035);
 }
 .shop-empty-state {
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.7rem;
@@ -2459,17 +2459,13 @@ textarea.shop-text-control {
   overflow:hidden;
 }
 .shop-product-name-track { align-items:center; }
-.shop-product-name-text { line-height:1.32; padding-inline-end:0; }
-.shop-product-name-viewport.is-overflowing .shop-product-name-text { padding-inline-end:2.6rem; }
+.shop-product-name-text { line-height:1.32; }
 
-/* Center short product names within the same full-width axis as their image.
-   Overflowing names retain their marquee; reduced-motion names remain wrapped. */
-.wathiq-shop .shop-product-name,
-.wathiq-shop .shop-product-name-button,
-.wathiq-shop .shop-product-name-motion {
-  width:100%;
-  text-align:center;
-}
+/* Only fitting names are centered. Long names keep the original max-content
+   marquee track and its spacing; reduced-motion long names stay start-aligned. */
+.wathiq-shop .shop-product-name-motion { width:100%; }
+.wathiq-shop .shop-product-name.is-long,
+.wathiq-shop .shop-product-name-button.is-long { text-align:start; }
 .wathiq-shop .shop-product-name-viewport:not(.is-overflowing):not(.is-static-long) .shop-product-name-track {
   display:flex;
   width:100%;
@@ -2485,7 +2481,7 @@ textarea.shop-text-control {
 }
 .wathiq-shop .shop-product-name-viewport.is-static-long .shop-product-name-track,
 .wathiq-shop .shop-product-name-viewport.is-static-long .shop-product-name-text {
-  text-align:center;
+  text-align:start;
 }
 @media (max-width:1120px) and (min-width:961px) {
   .shop-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
