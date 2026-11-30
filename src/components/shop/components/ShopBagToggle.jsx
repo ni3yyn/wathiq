@@ -14,9 +14,10 @@ export default function ShopBagToggle({
 }) {
   const [showSadFace, setShowSadFace] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
-  const [shakeKey, setShakeKey] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
   const previousActiveRef = useRef(active);
   const sadTimeoutRef = useRef(null);
+  const shakeStartTimeoutRef = useRef(null);
   const shakeTimeoutRef = useRef(null);
 
   useEffect(() => {
@@ -36,15 +37,21 @@ export default function ShopBagToggle({
 
   useEffect(() => () => {
     window.clearTimeout(sadTimeoutRef.current);
+    window.clearTimeout(shakeStartTimeoutRef.current);
     window.clearTimeout(shakeTimeoutRef.current);
   }, []);
 
   const handleClick = (event) => {
     if (bare) {
-      setShakeKey((current) => current + 1);
-      setIsShaking(true);
+      setIsHovered(true);
+      window.clearTimeout(shakeStartTimeoutRef.current);
       window.clearTimeout(shakeTimeoutRef.current);
-      shakeTimeoutRef.current = window.setTimeout(() => setIsShaking(false), 560);
+
+      // Briefly remove the class so consecutive presses can replay the shake
+      // without remounting the SVG or interrupting its shape transitions.
+      setIsShaking(false);
+      shakeStartTimeoutRef.current = window.setTimeout(() => setIsShaking(true), 20);
+      shakeTimeoutRef.current = window.setTimeout(() => setIsShaking(false), 590);
 
       if (!active) {
         window.clearTimeout(sadTimeoutRef.current);
@@ -55,12 +62,19 @@ export default function ShopBagToggle({
     onClick?.(event);
   };
 
+  const handlePointerLeave = (event) => {
+    // Touch devices keep the post-tap hover treatment; mouse and pen clear it
+    // naturally when the pointer moves away.
+    if (bare && event.pointerType !== 'touch') setIsHovered(false);
+  };
+
   return (
     <ShopPrimaryButton
       type="button"
       className={[
         'shop-bag-toggle',
         active ? 'is-added' : '',
+        bare && isHovered ? 'is-hovered' : '',
         bare && isShaking ? 'is-shaking' : '',
         variant === 'detail' ? 'shop-bag-toggle--detail' : '',
         className,
@@ -70,13 +84,13 @@ export default function ShopBagToggle({
       title={label}
       disabled={disabled}
       onClick={handleClick}
+      onPointerEnter={() => { if (bare) setIsHovered(true); }}
+      onPointerLeave={handlePointerLeave}
     >
       <ShopBagArt
-        key={bare ? shakeKey : 'static'}
         active={active}
         bare={bare}
         sad={bare && showSadFace}
-        className={bare && isShaking ? 'is-shaking' : ''}
       />
       {text ? <span className="shop-bag-toggle__text">{text}</span> : null}
       <span className="shop-sr-only">{label}</span>

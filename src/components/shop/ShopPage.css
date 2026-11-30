@@ -2494,34 +2494,99 @@ textarea.shop-text-control {
   .shop-product-media img { transition:none !important; }
 }
 
-/* Product-card bag: crisp contrast and a tactile shake on every press. */
+/* Product-card bag: persistent post-tap hover and a layered, morphing icon. */
 @keyframes shop-product-cart-shake {
-  0% { transform:translateX(0) rotate(0deg) scale(1); }
-  16% { transform:translateX(-2px) rotate(-13deg) scale(1.04); }
-  32% { transform:translateX(2px) rotate(12deg) scale(1.04); }
-  48% { transform:translateX(-2px) rotate(-9deg) scale(1.02); }
-  64% { transform:translateX(1.5px) rotate(7deg) scale(1.02); }
-  80% { transform:translateX(-1px) rotate(-3deg) scale(1.01); }
-  100% { transform:translateX(0) rotate(0deg) scale(1); }
+  0% { transform:translate3d(0,0,0) rotate(0deg) scale(1); }
+  16% { transform:translate3d(-2px,0,0) rotate(-12deg) scale(1.035); }
+  32% { transform:translate3d(2px,0,0) rotate(11deg) scale(1.035); }
+  48% { transform:translate3d(-1.7px,0,0) rotate(-8deg) scale(1.02); }
+  64% { transform:translate3d(1.2px,0,0) rotate(6deg) scale(1.015); }
+  80% { transform:translate3d(-.6px,0,0) rotate(-2deg) scale(1.005); }
+  100% { transform:translate3d(0,0,0) rotate(0deg) scale(1); }
 }
-.shop-product-card .shop-product-image-cart .shop-bag-toggle__art.is-shaking {
-  animation:shop-product-cart-shake 540ms cubic-bezier(.2,.75,.25,1) both;
+
+/* The SVG owns the hover lift; the inner group owns the shake.
+   Keeping these transforms on separate layers prevents the post-tap snap. */
+.shop-product-card .shop-product-image-cart .shop-bag-toggle__art {
+  transform:translate3d(0,0,0) scale(1);
+  transform-origin:center;
+  transition:transform 440ms cubic-bezier(.16,1,.3,1);
 }
+.shop-product-card .shop-product-image-cart:hover:not(:disabled) .shop-bag-toggle__art,
+.shop-product-card .shop-product-image-cart.is-hovered .shop-bag-toggle__art {
+  transform:translate3d(0,-3px,0) scale(1.06);
+}
+.shop-product-card .shop-primary-button.shop-bag-toggle.shop-product-image-cart:active:not(:disabled) {
+  transform:none !important;
+}
+.shop-product-card .shop-product-image-cart .shop-bag-press-motion {
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.shop-product-card .shop-product-image-cart.is-shaking .shop-bag-press-motion {
+  animation:shop-product-cart-shake 560ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+/* The bag and face stay mounted together and crossfade through a small
+   overlapping scale/rotation, so neither state is swapped in abruptly. */
 .shop-product-card .shop-product-image-cart .shop-bag-outline,
 .shop-product-card .shop-product-image-cart .shop-bag-sad-face {
   transform-box:fill-box;
   transform-origin:center;
+  transition:
+    opacity 280ms cubic-bezier(.2,.7,.2,1),
+    transform 440ms cubic-bezier(.16,1,.3,1);
+}
+.shop-product-card .shop-product-image-cart .shop-bag-outline {
+  opacity:1;
+  transform:scale(1) rotate(0deg);
 }
 .shop-product-card .shop-product-image-cart .shop-bag-sad-face {
-  animation:shop-product-sad-in 180ms cubic-bezier(.2,.8,.2,1) both;
+  opacity:0;
+  transform:scale(.72) rotate(10deg);
 }
-@keyframes shop-product-sad-in {
-  from { opacity:0; transform:scale(.72) rotate(-8deg); }
-  to { opacity:1; transform:scale(1) rotate(0); }
+.shop-product-card .shop-product-image-cart .shop-bag-toggle__art.is-sad .shop-bag-outline {
+  opacity:0;
+  transform:scale(.78) rotate(-9deg);
 }
+.shop-product-card .shop-product-image-cart .shop-bag-toggle__art.is-sad .shop-bag-sad-face {
+  opacity:1;
+  transform:scale(1) rotate(0deg);
+}
+
+/* Plus/check strokes trade places with eased scale and rotation. */
+.shop-product-card .shop-product-image-cart .shop-bag-mark {
+  transform-box:fill-box;
+  transform-origin:center;
+  transition:
+    opacity 220ms ease,
+    transform 420ms cubic-bezier(.16,1,.3,1);
+}
+.shop-product-card .shop-product-image-cart .shop-bag-plus {
+  opacity:1;
+  transform:scale(1) rotate(0deg);
+}
+.shop-product-card .shop-product-image-cart .shop-bag-check {
+  opacity:0;
+  transform:scale(.45) rotate(-32deg);
+}
+.shop-product-card .shop-product-image-cart .shop-bag-toggle__art.is-added .shop-bag-plus {
+  opacity:0;
+  transform:scale(.5) rotate(36deg);
+}
+.shop-product-card .shop-product-image-cart .shop-bag-toggle__art.is-added .shop-bag-check {
+  opacity:1;
+  transform:scale(1) rotate(0deg);
+}
+
 @media (prefers-reduced-motion:reduce) {
-  .shop-product-card .shop-product-image-cart .shop-bag-toggle__art.is-shaking,
-  .shop-product-card .shop-product-image-cart .shop-bag-sad-face {
+  .shop-product-card .shop-product-image-cart .shop-bag-toggle__art,
+  .shop-product-card .shop-product-image-cart .shop-bag-outline,
+  .shop-product-card .shop-product-image-cart .shop-bag-sad-face,
+  .shop-product-card .shop-product-image-cart .shop-bag-mark {
+    transition:none !important;
+  }
+  .shop-product-card .shop-product-image-cart.is-shaking .shop-bag-press-motion {
     animation:none !important;
   }
 }
