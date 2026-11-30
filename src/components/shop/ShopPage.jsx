@@ -227,7 +227,7 @@ export default function ShopPage() {
   useLayoutEffect(() => {
     const previousCategory = previousCategoryRef.current;
     previousCategoryRef.current = activeCategory;
-    if (previousCategory === activeCategory || productId) return undefined;
+    if (previousCategory === activeCategory || productId || filtersOpen) return undefined;
 
     const frame = window.requestAnimationFrame(() => {
       const catalog = catalogRef.current;
@@ -240,7 +240,7 @@ export default function ShopPage() {
 
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeCategory, productId, prefersReducedMotion]);
+  }, [activeCategory, productId, prefersReducedMotion, filtersOpen]);
 
   // Align the detail toolbar below the real fixed header after the route has committed.
   // Two frames let the grid/absolute-pane switch and Motion projection settle first.
