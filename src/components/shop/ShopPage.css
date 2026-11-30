@@ -3786,3 +3786,25 @@ textarea.shop-text-control {
 .shop-drawer-layer:not(.is-open) .shop-drawer {
   transition:transform 560ms cubic-bezier(.4,0,.2,1);
 }
+
+
+/* The cart sheet is a transform-only swipe: identical timing in both directions. */
+.shop-drawer-layer {
+  opacity:1;
+  visibility:visible;
+  transition:none;
+}
+.shop-drawer-layer.is-open {
+  opacity:1;
+  visibility:visible;
+  transition:none;
+}
+.shop-drawer-layer:not(.is-open) {
+  opacity:1;
+  visibility:visible;
+  pointer-events:none;
+  transition:none;
+}
+.shop-drawer {
+  transition:transform 420ms cubic-bezier(.4,0,.2,1);
+}

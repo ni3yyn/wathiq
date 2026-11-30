@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useShopReducedMotion } from '../shopMotion';
 
-const DRAWER_EXIT_DURATION_MS = 560;
+const DRAWER_EXIT_DURATION_MS = 420;
 
 export default function ShopDrawer({
   open, onClose, title, eyebrow, description, children, footer, dir, closeLabel, contentKey,
