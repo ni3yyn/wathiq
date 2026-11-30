@@ -556,71 +556,22 @@ textarea.shop-form-input { min-height:84px; }
 
 
 
-/* Two fixed panes: the catalog glides right while the selected product arrives from the left. */
-/* The active pane alone participates in grid sizing; the outgoing pane is overlaid.
-   This removes JS-measured heights and prevents hidden catalog content reserving space. */
+/* The active pane is absolutely layered; ResizeObserver measures its real content height. */
 .shop-view-stage {
-  position:relative; display:grid; grid-template-columns:minmax(0,1fr);
-  width:100%; min-height:1px; overflow-x:clip; overflow-y:visible;
+  position:relative; width:100%; min-height:1px;
+  overflow-x:clip; overflow-y:visible;
+  transition:height .34s cubic-bezier(.22,1,.36,1);
 }
 .shop-catalog-pane, .shop-detail-pane {
-  grid-area:1 / 1; position:relative; width:100%; min-width:0;
-  backface-visibility:hidden;
+  position:absolute; inset-block-start:0; inset-inline:0;
+  width:100%; min-width:0; backface-visibility:hidden;
 }
 .shop-catalog-pane { z-index:1; }
-.shop-catalog-pane.is-inactive {
-  position:absolute; inset-block-start:0; inset-inline:0;
-}
 .shop-detail-pane { z-index:2; }
-
-/* The product detail is rendered in a body portal, detached from the
-   catalog's document scroll, overflow clipping, and grid layout context. */
-.wathiq-shop-detail-portal {
-  --shop-ink:#14352b;
-  --shop-muted:#4f6d60;
-  --shop-accent:#047857;
-  --shop-hairline:rgba(20,53,43,.12);
-  position:fixed;
-  z-index:32;
-  inset:0;
-  min-height:0;
-  overflow:hidden;
-  pointer-events:none;
-  color:var(--shop-ink);
-  font-family:"Thmanyah Sans",var(--font-main,sans-serif);
-}
-.wathiq-shop-detail-portal .shop-detail-pane {
-  position:absolute;
-  inset-block-start:var(--shop-detail-top,88px);
-  inset-inline:0;
-  box-sizing:border-box;
-  width:100%;
-  height:calc(100dvh - var(--shop-detail-top,88px));
-  min-height:0;
-  overflow-x:hidden;
-  overflow-y:auto;
-  overscroll-behavior-y:contain;
-  overscroll-behavior-x:none;
-  -webkit-overflow-scrolling:touch;
-  touch-action:pan-y;
-  scrollbar-width:thin;
-  scrollbar-color:rgba(20,53,43,.14) transparent;
-  pointer-events:auto;
-  padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@supports not (height:100dvh) {
-  .wathiq-shop-detail-portal .shop-detail-pane {
-    height:calc(100vh - var(--shop-detail-top,88px));
-  }
-}
-
 
 /* Reserve room for the small fixed cart and keep the footer clear of it. */
 .wathiq-shop.has-floating-cart .shop-main {
   padding-bottom:calc(2rem + 76px);
-}
-.wathiq-shop.has-floating-cart .shop-main--detail {
-  padding-bottom:2rem;
 }
 .shop-floating-cart {
   position:fixed; z-index:1100; left:max(18px, env(safe-area-inset-left, 0px));

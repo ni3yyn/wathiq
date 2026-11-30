@@ -61,11 +61,6 @@ export default function ShopPage() {
     ? decodeProductId(normalizedPath.slice('/shop/'.length).split('/')[0] || '')
     : '';
   const productId = new URLSearchParams(location.search).get('product') || pathProductId;
-  useLayoutEffect(() => {
-    if (!productId || !lenis?.stop) return undefined;
-    lenis.stop();
-    return () => lenis.start?.();
-  }, [productId, lenis]);
   const prefersReducedMotion = useShopReducedMotion();
   // Keep the shared image/title morph and the two-page slide in one 680ms rhythm.
   // Simple full-page sweep; the selected image and title remain in their own panes.
@@ -79,10 +74,9 @@ export default function ShopPage() {
   const catalogRef = useRef(null);
   const browserLayoutRef = useRef(null);
   const filterPortalRef = useRef(null);
+  const catalogPaneRef = useRef(null);
   const detailPaneRef = useRef(null);
   const viewStageRef = useRef(null);
-  const [detailTopOffset, setDetailTopOffset] = useState(0);
-  const [detailStageHeight, setDetailStageHeight] = useState(0);
   const floatingCartRef = useRef(null);
   const floatingCartMarkRef = useRef(null);
   const floatingCartCountRef = useRef(null);
@@ -270,8 +264,8 @@ export default function ShopPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [activeCategory, productId, prefersReducedMotion, filtersOpen]);
 
-  // Move keyboard focus into product details without adjusting the viewport.
-  // Preserving scrollY keeps the grid-to-detail sweep on the same horizontal plane.
+  // Align the detail toolbar below the fixed header after the route and active pane commit.
+  // The page remains the vertical scroll owner; the measured stage keeps the footer in flow.
   useLayoutEffect(() => {
     if (!productId) return undefined;
     let firstFrame = 0;
@@ -283,7 +277,18 @@ export default function ShopPage() {
         if (cancelled) return;
         const pane = detailPaneRef.current;
         const toolbar = pane?.querySelector('.shop-detail-toolbar');
-        toolbar?.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
+        if (!toolbar) return;
+
+        const header = document.querySelector('.wathiq-header-nav');
+        const headerBottom = header?.getBoundingClientRect().bottom || 0;
+        const currentScroll = Number.isFinite(lenisRef.current?.scroll) ? lenisRef.current.scroll : window.scrollY;
+        const targetTop = Math.max(
+          0,
+          currentScroll + toolbar.getBoundingClientRect().top - headerBottom - 12
+        );
+
+        scrollToY(targetTop);
+        toolbar.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
       });
     });
 
@@ -292,7 +297,7 @@ export default function ShopPage() {
       window.cancelAnimationFrame(firstFrame);
       window.cancelAnimationFrame(secondFrame);
     };
-  }, [productId, selectedProduct?.id, catalogState]);
+  }, [productId, selectedProduct?.id, catalogState, scrollToY]);
 
   // Keep the catalog mounted off-canvas after its first visit so cards and the selected
   // product's shared image/title anchors are ready for the reverse transition.
@@ -417,6 +422,24 @@ export default function ShopPage() {
     });
   }, [products, search, activeCategory, minPrice, maxPrice, filters]);
 
+  // Only the active pane contributes height; keep the footer directly after its content.
+  useLayoutEffect(() => {
+    const stage = viewStageRef.current;
+    const activePane = productId ? detailPaneRef.current : catalogPaneRef.current;
+    if (!stage || !activePane) return undefined;
+
+    const syncHeight = () => {
+      const nextHeight = Math.max(1, Math.ceil(activePane.scrollHeight));
+      stage.style.height = nextHeight + 'px';
+    };
+    syncHeight();
+
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(syncHeight);
+    observer.observe(activePane);
+    return () => observer.disconnect();
+  }, [productId, catalogHasMounted, catalogState, visibleProducts.length, lang]);
+
   const productSchema = useMemo(() => {
     if (!selectedProduct) return undefined;
     return {
@@ -438,14 +461,10 @@ export default function ShopPage() {
 
   const openProduct = useCallback((product) => {
     try {
-      const currentScroll = window.scrollY;
+      const currentScroll = Number.isFinite(lenisRef.current?.scroll) ? lenisRef.current.scroll : window.scrollY;
       window.sessionStorage.setItem(shopScrollKey(location.key, 'y'), String(currentScroll));
     } catch { /* session storage is optional */ }
 
-    const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
-    const stageHeight = viewStageRef.current?.getBoundingClientRect().height || window.innerHeight;
-    setDetailTopOffset(Math.max(0, Math.ceil(headerBottom)));
-    setDetailStageHeight(Math.max(window.innerHeight, Math.ceil(stageHeight)));
     setCatalogHasMounted(true);
     setSkipCatalogReveal(true);
     // Move focus out of the catalog before it becomes aria-hidden.
@@ -749,13 +768,10 @@ export default function ShopPage() {
 
       <main className={'shop-main' + (productId ? ' shop-main--detail' : '')}>
         <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
-        <div
-          ref={viewStageRef}
-          className="shop-view-stage"
-          style={productId && detailStageHeight ? { minHeight: detailStageHeight + 'px' } : undefined}
-        >
+        <div ref={viewStageRef} className="shop-view-stage">
           {catalogHasMounted && (
             <motion.div
+              ref={catalogPaneRef}
               className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
               initial={false}
               animate={{ x: productId ? '100%' : '0%' }}
@@ -904,27 +920,16 @@ export default function ShopPage() {
           )}
 
 
-        </div>
-      </main>
-
-      {typeof document !== 'undefined' ? createPortal(
-        <div
-          className="wathiq-shop wathiq-shop-detail-portal"
-          dir={dir}
-          style={{ '--shop-detail-top': detailTopOffset + 'px' }}
-        >
           <AnimatePresence initial={false}>
             {productId && (
               <motion.div
                 key={'shop-detail-pane-' + productId}
                 ref={detailPaneRef}
                 className="shop-detail-pane"
-                data-lenis-prevent
                 initial={initialViewRef.current ? false : { x: '-100%' }}
                 animate={{ x: '0%' }}
                 exit={{ x: '-100%', position: 'absolute' }}
                 transition={pageTransition}
-                inert={!productId}
               >
                 <div className="shop-container shop-detail-container">
                   <ShopProductDetails
@@ -939,15 +944,13 @@ export default function ShopPage() {
                     onRetry={retryCatalog}
                   />
                 </div>
-                <WathiqFooter />
               </motion.div>
             )}
           </AnimatePresence>
-        </div>,
-        document.body
-      ) : null}
+        </div>
+      </main>
 
-      {!productId ? <WathiqFooter /> : null}
+      <WathiqFooter />
 
       <button
         ref={floatingCartRef}
