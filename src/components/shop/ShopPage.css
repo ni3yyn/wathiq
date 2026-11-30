@@ -720,15 +720,25 @@ textarea.shop-form-input { min-height:84px; }
   from { transform:translate3d(0,0,0); }
   to { transform:translate3d(50%,0,0); }
 }
-/* When motion is reduced, wrap the full name instead of hiding or animating it. */
+/* Reduced-motion users still get one clean title line; long text truncates instead of wrapping. */
 .shop-product-name-viewport.is-static-long {
-  overflow:visible; -webkit-mask-image:none; mask-image:none;
+  overflow:hidden;
+  -webkit-mask-image:none;
+  mask-image:none;
 }
 .shop-product-name-viewport.is-static-long .shop-product-name-track {
-  display:block; width:100%; white-space:normal;
+  display:block;
+  width:100%;
+  overflow:hidden;
+  white-space:nowrap;
 }
 .shop-product-name-viewport.is-static-long .shop-product-name-text {
-  display:block; padding:0; white-space:normal; overflow-wrap:anywhere;
+  display:block;
+  max-width:100%;
+  padding:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 }
 .shop-product-purchase {
   display:flex; min-height:4.55rem; align-items:center; justify-content:space-between;
@@ -2469,10 +2479,10 @@ textarea.shop-text-control {
   white-space:normal;
 }
 .wathiq-shop .shop-product-name-viewport:not(.is-overflowing):not(.is-static-long) .shop-product-name-text {
-  flex:0 1 auto;
+  flex:0 0 auto;
   min-width:0;
   padding-inline-end:0;
-  white-space:normal;
+  white-space:nowrap;
   text-align:center;
 }
 .wathiq-shop .shop-product-name-viewport.is-static-long .shop-product-name-track,
