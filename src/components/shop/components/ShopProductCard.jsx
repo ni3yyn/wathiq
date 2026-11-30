@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useShopReducedMotion } from '../shopMotion';
 import { ImageOff } from 'lucide-react';
 import ShopBagToggle from './ShopBagToggle';
-import { formatShopPrice } from '../shopUtils';
+import ShopCasinoPrice from './ShopCasinoPrice';
 
 function ShopProductCard({
   product, lang, copy, onAdd, onOpen, inCart, motionDuration = 0.62,
@@ -65,7 +65,6 @@ function ShopProductCard({
     ? Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100)
     : 0;
   const discountLocale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
-  const priceLabel = formatShopPrice(product.price, lang);
   const productBadge = !product.inStock
     ? { type: 'unavailable', label: copy.unavailable }
     : isDiscounted
@@ -115,7 +114,7 @@ function ShopProductCard({
           </span>
         ) : null}
         <span className="shop-product-image-price-badge">
-          <span className="shop-product-image-price" dir="auto">{priceLabel}</span>
+          <ShopCasinoPrice amount={product.price} lang={lang} className="shop-product-image-price" />
         </span>
         <ShopBagToggle
           className="shop-add-button shop-product-image-cart"

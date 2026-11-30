@@ -26,16 +26,19 @@ export default function ShopDrawer({
   const incomingContent = {
     title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader,
   };
+  const incomingContentRef = useRef(incomingContent);
+  incomingContentRef.current = incomingContent;
   const lastOpenContentRef = useRef(incomingContent);
   const displayedContent = open ? incomingContent : lastOpenContentRef.current;
 
-  const readingDirection = displayedContent.dir === 'rtl' ? -1 : 1;
-  const stepDirection = displayedContent.contentKey === 'checkout'
-    ? readingDirection
-    : displayedContent.contentKey === 'cart' ? -readingDirection : readingDirection;
+  // Keep the current keyed snapshot fresh without scheduling component state.
+  useEffect(() => {
+    if (open && lastOpenContentRef.current.contentKey === contentKey) {
+      lastOpenContentRef.current = incomingContentRef.current;
+    }
+  });
 
-  // No state mirror for current props: unrelated parent renders can update refs
-  // here, but they never schedule another render of the complete drawer.
+  // Only opening/closing or changing steps runs this layout lifecycle.
   useLayoutEffect(() => {
     if (!open) {
       if (isVisibleRef.current) setIsVisible(false);
@@ -45,45 +48,46 @@ export default function ShopDrawer({
       transitionFramesRef.current = [];
       setPreviousContent(null);
       setIsSliding(false);
+      lastOpenContentRef.current = incomingContentRef.current;
       return;
     }
 
     const previous = lastOpenContentRef.current;
-    const next = incomingContent;
+    const next = incomingContentRef.current;
     const stepChanged = previous.contentKey !== next.contentKey;
-    lastOpenContentRef.current = next;
 
     if (!isMounted) setIsMounted(true);
 
-    const canSweep = stepChanged
-      && previous.compactHeader
-      && next.compactHeader
-      && isVisibleRef.current
-      && !prefersReducedMotion;
+    if (stepChanged) {
+      lastOpenContentRef.current = next;
+      const canSweep = previous.compactHeader
+        && next.compactHeader
+        && isVisibleRef.current
+        && !prefersReducedMotion;
 
-    if (canSweep) {
-      setPreviousContent(previous);
-      setIsSliding(false);
       window.clearTimeout(transitionTimerRef.current);
       transitionFramesRef.current.forEach((frame) => window.cancelAnimationFrame(frame));
       transitionFramesRef.current = [];
 
-      const firstFrame = window.requestAnimationFrame(() => {
-        const secondFrame = window.requestAnimationFrame(() => setIsSliding(true));
-        transitionFramesRef.current = [secondFrame];
-      });
-      transitionFramesRef.current = [firstFrame];
-
-      transitionTimerRef.current = window.setTimeout(() => {
+      if (canSweep) {
+        setPreviousContent(previous);
         setIsSliding(false);
+        const firstFrame = window.requestAnimationFrame(() => {
+          const secondFrame = window.requestAnimationFrame(() => setIsSliding(true));
+          transitionFramesRef.current = [secondFrame];
+        });
+        transitionFramesRef.current = [firstFrame];
+
+        transitionTimerRef.current = window.setTimeout(() => {
+          setIsSliding(false);
+          setPreviousContent(null);
+          transitionTimerRef.current = 0;
+        }, 520);
+      } else {
         setPreviousContent(null);
+        setIsSliding(false);
         transitionTimerRef.current = 0;
-      }, 620);
-    } else if (stepChanged) {
-      setPreviousContent(null);
-      setIsSliding(false);
-      window.clearTimeout(transitionTimerRef.current);
-      transitionTimerRef.current = 0;
+      }
     }
 
     if (!isVisibleRef.current) {
@@ -94,7 +98,7 @@ export default function ShopDrawer({
       });
       openFramesRef.current = [firstFrame];
     }
-  });
+  }, [open, contentKey, compactHeader, dir, prefersReducedMotion, isMounted]);
 
   useEffect(() => () => {
     window.clearTimeout(transitionTimerRef.current);
@@ -167,7 +171,7 @@ export default function ShopDrawer({
       dir={displayedContent.dir}
     >
       <div
-        className={'shop-drawer-layer' + (isVisible ? ' is-open' : '')}
+        className={'shop-drawer-layer' + (isVisible ? ' is-open' : '') + (displayedContent.compactHeader ? ' shop-drawer-layer--purchase' : '')}
         dir={displayedContent.dir}
         style={{ direction: 'ltr' }}
         aria-hidden={!isVisible}
@@ -185,10 +189,6 @@ export default function ShopDrawer({
           {displayedContent.compactHeader ? (() => {
             const renderPurchasePanel = (content, outgoing = false) => {
               const panelTitleId = outgoing ? `${titleId}-previous` : titleId;
-              const panelDirection = content.dir === 'rtl' ? -1 : 1;
-              const panelStepDirection = content.contentKey === 'checkout'
-                ? panelDirection
-                : content.contentKey === 'cart' ? -panelDirection : panelDirection;
               return (
                 <section
                   key={`${content.contentKey || 'purchase'}-${outgoing ? 'outgoing' : 'current'}`}
@@ -200,10 +200,7 @@ export default function ShopDrawer({
                   <div className="shop-drawer-heading">
                     <h2 id={panelTitleId}>{content.title}</h2>
                   </div>
-                  <div
-                    className="shop-drawer-stage"
-                    style={{ '--shop-drawer-step-offset': `${panelStepDirection * 28}px` }}
-                  >
+                  <div className="shop-drawer-stage">
                     <div
                       ref={outgoing ? undefined : contentRef}
                       className="shop-drawer-content"
@@ -273,7 +270,6 @@ export default function ShopDrawer({
               <div
                 key={displayedContent.contentKey || 'shop-drawer-content'}
                 className="shop-drawer-stage"
-                style={{ '--shop-drawer-step-offset': `${stepDirection * 28}px` }}
               >
                 <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
                   <div className="shop-drawer-step">{displayedContent.children}</div>

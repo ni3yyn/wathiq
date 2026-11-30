@@ -1098,8 +1098,7 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 }
 
 
-/* Framer Motion owns shop pane presence and shared image/title layout transitions.
-   Keep CSS motion here only for controls and the purchase drawer. */
+/* Framer Motion is reserved for catalog cards/panes; the purchase drawer is CSS-only. */
 .shop-bag-toggle {
   transform: translateZ(0);
   transition: transform 160ms cubic-bezier(.2,.8,.2,1);
@@ -1112,7 +1111,7 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 .shop-floating-cart:active { transform: scale(.94); }
 
 /* The drawer portal remains mounted; its open/close and step changes stay CSS-driven. */
-/* Cart drawer is a flush, full-height side sheet. Framer Motion owns its slide lifecycle. */
+/* Cart drawer is a flush, full-height side sheet with a CSS-only lifecycle. */
 .shop-drawer-layer {
   z-index:4800;
   align-items:stretch;
@@ -3196,16 +3195,7 @@ textarea.shop-text-control {
   transition:transform 380ms cubic-bezier(.22,1,.36,1);
 }
 .shop-drawer-layer.is-open .shop-drawer { transform:translate3d(0,0,0); }
-.shop-drawer-stage {
-  animation:shop-drawer-step-enter 280ms cubic-bezier(.22,1,.36,1) both;
-}
-@keyframes shop-drawer-step-enter {
-  from {
-    opacity:0;
-    transform:translate3d(var(--shop-drawer-step-offset,28px),0,0);
-  }
-  to { opacity:1; transform:translate3d(0,0,0); }
-}
+/* Purchase transitions are handled by the whole-panel track; no nested stage fade. */
 .shop-submit-button-content {
   display:inline-flex;
   align-items:center;
@@ -3274,20 +3264,7 @@ textarea.shop-text-control {
 .shop-drawer--purchase .shop-drawer-content {
   padding:12px 0 16px;
 }
-.shop-drawer--purchase .shop-drawer-stage {
-  animation:shop-purchase-stage-sweep 420ms cubic-bezier(.65,0,.35,1) both;
-  will-change:transform,opacity;
-}
-@keyframes shop-purchase-stage-sweep {
-  from {
-    opacity:0;
-    transform:translate3d(var(--shop-drawer-step-offset,28px),0,0);
-  }
-  to {
-    opacity:1;
-    transform:translate3d(0,0,0);
-  }
-}
+/* The track moves the complete purchase panel; the inner stage is static. */
 
 /* Slot-reel quantity: each digit rolls vertically with a soft mechanical settle. */
 .shop-drawer--purchase .shop-quantity-value {
@@ -3473,7 +3450,6 @@ textarea.shop-text-control {
   flex-basis:50%;
 }
 .shop-drawer--purchase .shop-purchase-flow.is-sliding .shop-purchase-flow-track {
-  transition:transform 560ms cubic-bezier(.76,0,.24,1);
   will-change:transform;
 }
 .shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-heading {
@@ -3570,6 +3546,90 @@ textarea.shop-text-control {
     padding:0 !important;
     font-size:.9rem !important;
   }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-drawer--purchase .shop-purchase-flow-track,
+  .shop-drawer--purchase .shop-purchase-flow.is-sliding .shop-purchase-flow-track {
+    transition:none !important;
+    will-change:auto;
+  }
+}
+
+
+/* Localized casino-style price digits, with independent transform-only reels. */
+.shop-casino-price {
+  display:inline;
+  color:inherit;
+  font:inherit;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  unicode-bidi:isolate;
+}
+.shop-casino-price-visual { display:inline; white-space:nowrap; }
+.shop-casino-price-static { display:inline; white-space:pre; }
+.shop-casino-digit-window {
+  display:inline-block;
+  width:.62em;
+  height:1em;
+  overflow:hidden;
+  line-height:1em;
+  vertical-align:-.08em;
+  text-align:center;
+  white-space:normal;
+}
+.shop-casino-digit-reel {
+  display:flex;
+  width:100%;
+  flex-direction:column;
+  transform:translate3d(0,0,0);
+  backface-visibility:hidden;
+  transition:transform 430ms cubic-bezier(.16,1,.3,1);
+}
+.shop-casino-digit-reel > span {
+  display:block;
+  flex:0 0 1em;
+  height:1em;
+  line-height:1em;
+  text-align:center;
+  backface-visibility:hidden;
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-casino-digit-reel { transition:none !important; }
+}
+
+/* Promote the one moving track; remove redundant heavy glass blur from the sheet. */
+.shop-drawer-layer--purchase {
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  background:rgba(20,53,43,.24);
+}
+.shop-drawer--purchase {
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  background:rgba(255,254,250,.99);
+  contain:layout paint;
+}
+.shop-drawer--purchase .shop-purchase-flow {
+  contain:layout paint style;
+  isolation:isolate;
+}
+.shop-drawer--purchase .shop-purchase-flow-track {
+  transform:translate3d(0,0,0);
+  backface-visibility:hidden;
+  transform-style:preserve-3d;
+}
+.shop-drawer--purchase .shop-purchase-flow-panel {
+  contain:layout paint style;
+  backface-visibility:hidden;
+  transform:translate3d(0,0,0);
+}
+.shop-drawer--purchase .shop-purchase-flow.is-sliding .shop-purchase-flow-track {
+  transition:transform 440ms cubic-bezier(.65,0,.35,1);
+  will-change:transform;
+}
+.shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-stage {
+  animation:none !important;
+  transform:none !important;
 }
 @media (prefers-reduced-motion:reduce) {
   .shop-drawer--purchase .shop-purchase-flow-track,

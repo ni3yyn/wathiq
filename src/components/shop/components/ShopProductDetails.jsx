@@ -2,7 +2,7 @@ import { memo, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, ImageOff, Minus, Plus, ShoppingBag, Truck,
 } from 'lucide-react';
-import { formatShopPrice } from '../shopUtils';
+import ShopCasinoPrice from './ShopCasinoPrice';
 import ShopBagToggle from './ShopBagToggle';
 import ShopPrimaryButton from './ShopPrimaryButton';
 
@@ -82,9 +82,9 @@ function ShopProductDetails({
           </h1>
 
           <div className="shop-detail-price-row">
-            <strong>{formatShopPrice(product.price, lang)}</strong>
+            <strong><ShopCasinoPrice amount={product.price} lang={lang} /></strong>
             {product.compareAtPrice > product.price
-              ? <del>{formatShopPrice(product.compareAtPrice, lang)}</del>
+              ? <del><ShopCasinoPrice amount={product.compareAtPrice} lang={lang} /></del>
               : <del className="shop-detail-price-placeholder" aria-hidden="true">&nbsp;</del>}
           </div>
 
