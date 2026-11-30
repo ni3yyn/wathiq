@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import { useShopReducedMotion } from './shopMotion';
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Search, ShoppingBag, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
@@ -62,8 +62,7 @@ export default function ShopPage() {
   const productId = new URLSearchParams(location.search).get('product') || pathProductId;
   const prefersReducedMotion = useShopReducedMotion();
   // Keep the shared image/title morph and the two-page slide in one 680ms rhythm.
-  // Preserve the full horizontal page sweep, but soften its first movement
-  // without adding a long ease-in pause.
+  // Simple full-page sweep; the selected image and title remain in their own panes.
   const motionDuration = prefersReducedMotion ? 0 : 0.68;
   const pageTransition = prefersReducedMotion
     ? { duration: 0 }
@@ -735,7 +734,6 @@ export default function ShopPage() {
 
       <main className={'shop-main' + (productId ? ' shop-main--detail' : '')}>
         <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
-        <LayoutGroup id="wathiq-shop-product-layout">
         <div className="shop-view-stage">
           {catalogHasMounted && (
             <motion.div
@@ -861,8 +859,7 @@ export default function ShopPage() {
                             inCart={cart.some((item) => item.product.id === product.id)} onAdd={addToCart}
                             onOpen={openProduct} motionDuration={motionDuration}
                             revealIndex={index} revealKey={activeCategory}
-                            revealEnabled={!skipCatalogReveal}
-                            selected={productId === product.id} />
+                            revealEnabled={!skipCatalogReveal} />
                         ))}
                       </AnimatePresence>
                     </div>
@@ -905,14 +902,12 @@ export default function ShopPage() {
                     onBack={backToCatalog}
                     onAdd={addToCart}
                     onRetry={retryCatalog}
-                    motionDuration={motionDuration}
                   />
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
-        </LayoutGroup>
       </main>
 
       <WathiqFooter />

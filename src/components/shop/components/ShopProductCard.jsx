@@ -7,7 +7,7 @@ import { formatShopPrice } from '../shopUtils';
 
 function ShopProductCard({
   product, lang, copy, onAdd, onOpen, inCart, motionDuration = 0.62,
-  revealIndex = 0, revealKey = '', revealEnabled = true, selected = false,
+  revealIndex = 0, revealKey = '', revealEnabled = true,
 }, forwardedRef) {
   const [imageFailed, setImageFailed] = useState(false);
   const [longName, setLongName] = useState(false);
@@ -75,7 +75,7 @@ function ShopProductCard({
   return (
     <motion.article
       ref={forwardedRef}
-      className={'shop-product-card' + (selected ? ' is-detail-placeholder' : '')}
+      className="shop-product-card"
       data-shop-product-card={product.id}
       initial={motionDuration > 0 && revealEnabled ? 'hidden' : false}
       animate={revealActive ? 'visible' : 'hidden'}
@@ -96,11 +96,7 @@ function ShopProductCard({
         <button type="button" className="shop-product-media-button" data-shop-product-open={product.id}
           onClick={() => onOpen?.(product)}
           aria-label={(copy.details || 'Details') + ': ' + product.name}>
-          <motion.div
-            className="shop-product-media"
-            layoutId={'wathiq-product-media-' + product.id}
-            transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
-          >
+          <div className="shop-product-media">
             {product.imageUrl && !imageFailed ? (
               <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async"
                 onError={() => setImageFailed(true)} />
@@ -109,7 +105,7 @@ function ShopProductCard({
                 <ImageOff size={28} strokeWidth={1.4} />
               </div>
             )}
-          </motion.div>
+          </div>
         </button>
         {productBadge ? (
           <span className={`shop-product-image-badge shop-product-image-badge--${productBadge.type}`} dir="auto">
@@ -134,11 +130,7 @@ function ShopProductCard({
           <button type="button" className="shop-product-name-button"
             onClick={() => onOpen?.(product)}
             aria-label={(copy.details || 'Details') + ': ' + product.name}>
-            <motion.span
-              className="shop-product-name-motion"
-              layoutId={'wathiq-product-title-' + product.id}
-              transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
-            >
+            <span className="shop-product-name-motion">
               <span
                 ref={nameViewportRef}
                 className={'shop-product-name-viewport' +
@@ -152,7 +144,7 @@ function ShopProductCard({
                   ) : null}
                 </span>
               </span>
-            </motion.span>
+            </span>
           </button>
         </h2>
 

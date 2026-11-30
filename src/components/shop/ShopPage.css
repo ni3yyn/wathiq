@@ -573,11 +573,6 @@ textarea.shop-form-input { min-height:84px; }
 }
 .shop-detail-pane { z-index:2; }
 
-/* The selected card keeps its exact grid footprint as the shared image/title travel away. */
-.shop-product-card.is-detail-placeholder { background:transparent; pointer-events:none; }
-.shop-product-card.is-detail-placeholder .shop-product-purchase { visibility:hidden; }
-.shop-product-card.is-detail-placeholder .shop-product-name-track { animation-play-state:paused !important; }
-
 /* Reserve room for the small fixed cart and keep the footer clear of it. */
 .wathiq-shop.has-floating-cart .shop-main {
   padding-bottom:calc(2rem + 76px);

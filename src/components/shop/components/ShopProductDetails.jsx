@@ -1,5 +1,4 @@
 import { memo, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   ArrowLeft, ArrowRight, ImageOff, Minus, Plus, ShoppingBag, Truck,
 } from 'lucide-react';
@@ -8,7 +7,7 @@ import ShopBagToggle from './ShopBagToggle';
 import ShopPrimaryButton from './ShopPrimaryButton';
 
 function ShopProductDetails({
-  product, state, lang, copy, dir, cartQuantity = 0, motionDuration = 0.38,
+  product, state, lang, copy, dir, cartQuantity = 0,
   onBack, onAdd, onRetry,
 }) {
   const [quantity, setQuantity] = useState(1);
@@ -62,16 +61,12 @@ function ShopProductDetails({
 
       <div className="shop-detail-layout">
         <div className="shop-detail-gallery">
-          <motion.div
-            className="shop-detail-image"
-            layoutId={'wathiq-product-media-' + product.id}
-            transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
-          >
+          <div className="shop-detail-image">
             {product.imageUrl && !imageFailed
               ? <img src={product.imageUrl} alt={product.name} decoding="async" fetchPriority="high" onError={() => setImageFailed(true)} />
               : <div className="shop-product-image-fallback" aria-hidden="true"><ImageOff size={40} strokeWidth={1.3} /></div>}
             {product.featured ? <span className="shop-detail-featured">{copy.featured}</span> : null}
-          </motion.div>
+          </div>
         </div>
 
         <div className="shop-detail-information">
@@ -81,12 +76,9 @@ function ShopProductDetails({
             <span>{product.categoryLabel}</span>
           </div>
           <h1 className="shop-detail-title" dir="auto">
-            <motion.span
-              layoutId={'wathiq-product-title-' + product.id}
-              transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
-            >
+            <span>
               <bdi dir="auto">{product.name}</bdi>
-            </motion.span>
+            </span>
           </h1>
 
           <div className="shop-detail-price-row">
