@@ -3094,13 +3094,15 @@ textarea.shop-text-control {
   width:100%;
   min-width:0;
   height:100%;
-  padding:0;
+  box-sizing:border-box;
+  padding:6px 0;
   border:0;
   outline:0;
   background:transparent;
   color:var(--shop-ink);
   font-size:.91rem;
   font-weight:550;
+  line-height:1.5;
   letter-spacing:.005em;
 }
 .shop-search-field input::placeholder { color:rgba(20,53,43,.43); opacity:1; }
