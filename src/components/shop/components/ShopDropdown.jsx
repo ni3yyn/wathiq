@@ -21,6 +21,8 @@ export default function ShopDropdown({
   onChange,
   options = [],
   ariaLabel,
+  ariaDescribedBy,
+  invalid = false,
   placeholder,
   disabled = false,
   required = false,
@@ -106,27 +108,32 @@ export default function ShopDropdown({
     const anchor = triggerRef.current;
     if (!anchor || typeof window === 'undefined') return;
     const rect = anchor.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const viewportTop = viewport?.offsetTop || 0;
+    const viewportLeft = viewport?.offsetLeft || 0;
+    const viewportHeight = viewport?.height || window.innerHeight;
+    const viewportWidth = viewport?.width || window.innerWidth;
     const margin = 10;
     const gap = 8;
-    const below = Math.max(0, window.innerHeight - rect.bottom - margin - gap);
-    const above = Math.max(0, rect.top - margin - gap);
+    const below = Math.max(0, viewportTop + viewportHeight - rect.bottom - margin - gap);
+    const above = Math.max(0, rect.top - viewportTop - margin - gap);
     const estimated = Math.min(menuMaxHeight, Math.max(170, menuRef.current?.scrollHeight || 250));
     const openAbove = placement === 'top' ||
       (placement === 'auto' && below < Math.min(estimated, 245) && above > below);
     const available = openAbove ? above : below;
-    const maxHeight = Math.max(116, Math.min(menuMaxHeight, available));
+    const maxHeight = Math.max(100, Math.min(menuMaxHeight, available));
     const measured = Math.min(maxHeight, menuRef.current?.scrollHeight || estimated);
     const top = openAbove
-      ? Math.max(margin, rect.top - measured - gap)
-      : Math.min(window.innerHeight - margin - measured, rect.bottom + gap);
+      ? Math.max(viewportTop + margin, rect.top - measured - gap)
+      : Math.min(viewportTop + viewportHeight - margin - measured, viewportTop + rect.bottom + gap);
     const width = Math.min(
-      window.innerWidth - margin * 2,
+      viewportWidth - margin * 2,
       Math.max(rect.width, menuMinWidth)
     );
     const rtl = dir === 'rtl' || (dir === 'auto' && window.getComputedStyle(anchor).direction === 'rtl');
     const endAligned = align === 'end' || (align === 'start' && rtl);
     let left = endAligned ? rect.right - width : rect.left;
-    left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+    left = Math.max(viewportLeft + margin, Math.min(left, viewportLeft + viewportWidth - width - margin));
     setPosition({ top, left, width, maxHeight, openAbove });
   }, [align, dir, menuMaxHeight, menuMinWidth, placement]);
 
@@ -147,11 +154,15 @@ export default function ShopDropdown({
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', updatePosition);
     window.addEventListener('scroll', updatePosition, true);
+    window.visualViewport?.addEventListener('resize', updatePosition);
+    window.visualViewport?.addEventListener('scroll', updatePosition);
     return () => {
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
+      window.visualViewport?.removeEventListener('resize', updatePosition);
+      window.visualViewport?.removeEventListener('scroll', updatePosition);
     };
   }, [closeMenu, isOpen, updatePosition]);
 
@@ -320,6 +331,8 @@ export default function ShopDropdown({
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           aria-controls={baseId + '-menu'}
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={invalid ? 'true' : undefined}
           aria-required={required || undefined}
           disabled={disabled}
           onClick={() => (isOpen ? closeMenu(false) : openMenu())}

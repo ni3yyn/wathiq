@@ -1786,3 +1786,33 @@ textarea.shop-text-control {
 .shop-floating-cart {
   border-radius:var(--wathiq-radius-button) !important;
 }
+
+
+/* Wilaya and commune now use the shared searchable Wathiq dropdown. */
+.shop-location-dropdown { width:100%; }
+.shop-location-field .shop-dropdown-trigger {
+  min-height:48px;
+  padding-inline:15px;
+  border-radius:var(--wathiq-radius-control,18px 18px 18px 9px) !important;
+  background:#e3ece5 !important;
+  color:#173d2e !important;
+  font-size:.9rem;
+}
+.shop-location-field .shop-dropdown-trigger:hover:not(:disabled) { background:#dce9df !important; }
+.shop-location-field .shop-dropdown-trigger[aria-invalid="true"] {
+  box-shadow:0 0 0 2px rgba(161,75,64,.3) !important;
+}
+.shop-location-field .shop-dropdown-trigger:focus-visible {
+  box-shadow:0 0 0 3px rgba(4,120,87,.16) !important;
+}
+.shop-location-field .shop-dropdown-menu {
+  z-index:7600;
+}
+.shop-location-field .shop-dropdown-option {
+  min-height:48px;
+  padding:10px 13px;
+  border-radius:var(--wathiq-radius-popover-option,16px 16px 16px 8px) !important;
+}
+.shop-location-field .shop-dropdown-option-copy strong { font-size:.9rem; }
+.shop-location-field .shop-dropdown-option-copy small { font-size:.76rem; }
+.shop-location-field.has-error .shop-dropdown-trigger { box-shadow:0 0 0 2px rgba(161,75,64,.22) !important; }

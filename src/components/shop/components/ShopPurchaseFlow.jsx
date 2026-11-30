@@ -94,7 +94,7 @@ function ShopCheckoutContent({
       const firstInvalidField = invalidFields[0];
       window.requestAnimationFrame(() => {
         const field = formRef.current?.querySelector(`[data-field="${firstInvalidField}"]`);
-        const control = field?.querySelector('input, textarea');
+        const control = field?.querySelector('.shop-dropdown-trigger, input:not([type="hidden"]), textarea');
         field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         control?.focus({ preventScroll: true });
       });
