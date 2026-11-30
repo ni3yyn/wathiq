@@ -190,7 +190,8 @@ export default function ShopPage() {
     }
   }, []);
 
-  // Product entry starts at the top; Back restores the exact history-entry viewport.
+  // A product opened from the grid keeps the exact current viewport Y-position.
+  // Only a directly loaded product URL starts at the top; Back restores the saved grid position.
   useLayoutEffect(() => {
     const previousProductId = previousProductIdRef.current;
     previousProductIdRef.current = productId;
@@ -198,7 +199,7 @@ export default function ShopPage() {
     initialViewRef.current = false;
 
     if (productId) {
-      if (isInitialView || !previousProductId) scrollToY(0);
+      if (isInitialView) scrollToY(0);
       return undefined;
     }
     if (!previousProductId) return undefined;
@@ -248,8 +249,8 @@ export default function ShopPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [activeCategory, productId, prefersReducedMotion, filtersOpen]);
 
-  // Align the detail toolbar below the real fixed header after the route has committed.
-  // Two frames let the grid/absolute-pane switch and Motion projection settle first.
+  // Move keyboard focus into product details without adjusting the viewport.
+  // Preserving scrollY keeps the grid-to-detail sweep on the same horizontal plane.
   useLayoutEffect(() => {
     if (!productId) return undefined;
     let firstFrame = 0;
@@ -261,18 +262,7 @@ export default function ShopPage() {
         if (cancelled) return;
         const pane = detailPaneRef.current;
         const toolbar = pane?.querySelector('.shop-detail-toolbar');
-        if (!toolbar) return;
-
-        const header = document.querySelector('.wathiq-header-nav');
-        const headerBottom = header?.getBoundingClientRect().bottom || 0;
-        const currentScroll = window.scrollY;
-        const targetTop = Math.max(
-          0,
-          currentScroll + toolbar.getBoundingClientRect().top - headerBottom - 12
-        );
-
-        scrollToY(targetTop);
-        toolbar.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
+        toolbar?.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
       });
     });
 
@@ -281,7 +271,7 @@ export default function ShopPage() {
       window.cancelAnimationFrame(firstFrame);
       window.cancelAnimationFrame(secondFrame);
     };
-  }, [productId, selectedProduct?.id, catalogState, scrollToY]);
+  }, [productId, selectedProduct?.id, catalogState]);
 
   // Keep the catalog mounted off-canvas after its first visit so cards and the selected
   // product's shared image/title anchors are ready for the reverse transition.
