@@ -1,6 +1,5 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useMemo } from 'react';
 import { formatShopPrice } from '../shopUtils';
-import { useShopReducedMotion } from '../shopMotion';
 
 function ShopCasinoPrice({ amount, lang = 'ar', className = '' }) {
   const locale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
@@ -8,17 +7,6 @@ function ShopCasinoPrice({ amount, lang = 'ar', className = '' }) {
   const digitSymbols = useMemo(() => Array.from({ length: 10 }, (_, digit) => (
     new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 0 }).format(digit)
   )), [locale]);
-  const prefersReducedMotion = useShopReducedMotion();
-  const [isReady, setIsReady] = useState(prefersReducedMotion);
-
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      setIsReady(true);
-      return undefined;
-    }
-    const frame = window.requestAnimationFrame(() => setIsReady(true));
-    return () => window.cancelAnimationFrame(frame);
-  }, [prefersReducedMotion]);
 
   return (
     <span className={['shop-casino-price', className].filter(Boolean).join(' ')} aria-label={label} dir="auto">
@@ -32,9 +20,10 @@ function ShopCasinoPrice({ amount, lang = 'ar', className = '' }) {
             <span className="shop-casino-digit-window" key={index}>
               <span
                 className="shop-casino-digit-reel"
+                key={`${index}-${digit}`}
                 style={{
-                  transform: isReady ? `translate3d(0, -${digit}em, 0)` : 'translate3d(0, 0, 0)',
-                  transitionDelay: `${Math.min(index, 8) * 18}ms`,
+                  '--shop-casino-target': `translate3d(0, -${digit}em, 0)`,
+                  '--shop-casino-stagger': `${Math.min(index, 8) * 18}ms`,
                 }}
               >
                 {digitSymbols.map((symbol, reelIndex) => <span key={reelIndex}>{symbol}</span>)}

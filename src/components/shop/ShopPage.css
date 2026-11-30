@@ -3638,3 +3638,22 @@ textarea.shop-text-control {
     will-change:auto;
   }
 }
+
+
+/* Digit wheels animate only changed/mounted slots; no per-price JS animation state. */
+@keyframes shop-casino-price-roll {
+  from { transform:translate3d(0,0,0); }
+  to { transform:var(--shop-casino-target,translate3d(0,0,0)); }
+}
+.shop-casino-digit-reel {
+  transform:translate3d(0,0,0);
+  animation:shop-casino-price-roll 460ms cubic-bezier(.16,1,.3,1) both;
+  animation-delay:var(--shop-casino-stagger,0ms);
+  transition:none;
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-casino-digit-reel {
+    animation:none !important;
+    transform:var(--shop-casino-target,translate3d(0,0,0));
+  }
+}

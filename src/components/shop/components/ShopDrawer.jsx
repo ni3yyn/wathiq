@@ -31,12 +31,13 @@ export default function ShopDrawer({
   const lastOpenContentRef = useRef(incomingContent);
   const displayedContent = open ? incomingContent : lastOpenContentRef.current;
 
-  // Keep the current keyed snapshot fresh without scheduling component state.
+  // Refresh only when the parent changes this drawer's content props.
+  // Local sweep state never reruns this snapshot update.
   useEffect(() => {
     if (open && lastOpenContentRef.current.contentKey === contentKey) {
       lastOpenContentRef.current = incomingContentRef.current;
     }
-  });
+  }, [open, title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader]);
 
   // Only opening/closing or changing steps runs this layout lifecycle.
   useLayoutEffect(() => {
