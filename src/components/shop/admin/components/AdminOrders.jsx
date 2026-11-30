@@ -38,12 +38,6 @@ export default function AdminOrders({ orders, lang, copy, onSelect }) {
 
   return (
     <section className="shop-admin-section">
-      <div className="shop-admin-section-heading">
-        <div><p className="shop-admin-kicker">{copy.orders}</p><h2>{copy.orders}</h2>
-          <p>{filtered.length} {copy.searchResults} · {orders.length} {copy.orders.toLocaleLowerCase()}</p>
-        </div>
-      </div>
-
       <div className="shop-admin-toolbar shop-admin-orders-toolbar">
         <label className="shop-admin-search">
           <Search size={17} aria-hidden="true" />

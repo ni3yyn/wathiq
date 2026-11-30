@@ -113,12 +113,10 @@ export default function AdminProducts({
 
   return (
     <section className="shop-admin-section">
-      <div className="shop-admin-section-heading">
-        <div>
-          <p className="shop-admin-kicker">{copy.catalog || copy.products}</p>
-          <h2>{copy.products}</h2>
-          <p>{filtered.length} {copy.searchResults} · {products.length} {copy.products.toLocaleLowerCase()}</p>
-        </div>
+      <div className="shop-admin-section-heading shop-admin-products-heading">
+        <p className="shop-admin-results-summary">
+          <strong>{filtered.length}</strong> {copy.searchResults} · {products.length} {copy.products.toLocaleLowerCase()}
+        </p>
         <button type="button" className="shop-admin-primary-button" onClick={onCreate}>
           <Plus size={17} aria-hidden="true" /><span>{copy.newProduct}</span>
         </button>
