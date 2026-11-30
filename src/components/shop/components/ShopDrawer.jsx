@@ -217,41 +217,40 @@ export default function ShopDrawer({
               );
             };
 
-            if (!previousContent) {
-              return (
-                <div className="shop-purchase-flow">
-                  {renderPurchasePanel(displayedContent)}
-                </div>
-              );
-            }
-
+            const isTransitioning = Boolean(previousContent);
             const isRtl = displayedContent.dir === 'rtl';
             const fromTransform = isRtl ? -50 : 0;
             const toTransform = isRtl ? 0 : -50;
             return (
-              <div className={'shop-purchase-flow is-transitioning' + (isSliding ? ' is-sliding' : '')}>
+              <div className={'shop-purchase-flow' + (isTransitioning ? ' is-transitioning' : '') + (isSliding ? ' is-sliding' : '')}>
                 <div
                   className="shop-purchase-flow-track"
-                  style={{ transform: `translate3d(${isSliding ? toTransform : fromTransform}%,0,0)` }}
+                  style={{
+                    transform: isTransitioning
+                      ? `translate3d(${isSliding ? toTransform : fromTransform}%,0,0)`
+                      : 'translate3d(0,0,0)',
+                  }}
                   onTransitionEnd={(event) => {
-                    if (event.target !== event.currentTarget || event.propertyName !== 'transform') return;
+                    if (!isTransitioning || event.target !== event.currentTarget || event.propertyName !== 'transform') return;
                     window.clearTimeout(transitionTimerRef.current);
                     transitionTimerRef.current = 0;
                     setIsSliding(false);
                     setPreviousContent(null);
                   }}
                 >
-                  {isRtl ? (
-                    <>
-                      {renderPurchasePanel(displayedContent)}
-                      {renderPurchasePanel(previousContent, true)}
-                    </>
-                  ) : (
-                    <>
-                      {renderPurchasePanel(previousContent, true)}
-                      {renderPurchasePanel(displayedContent)}
-                    </>
-                  )}
+                  {isTransitioning ? (
+                    isRtl ? (
+                      <>
+                        {renderPurchasePanel(displayedContent)}
+                        {renderPurchasePanel(previousContent, true)}
+                      </>
+                    ) : (
+                      <>
+                        {renderPurchasePanel(previousContent, true)}
+                        {renderPurchasePanel(displayedContent)}
+                      </>
+                    )
+                  ) : renderPurchasePanel(displayedContent)}
                 </div>
               </div>
             );
