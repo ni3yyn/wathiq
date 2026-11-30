@@ -2333,15 +2333,24 @@ textarea.shop-text-control {
   margin:0;
   padding:0 !important;
   border:0 !important;
-  border-radius:50% !important;
-  background:rgba(255,254,250,.93) !important;
+  border-radius:0 !important;
+  background:transparent !important;
   color:inherit !important;
-  box-shadow:0 3px 14px rgba(20,53,43,.11) !important;
-  -webkit-backdrop-filter:blur(8px) saturate(1.08);
-  backdrop-filter:blur(8px) saturate(1.08);
+  box-shadow:none !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  filter:none !important;
+  outline:0 !important;
 }
-.shop-product-card .shop-primary-button.shop-bag-toggle.shop-product-image-cart:hover:not(:disabled) {
-  background:#fffefa !important;
+.shop-product-card .shop-primary-button.shop-bag-toggle.shop-product-image-cart:hover:not(:disabled),
+.shop-product-card .shop-primary-button.shop-bag-toggle.shop-product-image-cart:active:not(:disabled) {
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.shop-product-card .shop-product-image-cart .shop-bag-toggle__blob {
+  opacity:0 !important;
+  transform:scale(.65) !important;
+  fill:transparent !important;
 }
 .shop-product-card .shop-primary-button.shop-bag-toggle.shop-product-image-cart .shop-bag-toggle__art {
   display:block;
