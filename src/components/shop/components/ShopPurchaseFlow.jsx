@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
 import ShopDrawer from './ShopDrawer';
 import ShopPrimaryButton from './ShopPrimaryButton';
 export { ShopDrawer };
@@ -174,7 +173,7 @@ export function ShopPurchaseDrawer({
   onQuantityChange, onRemove, onCheckout, order,
 }) {
   const [checkoutErrors, setCheckoutErrors] = useState({});
-  const submitButtonControls = useAnimationControls();
+  const [validationShakeKey, setValidationShakeKey] = useState(0);
   const isOpen = view !== 'closed';
 
   useEffect(() => {
@@ -184,12 +183,7 @@ export function ShopPurchaseDrawer({
   const handleValidationResult = (nextErrors) => {
     setCheckoutErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
-      submitButtonControls.start({
-        x: [0, -5, 5, -4, 4, 0],
-        transition: { duration: 0.36, ease: 'easeInOut' },
-      });
-    } else {
-      submitButtonControls.set({ x: 0 });
+      setValidationShakeKey((current) => current + 1);
     }
   };
 
@@ -232,27 +226,22 @@ export function ShopPurchaseDrawer({
         <BackIcon size={16} aria-hidden="true" /><span>{copy.backToCart}</span>
       </button>
       <ShopPrimaryButton
-        as={motion.button}
         type="submit"
         form={formId}
-        className={hasCheckoutErrors ? 'is-invalid' : ''}
+        className={[
+          'shop-primary-button--wide',
+          hasCheckoutErrors ? 'is-invalid' : '',
+          validationShakeKey > 0
+            ? (validationShakeKey % 2 ? 'shop-checkout-submit-shake-a' : 'shop-checkout-submit-shake-b')
+            : '',
+        ].filter(Boolean).join(' ')}
         disabled={isSubmitting || cart.length === 0}
-        animate={submitButtonControls}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={submitButtonState}
-            className="shop-submit-button-content"
-            initial={{ opacity: 0, y: 7 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -7 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
-          >
-            {isSubmitting ? <LoaderCircle size={17} className="shop-spinner" aria-hidden="true" /> : null}
-            {!isSubmitting && hasCheckoutErrors ? <AlertCircle size={17} aria-hidden="true" /> : null}
-            <span>{isSubmitting ? copy.sending : hasCheckoutErrors ? copy.reviewFields : copy.placeOrder}</span>
-          </motion.span>
-        </AnimatePresence>
+        <span key={submitButtonState} className="shop-submit-button-content">
+          {isSubmitting ? <LoaderCircle size={17} className="shop-spinner" aria-hidden="true" /> : null}
+          {!isSubmitting && hasCheckoutErrors ? <AlertCircle size={17} aria-hidden="true" /> : null}
+          <span>{isSubmitting ? copy.sending : hasCheckoutErrors ? copy.reviewFields : copy.placeOrder}</span>
+        </span>
       </ShopPrimaryButton>
     </div>
   ) : null;
