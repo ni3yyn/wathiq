@@ -3271,3 +3271,11 @@
 .shop-admin .shop-admin-drawer-footer-actions > button:not(.shop-primary-button) {
   border-radius:var(--wathiq-radius-button) !important;
 }
+
+
+/* Admin drawers are portaled to document.body, outside .shop-admin. */
+.shop-admin-drawer-root.shop-admin-drawer-root button,
+.shop-admin-drawer-root.shop-admin-drawer-root [role="button"],
+.shop-admin-drawer-root.shop-admin-drawer-root input:is([type="button"],[type="submit"],[type="reset"]) {
+  border-radius:var(--wathiq-radius-button,60px 60px 60px 15px) !important;
+}
