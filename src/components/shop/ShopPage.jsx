@@ -3,13 +3,15 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import { useShopReducedMotion } from './shopMotion';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import { Search, ShoppingBag, RotateCcw } from 'lucide-react';
+import { Search, ShoppingBag, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
 import WathiqFooter from '../WathiqFooter';
 import {
   ShopPurchaseDrawer, ShopProductCard, ShopSectionHeading, ShopProductDetails,
 } from './components';
+import ShopDrawer from './components/ShopDrawer';
+import ShopFilterControls from './components/ShopFilterControls';
 import ShopBagArt from './components/ShopBagArt';
 import { getShopCopy, formatShopPrice, getProductSearchText, normalizeShopProduct } from './shopUtils';
 import { SHOP_PRODUCT_TYPES } from './shopCatalog';
@@ -26,6 +28,20 @@ const readShopSessionValue = (key, fallback = null) => {
 };
 
 const shopScrollKey = (locationKey, suffix) => `wathiq-shop-scroll:${locationKey || 'default'}:${suffix}`;
+const readSavedShopFilters = () => {
+  try {
+    const saved = JSON.parse(readShopSessionValue('wathiq-shop-filters', '{}') || '{}');
+    return {
+      featured: saved.featured === true,
+      discounted: saved.discounted === true,
+      inStock: saved.inStock === true,
+      minPrice: Number.isFinite(saved.minPrice) ? saved.minPrice : null,
+      maxPrice: Number.isFinite(saved.maxPrice) ? saved.maxPrice : null,
+    };
+  } catch {
+    return { featured: false, discounted: false, inStock: false, minPrice: null, maxPrice: null };
+  }
+};
 
 const decodeProductId = (value) => {
   try { return decodeURIComponent(value); } catch { return value; }
@@ -52,7 +68,6 @@ export default function ShopPage() {
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = useMemo(() => getShopCopy(lang), [lang]);
   const catalogRef = useRef(null);
-  const categoryTabsRef = useRef(null);
   const detailPaneRef = useRef(null);
   const floatingCartRef = useRef(null);
   const floatingCartMarkRef = useRef(null);
@@ -69,6 +84,8 @@ export default function ShopPage() {
   const [retryToken, setRetryToken] = useState(0);
   const [search, setSearch] = useState(() => readShopSessionValue('wathiq-shop-search', ''));
   const [activeCategory, setActiveCategory] = useState(() => readShopSessionValue('wathiq-shop-category', 'all'));
+  const [filters, setFilters] = useState(readSavedShopFilters);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [catalogHasMounted, setCatalogHasMounted] = useState(() => !productId);
   const previousCategoryRef = useRef(activeCategory);
   const [cart, setCart] = useState(() => {
@@ -135,10 +152,11 @@ export default function ShopPage() {
     try {
       window.sessionStorage.setItem('wathiq-shop-search', search);
       window.sessionStorage.setItem('wathiq-shop-category', activeCategory);
+      window.sessionStorage.setItem('wathiq-shop-filters', JSON.stringify(filters));
     } catch (error) {
       console.warn('[Wathiq Shop] Browse preferences could not be persisted:', error);
     }
-  }, [search, activeCategory]);
+  }, [search, activeCategory, filters]);
 
   // The shop owns its own per-history-entry restoration while mounted. This prevents
   // browser auto-restoration racing the route's content-sized pane transition.
@@ -180,15 +198,11 @@ export default function ShopPage() {
     if (!previousProductId) return undefined;
 
     const scrollKey = shopScrollKey(location.key, 'y');
-    const categoryKey = shopScrollKey(location.key, 'category');
     const savedScrollRaw = readShopSessionValue(scrollKey);
-    const savedCategoryRaw = readShopSessionValue(categoryKey);
     const savedScroll = savedScrollRaw === null ? null : Number(savedScrollRaw);
-    const savedCategoryScroll = savedCategoryRaw === null ? null : Number(savedCategoryRaw);
 
     try {
       window.sessionStorage.removeItem(scrollKey);
-      window.sessionStorage.removeItem(categoryKey);
     } catch { /* session storage is optional */ }
 
     const returningProductId = previousProductId;
@@ -198,9 +212,6 @@ export default function ShopPage() {
       secondFrame = window.requestAnimationFrame(() => {
         if (savedScroll !== null && Number.isFinite(savedScroll) && savedScroll >= 0) {
           scrollToY(savedScroll);
-        }
-        if (categoryTabsRef.current && savedCategoryScroll !== null && Number.isFinite(savedCategoryScroll)) {
-          categoryTabsRef.current.scrollLeft = savedCategoryScroll;
         }
         const returnTarget = Array.from(document.querySelectorAll('[data-shop-product-open]'))
           .find((element) => element.dataset.shopProductOpen === returningProductId);
@@ -227,14 +238,6 @@ export default function ShopPage() {
       const targetTop = Math.max(0, window.scrollY + target.getBoundingClientRect().top - headerBottom - 16);
       window.scrollTo({ top: targetTop, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
 
-      const rail = categoryTabsRef.current;
-      const activeTab = rail?.querySelector('[aria-pressed="true"]');
-      if (rail && activeTab) {
-        const railRect = rail.getBoundingClientRect();
-        const tabRect = activeTab.getBoundingClientRect();
-        const horizontalDelta = tabRect.left + tabRect.width / 2 - (railRect.left + railRect.width / 2);
-        rail.scrollBy({ left: horizontalDelta, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      }
     });
     return () => window.cancelAnimationFrame(frame);
   }, [activeCategory, productId, prefersReducedMotion]);
@@ -302,13 +305,48 @@ export default function ShopPage() {
     ];
   }, [products, copy.all, lang]);
 
+  const priceBounds = useMemo(() => {
+    if (!products.length) return { min: 0, max: 100 };
+    const prices = products.map((product) => product.price).filter(Number.isFinite);
+    return prices.length
+      ? { min: Math.min(...prices), max: Math.max(...prices) }
+      : { min: 0, max: 100 };
+  }, [products]);
+  const minPrice = Math.min(
+    priceBounds.max,
+    Math.max(priceBounds.min, filters.minPrice ?? priceBounds.min)
+  );
+  const maxPrice = Math.max(
+    minPrice,
+    Math.min(priceBounds.max, filters.maxPrice ?? priceBounds.max)
+  );
+  const priceStep = Math.max(1, Math.round((priceBounds.max - priceBounds.min) / 100));
+  const activeFilterCount = Number(activeCategory !== 'all') +
+    Number(filters.featured) +
+    Number(filters.discounted) +
+    Number(filters.inStock) +
+    Number(minPrice > priceBounds.min || maxPrice < priceBounds.max);
+  const clearBrowseFilters = useCallback(() => {
+    setActiveCategory('all');
+    setFilters({ featured: false, discounted: false, inStock: false, minPrice: null, maxPrice: null });
+  }, []);
+  const closeFiltersDrawer = useCallback(() => setFiltersOpen(false), []);
+
   const visibleProducts = useMemo(() => {
     const queryText = search.trim().toLocaleLowerCase();
-    return products.filter((product) => (
-      (activeCategory === 'all' || product.categoryId === activeCategory) &&
-      (!queryText || getProductSearchText(product).includes(queryText))
-    ));
-  }, [products, search, activeCategory]);
+    return products.filter((product) => {
+      const discounted = product.compareAtPrice !== null && product.compareAtPrice > product.price;
+      return (
+        (activeCategory === 'all' || product.categoryId === activeCategory) &&
+        (!queryText || getProductSearchText(product).includes(queryText)) &&
+        product.price >= minPrice &&
+        product.price <= maxPrice &&
+        (!filters.featured || product.featured) &&
+        (!filters.discounted || discounted) &&
+        (!filters.inStock || product.inStock)
+      );
+    });
+  }, [products, search, activeCategory, minPrice, maxPrice, filters]);
 
   const productSchema = useMemo(() => {
     if (!selectedProduct) return undefined;
@@ -333,7 +371,6 @@ export default function ShopPage() {
     try {
       const currentScroll = window.scrollY;
       window.sessionStorage.setItem(shopScrollKey(location.key, 'y'), String(currentScroll));
-      window.sessionStorage.setItem(shopScrollKey(location.key, 'category'), String(categoryTabsRef.current?.scrollLeft || 0));
     } catch { /* session storage is optional */ }
 
     setCatalogHasMounted(true);
@@ -655,25 +692,55 @@ export default function ShopPage() {
                   <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
                 </div>
 
-                <div className="shop-toolbar">
-                  <div className="shop-category-tabs" ref={categoryTabsRef} role="group" aria-label={copy.all}>
-                    {categories.map((category) => (
-                      <button key={category.id} type="button" data-category={category.id}
-                        aria-pressed={activeCategory === category.id}
-                        className={'shop-category-tab' + (activeCategory === category.id ? ' is-active' : '')}
-                        onClick={() => setActiveCategory(category.id)}>
-                        {category.label}
+                <div className="shop-browser-layout">
+                  <aside className="shop-filter-sidebar" aria-label={copy.filters}>
+                    <div className="shop-filter-sidebar-heading">
+                      <h2>{copy.filters}</h2>
+                      <button type="button" onClick={clearBrowseFilters} disabled={activeFilterCount === 0}>
+                        {copy.clearFilters}
                       </button>
-                    ))}
-                  </div>
-                  <label className="shop-search-field">
-                    <Search size={17} aria-hidden="true" />
-                    <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-                      placeholder={copy.search} aria-label={copy.search} />
-                  </label>
-                </div>
+                    </div>
+                    <ShopFilterControls
+                      categories={categories}
+                      products={products}
+                      activeCategory={activeCategory}
+                      onCategoryChange={setActiveCategory}
+                      filters={filters}
+                      onFiltersChange={setFilters}
+                      priceBounds={priceBounds}
+                      minPrice={minPrice}
+                      maxPrice={maxPrice}
+                      priceStep={priceStep}
+                      copy={copy}
+                      lang={lang}
+                    />
+                  </aside>
 
-                <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
+                  <div className="shop-results-column">
+                    <div className="shop-toolbar">
+                      <label className="shop-search-field">
+                        <Search size={18} aria-hidden="true" />
+                        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+                          placeholder={copy.search} aria-label={copy.search} />
+                      </label>
+                      <button
+                        type="button"
+                        className="shop-filter-open"
+                        aria-label={copy.filters}
+                        aria-haspopup="dialog"
+                        aria-expanded={filtersOpen}
+                        onClick={() => setFiltersOpen(true)}
+                      >
+                        <SlidersHorizontal size={20} strokeWidth={1.9} aria-hidden="true" />
+                        {activeFilterCount > 0 ? <span>{activeFilterCount}</span> : null}
+                      </button>
+                    </div>
+                    <div className="shop-results-meta" role="status" aria-live="polite">
+                      <span>{visibleProducts.length.toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ')}</span>
+                      <span>{copy.products}</span>
+                    </div>
+
+                    <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
                   {catalogState === 'loading' && (
                     <div className="shop-product-grid" aria-label={copy.loading}>
                       {Array.from({ length: 6 }).map((_, index) => (
@@ -727,7 +794,9 @@ export default function ShopPage() {
                         onClick={() => { setSearch(''); setActiveCategory('all'); }}>{copy.all}</button>
                     </div>
                   )}
-                </section>
+                    </section>
+                  </div>
+                </div>
               </div>
             </motion.div>
           )}
@@ -778,6 +847,41 @@ export default function ShopPage() {
         <span ref={floatingCartMarkRef} className="shop-floating-cart-mark"><ShopBagArt active={itemCount > 0} className="shop-floating-cart-art" /></span>
         <span ref={floatingCartCountRef} className={'shop-floating-cart-count' + (itemCount > 0 ? '' : ' is-empty')} aria-hidden={itemCount === 0}>{itemCount > 0 ? (itemCount > 99 ? '99+' : itemCount) : ''}</span>
       </button>
+
+      <ShopDrawer
+        open={filtersOpen}
+        onClose={closeFiltersDrawer}
+        title={copy.filters}
+        eyebrow={copy.filtersEyebrow}
+        description={copy.filtersDescription}
+        dir={dir}
+        closeLabel={copy.close}
+        contentKey="filters"
+        footer={(
+          <div className="shop-filter-drawer-footer">
+            <button type="button" className="shop-button shop-button--quiet" onClick={clearBrowseFilters}
+              disabled={activeFilterCount === 0}>{copy.clearFilters}</button>
+            <button type="button" className="shop-button shop-filter-apply" onClick={closeFiltersDrawer}>
+              {copy.filterShowResults.replace('{count}', visibleProducts.length.toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ'))}
+            </button>
+          </div>
+        )}
+      >
+        <ShopFilterControls
+          categories={categories}
+          products={products}
+          activeCategory={activeCategory}
+          onCategoryChange={setActiveCategory}
+          filters={filters}
+          onFiltersChange={setFilters}
+          priceBounds={priceBounds}
+          minPrice={minPrice}
+          maxPrice={maxPrice}
+          priceStep={priceStep}
+          copy={copy}
+          lang={lang}
+        />
+      </ShopDrawer>
 
       <ShopPurchaseDrawer view={drawerView} onClose={closeDrawer}
         onBackToCart={() => { setOrderError(''); navigate(-1); }}
