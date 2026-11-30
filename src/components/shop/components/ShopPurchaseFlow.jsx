@@ -319,20 +319,6 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
   );
 });
 
-function ShopSuccessContent({ onClose, order, copy }) {
-  return (
-    <div className="shop-order-success">
-      <div className="shop-success-mark"><Check size={28} strokeWidth={2} aria-hidden="true" /></div>
-      <div className="shop-order-reference">
-        <span>{copy.orderNumber}</span><strong>{order?.orderNumber || '—'}</strong>
-      </div>
-      <PackageCheck size={42} strokeWidth={1.2} aria-hidden="true" />
-      <p>{copy.confirmationNote}</p>
-      <ShopPrimaryButton type="button" className="shop-primary-button--wide" onClick={onClose}>{copy.close}</ShopPrimaryButton>
-    </div>
-  );
-}
-
 const ShopCheckoutFooter = memo(function ShopCheckoutFooter({
   formId, isSubmitting, hasCheckoutErrors, validationShakeKey, hasItems, copy, onBackToCart, dir,
 }) {
