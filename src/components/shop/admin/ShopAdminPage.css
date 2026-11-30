@@ -498,7 +498,19 @@
 .shop-admin-signout:focus-visible,
 .shop-admin-menu-trigger:focus-visible,
 .shop-admin-refresh:focus-visible,
-
+.shop-primary-button:focus-visible,
+.shop-admin-secondary-button:focus-visible,
+.shop-admin-filter:focus-visible,
+.shop-admin-row-actions button:focus-visible,
+.shop-admin-text-action:focus-visible,
+.shop-admin-recent-order:focus-visible,
+.shop-admin-inventory-item:focus-visible,
+.shop-admin-mini-product:focus-visible,
+.shop-admin-bulk-bar button:focus-visible,
+.shop-admin-clear-filters:focus-visible {
+  outline:none !important;
+  box-shadow:0 0 0 3px rgba(8,123,91,.15);
+}
 .shop-admin-main { padding:0 0 56px; }
 .shop-admin-topbar {
   position:sticky;
