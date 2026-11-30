@@ -167,18 +167,6 @@ export default function ShopPage() {
     }
   }, [search, activeCategory, filters]);
 
-  // Keep the fixed detail viewport aligned to the actual site header, including resizes.
-  useLayoutEffect(() => {
-    const measureHeader = () => {
-      const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
-      setDetailTopOffset(Math.max(0, Math.ceil(headerBottom)));
-    };
-
-    measureHeader();
-    window.addEventListener('resize', measureHeader, { passive: true });
-    return () => window.removeEventListener('resize', measureHeader);
-  }, []);
-
   // The shop owns its own per-history-entry restoration while mounted. This prevents
   // browser auto-restoration racing the route's content-sized pane transition.
   useLayoutEffect(() => {
