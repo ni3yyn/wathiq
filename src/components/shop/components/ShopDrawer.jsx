@@ -1,35 +1,9 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useShopReducedMotion } from '../shopMotion';
 
-const panelSpring = {
-  type: 'spring',
-  stiffness: 330,
-  damping: 34,
-  mass: 0.86,
-};
-
-const overlayTransition = {
-  duration: 0.24,
-  ease: [0.22, 1, 0.36, 1],
-};
-
-const stepVariants = {
-  enter: (direction) => ({
-    x: direction * 28,
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-  },
-  exit: (direction) => ({
-    x: direction * -28,
-    opacity: 0,
-  }),
-};
+const DRAWER_EXIT_DURATION_MS = 380;
 
 export default function ShopDrawer({
   open, onClose, title, eyebrow, description, children, footer, dir, closeLabel, contentKey,
@@ -38,32 +12,71 @@ export default function ShopDrawer({
   const contentRef = useRef(null);
   const titleId = useId();
   const prefersReducedMotion = useShopReducedMotion();
-  const readingDirection = dir === 'rtl' ? -1 : 1;
-  // The drawer is anchored to the right edge in both locales.
-  const stepDirection = contentKey === 'checkout'
+  const [isMounted, setIsMounted] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  const [displayedContent, setDisplayedContent] = useState({
+    title, eyebrow, description, children, footer, dir, closeLabel, contentKey,
+  });
+  const isVisibleRef = useRef(isVisible);
+  isVisibleRef.current = isVisible;
+
+  const readingDirection = displayedContent.dir === 'rtl' ? -1 : 1;
+  // The drawer keeps its original locale-aware step direction.
+  const stepDirection = displayedContent.contentKey === 'checkout'
     ? readingDirection
-    : contentKey === 'cart' ? -readingDirection : readingDirection;
+    : displayedContent.contentKey === 'cart' ? -readingDirection : readingDirection;
+
+  // Keep the last visible content mounted while the CSS close transition runs.
+  useLayoutEffect(() => {
+    if (!open) {
+      setIsVisible(false);
+      return undefined;
+    }
+
+    setDisplayedContent({ title, eyebrow, description, children, footer, dir, closeLabel, contentKey });
+    setIsMounted(true);
+
+    let secondFrame = 0;
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => setIsVisible(true));
+    });
+
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      if (secondFrame) window.cancelAnimationFrame(secondFrame);
+    };
+  }, [open, title, eyebrow, description, children, footer, dir, closeLabel, contentKey]);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (open || !isMounted) return undefined;
+    const timeout = window.setTimeout(
+      () => setIsMounted(false),
+      prefersReducedMotion ? 0 : DRAWER_EXIT_DURATION_MS + 60
+    );
+    return () => window.clearTimeout(timeout);
+  }, [open, isMounted, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (!isMounted) return undefined;
 
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const focusFrame = window.requestAnimationFrame(() => {
+      if (!isVisibleRef.current) return;
       panelRef.current?.querySelector(
         'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])'
       )?.focus();
     });
 
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && isVisibleRef.current) {
         event.preventDefault();
         onClose();
         return;
       }
-      if (event.key !== 'Tab' || !panelRef.current) return;
+      if (event.key !== 'Tab' || !panelRef.current || !isVisibleRef.current) return;
 
       const focusable = Array.from(panelRef.current.querySelectorAll(
         'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
@@ -88,81 +101,62 @@ export default function ShopDrawer({
       document.removeEventListener('keydown', onKeyDown);
       previousFocus?.focus?.();
     };
-  }, [open, onClose]);
+  }, [isMounted, onClose]);
 
   useEffect(() => {
-    if (open && contentRef.current) contentRef.current.scrollTop = 0;
-  }, [open, contentKey]);
+    if (isVisible && contentRef.current) contentRef.current.scrollTop = 0;
+  }, [isVisible, displayedContent.contentKey]);
 
-  const transition = prefersReducedMotion ? { duration: 0 } : panelSpring;
-  const fadeTransition = prefersReducedMotion ? { duration: 0 } : overlayTransition;
-  const stepMotion = prefersReducedMotion
-    ? { duration: 0 }
-    : { duration: 0.28, ease: [0.22, 1, 0.36, 1] };
+  const drawerLayer = isMounted ? (
+    <div
+      className={'wathiq-shop shop-drawer-portal-root' + (isVisible ? ' is-drawer-open' : '')}
+      dir={displayedContent.dir}
+    >
+      <div
+        className={'shop-drawer-layer' + (isVisible ? ' is-open' : '')}
+        dir={displayedContent.dir}
+        style={{ direction: 'ltr' }}
+        aria-hidden={!isVisible}
+        onClick={() => { if (isVisibleRef.current) onClose(); }}
+      >
+        <aside
+          ref={panelRef}
+          className="shop-drawer"
+          dir={displayedContent.dir}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <div className="shop-drawer-heading">
+            <div className="shop-drawer-heading-copy">
+              {displayedContent.eyebrow && <p className="shop-eyebrow">{displayedContent.eyebrow}</p>}
+              <h2 id={titleId}>{displayedContent.title}</h2>
+              {displayedContent.description && <p className="shop-drawer-description">{displayedContent.description}</p>}
+            </div>
+            <button type="button" className="shop-drawer-close" onClick={onClose} aria-label={displayedContent.closeLabel}>
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
 
-  const drawerLayer = (
-    <div className="wathiq-shop shop-drawer-portal-root" dir={dir}>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            key="wathiq-shop-drawer-layer"
-            className="shop-drawer-layer"
-            dir={dir}
-            style={{ direction: 'ltr' }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={fadeTransition}
-            onClick={onClose}
+          <div
+            key={displayedContent.contentKey || 'shop-drawer-content'}
+            className="shop-drawer-stage"
+            style={{ '--shop-drawer-step-direction': stepDirection }}
           >
-            <motion.aside
-              ref={panelRef}
-              className="shop-drawer"
-              dir={dir}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={titleId}
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={transition}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="shop-drawer-heading">
-                <div className="shop-drawer-heading-copy">
-                  {eyebrow && <p className="shop-eyebrow">{eyebrow}</p>}
-                  <h2 id={titleId}>{title}</h2>
-                  {description && <p className="shop-drawer-description">{description}</p>}
-                </div>
-                <button type="button" className="shop-drawer-close" onClick={onClose} aria-label={closeLabel}>
-                  <X size={20} aria-hidden="true" />
-                </button>
-              </div>
-
-              <AnimatePresence mode="wait" initial={false} custom={stepDirection}>
-                <motion.div
-                  key={contentKey || 'shop-drawer-content'}
-                  className="shop-drawer-stage"
-                  custom={stepDirection}
-                  variants={stepVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={stepMotion}
-                >
-                  <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
-                    <div className="shop-drawer-step">{children}</div>
-                  </div>
-
-                  {footer ? <div className="shop-drawer-footer-shell">{footer}</div> : null}
-                </motion.div>
-              </AnimatePresence>
-            </motion.aside>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
+              <div className="shop-drawer-step">{displayedContent.children}</div>
+            </div>
+            {displayedContent.footer ? (
+              <div className="shop-drawer-footer-shell">{displayedContent.footer}</div>
+            ) : null}
+          </div>
+        </aside>
+      </div>
     </div>
-  );
+  ) : null;
 
-  return typeof document !== 'undefined' ? createPortal(drawerLayer, document.body) : drawerLayer;
+  return typeof document !== 'undefined' && drawerLayer
+    ? createPortal(drawerLayer, document.body)
+    : drawerLayer;
 }
