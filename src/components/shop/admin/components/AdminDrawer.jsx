@@ -44,7 +44,7 @@ export default function AdminDrawer({
 
     const focusFrame = window.requestAnimationFrame(() => {
       const firstControl = panelRef.current?.querySelector(
-        'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href]'
+        'button:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href]'
       );
       (firstControl || panelRef.current)?.focus?.();
       if (scrollRef.current) scrollRef.current.scrollTop = 0;
@@ -58,7 +58,7 @@ export default function AdminDrawer({
       }
       if (event.key !== 'Tab' || !panelRef.current) return;
       const focusable = Array.from(panelRef.current.querySelectorAll(
-        'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
       ));
       if (!focusable.length) {
         event.preventDefault();

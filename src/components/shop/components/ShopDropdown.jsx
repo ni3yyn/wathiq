@@ -192,12 +192,14 @@ export default function ShopDropdown({
       ref={menuRef}
       id={baseId + '-menu'}
       className={'shop-dropdown-menu' + (position?.openAbove ? ' is-above' : '') + (position ? ' is-positioned' : '')}
-      style={position ? {
-        top: position.top,
-        left: position.left,
-        width: position.width,
-        maxHeight: position.maxHeight,
-      } : undefined}
+      style={{
+        top: position?.top ?? 0,
+        left: position?.left ?? 0,
+        width: position?.width ?? 220,
+        maxHeight: position?.maxHeight ?? menuMaxHeight,
+        visibility: position ? 'visible' : 'hidden',
+        animationPlayState: position ? 'running' : 'paused',
+      }}
       dir={dir}
       onKeyDown={handleMenuKeyDown}
     >
@@ -243,6 +245,7 @@ export default function ShopDropdown({
                 role="option"
                 aria-selected={selected}
                 disabled={option.disabled}
+                tabIndex={-1}
                 data-option-index={visibleIndex}
                 onMouseEnter={() => setActiveIndex(visibleIndex)}
                 onClick={() => chooseOption(option)}
@@ -287,7 +290,6 @@ export default function ShopDropdown({
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           aria-controls={baseId + '-menu'}
-          aria-activedescendant={isOpen && activeEntry ? baseId + '-option-' + activeEntry.index : undefined}
           aria-required={required || undefined}
           disabled={disabled}
           onClick={() => (isOpen ? closeMenu(false) : openMenu())}
@@ -314,7 +316,7 @@ export default function ShopDropdown({
           )}
           <ChevronDown className="shop-dropdown-chevron" size={17} aria-hidden="true" />
         </button>
-        {name ? <input type="hidden" name={name} value={value ?? ''} /> : null}
+        {name ? <input type="hidden" name={name} value={value ?? ''} readOnly /> : null}
       </div>
       {menu}
     </>
