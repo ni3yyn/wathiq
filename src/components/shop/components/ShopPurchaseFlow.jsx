@@ -258,9 +258,7 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
       const firstInvalidField = Object.keys(nextErrors)[0];
       window.requestAnimationFrame(() => {
         const field = formRef.current?.querySelector(`[data-field="${firstInvalidField}"]`);
-        const control = field?.querySelector('.shop-dropdown-trigger, input:not([type="hidden"]), textarea');
         field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        control?.focus({ preventScroll: true });
       });
       return;
     }
@@ -276,12 +274,6 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
 
   return (
     <form ref={formRef} id={formId} className="shop-checkout-form" onSubmit={handleSubmit} noValidate>
-      {Object.keys(validationErrors).length > 0 ? (
-        <div className="shop-validation-summary" role="alert">
-          <AlertCircle size={18} aria-hidden="true" />
-          <span>{copy.validationSummary}</span>
-        </div>
-      ) : null}
       <ShopCheckoutSummary
         itemCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
         subtotal={subtotal}
