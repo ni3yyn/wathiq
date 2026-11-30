@@ -59,12 +59,13 @@ function ShopProductCard({
   }, [revealKey, revealEnabled, motionDuration]);
 
   const isDiscounted = Number(product.compareAtPrice) > Number(product.price);
+  const discountPercent = isDiscounted
+    ? Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100)
+    : 0;
+  const discountLocale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
   const priceLabel = formatShopPrice(product.price, lang);
   const oldPriceLabel = isDiscounted ? formatShopPrice(product.compareAtPrice, lang) : null;
-  const priceScale = Math.max(
-    0.76,
-    1 - Math.max(0, priceLabel.length + (oldPriceLabel?.length || 0) * 0.72 - 15) * 0.03,
-  );
+  const priceScale = Math.max(0.72, 1 - Math.max(0, priceLabel.length - 8) * 0.035);
 
   return (
     <motion.article
@@ -104,12 +105,16 @@ function ShopProductCard({
           )}
           {(product.featured || isDiscounted || !product.inStock) ? (
             <div className="shop-product-badges" aria-hidden="true">
-              {product.featured ? <span className="shop-product-badge shop-product-badge--featured">{copy.featured}</span> : <span />}
+              {product.featured ? (
+                <span className="shop-product-badge shop-product-badge--featured" dir="auto">
+                  <span className="shop-product-badge-mark">✦</span>{copy.featured}
+                </span>
+              ) : null}
               {!product.inStock ? (
                 <span className="shop-product-badge shop-product-badge--unavailable">{copy.unavailable}</span>
               ) : isDiscounted ? (
                 <span className="shop-product-badge shop-product-badge--discount">
-                  −{Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100).toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ')}%
+                  <bdi dir="ltr">−{discountPercent.toLocaleString(discountLocale)}%</bdi>
                 </span>
               ) : null}
             </div>
