@@ -62,12 +62,12 @@ export default function ShopPage() {
   const productId = new URLSearchParams(location.search).get('product') || pathProductId;
   const prefersReducedMotion = useShopReducedMotion();
   // Keep the shared image/title morph and the two-page slide in one 680ms rhythm.
-  // A slow-in / slow-out curve avoids the abrupt first movement of the old
-  // full-width sweep. Shared elements and the page handoff settle together.
-  const motionDuration = prefersReducedMotion ? 0 : 0.84;
+  // Preserve the full horizontal page sweep, but soften its first movement
+  // without adding a long ease-in pause.
+  const motionDuration = prefersReducedMotion ? 0 : 0.68;
   const pageTransition = prefersReducedMotion
     ? { duration: 0 }
-    : { type: 'tween', duration: 0.84, ease: [0.65, 0, 0.35, 1] };
+    : { type: 'tween', duration: 0.68, ease: [0.36, 0.18, 0.2, 1] };
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = useMemo(() => getShopCopy(lang), [lang]);
@@ -741,10 +741,7 @@ export default function ShopPage() {
             <motion.div
               className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
               initial={false}
-              animate={{
-                x: productId ? '2.75%' : '0%',
-                opacity: productId ? 0.24 : 1,
-              }}
+              animate={{ x: productId ? '100%' : '0%' }}
               transition={pageTransition}
               aria-hidden={Boolean(productId)}
               inert={Boolean(productId)}
@@ -891,9 +888,9 @@ export default function ShopPage() {
                 key={'shop-detail-pane-' + productId}
                 ref={detailPaneRef}
                 className="shop-detail-pane"
-                initial={initialViewRef.current ? false : { x: '-2.75%', opacity: 0 }}
-                animate={{ x: '0%', opacity: 1 }}
-                exit={{ x: '-2.25%', opacity: 0, position: 'absolute' }}
+                initial={initialViewRef.current ? false : { x: '-100%' }}
+                animate={{ x: '0%' }}
+                exit={{ x: '-100%', position: 'absolute' }}
                 transition={pageTransition}
                 inert={!productId}
               >
