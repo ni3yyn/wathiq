@@ -59,6 +59,12 @@ function ShopProductCard({
   }, [revealKey, revealEnabled, motionDuration]);
 
   const isDiscounted = Number(product.compareAtPrice) > Number(product.price);
+  const priceLabel = formatShopPrice(product.price, lang);
+  const oldPriceLabel = isDiscounted ? formatShopPrice(product.compareAtPrice, lang) : null;
+  const priceScale = Math.max(
+    0.76,
+    1 - Math.max(0, priceLabel.length + (oldPriceLabel?.length || 0) * 0.72 - 15) * 0.03,
+  );
 
   return (
     <motion.article
@@ -118,7 +124,6 @@ function ShopProductCard({
           ) : (
             <span className="shop-product-brand is-empty" aria-hidden="true">&nbsp;</span>
           )}
-          <span className="shop-product-category" title={product.categoryLabel} dir="auto">{product.categoryLabel}</span>
         </div>
 
         <h2 className="shop-product-name">
@@ -147,19 +152,10 @@ function ShopProductCard({
           </button>
         </h2>
 
-        <p className={'shop-product-description' + (product.description ? '' : ' is-empty')}
-          title={product.description || undefined}>
-          {product.description || <span aria-hidden="true">&nbsp;</span>}
-        </p>
-
         <div className="shop-product-purchase">
-          <div className="shop-product-price-wrap">
-            <span className="shop-product-price">{formatShopPrice(product.price, lang)}</span>
-            {isDiscounted ? (
-              <del className="shop-product-old-price">{formatShopPrice(product.compareAtPrice, lang)}</del>
-            ) : (
-              <span className="shop-product-old-price shop-product-old-price--placeholder" aria-hidden="true">&nbsp;</span>
-            )}
+          <div className="shop-product-price-wrap" style={{ '--shop-price-scale': priceScale }}>
+            <span className="shop-product-price">{priceLabel}</span>
+            {oldPriceLabel ? <del className="shop-product-old-price">{oldPriceLabel}</del> : null}
           </div>
 
           <ShopBagToggle
