@@ -1034,7 +1034,7 @@ export default function ShopPage() {
             >
               <div className="shop-container">
                 <div className="shop-masthead">
-                  <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
+                  <ShopSectionHeading title={copy.title} />
                 </div>
 
                 <div className={"shop-browser-layout" + (filterRailActive ? " has-filter-rail" : "")} ref={browserLayoutRef}>
