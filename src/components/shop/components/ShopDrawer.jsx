@@ -142,7 +142,7 @@ export default function ShopDrawer({
           <div
             key={displayedContent.contentKey || 'shop-drawer-content'}
             className="shop-drawer-stage"
-            style={{ '--shop-drawer-step-direction': stepDirection }}
+            style={{ '--shop-drawer-step-offset': `${stepDirection * 28}px` }}
           >
             <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
               <div className="shop-drawer-step">{displayedContent.children}</div>
