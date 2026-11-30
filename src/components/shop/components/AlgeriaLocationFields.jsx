@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import ShopDropdown from './ShopDropdown';
 
@@ -59,7 +59,7 @@ function LocationDropdown({
   );
 }
 
-export default function AlgeriaLocationFields({ values, errors, onChange, lang, copy, dir: suppliedDir }) {
+function AlgeriaLocationFields({ values, errors, onChange, lang, copy, dir: suppliedDir }) {
   const dir = suppliedDir || (lang === 'ar' ? 'rtl' : 'ltr');
   const [dataset, setDataset] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -113,3 +113,16 @@ export default function AlgeriaLocationFields({ values, errors, onChange, lang, 
     </div>
   );
 }
+
+function areLocationFieldsEqual(previous, next) {
+  return previous.values.wilaya === next.values.wilaya
+    && previous.values.commune === next.values.commune
+    && previous.errors.wilaya === next.errors.wilaya
+    && previous.errors.commune === next.errors.commune
+    && previous.onChange === next.onChange
+    && previous.lang === next.lang
+    && previous.copy === next.copy
+    && previous.dir === next.dir;
+}
+
+export default memo(AlgeriaLocationFields, areLocationFieldsEqual);

@@ -1,7 +1,7 @@
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import { AlertCircle } from 'lucide-react';
 
-export default function ShopTextField({
+function ShopTextField({
   id, fieldKey, label, as = 'input', error, leading, trailing, children,
   className = '', shellClassName = '', controlClassName = '', ...controlProps
 }) {
@@ -37,3 +37,5 @@ export default function ShopTextField({
     </div>
   );
 }
+
+export default memo(ShopTextField);

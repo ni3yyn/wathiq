@@ -186,6 +186,7 @@ export default function ShopPage() {
   const [skipCatalogReveal, setSkipCatalogReveal] = useState(false);
   const [cartNotice, setCartNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
   const [orderError, setOrderError] = useState('');
   const [completedOrder, setCompletedOrder] = useState(null);
 
@@ -931,12 +932,20 @@ export default function ShopPage() {
     setDrawerView('checkout');
   }, [location.pathname, location.search, location.state, navigate]);
 
+  const handleBackToCart = useCallback(() => {
+    setOrderError('');
+    navigate(-1);
+  }, [navigate]);
+
   const handlePlaceOrder = useCallback(async (customer) => {
-    if (isSubmitting || cart.length === 0) return;
+    const orderItems = cartRef.current;
+    if (isSubmittingRef.current || orderItems.length === 0) return;
+
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
     setOrderError('');
     try {
-      const result = await createShopOrder({ customer, items: cart });
+      const result = await createShopOrder({ customer, items: orderItems });
       setCompletedOrder(result);
       cartRef.current = [];
       setCart([]);
@@ -945,9 +954,10 @@ export default function ShopPage() {
       console.error('[Wathiq Shop] Order submission failed:', error);
       setOrderError(copy.orderError);
     } finally {
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
-  }, [cart, copy.orderError, isSubmitting]);
+  }, [copy.orderError]);
 
   const retryCatalog = useCallback(() => {
     setCatalogState('loading');
@@ -1205,11 +1215,11 @@ export default function ShopPage() {
       </ShopDrawer>
 
       <ShopPurchaseDrawer view={drawerView} onClose={closeDrawer}
-        onBackToCart={() => { setOrderError(''); navigate(-1); }}
+        onBackToCart={handleBackToCart}
         onSubmit={handlePlaceOrder} isSubmitting={isSubmitting} error={orderError}
         cart={cart} subtotal={subtotal} lang={lang} copy={copy} dir={dir}
         onQuantityChange={updateQuantity} onRemove={removeFromCart}
-        onCheckout={handleCheckout} order={completedOrder} />
+        onCheckout={handleCheckout} order={completedOrder} checkoutSessionId={location.key} />
     </div>
   );
 }

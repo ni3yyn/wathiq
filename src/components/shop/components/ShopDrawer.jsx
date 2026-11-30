@@ -15,59 +15,55 @@ export default function ShopDrawer({
   const prefersReducedMotion = useShopReducedMotion();
   const [isMounted, setIsMounted] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const [displayedContent, setDisplayedContent] = useState({
-    title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader,
-  });
   const [previousContent, setPreviousContent] = useState(null);
   const [isSliding, setIsSliding] = useState(false);
-  const displayedContentRef = useRef(displayedContent);
-  displayedContentRef.current = displayedContent;
   const transitionTimerRef = useRef(0);
   const transitionFramesRef = useRef([]);
   const openFramesRef = useRef([]);
   const isVisibleRef = useRef(isVisible);
   isVisibleRef.current = isVisible;
 
+  const incomingContent = {
+    title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader,
+  };
+  const lastOpenContentRef = useRef(incomingContent);
+  const displayedContent = open ? incomingContent : lastOpenContentRef.current;
+
   const readingDirection = displayedContent.dir === 'rtl' ? -1 : 1;
-  // The drawer keeps its original locale-aware step direction.
   const stepDirection = displayedContent.contentKey === 'checkout'
     ? readingDirection
     : displayedContent.contentKey === 'cart' ? -readingDirection : readingDirection;
 
-  // Purchase steps keep both panels mounted for one full-width, full-height
-  // sweep. Header, scroll body and footer all belong to the same moving panel.
+  // No state mirror for current props: unrelated parent renders can update refs
+  // here, but they never schedule another render of the complete drawer.
   useLayoutEffect(() => {
-    const nextContent = {
-      title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader,
-    };
-    const currentContent = displayedContentRef.current;
-
     if (!open) {
-      setIsVisible(false);
-      setDisplayedContent(nextContent);
-      setPreviousContent(null);
-      setIsSliding(false);
+      if (isVisibleRef.current) setIsVisible(false);
       window.clearTimeout(transitionTimerRef.current);
       transitionTimerRef.current = 0;
       transitionFramesRef.current.forEach((frame) => window.cancelAnimationFrame(frame));
       transitionFramesRef.current = [];
+      setPreviousContent(null);
+      setIsSliding(false);
       return;
     }
 
-    setIsMounted(true);
+    const previous = lastOpenContentRef.current;
+    const next = incomingContent;
+    const stepChanged = previous.contentKey !== next.contentKey;
+    lastOpenContentRef.current = next;
 
-    const stepChanged = currentContent.contentKey !== contentKey;
+    if (!isMounted) setIsMounted(true);
+
     const canSweep = stepChanged
-      && currentContent.compactHeader
-      && compactHeader
+      && previous.compactHeader
+      && next.compactHeader
       && isVisibleRef.current
       && !prefersReducedMotion;
 
     if (canSweep) {
-      setPreviousContent(currentContent);
-      setDisplayedContent(nextContent);
+      setPreviousContent(previous);
       setIsSliding(false);
-
       window.clearTimeout(transitionTimerRef.current);
       transitionFramesRef.current.forEach((frame) => window.cancelAnimationFrame(frame));
       transitionFramesRef.current = [];
@@ -78,20 +74,16 @@ export default function ShopDrawer({
       });
       transitionFramesRef.current = [firstFrame];
 
-      // A fallback covers interrupted / non-firing transitionend events.
       transitionTimerRef.current = window.setTimeout(() => {
         setIsSliding(false);
         setPreviousContent(null);
         transitionTimerRef.current = 0;
       }, 620);
-    } else {
-      setDisplayedContent(nextContent);
-      if (stepChanged) {
-        setPreviousContent(null);
-        setIsSliding(false);
-        window.clearTimeout(transitionTimerRef.current);
-        transitionTimerRef.current = 0;
-      }
+    } else if (stepChanged) {
+      setPreviousContent(null);
+      setIsSliding(false);
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = 0;
     }
 
     if (!isVisibleRef.current) {
@@ -102,7 +94,7 @@ export default function ShopDrawer({
       });
       openFramesRef.current = [firstFrame];
     }
-  }, [open, title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader, prefersReducedMotion]);
+  });
 
   useEffect(() => () => {
     window.clearTimeout(transitionTimerRef.current);
@@ -167,7 +159,7 @@ export default function ShopDrawer({
 
   useEffect(() => {
     if (isVisible && contentRef.current) contentRef.current.scrollTop = 0;
-  }, [isVisible, displayedContent.contentKey]);
+  }, [isVisible, contentKey]);
 
   const drawerLayer = isMounted ? (
     <div

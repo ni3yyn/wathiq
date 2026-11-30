@@ -165,27 +165,97 @@ const INITIAL_VALUES = {
   fullName: '', phone: '', wilaya: '', commune: '', address: '', deliveryMethod: 'home', notes: '',
 };
 
-function ShopCheckoutContent({
-  onSubmit, error, cart, subtotal, lang, copy, formId, dir,
-  validationErrors, onValidationResult, onFieldChange,
+function areErrorMapsEqual(left, right) {
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+  return leftKeys.length === rightKeys.length
+    && leftKeys.every((key) => left[key] === right[key]);
+}
+
+const ShopCheckoutSummary = memo(function ShopCheckoutSummary({ itemCount, subtotal, lang, copy }) {
+  return (
+    <div className="shop-checkout-summary">
+      <div>
+        <span>{itemCount + ' ' + copy.items}</span>
+        <strong>{formatShopPrice(subtotal, lang)}</strong>
+      </div>
+      <p>{copy.deliveryNote}</p>
+    </div>
+  );
+});
+
+const ShopDeliveryOptions = memo(function ShopDeliveryOptions({ value, onChange, copy }) {
+  return (
+    <fieldset className="shop-delivery-options">
+      <legend>{copy.deliveryMethod}</legend>
+      <label className={'shop-delivery-option' + (value === 'home' ? ' is-selected' : '')}>
+        <input type="radio" name="deliveryMethod" value="home" checked={value === 'home'}
+          onChange={onChange} />
+        <Truck size={19} aria-hidden="true" /><span>{copy.homeDelivery}</span>
+      </label>
+      <label className={'shop-delivery-option' + (value === 'office' ? ' is-selected' : '')}>
+        <input type="radio" name="deliveryMethod" value="office" checked={value === 'office'}
+          onChange={onChange} />
+        <MapPin size={19} aria-hidden="true" /><span>{copy.officePickup}</span>
+      </label>
+    </fieldset>
+  );
+});
+
+const ShopCheckoutContent = memo(function ShopCheckoutContent({
+  onSubmit, error, cart, subtotal, lang, copy, formId, dir, checkoutValuesRef,
+  onValidationStatusChange, onValidationAttempt,
 }) {
-  const [values, setValues] = useState(INITIAL_VALUES);
+  const [values, setValues] = useState(() => ({ ...checkoutValuesRef.current }));
+  const valuesRef = useRef(values);
+  const [validationErrors, setValidationErrors] = useState({});
+  const validationErrorsRef = useRef({});
   const formRef = useRef(null);
-  const errors = validationErrors || {};
 
-  const updateField = (field, value) => {
-    setValues((current) => ({ ...current, [field]: value }));
-    onFieldChange(field);
-  };
+  const commitValidationErrors = useCallback((nextErrors) => {
+    const previousErrors = validationErrorsRef.current;
+    if (areErrorMapsEqual(previousErrors, nextErrors)) return;
 
-  const handleSubmit = (event) => {
+    const hadErrors = Object.keys(previousErrors).length > 0;
+    const hasErrors = Object.keys(nextErrors).length > 0;
+    validationErrorsRef.current = nextErrors;
+    setValidationErrors(nextErrors);
+
+    if (hadErrors !== hasErrors) onValidationStatusChange(hasErrors);
+  }, [onValidationStatusChange]);
+
+  const updateField = useCallback((field, value) => {
+    const previousValues = valuesRef.current;
+    if (previousValues[field] === value) return;
+
+    const nextValues = { ...previousValues, [field]: value };
+    valuesRef.current = nextValues;
+    checkoutValuesRef.current = nextValues;
+    setValues(nextValues);
+
+    const previousErrors = validationErrorsRef.current;
+    if (!Object.prototype.hasOwnProperty.call(previousErrors, field)
+      && !(field === 'wilaya' && Object.prototype.hasOwnProperty.call(previousErrors, 'commune'))
+      && !(field === 'deliveryMethod' && Object.prototype.hasOwnProperty.call(previousErrors, 'address'))) {
+      return;
+    }
+
+    const nextErrors = { ...previousErrors };
+    delete nextErrors[field];
+    if (field === 'wilaya') delete nextErrors.commune;
+    if (field === 'deliveryMethod') delete nextErrors.address;
+    commitValidationErrors(nextErrors);
+  }, [checkoutValuesRef, commitValidationErrors]);
+
+  const handleSubmit = useCallback((event) => {
     event.preventDefault();
-    const nextErrors = validateShopCheckout(values, copy);
-    const invalidFields = Object.keys(nextErrors);
-    onValidationResult(nextErrors);
+    const currentValues = valuesRef.current;
+    const nextErrors = validateShopCheckout(currentValues, copy);
+    commitValidationErrors(nextErrors);
 
-    if (invalidFields.length) {
-      const firstInvalidField = invalidFields[0];
+    if (Object.keys(nextErrors).length) {
+      onValidationAttempt();
+      const firstInvalidField = Object.keys(nextErrors)[0];
       window.requestAnimationFrame(() => {
         const field = formRef.current?.querySelector(`[data-field="${firstInvalidField}"]`);
         const control = field?.querySelector('.shop-dropdown-trigger, input:not([type="hidden"]), textarea');
@@ -195,59 +265,59 @@ function ShopCheckoutContent({
       return;
     }
 
-    onSubmit(values);
-  };
+    onSubmit(currentValues);
+  }, [commitValidationErrors, copy, onSubmit, onValidationAttempt]);
+
+  const onFullNameChange = useCallback((event) => updateField('fullName', event.target.value), [updateField]);
+  const onPhoneChange = useCallback((event) => updateField('phone', event.target.value), [updateField]);
+  const onAddressChange = useCallback((event) => updateField('address', event.target.value), [updateField]);
+  const onNotesChange = useCallback((event) => updateField('notes', event.target.value), [updateField]);
+  const onDeliveryMethodChange = useCallback((event) => updateField('deliveryMethod', event.target.value), [updateField]);
 
   return (
     <form ref={formRef} id={formId} className="shop-checkout-form" onSubmit={handleSubmit} noValidate>
-      {Object.keys(errors).length > 0 ? (
+      {Object.keys(validationErrors).length > 0 ? (
         <div className="shop-validation-summary" role="alert">
           <AlertCircle size={18} aria-hidden="true" />
           <span>{copy.validationSummary}</span>
         </div>
       ) : null}
-      <div className="shop-checkout-summary">
-        <div>
-          <span>{cart.reduce((sum, item) => sum + item.quantity, 0) + ' ' + copy.items}</span>
-          <strong>{formatShopPrice(subtotal, lang)}</strong>
-        </div>
-        <p>{copy.deliveryNote}</p>
-      </div>
+      <ShopCheckoutSummary
+        itemCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
+        subtotal={subtotal}
+        lang={lang}
+        copy={copy}
+      />
       <div className="shop-form-grid shop-checkout-contact">
         <ShopTextField fieldKey="fullName" label={copy.fullName} name="name" autoComplete="name"
-          value={values.fullName} onChange={(event) => updateField('fullName', event.target.value)}
-          maxLength={120} required error={errors.fullName} />
+          value={values.fullName} onChange={onFullNameChange}
+          maxLength={120} required error={validationErrors.fullName} />
         <ShopTextField fieldKey="phone" label={copy.phone} type="tel" name="tel" inputMode="tel" autoComplete="tel"
           placeholder="05 / 06 / 07" value={values.phone}
-          onChange={(event) => updateField('phone', event.target.value)}
-          maxLength={24} required error={errors.phone} />
+          onChange={onPhoneChange}
+          maxLength={24} required error={validationErrors.phone} />
       </div>
-      <AlgeriaLocationFields values={values} errors={errors} onChange={updateField} lang={lang} copy={copy} dir={dir} />
-      <fieldset className="shop-delivery-options">
-        <legend>{copy.deliveryMethod}</legend>
-        <label className={'shop-delivery-option' + (values.deliveryMethod === 'home' ? ' is-selected' : '')}>
-          <input type="radio" name="deliveryMethod" value="home" checked={values.deliveryMethod === 'home'}
-            onChange={(event) => updateField('deliveryMethod', event.target.value)} />
-          <Truck size={19} aria-hidden="true" /><span>{copy.homeDelivery}</span>
-        </label>
-        <label className={'shop-delivery-option' + (values.deliveryMethod === 'office' ? ' is-selected' : '')}>
-          <input type="radio" name="deliveryMethod" value="office" checked={values.deliveryMethod === 'office'}
-            onChange={(event) => updateField('deliveryMethod', event.target.value)} />
-          <MapPin size={19} aria-hidden="true" /><span>{copy.officePickup}</span>
-        </label>
-      </fieldset>
+      <AlgeriaLocationFields
+        values={values}
+        errors={validationErrors}
+        onChange={updateField}
+        lang={lang}
+        copy={copy}
+        dir={dir}
+      />
+      <ShopDeliveryOptions value={values.deliveryMethod} onChange={onDeliveryMethodChange} copy={copy} />
       <ShopTextField fieldKey="address" label={values.deliveryMethod === 'home' ? copy.address : copy.addressOptional}
         as="textarea" name="street-address" autoComplete="street-address" rows={2}
-        value={values.address} onChange={(event) => updateField('address', event.target.value)}
-        maxLength={500} required={values.deliveryMethod === 'home'} error={errors.address} />
+        value={values.address} onChange={onAddressChange}
+        maxLength={500} required={values.deliveryMethod === 'home'} error={validationErrors.address} />
       <ShopTextField label={copy.notes} as="textarea" name="notes" rows={2}
-        value={values.notes} onChange={(event) => updateField('notes', event.target.value)}
+        value={values.notes} onChange={onNotesChange}
         placeholder={copy.notesPlaceholder} maxLength={500} />
       {error ? <p className="shop-submit-error" role="alert" aria-live="polite">{error}</p> : null}
       <span className="shop-checkout-end-spacer" aria-hidden="true" />
     </form>
   );
-}
+});
 
 function ShopSuccessContent({ onClose, order, copy }) {
   return (
@@ -263,59 +333,12 @@ function ShopSuccessContent({ onClose, order, copy }) {
   );
 }
 
-export function ShopPurchaseDrawer({
-  view, onClose, onBackToCart, onSubmit, isSubmitting, error, cart, subtotal, lang, copy, dir,
-  onQuantityChange, onRemove, onCheckout, order,
+const ShopCheckoutFooter = memo(function ShopCheckoutFooter({
+  formId, isSubmitting, hasCheckoutErrors, validationShakeKey, hasItems, copy, onBackToCart, dir,
 }) {
-  const [checkoutErrors, setCheckoutErrors] = useState({});
-  const [validationShakeKey, setValidationShakeKey] = useState(0);
-  const isOpen = view !== 'closed';
-
-  useEffect(() => {
-    if (view !== 'checkout') setCheckoutErrors({});
-  }, [view]);
-
-  const handleValidationResult = (nextErrors) => {
-    setCheckoutErrors(nextErrors);
-    if (Object.keys(nextErrors).length) {
-      setValidationShakeKey((current) => current + 1);
-    }
-  };
-
-  const clearCheckoutError = (field) => {
-    setCheckoutErrors((current) => {
-      const next = { ...current };
-      delete next[field];
-      if (field === 'wilaya') delete next.commune;
-      if (field === 'deliveryMethod') delete next.address;
-      return next;
-    });
-  };
-
-  const hasCheckoutErrors = Object.keys(checkoutErrors).length > 0;
-  const submitButtonState = isSubmitting ? 'sending' : hasCheckoutErrors ? 'invalid' : 'ready';
-  const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const formId = 'wathiq-shop-checkout-form';
   const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
-  const config = view === 'checkout'
-    ? { title: copy.checkoutTitle }
-    : view === 'success'
-      ? { title: copy.successTitle }
-      : { title: copy.cart };
-
-  const footer = view === 'cart' && cart.length > 0 ? (
-    <div className="shop-drawer-footer shop-cart-footer">
-      <div className="shop-cart-footer-total">
-        <div className="shop-cart-footer-total-copy">
-          <span>{copy.subtotal}</span>
-          <small><ShopQuantityReel value={itemCount} />{' '}{copy.items}</small>
-        </div>
-        <strong>{formatShopPrice(subtotal, lang)}</strong>
-      </div>
-      <p>{copy.deliveryNote}</p>
-      <ShopPrimaryButton type="button" className="shop-primary-button--wide" onClick={onCheckout}>{copy.checkout}</ShopPrimaryButton>
-    </div>
-  ) : view === 'checkout' ? (
+  const buttonState = isSubmitting ? 'sending' : hasCheckoutErrors ? 'invalid' : 'ready';
+  return (
     <div className="shop-drawer-footer shop-checkout-footer">
       <ShopPrimaryButton
         type="submit"
@@ -327,9 +350,9 @@ export function ShopPurchaseDrawer({
             ? (validationShakeKey % 2 ? 'shop-checkout-submit-shake-a' : 'shop-checkout-submit-shake-b')
             : '',
         ].filter(Boolean).join(' ')}
-        disabled={isSubmitting || cart.length === 0}
+        disabled={isSubmitting || !hasItems}
       >
-        <span key={submitButtonState} className="shop-submit-button-content">
+        <span key={buttonState} className="shop-submit-button-content">
           {isSubmitting ? <LoaderCircle size={17} className="shop-spinner" aria-hidden="true" /> : null}
           {!isSubmitting && hasCheckoutErrors ? <AlertCircle size={17} aria-hidden="true" /> : null}
           <span>{isSubmitting ? copy.sending : hasCheckoutErrors ? copy.reviewFields : copy.placeOrder}</span>
@@ -339,18 +362,120 @@ export function ShopPurchaseDrawer({
         <BackIcon size={16} aria-hidden="true" /><span>{copy.backToCart}</span>
       </button>
     </div>
-  ) : null;
+  );
+});
+
+const ShopCartFooter = memo(function ShopCartFooter({ itemCount, subtotal, lang, copy, onCheckout }) {
+  return (
+    <div className="shop-drawer-footer shop-cart-footer">
+      <div className="shop-cart-footer-total">
+        <div className="shop-cart-footer-total-copy">
+          <span>{copy.subtotal}</span>
+          <small><ShopQuantityReel value={itemCount} />{' '}{copy.items}</small>
+        </div>
+        <strong>{formatShopPrice(subtotal, lang)}</strong>
+      </div>
+      <p>{copy.deliveryNote}</p>
+      <ShopPrimaryButton type="button" className="shop-primary-button--wide" onClick={onCheckout}>{copy.checkout}</ShopPrimaryButton>
+    </div>
+  );
+});
+
+const ShopSuccessContent = memo(function ShopSuccessContent({ onClose, order, copy }) {
+  return (
+    <div className="shop-order-success">
+      <div className="shop-success-mark"><Check size={28} strokeWidth={2} aria-hidden="true" /></div>
+      <div className="shop-order-reference">
+        <span>{copy.orderNumber}</span><strong>{order?.orderNumber || '—'}</strong>
+      </div>
+      <PackageCheck size={42} strokeWidth={1.2} aria-hidden="true" />
+      <p>{copy.confirmationNote}</p>
+      <ShopPrimaryButton type="button" className="shop-primary-button--wide" onClick={onClose}>{copy.close}</ShopPrimaryButton>
+    </div>
+  );
+});
+
+export const ShopPurchaseDrawer = memo(function ShopPurchaseDrawer({
+  view, onClose, onBackToCart, onSubmit, isSubmitting, error, cart, subtotal, lang, copy, dir,
+  onQuantityChange, onRemove, onCheckout, order, checkoutSessionId,
+}) {
+  const [checkoutStatus, setCheckoutStatus] = useState({
+    sessionId: null,
+    hasErrors: false,
+    shakeKey: 0,
+  });
+  const checkoutValuesRef = useRef({ ...INITIAL_VALUES });
+  const isOpen = view !== 'closed';
+  const hasItems = cart.length > 0;
+  const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const formId = 'wathiq-shop-checkout-form';
+  const isCurrentSession = checkoutStatus.sessionId === checkoutSessionId;
+  const hasCheckoutErrors = isCurrentSession && checkoutStatus.hasErrors;
+  const validationShakeKey = isCurrentSession ? checkoutStatus.shakeKey : 0;
+  const title = view === 'checkout'
+    ? copy.checkoutTitle
+    : view === 'success'
+      ? copy.successTitle
+      : copy.cart;
+
+  const handleValidationStatusChange = useCallback((sessionId, hasErrors) => {
+    setCheckoutStatus((current) => {
+      const currentHasErrors = current.sessionId === sessionId && current.hasErrors;
+      if (current.sessionId === sessionId && currentHasErrors === hasErrors) return current;
+      return {
+        sessionId,
+        hasErrors,
+        shakeKey: current.sessionId === sessionId ? current.shakeKey : 0,
+      };
+    });
+  }, []);
+
+  const handleValidationAttempt = useCallback((sessionId) => {
+    setCheckoutStatus((current) => ({
+      sessionId,
+      hasErrors: true,
+      shakeKey: (current.sessionId === sessionId ? current.shakeKey : 0) + 1,
+    }));
+  }, []);
+
+  const reportValidationStatus = useCallback(
+    (hasErrors) => handleValidationStatusChange(checkoutSessionId, hasErrors),
+    [checkoutSessionId, handleValidationStatusChange]
+  );
+  const reportValidationAttempt = useCallback(
+    () => handleValidationAttempt(checkoutSessionId),
+    [checkoutSessionId, handleValidationAttempt]
+  );
+
+  let footer = null;
+  if (view === 'cart' && hasItems) {
+    footer = (
+      <ShopCartFooter itemCount={itemCount} subtotal={subtotal} lang={lang}
+        copy={copy} onCheckout={onCheckout} />
+    );
+  } else if (view === 'checkout') {
+    footer = (
+      <ShopCheckoutFooter formId={formId} isSubmitting={isSubmitting}
+        hasCheckoutErrors={hasCheckoutErrors} validationShakeKey={validationShakeKey}
+        hasItems={hasItems} copy={copy} onBackToCart={onBackToCart} dir={dir} />
+    );
+  }
 
   return (
-    <ShopDrawer open={isOpen} onClose={onClose} title={config.title}
+    <ShopDrawer open={isOpen} onClose={onClose} title={title}
       dir={dir} closeLabel={copy.close} contentKey={view} footer={footer} compactHeader>
-      {view === 'cart' && <ShopCartContent onClose={onClose} cart={cart} lang={lang} copy={copy}
-        onQuantityChange={onQuantityChange} onRemove={onRemove} dir={dir} />}
-      {view === 'checkout' && <ShopCheckoutContent formId={formId} onSubmit={onSubmit} error={error}
-        cart={cart} subtotal={subtotal} lang={lang} copy={copy} dir={dir}
-        validationErrors={checkoutErrors} onValidationResult={handleValidationResult}
-        onFieldChange={clearCheckoutError} />}
+      {view === 'cart' && (
+        <ShopCartContent onClose={onClose} cart={cart} lang={lang} copy={copy}
+          onQuantityChange={onQuantityChange} onRemove={onRemove} dir={dir} />
+      )}
+      {view === 'checkout' && (
+        <ShopCheckoutContent formId={formId} onSubmit={onSubmit} error={error}
+          cart={cart} subtotal={subtotal} lang={lang} copy={copy} dir={dir}
+          checkoutValuesRef={checkoutValuesRef}
+          onValidationStatusChange={reportValidationStatus}
+          onValidationAttempt={reportValidationAttempt} />
+      )}
       {view === 'success' && <ShopSuccessContent onClose={onClose} order={order} copy={copy} />}
     </ShopDrawer>
   );
-}
+});
