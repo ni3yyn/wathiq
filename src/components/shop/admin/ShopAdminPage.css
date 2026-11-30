@@ -3257,3 +3257,17 @@
 
 .shop-admin-auth-card .shop-primary-button { width:100%; margin-top:3px; }
 .shop-admin-empty .shop-primary-button { margin-top:5px; }
+
+
+/* Keep every admin action on the same Wathiq button contour. */
+:root { --wathiq-radius-button:60px 60px 60px 15px; }
+.shop-admin.shop-admin button,
+.shop-admin.shop-admin [role="button"],
+.shop-admin.shop-admin input:is([type="button"],[type="submit"],[type="reset"]),
+.shop-admin.shop-admin .shop-primary-button {
+  border-radius:var(--wathiq-radius-button) !important;
+}
+/* Preserve the global shape even for the higher-specificity drawer footer rule. */
+.shop-admin .shop-admin-drawer-footer-actions > button:not(.shop-primary-button) {
+  border-radius:var(--wathiq-radius-button) !important;
+}

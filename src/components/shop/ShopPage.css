@@ -1772,3 +1772,17 @@ textarea.shop-text-control {
 @media (prefers-reduced-motion:reduce) {
   .shop-input-shell::after { transition:none !important; }
 }
+
+
+/* One consistent asymmetric contour for every storefront button, including
+   icon-only, quantity, remove, drawer and floating-cart controls. */
+:root { --wathiq-radius-button:60px 60px 60px 15px; }
+.wathiq-shop.wathiq-shop button,
+.wathiq-shop.wathiq-shop [role="button"],
+.wathiq-shop.wathiq-shop input:is([type="button"],[type="submit"],[type="reset"]),
+.shop-drawer.shop-drawer button,
+.shop-drawer.shop-drawer [role="button"],
+.shop-drawer.shop-drawer input:is([type="button"],[type="submit"],[type="reset"]),
+.shop-floating-cart {
+  border-radius:var(--wathiq-radius-button) !important;
+}
