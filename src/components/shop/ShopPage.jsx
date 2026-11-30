@@ -152,7 +152,7 @@ export default function ShopPage() {
   const pendingPaneHandoffRef = useRef(null);
   const floatingCartRef = useRef(null);
   const floatingCartMarkRef = useRef(null);
-  const floatingCartCountRef = useRef(null);
+  const floatingCartCountNumberRef = useRef(null);
   const flightParticlesRef = useRef(new Set());
   const previousProductIdRef = useRef(productId);
   const initialViewRef = useRef(true);
@@ -681,6 +681,31 @@ export default function ShopPage() {
 
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const previousItemCountRef = useRef(itemCount);
+
+  // Roll each digit independently, like a small mechanical slot reel.
+  useLayoutEffect(() => {
+    const previousCount = previousItemCountRef.current;
+    previousItemCountRef.current = itemCount;
+    if (itemCount <= previousCount || prefersReducedMotion) return undefined;
+
+    const digits = Array.from(
+      floatingCartCountNumberRef.current?.querySelectorAll('.shop-floating-cart-count-digit') || []
+    );
+    const animations = digits.map((digit, index) => digit.animate([
+      { transform: 'translateY(105%) rotateX(-100deg)', opacity: 0 },
+      { transform: 'translateY(-12%) rotateX(18deg)', opacity: 1, offset: 0.44 },
+      { transform: 'translateY(3%) rotateX(-7deg)', opacity: 1, offset: 0.74 },
+      { transform: 'translateY(0) rotateX(0)', opacity: 1 },
+    ], {
+      duration: 560,
+      delay: index * 42,
+      easing: 'cubic-bezier(.16,1,.3,1)',
+      fill: 'both',
+    }));
+
+    return () => animations.forEach((animation) => animation.cancel());
+  }, [itemCount, prefersReducedMotion]);
 
   const cancelCartFlight = useCallback(() => {
     flightParticlesRef.current.forEach((particle) => {
@@ -714,7 +739,7 @@ export default function ShopPage() {
       'M5 8C9 12 11 18 16 25C21 18 23 12 27 8',
     ];
 
-    const rewardCartArrival = () => {
+    const triggerCartFeedback = () => {
       if (!cartTarget.isConnected) return;
       const ring = document.createElement('span');
       ring.className = 'shop-cart-arrival-ring';
@@ -723,9 +748,9 @@ export default function ShopPage() {
 
       if (typeof ring.animate === 'function') {
         const ringAnimation = ring.animate([
-          { transform: 'scale(.72)', opacity: .95 },
-          { transform: 'scale(1.48)', opacity: 0 },
-        ], { duration: 760, easing: 'cubic-bezier(.16,1,.3,1)' });
+          { transform: 'scale(.62)', opacity: .98 },
+          { transform: 'scale(1.82)', opacity: 0 },
+        ], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' });
         ringAnimation.onfinish = () => ring.remove();
         ringAnimation.oncancel = () => ring.remove();
       } else {
@@ -736,21 +761,17 @@ export default function ShopPage() {
       if (cartMark?.animate) {
         cartMark.animate([
           { transform: 'translateY(0) rotate(0) scale(1)' },
-          { transform: 'translateY(-5px) rotate(-8deg) scale(1.18)' },
-          { transform: 'translateY(1px) rotate(5deg) scale(.96)' },
+          { transform: 'translateY(-8px) rotate(-11deg) scale(1.2)' },
+          { transform: 'translateY(2px) rotate(6deg) scale(.96)' },
           { transform: 'translateY(0) rotate(0) scale(1)' },
-        ], { duration: 760, easing: 'cubic-bezier(.16,1,.3,1)' });
+        ], { duration: 660, easing: 'cubic-bezier(.16,1,.3,1)' });
       }
 
-      const countBadge = floatingCartCountRef.current;
-      if (countBadge?.animate) {
-        countBadge.animate([
-          { transform: 'scale(.72)', filter: 'brightness(1)' },
-          { transform: 'scale(1.34)', filter: 'brightness(1.18)' },
-          { transform: 'scale(1)', filter: 'brightness(1)' },
-        ], { duration: 680, easing: 'cubic-bezier(.16,1,.3,1)' });
-      }
     };
+
+    // Start the ring expansion and bag jump with the tap, not after the
+    // staggered particle flight has finished.
+    triggerCartFeedback();
 
     marks.forEach((path, index) => {
       const particle = document.createElement('span');
@@ -780,7 +801,6 @@ export default function ShopPage() {
       };
       if (typeof particle.animate !== 'function') {
         cleanup();
-        if (index === marks.length - 1) rewardCartArrival();
         return;
       }
 
@@ -799,14 +819,10 @@ export default function ShopPage() {
           easing: 'cubic-bezier(.22,1,.36,1)',
           fill: 'both',
         });
-        animation.onfinish = () => {
-          cleanup();
-          if (index === marks.length - 1) rewardCartArrival();
-        };
+        animation.onfinish = cleanup;
         animation.oncancel = cleanup;
       } catch {
         cleanup();
-        if (index === marks.length - 1) rewardCartArrival();
       }
     });
   }, [cancelCartFlight, prefersReducedMotion]);
@@ -1142,7 +1158,15 @@ export default function ShopPage() {
         onClick={() => openDrawer('cart')}
       >
         <span ref={floatingCartMarkRef} className="shop-floating-cart-mark"><ShopBagArt active={itemCount > 0} className="shop-floating-cart-art" /></span>
-        <span ref={floatingCartCountRef} className={'shop-floating-cart-count' + (itemCount > 0 ? '' : ' is-empty')} aria-hidden={itemCount === 0}>{itemCount > 0 ? (itemCount > 99 ? '99+' : itemCount) : ''}</span>
+        <span className={'shop-floating-cart-count' + (itemCount > 0 ? '' : ' is-empty')} aria-hidden={itemCount === 0}>
+          {itemCount > 0 ? (
+            <span ref={floatingCartCountNumberRef} className="shop-floating-cart-count-number">
+              {String(itemCount > 99 ? '99+' : itemCount).split('').map((digit, index) => (
+                <span key={itemCount + '-' + index} className="shop-floating-cart-count-digit">{digit}</span>
+              ))}
+            </span>
+          ) : null}
+        </span>
       </button>
 
       <ShopDrawer
