@@ -9,7 +9,7 @@ import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
 import WathiqFooter from '../WathiqFooter';
 import {
-  ShopPurchaseDrawer, ShopProductCard, ShopSectionHeading, ShopProductDetails,
+  ShopPurchaseDrawer, ShopProductCard, ShopSectionHeading, ShopProductDetails, ShopPrimaryButton,
 } from './components';
 import ShopDrawer from './components/ShopDrawer';
 import ShopFilterControls from './components/ShopFilterControls';
@@ -544,7 +544,28 @@ export default function ShopPage() {
     setActiveCategory('all');
     setFilters({ featured: false, discounted: false, inStock: false, minPrice: null, maxPrice: null });
   }, []);
-  const closeFiltersDrawer = useCallback(() => setFiltersOpen(false), []);
+  const openFiltersDrawer = useCallback(() => {
+    const alreadyOnFilterEntry = location.hash === '#shop-filters' && location.state?.wathiqShopFilters;
+    if (!alreadyOnFilterEntry) {
+      navigate(
+        { pathname: location.pathname, search: location.search, hash: '#shop-filters' },
+        { state: { ...(location.state || {}), wathiqShopFilters: true } }
+      );
+    }
+    setFiltersOpen(true);
+  }, [location.hash, location.pathname, location.search, location.state, navigate]);
+
+  const closeFiltersDrawer = useCallback(() => {
+    setFiltersOpen(false);
+    if (locationStateRef.current?.wathiqShopFilters && window.location.hash === '#shop-filters') {
+      navigate(-1);
+    }
+  }, [navigate]);
+
+  useLayoutEffect(() => {
+    const shouldOpen = location.hash === '#shop-filters' && location.state?.wathiqShopFilters === true;
+    setFiltersOpen((current) => current === shouldOpen ? current : shouldOpen);
+  }, [location.hash, location.state]);
 
   // The filter rail enters when the catalog reaches the sticky header band.
   // Its live opacity follows the footer edge, so it fades away instead of covering
@@ -1068,7 +1089,7 @@ export default function ShopPage() {
                           aria-label={copy.filters}
                           aria-haspopup="dialog"
                           aria-expanded={filtersOpen}
-                          onClick={() => setFiltersOpen(true)}
+                          onClick={openFiltersDrawer}
                         >
                           <SlidersHorizontal size={20} strokeWidth={1.9} aria-hidden="true" />
                           {activeFilterCount > 0 ? <span>{activeFilterCount}</span> : null}
@@ -1196,19 +1217,18 @@ export default function ShopPage() {
         prewarm
         motionPreset="right-swipe"
         onClose={closeFiltersDrawer}
-        title={copy.filters}
-        eyebrow={copy.filtersEyebrow}
-        description={copy.filtersDescription}
-        dir={dir}
+        title="تصفية المنتجات"
+        dir="rtl"
         closeLabel={copy.close}
+        showCloseButton={false}
         contentKey="filters"
         footer={(
           <div className="shop-filter-drawer-footer">
             <button type="button" className="shop-button shop-button--quiet" onClick={clearBrowseFilters}
               disabled={activeFilterCount === 0}>{copy.clearFilters}</button>
-            <button type="button" className="shop-button shop-filter-apply" onClick={closeFiltersDrawer}>
+            <ShopPrimaryButton type="button" className="shop-filter-apply" onClick={closeFiltersDrawer}>
               {copy.filterShowResults.replace('{count}', visibleProducts.length.toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ'))}
-            </button>
+            </ShopPrimaryButton>
           </div>
         )}
       >

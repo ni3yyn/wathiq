@@ -8,6 +8,7 @@ export default function ShopDrawer({
   compactHeader = false,
   prewarm = false,
   motionPreset = 'default',
+  showCloseButton = true,
 }) {
   const panelRef = useRef(null);
   const contentRef = useRef(null);
@@ -25,7 +26,7 @@ export default function ShopDrawer({
   isVisibleRef.current = isVisible;
 
   const incomingContent = {
-    title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader,
+    title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader, showCloseButton,
   };
   const incomingContentRef = useRef(incomingContent);
   incomingContentRef.current = incomingContent;
@@ -39,7 +40,7 @@ export default function ShopDrawer({
     if ((open || prewarm) && lastOpenContentRef.current.contentKey === contentKey) {
       lastOpenContentRef.current = incomingContentRef.current;
     }
-  }, [open, prewarm, title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader]);
+  }, [open, prewarm, title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader, showCloseButton]);
 
   // Once cart content exists, mount its drawer off-screen before the user opens it.
   // Keep that DOM subtree alive after close so the next swipe never pays its mount cost.
@@ -264,9 +265,11 @@ export default function ShopDrawer({
                   <h2 id={titleId}>{displayedContent.title}</h2>
                   {displayedContent.description && <p className="shop-drawer-description">{displayedContent.description}</p>}
                 </div>
-                <button type="button" className="shop-drawer-close" onClick={onClose} aria-label={displayedContent.closeLabel}>
-                  <X size={20} aria-hidden="true" />
-                </button>
+                {displayedContent.showCloseButton !== false ? (
+                  <button type="button" className="shop-drawer-close" onClick={onClose} aria-label={displayedContent.closeLabel}>
+                    <X size={20} aria-hidden="true" />
+                  </button>
+                ) : null}
               </div>
 
               <div
