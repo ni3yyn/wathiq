@@ -64,7 +64,6 @@ function ShopProductCard({
     : 0;
   const discountLocale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
   const priceLabel = formatShopPrice(product.price, lang);
-  const oldPriceLabel = isDiscounted ? formatShopPrice(product.compareAtPrice, lang) : null;
   const productBadge = !product.inStock
     ? { type: 'unavailable', label: copy.unavailable }
     : isDiscounted
@@ -117,19 +116,16 @@ function ShopProductCard({
             {productBadge.type === 'discount' ? <bdi dir="ltr">{productBadge.label}</bdi> : productBadge.label}
           </span>
         ) : null}
-        <div className="shop-product-image-footer">
-          <ShopBagToggle
-            className="shop-add-button shop-product-image-cart"
-            active={inCart}
-            disabled={!product.inStock}
-            label={product.name + ' — ' + (product.inStock ? (inCart ? copy.remove : copy.add) : copy.unavailable)}
-            onClick={(event) => onAdd(product, 1, event.currentTarget)}
-          />
-          <div className="shop-product-image-price-wrap">
-            <span className="shop-product-image-price" dir="auto">{priceLabel}</span>
-            {oldPriceLabel ? <del className="shop-product-image-old-price" dir="auto">{oldPriceLabel}</del> : null}
-          </div>
-        </div>
+        <span className="shop-product-image-price-badge">
+          <span className="shop-product-image-price" dir="auto">{priceLabel}</span>
+        </span>
+        <ShopBagToggle
+          className="shop-add-button shop-product-image-cart"
+          active={inCart}
+          disabled={!product.inStock}
+          label={product.name + ' — ' + (product.inStock ? (inCart ? copy.remove : copy.add) : copy.unavailable)}
+          onClick={(event) => onAdd(product, 1, event.currentTarget)}
+        />
       </div>
 
       <div className="shop-product-copy">
