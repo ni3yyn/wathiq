@@ -1005,7 +1005,6 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 .shop-drawer-step {
   width: 100%;
   min-height: 100%;
-  will-change: transform, opacity;
 }
 .shop-drawer {
   border-radius: var(--wathiq-radius-panel);
