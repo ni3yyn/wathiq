@@ -48,7 +48,6 @@ export default function ShopDropdown({
   renderOption,
   renderValue,
   menuMaxHeight = 340,
-  menuMinWidth = 220,
 }) {
   const generatedId = useId();
   const baseId = id || generatedId;
@@ -119,27 +118,37 @@ export default function ShopDropdown({
     const viewportHeight = viewport?.height || window.innerHeight;
     const viewportWidth = viewport?.width || window.innerWidth;
     const margin = 10;
-    const gap = 8;
-    const below = Math.max(0, viewportTop + viewportHeight - rect.bottom - margin - gap);
-    const above = Math.max(0, rect.top - viewportTop - margin - gap);
-    const estimated = Math.min(menuMaxHeight, Math.max(170, menuRef.current?.scrollHeight || 250));
+    const below = Math.max(0, viewportTop + viewportHeight - rect.bottom - margin);
+    const above = Math.max(0, rect.top - viewportTop - margin);
+    const width = Math.min(viewportWidth - margin * 2, rect.width);
+    const menu = menuRef.current;
+    let naturalHeight = 250;
+
+    if (menu) {
+      const previousHeight = menu.style.height;
+      const previousMaxHeight = menu.style.maxHeight;
+      const previousWidth = menu.style.width;
+      menu.style.height = 'auto';
+      menu.style.maxHeight = 'none';
+      menu.style.width = width + 'px';
+      naturalHeight = menu.scrollHeight || naturalHeight;
+      menu.style.height = previousHeight;
+      menu.style.maxHeight = previousMaxHeight;
+      menu.style.width = previousWidth;
+    }
+
+    const estimated = Math.min(menuMaxHeight, Math.max(170, naturalHeight));
     const openAbove = placement === 'top' ||
       (placement === 'auto' && below < Math.min(estimated, 245) && above > below);
     const available = openAbove ? above : below;
-    const maxHeight = Math.max(100, Math.min(menuMaxHeight, available));
-    const measured = Math.min(maxHeight, menuRef.current?.scrollHeight || estimated);
-    const top = openAbove
-      ? Math.max(viewportTop + margin, rect.top - measured - gap)
-      : Math.min(viewportTop + viewportHeight - margin - measured, viewportTop + rect.bottom + gap);
-    const width = Math.min(
-      viewportWidth - margin * 2,
-      Math.max(rect.width, menuMinWidth)
-    );
+    const maxHeight = Math.min(menuMaxHeight, available);
+    const height = Math.min(naturalHeight, maxHeight);
+    const top = openAbove ? rect.top - height : rect.bottom;
     const rtl = dir === 'rtl' || (dir === 'auto' && window.getComputedStyle(anchor).direction === 'rtl');
     const endAligned = align === 'end' || (align === 'start' && rtl);
     let left = endAligned ? rect.right - width : rect.left;
     left = Math.max(viewportLeft + margin, Math.min(left, viewportLeft + viewportWidth - width - margin));
-    setPosition({ top, left, width, maxHeight, openAbove });
+    setPosition({ top, left, width, height, maxHeight: height, openAbove });
   }, [align, dir, menuMaxHeight, menuMinWidth, placement]);
 
   useEffect(() => {
@@ -175,6 +184,10 @@ export default function ShopDropdown({
     if (!isOpen) return;
     setActiveIndex((current) => firstEnabledIndex(filteredEntries, current));
   }, [filteredEntries, isOpen]);
+
+  useEffect(() => {
+    if (isOpen) updatePosition();
+  }, [filteredEntries, isOpen, updatePosition]);
 
   useEffect(() => {
     if (isOpen && searchable) searchRef.current?.focus();
@@ -242,7 +255,9 @@ export default function ShopDropdown({
         top: position?.top ?? 0,
         left: position?.left ?? 0,
         width: position?.width ?? 220,
+        height: position?.height ?? 'auto',
         maxHeight: position?.maxHeight ?? menuMaxHeight,
+        minWidth: 0,
         visibility: position ? 'visible' : 'hidden',
         animationPlayState: position ? 'running' : 'paused',
       }}
@@ -331,7 +346,11 @@ export default function ShopDropdown({
           ref={triggerRef}
           id={baseId}
           type="button"
-          className="shop-dropdown-trigger"
+          className={[
+            'shop-dropdown-trigger',
+            isOpen ? 'is-open' : '',
+            isOpen && position?.openAbove ? 'is-open-above' : '',
+          ].filter(Boolean).join(' ')}
           aria-label={ariaLabel}
           aria-haspopup="listbox"
           aria-expanded={isOpen}

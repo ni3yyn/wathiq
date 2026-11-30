@@ -57,6 +57,19 @@
   transition:transform .22s cubic-bezier(.2,.8,.2,1);
 }
 .shop-dropdown-trigger[aria-expanded="true"] .shop-dropdown-chevron { transform:rotate(180deg); }
+.shop-dropdown-trigger.is-open:not(.is-open-above) {
+  border-radius:18px 18px 0 0 !important;
+  background:#e3ede4 !important;
+  box-shadow:inset 0 0 0 1px rgba(37,74,55,.1) !important;
+}
+.shop-dropdown-trigger.is-open-above {
+  border-radius:0 0 18px 9px !important;
+  background:#e3ede4 !important;
+  box-shadow:inset 0 0 0 1px rgba(37,74,55,.1) !important;
+}
+.shop-dropdown-trigger.is-open:focus-visible {
+  box-shadow:inset 0 0 0 1px rgba(37,74,55,.1),0 0 0 3px rgba(8,123,91,.15) !important;
+}
 .shop-dropdown-trigger-badge {
   flex:0 0 auto;
   padding:3px 8px;
@@ -71,33 +84,40 @@
   z-index:7600;
   display:flex;
   flex-direction:column;
-  min-width:180px;
+  box-sizing:border-box;
+  min-width:0;
+  max-width:calc(100vw - 20px);
   overflow:hidden;
-  border:1px solid rgba(37,74,55,.09);
-  border-radius:22px 22px 22px 11px;
-  background:rgba(246,250,245,.98);
+  border:1px solid rgba(37,74,55,.1);
+  border-top:0;
+  border-radius:0 0 18px 9px;
+  background:#e3ede4;
   color:#173d2f;
-  box-shadow:0 22px 62px -28px rgba(12,44,29,.38),0 4px 12px rgba(12,44,29,.08);
+  box-shadow:0 20px 42px -30px rgba(12,44,29,.34),0 5px 14px -10px rgba(12,44,29,.12);
   opacity:0;
-  transform:translateY(7px) scale(.985);
+  transform:scaleY(.985);
   transform-origin:top center;
-  animation:shop-dropdown-enter .2s cubic-bezier(.2,.8,.2,1) forwards;
+  animation:shop-dropdown-enter .18s cubic-bezier(.2,.8,.2,1) forwards;
   backdrop-filter:blur(16px) saturate(1.05);
   -webkit-backdrop-filter:blur(16px) saturate(1.05);
+  pointer-events:auto;
 }
 .shop-dropdown-menu.is-above {
-  transform:translateY(-7px) scale(.985);
+  border-top:1px solid rgba(37,74,55,.1);
+  border-bottom:0;
+  border-radius:18px 18px 0 0;
+  transform:scaleY(.985);
   transform-origin:bottom center;
   animation-name:shop-dropdown-enter-above;
 }
 .shop-dropdown-menu.is-positioned { opacity:1; }
 @keyframes shop-dropdown-enter {
-  from { opacity:0; transform:translateY(7px) scale(.985); }
-  to { opacity:1; transform:translateY(0) scale(1); }
+  from { opacity:0; transform:scaleY(.985); }
+  to { opacity:1; transform:scaleY(1); }
 }
 @keyframes shop-dropdown-enter-above {
-  from { opacity:0; transform:translateY(-7px) scale(.985); }
-  to { opacity:1; transform:translateY(0) scale(1); }
+  from { opacity:0; transform:scaleY(.985); }
+  to { opacity:1; transform:scaleY(1); }
 }
 .shop-dropdown-menu-header,
 .shop-dropdown-menu-footer {
@@ -133,14 +153,28 @@
 }
 .shop-dropdown-search input::placeholder { color:#73897e; }
 .shop-dropdown-options {
+  flex:1 1 auto;
   min-height:0;
   padding:6px;
   overflow-x:hidden;
   overflow-y:auto;
-  overscroll-behavior:contain;
+  overscroll-behavior-y:contain;
+  overscroll-behavior-x:none;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
   scrollbar-width:thin;
-  scrollbar-color:rgba(64,105,79,.28) transparent;
+  scrollbar-color:rgba(64,105,79,.32) transparent;
+  scroll-padding-block:6px;
 }
+.shop-dropdown-options::-webkit-scrollbar { width:7px; }
+.shop-dropdown-options::-webkit-scrollbar-track { background:transparent; }
+.shop-dropdown-options::-webkit-scrollbar-thumb {
+  border:2px solid transparent;
+  border-radius:999px;
+  background:rgba(64,105,79,.3);
+  background-clip:padding-box;
+}
+.shop-dropdown-options::-webkit-scrollbar-thumb:hover { background:rgba(64,105,79,.48); background-clip:padding-box; }
 .shop-dropdown-group-label {
   padding:9px 11px 6px;
   color:#71877b;
@@ -150,6 +184,7 @@
 }
 .shop-dropdown-option {
   display:flex;
+  touch-action:pan-y;
   align-items:center;
   gap:10px;
   width:100%;
@@ -264,9 +299,16 @@
   pointer-events:none;
   animation:shop-dropdown-exit .14s ease both;
 }
+.shop-dropdown-menu.is-closing.is-above {
+  animation-name:shop-dropdown-exit-above;
+}
 @keyframes shop-dropdown-exit {
-  from { opacity:1; transform:translateY(0) scale(1); }
-  to { opacity:0; transform:translateY(5px) scale(.99); }
+  from { opacity:1; transform:scaleY(1); }
+  to { opacity:0; transform:scaleY(.985); }
+}
+@keyframes shop-dropdown-exit-above {
+  from { opacity:1; transform:scaleY(1); }
+  to { opacity:0; transform:scaleY(.985); }
 }
 
 
