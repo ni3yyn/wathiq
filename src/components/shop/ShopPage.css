@@ -3952,8 +3952,9 @@ textarea.shop-text-control {
 /* Mobile filter panel: same full-height right-edge sheet as the cart,
    with an intentionally quiet Arabic-only heading and compact actions. */
 .shop-drawer--right-swipe:has(.shop-filter-controls) {
+  --shop-filter-drawer-gutter:clamp(20px,3vw,34px);
   box-sizing:border-box;
-  padding:calc(22px + env(safe-area-inset-top,0px)) clamp(20px,3vw,34px)
+  padding:calc(22px + env(safe-area-inset-top,0px)) 0
     max(12px,env(safe-area-inset-bottom,0px));
   border:0 !important;
   border-radius:0 !important;
@@ -3967,7 +3968,7 @@ textarea.shop-text-control {
   align-items:center;
   justify-content:flex-start;
   gap:0;
-  padding:0 0 9px;
+  padding:0 var(--shop-filter-drawer-gutter) 9px;
   border:0 !important;
   text-align:right;
 }
@@ -3983,9 +3984,17 @@ textarea.shop-text-control {
   text-align:right;
 }
 .shop-drawer--right-swipe:has(.shop-filter-controls) .shop-drawer-content {
-  padding:7px 0 10px;
-  direction:rtl;
+  /* Keep the scrollport full-bleed so its scrollbar hugs the physical right edge. */
+  width:100%;
+  box-sizing:border-box;
+  padding:7px var(--shop-filter-drawer-gutter) 10px;
+  direction:ltr;
   text-align:right;
+  scrollbar-gutter:stable;
+  scrollbar-width:thin;
+}
+.shop-drawer--right-swipe:has(.shop-filter-controls) .shop-drawer-step {
+  direction:rtl;
 }
 .shop-drawer--right-swipe:has(.shop-filter-controls) .shop-filter-controls,
 .shop-drawer--right-swipe:has(.shop-filter-controls) .shop-filter-section,
@@ -4001,7 +4010,7 @@ textarea.shop-text-control {
   gap:8px;
 }
 .shop-drawer--right-swipe:has(.shop-filter-controls) .shop-drawer-footer-shell {
-  padding:8px 0 max(8px,env(safe-area-inset-bottom,0px));
+  padding:8px var(--shop-filter-drawer-gutter) max(8px,env(safe-area-inset-bottom,0px));
 }
 .shop-drawer--right-swipe:has(.shop-filter-controls) .shop-filter-drawer-footer .shop-button {
   min-height:40px;
@@ -4023,6 +4032,6 @@ textarea.shop-text-control {
 }
 @media (max-width:380px) {
   .shop-drawer--right-swipe:has(.shop-filter-controls) {
-    padding-inline:15px;
+    --shop-filter-drawer-gutter:15px;
   }
 }
