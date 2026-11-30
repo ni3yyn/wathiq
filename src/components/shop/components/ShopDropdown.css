@@ -81,6 +81,7 @@
 }
 .shop-dropdown-menu {
   position:fixed;
+  font-family:"Thmanyah Sans",var(--font-main,sans-serif);
   z-index:7600;
   display:flex;
   flex-direction:column;
