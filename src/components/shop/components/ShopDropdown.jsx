@@ -5,6 +5,12 @@ import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import './ShopDropdown.css';
 
+const normalizeDropdownSearch = (value) => String(value || '')
+  .normalize('NFD')
+  .replace(/[\\u0300-\\u036f\\u064b-\\u065f\\u0670\\u0640]/g, '')
+  .toLocaleLowerCase()
+  .trim();
+
 const getOptionText = (option) => {
   if (option.searchText) return String(option.searchText);
   if (typeof option.label === 'string' || typeof option.label === 'number') return String(option.label);
@@ -29,6 +35,7 @@ export default function ShopDropdown({
   name,
   id,
   className = '',
+  menuClassName = '',
   size = 'md',
   placement = 'auto',
   align = 'start',
@@ -63,11 +70,9 @@ export default function ShopDropdown({
     .map((option, index) => ({ option, index }))
     .filter(({ option }) => !option.hidden && (
       !query.trim() ||
-      [getOptionText(option), option.description, option.meta]
-        .filter(Boolean)
-        .join(' ')
-        .toLocaleLowerCase()
-        .includes(query.trim().toLocaleLowerCase())
+      normalizeDropdownSearch([
+        getOptionText(option), option.description, option.meta,
+      ].filter(Boolean).join(' ')).includes(normalizeDropdownSearch(query))
     )), [options, query]);
 
   const closeMenu = useCallback((restoreFocus = false) => {
@@ -232,7 +237,7 @@ export default function ShopDropdown({
     <div
       ref={menuRef}
       id={baseId + '-menu'}
-      className={'shop-dropdown-menu' + (position?.openAbove ? ' is-above' : '') + (position ? ' is-positioned' : '') + (!isOpen ? ' is-closing' : '')}
+      className={['shop-dropdown-menu', menuClassName, position?.openAbove ? 'is-above' : '', position ? 'is-positioned' : '', !isOpen ? 'is-closing' : ''].filter(Boolean).join(' ')}
       style={{
         top: position?.top ?? 0,
         left: position?.left ?? 0,

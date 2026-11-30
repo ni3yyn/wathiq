@@ -1805,14 +1805,12 @@ textarea.shop-text-control {
 .shop-location-field .shop-dropdown-trigger:focus-visible {
   box-shadow:0 0 0 3px rgba(4,120,87,.16) !important;
 }
-.shop-location-field .shop-dropdown-menu {
-  z-index:7600;
-}
-.shop-location-field .shop-dropdown-option {
+.shop-location-options-menu { z-index:7600; }
+.shop-location-options-menu .shop-dropdown-option {
   min-height:48px;
   padding:10px 13px;
   border-radius:var(--wathiq-radius-popover-option,16px 16px 16px 8px) !important;
 }
-.shop-location-field .shop-dropdown-option-copy strong { font-size:.9rem; }
-.shop-location-field .shop-dropdown-option-copy small { font-size:.76rem; }
+.shop-location-options-menu .shop-dropdown-option-copy strong { font-size:.9rem; }
+.shop-location-options-menu .shop-dropdown-option-copy small { font-size:.76rem; }
 .shop-location-field.has-error .shop-dropdown-trigger { box-shadow:0 0 0 2px rgba(161,75,64,.22) !important; }

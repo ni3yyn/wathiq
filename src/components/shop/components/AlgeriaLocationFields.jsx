@@ -42,6 +42,7 @@ function LocationDropdown({
         searchPlaceholder={searchPlaceholder}
         emptyMessage={emptyLabel}
         className="shop-location-dropdown"
+        menuClassName="shop-location-options-menu"
         size="lg"
         dir={dir}
         placement="auto"
