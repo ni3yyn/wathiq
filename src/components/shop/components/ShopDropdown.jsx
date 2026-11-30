@@ -150,7 +150,7 @@ export default function ShopDropdown({
     let left = endAligned ? rect.right - width : rect.left;
     left = Math.max(viewportLeft + margin, Math.min(left, viewportLeft + viewportWidth - width - margin));
     setPosition({ top, left, width, height, maxHeight: height, openAbove });
-  }, [align, dir, menuMaxHeight, menuMinWidth, placement]);
+  }, [align, dir, menuMaxHeight, placement]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
