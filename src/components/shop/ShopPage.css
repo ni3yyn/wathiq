@@ -574,13 +574,6 @@ textarea.shop-form-input { min-height:84px; }
 .shop-view-stage.is-detail-active .shop-detail-pane { z-index:3; }
 .shop-view-stage.is-catalog-active .shop-catalog-pane { z-index:3; }
 
-/* Preserve the catalog DOM for instant Back navigation without leaving an
-   off-screen compositing layer active underneath the product page. */
-.shop-catalog-pane.is-parked {
-  visibility:hidden;
-  pointer-events:none;
-}
-
 /* Reserve room for the small fixed cart and keep the footer clear of it. */
 .wathiq-shop.has-floating-cart .shop-main {
   padding-bottom:calc(2rem + 76px);
