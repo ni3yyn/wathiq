@@ -65,7 +65,7 @@ function ShopProductDetails({
           <motion.div
             className="shop-detail-image"
             layoutId={'wathiq-product-media-' + product.id}
-            transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
+            transition={{ layout: { duration: motionDuration, ease: [0.65, 0, 0.35, 1] } }}
           >
             {product.imageUrl && !imageFailed
               ? <img src={product.imageUrl} alt={product.name} decoding="async" fetchPriority="high" onError={() => setImageFailed(true)} />
@@ -83,7 +83,7 @@ function ShopProductDetails({
           <h1 className="shop-detail-title" dir="auto">
             <motion.span
               layoutId={'wathiq-product-title-' + product.id}
-              transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
+              transition={{ layout: { duration: motionDuration, ease: [0.65, 0, 0.35, 1] } }}
             >
               <bdi dir="auto">{product.name}</bdi>
             </motion.span>

@@ -99,7 +99,7 @@ function ShopProductCard({
           <motion.div
             className="shop-product-media"
             layoutId={'wathiq-product-media-' + product.id}
-            transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
+            transition={{ layout: { duration: motionDuration, ease: [0.65, 0, 0.35, 1] } }}
           >
             {product.imageUrl && !imageFailed ? (
               <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async"
@@ -137,7 +137,7 @@ function ShopProductCard({
             <motion.span
               className="shop-product-name-motion"
               layoutId={'wathiq-product-title-' + product.id}
-              transition={{ layout: { duration: motionDuration, ease: [0.16, 1, 0.3, 1] } }}
+              transition={{ layout: { duration: motionDuration, ease: [0.65, 0, 0.35, 1] } }}
             >
               <span
                 ref={nameViewportRef}
