@@ -1,8 +1,45 @@
-export default function ShopBagArt({ active = false, className = '', bare = false }) {
+export default function ShopBagArt({ active = false, className = '', bare = false, sad = false }) {
   return (
     <svg viewBox="0 0 64 64" className={['shop-bag-toggle__art', 'shop-bag-art', active ? 'is-added' : '', className].filter(Boolean).join(' ')} fill="none"
       aria-hidden="true" focusable="false">
-      {!bare ? (
+      {bare ? (
+        sad ? (
+          <g className="shop-bag-sad-face">
+            <circle cx="32" cy="32" r="19" stroke="#fffefa" strokeWidth="7" />
+            <circle cx="32" cy="32" r="19" stroke="#14352b" strokeWidth="3.2" />
+            <circle cx="25" cy="27.5" r="3.1" fill="#fffefa" />
+            <circle cx="39" cy="27.5" r="3.1" fill="#fffefa" />
+            <circle cx="25" cy="27.5" r="1.65" fill="#14352b" />
+            <circle cx="39" cy="27.5" r="1.65" fill="#14352b" />
+            <path d="M23.5 44C26 37.5 38 37.5 40.5 44" stroke="#fffefa" strokeWidth="6.2" strokeLinecap="round" />
+            <path d="M23.5 44C26 37.5 38 37.5 40.5 44" stroke="#14352b" strokeWidth="3.1" strokeLinecap="round" />
+          </g>
+        ) : (
+          <g className="shop-bag-outline">
+            <path
+              d="M20 26H44L46.4 49.5C46.55 51.1 45.3 52.5 43.7 52.5H20.3C18.7 52.5 17.45 51.1 17.6 49.5L20 26Z"
+              stroke="#fffefa" strokeWidth="7" strokeLinejoin="round" />
+            <path
+              d="M20 26H44L46.4 49.5C46.55 51.1 45.3 52.5 43.7 52.5H20.3C18.7 52.5 17.45 51.1 17.6 49.5L20 26Z"
+              stroke="#14352b" strokeWidth="3.25" strokeLinejoin="round" />
+            <path d="M25 27V22.4C25 17.9 28.1 15 32 15C35.9 15 39 17.9 39 22.4V27"
+              stroke="#fffefa" strokeWidth="7" strokeLinecap="round" />
+            <path d="M25 27V22.4C25 17.9 28.1 15 32 15C35.9 15 39 17.9 39 22.4V27"
+              stroke="#14352b" strokeWidth="3.25" strokeLinecap="round" />
+            {active ? (
+              <>
+                <path d="M23.5 39.3L29.2 45L41.1 32.8" stroke="#fffefa" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M23.5 39.3L29.2 45L41.1 32.8" stroke="#087b5b" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round" />
+              </>
+            ) : (
+              <>
+                <path d="M32 34V45M26.5 39.5H37.5" stroke="#fffefa" strokeWidth="5.6" strokeLinecap="round" />
+                <path d="M32 34V45M26.5 39.5H37.5" stroke="#087b5b" strokeWidth="2.8" strokeLinecap="round" />
+              </>
+            )}
+          </g>
+        )
+      ) : (
         <>
           <path className="shop-bag-toggle__blob"
             d="M12 31C9 20 18 10 31 9C44 7 55 17 55 30C56 43 46 55 32 56C18 57 9 46 12 31Z"
@@ -10,20 +47,20 @@ export default function ShopBagArt({ active = false, className = '', bare = fals
           <path className="shop-bag-toggle__sparkle"
             d="M48 8C48 12 51 14 54 14C51 14 48 17 48 21C48 17 45 14 42 14C45 14 48 12 48 8Z"
             fill="#f2c25b" stroke="#163f33" strokeWidth="1.6" strokeLinejoin="round" />
+          <path className="shop-bag-toggle__bag"
+            d="M20 26H44L46.4 49.5C46.55 51.1 45.3 52.5 43.7 52.5H20.3C18.7 52.5 17.45 51.1 17.6 49.5L20 26Z"
+            fill="#8cb9a5" stroke="#163f33" strokeWidth="2.7" strokeLinejoin="round" />
+          <path className="shop-bag-toggle__handle"
+            d="M25 27V22.4C25 17.9 28.1 15 32 15C35.9 15 39 17.9 39 22.4V27"
+            stroke="#163f33" strokeWidth="2.7" strokeLinecap="round" />
+          <path className="shop-bag-toggle__brand-mark"
+            d="M32 34V45M26.5 39.5H37.5"
+            stroke="#163f33" strokeWidth="2.7" strokeLinecap="round" />
+          <path className="shop-bag-toggle__check"
+            d="M23.5 39.3L29.2 45L41.1 32.8"
+            pathLength="1" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
         </>
-      ) : null}
-      <path className="shop-bag-toggle__bag"
-        d="M20 26H44L46.4 49.5C46.55 51.1 45.3 52.5 43.7 52.5H20.3C18.7 52.5 17.45 51.1 17.6 49.5L20 26Z"
-        fill={bare ? 'none' : '#8cb9a5'} stroke="#163f33" strokeWidth="2.7" strokeLinejoin="round" />
-      <path className="shop-bag-toggle__handle"
-        d="M25 27V22.4C25 17.9 28.1 15 32 15C35.9 15 39 17.9 39 22.4V27"
-        stroke="#163f33" strokeWidth="2.7" strokeLinecap="round" />
-      <path className="shop-bag-toggle__brand-mark"
-        d="M32 34V45M26.5 39.5H37.5"
-        stroke="#163f33" strokeWidth="2.7" strokeLinecap="round" />
-      <path className="shop-bag-toggle__check"
-        d="M23.5 39.3L29.2 45L41.1 32.8"
-        pathLength="1" stroke={bare ? '#087b5b' : '#fff'} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      )}
     </svg>
   );
 }

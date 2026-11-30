@@ -2493,3 +2493,35 @@ textarea.shop-text-control {
 @media (prefers-reduced-motion:reduce) {
   .shop-product-media img { transition:none !important; }
 }
+
+/* Product-card bag: crisp contrast and a tactile shake on every press. */
+@keyframes shop-product-cart-shake {
+  0% { transform:translateX(0) rotate(0deg) scale(1); }
+  16% { transform:translateX(-2px) rotate(-13deg) scale(1.04); }
+  32% { transform:translateX(2px) rotate(12deg) scale(1.04); }
+  48% { transform:translateX(-2px) rotate(-9deg) scale(1.02); }
+  64% { transform:translateX(1.5px) rotate(7deg) scale(1.02); }
+  80% { transform:translateX(-1px) rotate(-3deg) scale(1.01); }
+  100% { transform:translateX(0) rotate(0deg) scale(1); }
+}
+.shop-product-card .shop-product-image-cart .shop-bag-toggle__art.is-shaking {
+  animation:shop-product-cart-shake 540ms cubic-bezier(.2,.75,.25,1) both;
+}
+.shop-product-card .shop-product-image-cart .shop-bag-outline,
+.shop-product-card .shop-product-image-cart .shop-bag-sad-face {
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.shop-product-card .shop-product-image-cart .shop-bag-sad-face {
+  animation:shop-product-sad-in 180ms cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes shop-product-sad-in {
+  from { opacity:0; transform:scale(.72) rotate(-8deg); }
+  to { opacity:1; transform:scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-product-card .shop-product-image-cart .shop-bag-toggle__art.is-shaking,
+  .shop-product-card .shop-product-image-cart .shop-bag-sad-face {
+    animation:none !important;
+  }
+}
