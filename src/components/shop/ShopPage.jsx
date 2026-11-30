@@ -196,6 +196,20 @@ export default function ShopPage() {
     }
   }, []);
 
+  // Freeze the measured stage height for the whole sweep. The active pane can change
+  // immediately, but the document height must not change underneath the outgoing page.
+  const holdPaneStageHeight = useCallback(() => {
+    const stage = viewStageRef.current;
+    if (!stage) return;
+    const stageHeight = Math.max(
+      1,
+      Math.ceil(stage.getBoundingClientRect().height || 0),
+      Math.ceil(stage.scrollHeight || 0)
+    );
+    stage.style.height = stageHeight + 'px';
+    stage.style.minHeight = stageHeight + 'px';
+  }, []);
+
   // Keep the document at its current Y during the horizontal sweep. The incoming pane
   // receives the inverse Y offset, then we hand off the real scroll position at animation end.
   useLayoutEffect(() => {
@@ -217,9 +231,7 @@ export default function ShopPage() {
         const currentScroll = Number.isFinite(lenisRef.current?.scroll)
           ? lenisRef.current.scroll
           : window.scrollY;
-        const stage = viewStageRef.current;
-        const stageHeight = Math.max(stage?.getBoundingClientRect().height || 0, stage?.scrollHeight || 0);
-        if (stage && stageHeight > 0) stage.style.minHeight = String(Math.ceil(stageHeight)) + 'px';
+        holdPaneStageHeight();
 
         const pane = detailPaneRef.current;
         const alignmentTarget = pane?.querySelector('.shop-detail-toolbar, .shop-detail-state') || pane;
@@ -240,6 +252,7 @@ export default function ShopPage() {
     // Detail -> grid. Translate the incoming grid to the exact viewport it had before
     // opening the product. Do not move the detail page while it is still exiting.
     lenisRef.current?.stop?.();
+    holdPaneStageHeight();
     const currentScroll = Number.isFinite(lenisRef.current?.scroll)
       ? lenisRef.current.scroll
       : window.scrollY;
@@ -262,7 +275,7 @@ export default function ShopPage() {
       returningProductId: previousProductId,
     };
     return undefined;
-  }, [productId, location.key, scrollToY]);
+  }, [productId, location.key, scrollToY, holdPaneStageHeight]);
 
   const completePaneHandoff = useCallback((view) => {
     const pending = pendingPaneHandoffRef.current;
@@ -283,7 +296,12 @@ export default function ShopPage() {
       }
     }
 
-    viewStageRef.current?.style.removeProperty('min-height');
+    const stage = viewStageRef.current;
+    const activePane = view === 'detail' ? detailPaneRef.current : catalogPaneRef.current;
+    if (stage) {
+      stage.style.removeProperty('min-height');
+      if (activePane) stage.style.height = Math.max(1, Math.ceil(activePane.scrollHeight)) + 'px';
+    }
     lenisRef.current?.start?.();
   }, [scrollToY]);
 
@@ -448,6 +466,9 @@ export default function ShopPage() {
     if (!stage || !activePane) return undefined;
 
     const syncHeight = () => {
+      // A pane handoff owns the stage height until its horizontal sweep completes.
+      // Updating it mid-transition can cause the browser to clamp scroll and flash.
+      if (pendingPaneHandoffRef.current) return;
       const nextHeight = Math.max(1, Math.ceil(activePane.scrollHeight));
       stage.style.height = nextHeight + 'px';
     };
