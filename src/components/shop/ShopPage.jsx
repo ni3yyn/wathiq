@@ -61,7 +61,7 @@ export default function ShopPage() {
     ? decodeProductId(normalizedPath.slice('/shop/'.length).split('/')[0] || '')
     : '';
   const productId = new URLSearchParams(location.search).get('product') || pathProductId;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!productId || !lenis?.stop) return undefined;
     lenis.stop();
     return () => lenis.start?.();
