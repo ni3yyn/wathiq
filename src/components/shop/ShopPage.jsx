@@ -183,6 +183,8 @@ export default function ShopPage() {
   const cartRef = useRef(cart);
   cartRef.current = cart;
   const [drawerView, setDrawerView] = useState('closed');
+  const checkoutSessionIdRef = useRef(location.state?.wathiqShopCheckoutSessionId || null);
+  const checkoutSessionCounterRef = useRef(0);
   const [skipCatalogReveal, setSkipCatalogReveal] = useState(false);
   const [cartNotice, setCartNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -925,12 +927,22 @@ export default function ShopPage() {
 
   const handleCheckout = useCallback(() => {
     setOrderError('');
+    checkoutSessionCounterRef.current += 1;
+    const sessionId = `shop-checkout-${location.key || 'session'}-${checkoutSessionCounterRef.current}`;
+    checkoutSessionIdRef.current = sessionId;
     navigate(
       { pathname: location.pathname, search: location.search, hash: '#shop-checkout' },
-      { state: { ...(location.state || {}), wathiqShopDrawer: true, wathiqShopDrawerStep: 'checkout' } }
+      {
+        state: {
+          ...(location.state || {}),
+          wathiqShopDrawer: true,
+          wathiqShopDrawerStep: 'checkout',
+          wathiqShopCheckoutSessionId: sessionId,
+        },
+      }
     );
     setDrawerView('checkout');
-  }, [location.pathname, location.search, location.state, navigate]);
+  }, [location.key, location.pathname, location.search, location.state, navigate]);
 
   const handleBackToCart = useCallback(() => {
     setOrderError('');
@@ -1219,7 +1231,8 @@ export default function ShopPage() {
         onSubmit={handlePlaceOrder} isSubmitting={isSubmitting} error={orderError}
         cart={cart} subtotal={subtotal} lang={lang} copy={copy} dir={dir}
         onQuantityChange={updateQuantity} onRemove={removeFromCart}
-        onCheckout={handleCheckout} order={completedOrder} checkoutSessionId={location.key} />
+        onCheckout={handleCheckout} order={completedOrder}
+        checkoutSessionId={checkoutSessionIdRef.current || location.key} />
     </div>
   );
 }
