@@ -198,7 +198,10 @@ export default function ShopDropdown({
       event.preventDefault();
       chooseOption(filteredEntries[activeIndex]?.option);
     } else if (event.key === 'Tab') {
-      const panel = triggerRef.current?.closest('.shop-admin-drawer-panel');
+      const isPortalMenuFocus = menuRef.current?.contains(event.target);
+      const panel = isPortalMenuFocus
+        ? triggerRef.current?.closest('.shop-admin-drawer-panel')
+        : null;
       if (panel) {
         const focusable = Array.from(panel.querySelectorAll(
           'button:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'

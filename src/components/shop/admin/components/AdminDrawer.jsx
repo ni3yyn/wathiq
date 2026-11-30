@@ -57,6 +57,7 @@ export default function AdminDrawer({
         return;
       }
       if (event.key !== 'Tab' || !panelRef.current) return;
+      if (event.target?.closest?.('.shop-dropdown-menu')) return;
       const focusable = Array.from(panelRef.current.querySelectorAll(
         'button:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
       ));
