@@ -3413,3 +3413,22 @@ textarea.shop-text-control {
     will-change:auto;
   }
 }
+
+.shop-drawer--purchase .shop-cart-footer-total-copy small .shop-quantity-value {
+  min-width:0;
+  height:1em;
+  margin-inline-end:2px;
+  font-size:.74rem;
+  font-weight:800;
+  vertical-align:middle;
+}
+.shop-drawer--purchase .shop-cart-footer-total-copy small .shop-quantity-digit-window {
+  width:.58em;
+  height:1em;
+  line-height:1em;
+}
+.shop-drawer--purchase .shop-cart-footer-total-copy small .shop-quantity-digit-reel > span {
+  flex-basis:1em;
+  height:1em;
+  line-height:1em;
+}

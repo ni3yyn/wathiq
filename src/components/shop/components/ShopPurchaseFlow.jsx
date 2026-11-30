@@ -16,7 +16,7 @@ function ShopQuantityReel({ value }) {
     <span className="shop-quantity-value" aria-label={String(value)} aria-live="polite">
       <span className="shop-quantity-value-reels" aria-hidden="true">
         {digits.map((digit, index) => (
-          <span className="shop-quantity-digit-window" key={index}>
+          <span className="shop-quantity-digit-window" key={digits.length - index - 1}>
             <span
               className="shop-quantity-digit-reel"
               style={{ transform: `translate3d(0, -${Number(digit) * 1.05}em, 0)` }}
@@ -308,7 +308,7 @@ export function ShopPurchaseDrawer({
       <div className="shop-cart-footer-total">
         <div className="shop-cart-footer-total-copy">
           <span>{copy.subtotal}</span>
-          <small>{itemCount + ' ' + copy.items}</small>
+          <small><ShopQuantityReel value={itemCount} />{' '}{copy.items}</small>
         </div>
         <strong>{formatShopPrice(subtotal, lang)}</strong>
       </div>
