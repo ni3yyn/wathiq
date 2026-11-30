@@ -98,27 +98,38 @@ function ShopProductCard({
           onClick={() => onOpen?.(product)}
           aria-label={(copy.details || 'Details') + ': ' + product.name}>
           <motion.div
-          className="shop-product-media"
-          layoutId={'wathiq-product-media-' + product.id}
-          transition={{ layout: { duration: motionDuration > 0 ? Math.min(motionDuration, 0.38) : 0, ease: [0.16, 1, 0.3, 1] } }}
-        >
-          {product.imageUrl && !imageFailed ? (
-            <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async"
-              onError={() => setImageFailed(true)} />
-          ) : (
-            <div className="shop-product-image-fallback" aria-hidden="true">
-              <ImageOff size={28} strokeWidth={1.4} />
-            </div>
-          )}
+            className="shop-product-media"
+            layoutId={'wathiq-product-media-' + product.id}
+            transition={{ layout: { duration: motionDuration > 0 ? Math.min(motionDuration, 0.38) : 0, ease: [0.16, 1, 0.3, 1] } }}
+          >
+            {product.imageUrl && !imageFailed ? (
+              <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async"
+                onError={() => setImageFailed(true)} />
+            ) : (
+              <div className="shop-product-image-fallback" aria-hidden="true">
+                <ImageOff size={28} strokeWidth={1.4} />
+              </div>
+            )}
           </motion.div>
         </button>
-        <ShopBagToggle
-          className="shop-add-button shop-product-image-cart"
-          active={inCart}
-          disabled={!product.inStock}
-          label={product.name + ' — ' + (product.inStock ? (inCart ? copy.remove : copy.add) : copy.unavailable)}
-          onClick={(event) => onAdd(product, 1, event.currentTarget)}
-        />
+        {productBadge ? (
+          <span className={`shop-product-image-badge shop-product-image-badge--${productBadge.type}`} dir="auto">
+            {productBadge.type === 'discount' ? <bdi dir="ltr">{productBadge.label}</bdi> : productBadge.label}
+          </span>
+        ) : null}
+        <div className="shop-product-image-footer">
+          <ShopBagToggle
+            className="shop-add-button shop-product-image-cart"
+            active={inCart}
+            disabled={!product.inStock}
+            label={product.name + ' — ' + (product.inStock ? (inCart ? copy.remove : copy.add) : copy.unavailable)}
+            onClick={(event) => onAdd(product, 1, event.currentTarget)}
+          />
+          <div className="shop-product-image-price-wrap">
+            <span className="shop-product-image-price" dir="auto">{priceLabel}</span>
+            {oldPriceLabel ? <del className="shop-product-image-old-price" dir="auto">{oldPriceLabel}</del> : null}
+          </div>
+        </div>
       </div>
 
       <div className="shop-product-copy">
@@ -148,17 +159,6 @@ function ShopProductCard({
           </button>
         </h2>
 
-        <div className="shop-product-price-row">
-          <div className="shop-product-price-wrap">
-            <span className="shop-product-price" dir="auto">{priceLabel}</span>
-            {oldPriceLabel ? <del className="shop-product-old-price" dir="auto">{oldPriceLabel}</del> : null}
-          </div>
-          {productBadge ? (
-            <span className={`shop-product-status-pill shop-product-status-pill--${productBadge.type}`} dir="auto">
-              {productBadge.type === 'discount' ? <bdi dir="ltr">{productBadge.label}</bdi> : productBadge.label}
-            </span>
-          ) : null}
-        </div>
       </div>
     </motion.article>
   );
