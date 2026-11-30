@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import { useShopReducedMotion } from './shopMotion';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { Search, ShoppingBag, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
@@ -52,7 +52,7 @@ const decodeProductId = (value) => {
 // exiting product from re-rendering the entire catalog at the end of a sweep.
 const ShopDetailPane = memo(forwardRef(function ShopDetailPane({
   productId, products, catalogState, lang, copy, dir, cart,
-  onBack, onAdd, onRetry, animate, transition, onAnimationComplete,
+  onBack, onAdd, onRetry, onAnimationComplete,
 }, ref) {
   const [renderedProductId, setRenderedProductId] = useState(productId);
   const renderedProductIdRef = useRef(renderedProductId);
@@ -88,14 +88,16 @@ const ShopDetailPane = memo(forwardRef(function ShopDetailPane({
     }
   }, [onAnimationComplete]);
 
+  const handleTransitionEnd = useCallback((event) => {
+    if (event.target !== event.currentTarget || event.propertyName !== 'transform') return;
+    handleAnimationComplete();
+  }, [handleAnimationComplete]);
+
   return (
-    <motion.div
+    <div
       ref={ref}
       className="shop-detail-pane"
-      initial={false}
-      animate={animate}
-      transition={transition}
-      onAnimationComplete={handleAnimationComplete}
+      onTransitionEnd={handleTransitionEnd}
       aria-hidden={!productId}
       inert={!productId}
     >
@@ -115,7 +117,7 @@ const ShopDetailPane = memo(forwardRef(function ShopDetailPane({
           />
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }));
 
@@ -133,22 +135,9 @@ export default function ShopPage() {
     : '';
   const productId = new URLSearchParams(location.search).get('product') || pathProductId;
   const prefersReducedMotion = useShopReducedMotion();
-  // Keep the shared image/title morph and the two-page slide in one 680ms rhythm.
-  // Simple full-page sweep; the selected image and title remain in their own panes.
+  // The full-page sweep is a compositor-only CSS transform transition.
+  // Its timing/easing match the previous 680ms Motion transition exactly.
   const motionDuration = prefersReducedMotion ? 0 : 0.68;
-  const pageTransition = useMemo(() => (
-    prefersReducedMotion
-      ? { duration: 0 }
-      : { type: 'tween', duration: 0.68, ease: [0.36, 0.18, 0.2, 1] }
-  ), [prefersReducedMotion]);
-  const catalogPaneAnimation = useMemo(
-    () => ({ x: productId ? '100%' : '0%' }),
-    [productId]
-  );
-  const detailPaneAnimation = useMemo(
-    () => ({ x: productId ? '0%' : '-100%' }),
-    [productId]
-  );
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = useMemo(() => getShopCopy(lang), [lang]);
@@ -279,6 +268,18 @@ export default function ShopPage() {
 
   // Freeze the measured stage height for the whole sweep. The active pane can change
   // immediately, but the document height must not change underneath the outgoing page.
+  const preparePaneMotion = useCallback(() => {
+    [catalogPaneRef.current, detailPaneRef.current].forEach((pane) => {
+      if (pane) pane.style.willChange = 'transform';
+    });
+  }, []);
+
+  const cleanupPaneMotion = useCallback(() => {
+    [catalogPaneRef.current, detailPaneRef.current].forEach((pane) => {
+      pane?.style.removeProperty('will-change');
+    });
+  }, []);
+
   const applyPaneYOffset = useCallback((paneRef, offset, pendingOffsetRef) => {
     const pane = paneRef.current;
     const safeOffset = Number.isFinite(Number(offset)) ? Number(offset) : 0;
@@ -329,6 +330,7 @@ export default function ShopPage() {
           ? lenisRef.current.scroll
           : window.scrollY;
         holdPaneStageHeight();
+        preparePaneMotion();
 
         const pane = detailPaneRef.current;
         const alignmentTarget = pane?.querySelector('.shop-detail-toolbar, .shop-detail-state') || pane;
@@ -355,6 +357,7 @@ export default function ShopPage() {
     // opening the product. Do not move the detail page while it is still exiting.
     lenisRef.current?.stop?.();
     holdPaneStageHeight();
+    preparePaneMotion();
     const currentScroll = Number.isFinite(lenisRef.current?.scroll)
       ? lenisRef.current.scroll
       : window.scrollY;
@@ -381,7 +384,7 @@ export default function ShopPage() {
       detailExitComplete: false,
     };
     return undefined;
-  }, [productId, location.key, scrollToY, holdPaneStageHeight, applyPaneYOffset]);
+  }, [productId, location.key, scrollToY, holdPaneStageHeight, applyPaneYOffset, preparePaneMotion]);
 
   const completePaneHandoff = useCallback((view) => {
     const pending = pendingPaneHandoffRef.current;
@@ -402,6 +405,8 @@ export default function ShopPage() {
       }
     }
 
+    cleanupPaneMotion();
+
     const stage = viewStageRef.current;
     const activePane = view === 'detail' ? detailPaneRef.current : catalogPaneRef.current;
     if (stage) {
@@ -409,7 +414,7 @@ export default function ShopPage() {
       if (activePane) stage.style.height = Math.max(1, Math.ceil(activePane.scrollHeight)) + 'px';
     }
     lenisRef.current?.start?.();
-  }, [scrollToY, applyPaneYOffset]);
+  }, [scrollToY, applyPaneYOffset, cleanupPaneMotion]);
 
   // Wait for both the incoming animation and the outgoing pane's actual lifecycle.
   // This prevents a retained exit layer from flashing above the new page at handoff.
@@ -429,9 +434,22 @@ export default function ShopPage() {
     if (isComplete) completePaneHandoff(pending.view);
   }, [completePaneHandoff]);
 
-  const markCatalogPaneTransitionComplete = useCallback(() => {
+  const markCatalogPaneTransitionEnd = useCallback((event) => {
+    if (event.target !== event.currentTarget || event.propertyName !== 'transform') return;
     markPaneTransitionComplete('catalog');
   }, [markPaneTransitionComplete]);
+
+  // CSS transitions have no transitionend event when duration is zero. Complete the
+  // same handoff synchronously for reduced-motion users and when the setting changes.
+  useLayoutEffect(() => {
+    if (!prefersReducedMotion) return;
+    const pending = pendingPaneHandoffRef.current;
+    if (!pending) return;
+    pending.catalogAnimationComplete = true;
+    if (pending.view === 'detail') pending.detailAnimationComplete = true;
+    else pending.detailExitComplete = true;
+    completePaneHandoff(pending.view);
+  }, [productId, prefersReducedMotion, completePaneHandoff]);
 
   // Never leave smooth scrolling paused if the shop unmounts mid-transition.
   useEffect(() => () => {
@@ -948,13 +966,10 @@ export default function ShopPage() {
           className={'shop-view-stage ' + (productId ? 'is-detail-active' : 'is-catalog-active')}
         >
           {catalogHasMounted && (
-            <motion.div
+            <div
               ref={catalogPaneRef}
               className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
-              initial={false}
-              animate={catalogPaneAnimation}
-              transition={pageTransition}
-              onAnimationComplete={markCatalogPaneTransitionComplete}
+              onTransitionEnd={markCatalogPaneTransitionEnd}
               aria-hidden={Boolean(productId)}
               inert={Boolean(productId)}
             >
@@ -1095,7 +1110,7 @@ export default function ShopPage() {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </div>
           )}
 
 
@@ -1111,8 +1126,6 @@ export default function ShopPage() {
             onBack={backToCatalog}
             onAdd={addToCart}
             onRetry={retryCatalog}
-            animate={detailPaneAnimation}
-            transition={pageTransition}
             onAnimationComplete={markPaneTransitionComplete}
           />
         </div>
