@@ -99,17 +99,13 @@ export default function ShopDrawer({
 
     if (!isVisibleRef.current) {
       openFramesRef.current.forEach((frame) => window.cancelAnimationFrame(frame));
-      if (isMounted) {
-        // The pre-mounted drawer already has a painted off-screen state.
+      // One frame is enough: mount/layout commits the off-screen state, then this
+      // toggles the active class on the next paint without a double-rAF stall.
+      const frame = window.requestAnimationFrame(() => {
         setIsVisible(true);
-      } else {
-        // Empty-cart / first-use fallback: establish the closed style before entering.
-        const firstFrame = window.requestAnimationFrame(() => {
-          const secondFrame = window.requestAnimationFrame(() => setIsVisible(true));
-          openFramesRef.current = [secondFrame];
-        });
-        openFramesRef.current = [firstFrame];
-      }
+        openFramesRef.current = [];
+      });
+      openFramesRef.current = [frame];
     }
   }, [open, contentKey, compactHeader, dir, prefersReducedMotion, isMounted]);
 

@@ -3861,3 +3861,30 @@ textarea.shop-text-control {
   backdrop-filter:none !important;
   background:rgba(255,254,250,.99);
 }
+
+
+/* Anchor the purchase sheet to the physical right edge, regardless of page RTL. */
+.shop-drawer-layer--purchase {
+  display:block;
+}
+.shop-drawer-layer--purchase > .shop-drawer--purchase {
+  position:absolute;
+  top:0;
+  right:0;
+  bottom:0;
+  left:auto;
+  width:min(580px,100vw);
+  height:100dvh;
+  max-height:100dvh;
+  margin:0;
+  transform:translate3d(100%,0,0);
+  transition:transform 420ms cubic-bezier(.4,0,.2,1);
+}
+.shop-drawer-layer--purchase.is-open > .shop-drawer--purchase {
+  transform:translate3d(0,0,0);
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-drawer-layer--purchase > .shop-drawer--purchase {
+    transition:none !important;
+  }
+}
