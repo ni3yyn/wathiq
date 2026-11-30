@@ -142,7 +142,7 @@ export default function ShopDrawer({
 
       const focusable = Array.from(panelRef.current.querySelectorAll(
         'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
-      ));
+      )).filter((element) => !element.closest('[inert]'));
       if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
