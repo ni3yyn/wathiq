@@ -55,6 +55,12 @@ export default function ShopPage() {
   const lenis = useLenis();
   const lenisRef = useRef(lenis);
   lenisRef.current = lenis;
+
+  useEffect(() => {
+    if (!productId || !lenis?.stop) return undefined;
+    lenis.stop();
+    return () => lenis.start?.();
+  }, [productId, lenis]);
   const normalizedPath = location.pathname.replace(/\/+$/, '');
   const pathProductId = normalizedPath.startsWith('/shop/')
     ? decodeProductId(normalizedPath.slice('/shop/'.length).split('/')[0] || '')
@@ -913,6 +919,7 @@ export default function ShopPage() {
                 key={'shop-detail-pane-' + productId}
                 ref={detailPaneRef}
                 className="shop-detail-pane"
+                data-lenis-prevent
                 initial={initialViewRef.current ? false : { x: '-100%' }}
                 animate={{ x: '0%' }}
                 exit={{ x: '-100%', position: 'absolute' }}
@@ -932,6 +939,7 @@ export default function ShopPage() {
                     onRetry={retryCatalog}
                   />
                 </div>
+                <WathiqFooter />
               </motion.div>
             )}
           </AnimatePresence>
@@ -939,7 +947,7 @@ export default function ShopPage() {
         document.body
       ) : null}
 
-      <WathiqFooter />
+      {!productId ? <WathiqFooter /> : null}
 
       <button
         ref={floatingCartRef}
