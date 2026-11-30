@@ -204,10 +204,6 @@ export default function ShopPage() {
     const isInitialView = initialViewRef.current;
     initialViewRef.current = false;
 
-    const currentScroll = Number.isFinite(lenisRef.current?.scroll)
-      ? lenisRef.current.scroll
-      : window.scrollY;
-
     if (productId) {
       if (isInitialView) {
         scrollToY(0);
@@ -218,6 +214,9 @@ export default function ShopPage() {
       // clamp document scrollY while the old grid is still visible during the sweep.
       if (!previousProductId) {
         lenisRef.current?.stop?.();
+        const currentScroll = Number.isFinite(lenisRef.current?.scroll)
+          ? lenisRef.current.scroll
+          : window.scrollY;
         const stage = viewStageRef.current;
         const stageHeight = Math.max(stage?.getBoundingClientRect().height || 0, stage?.scrollHeight || 0);
         if (stage && stageHeight > 0) stage.style.minHeight = String(Math.ceil(stageHeight)) + 'px';
@@ -241,6 +240,9 @@ export default function ShopPage() {
     // Detail -> grid. Translate the incoming grid to the exact viewport it had before
     // opening the product. Do not move the detail page while it is still exiting.
     lenisRef.current?.stop?.();
+    const currentScroll = Number.isFinite(lenisRef.current?.scroll)
+      ? lenisRef.current.scroll
+      : window.scrollY;
     const scrollKey = shopScrollKey(location.key, 'y');
     const savedScrollRaw = readShopSessionValue(scrollKey);
     const parsedSavedScroll = savedScrollRaw === null ? null : Number(savedScrollRaw);
@@ -477,12 +479,12 @@ export default function ShopPage() {
   }, [selectedProduct]);
 
   const openProduct = useCallback((product) => {
+    lenisRef.current?.stop?.();
     try {
       const currentScroll = Number.isFinite(lenisRef.current?.scroll) ? lenisRef.current.scroll : window.scrollY;
       window.sessionStorage.setItem(shopScrollKey(location.key, 'y'), String(currentScroll));
     } catch { /* session storage is optional */ }
 
-    lenisRef.current?.stop?.();
     setCatalogHasMounted(true);
     setSkipCatalogReveal(true);
     // Move focus out of the catalog before it becomes aria-hidden.
