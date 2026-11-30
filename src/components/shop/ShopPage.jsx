@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import { useShopReducedMotion } from './shopMotion';
@@ -693,28 +694,35 @@ export default function ShopPage() {
                 </div>
 
                 <div className="shop-browser-layout">
-                  <aside className="shop-filter-sidebar" aria-label={copy.filters}>
-                    <div className="shop-filter-sidebar-heading">
-                      <h2>{copy.filters}</h2>
-                      <button type="button" onClick={clearBrowseFilters} disabled={activeFilterCount === 0}>
-                        {copy.clearFilters}
-                      </button>
-                    </div>
-                    <ShopFilterControls
-                      categories={categories}
-                      products={products}
-                      activeCategory={activeCategory}
-                      onCategoryChange={setActiveCategory}
-                      filters={filters}
-                      onFiltersChange={setFilters}
-                      priceBounds={priceBounds}
-                      minPrice={minPrice}
-                      maxPrice={maxPrice}
-                      priceStep={priceStep}
-                      copy={copy}
-                      lang={lang}
-                    />
-                  </aside>
+                  {!productId && typeof document !== 'undefined' ? createPortal(
+                    <div className="wathiq-shop-filter-portal" dir={dir}>
+                      <aside className="shop-filter-sidebar" aria-label={copy.filters}>
+                          <div className="shop-filter-sidebar-heading">
+                            <h2>{copy.filters}</h2>
+                            <button type="button" onClick={clearBrowseFilters} disabled={activeFilterCount === 0}>
+                              {copy.clearFilters}
+                            </button>
+                          </div>
+                          <ShopFilterControls
+                            categories={categories}
+                            products={products}
+                            activeCategory={activeCategory}
+                            onCategoryChange={setActiveCategory}
+                            filters={filters}
+                            onFiltersChange={setFilters}
+                            priceBounds={priceBounds}
+                            minPrice={minPrice}
+                            maxPrice={maxPrice}
+                            priceStep={priceStep}
+                            copy={copy}
+                            lang={lang}
+                          />
+                      </aside>
+                    </div>,
+                    document.body
+                  ) : null}
+
+                  <div className="shop-filter-sidebar-spacer" aria-hidden="true" />
 
                   <div className="shop-results-column">
                     <div className="shop-toolbar">
@@ -742,18 +750,33 @@ export default function ShopPage() {
 
                     <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
                   {catalogState === 'loading' && (
-                    <div className="shop-product-grid" aria-label={copy.loading}>
+                    <div className="shop-product-grid shop-product-grid--skeleton" aria-label={copy.loading}>
                       {Array.from({ length: 6 }).map((_, index) => (
-                        <div className="shop-product-skeleton" key={index}>
-                          <div className="shop-skeleton-media" />
-                          <div className="shop-product-skeleton-copy">
-                            <div className="shop-skeleton-line shop-skeleton-line--name" />
-                            <div className="shop-skeleton-purchase">
-                              <div className="shop-skeleton-line shop-skeleton-line--price" />
-                              <div className="shop-skeleton-line shop-skeleton-line--action" />
-                            </div>
+                        <article className="shop-product-card shop-product-skeleton" key={index} aria-hidden="true">
+                          <div className="shop-product-media-shell shop-skeleton-media-shell">
+                            <div className="shop-product-media shop-skeleton-media" />
+                            <span className="shop-product-image-badge shop-skeleton-badge" />
+                            <span className="shop-product-image-price-badge shop-skeleton-price-badge">
+                              <span className="shop-product-image-price shop-skeleton-price" />
+                            </span>
+                            <span className="shop-product-image-cart shop-skeleton-cart">
+                              <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                                <path d="M20 26H44L46.4 49.5C46.55 51.1 45.3 52.5 43.7 52.5H20.3C18.7 52.5 17.45 51.1 17.6 49.5L20 26Z"
+                                  stroke="currentColor" strokeWidth="3.2" strokeLinejoin="round" />
+                                <path d="M25 27V22.4C25 17.9 28.1 15 32 15C35.9 15 39 17.9 39 22.4V27"
+                                  stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+                                <path d="M32 35V44M27.5 39.5H36.5"
+                                  stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+                              </svg>
+                            </span>
                           </div>
-                        </div>
+                          <div className="shop-product-copy shop-skeleton-copy">
+                            <h2 className="shop-product-name shop-skeleton-name">
+                              <span className="shop-skeleton-title-line shop-skeleton-title-line--primary" />
+                              <span className="shop-skeleton-title-line shop-skeleton-title-line--secondary" />
+                            </h2>
+                          </div>
+                        </article>
                       ))}
                     </div>
                   )}
