@@ -1,4 +1,5 @@
 import ShopBagArt from './ShopBagArt';
+import ShopPrimaryButton from './ShopPrimaryButton';
 
 export default function ShopBagToggle({
   active = false,
@@ -10,7 +11,7 @@ export default function ShopBagToggle({
   variant = 'card',
 }) {
   return (
-    <button
+    <ShopPrimaryButton
       type="button"
       className={[
         'shop-bag-toggle',
@@ -27,6 +28,6 @@ export default function ShopBagToggle({
       <ShopBagArt active={active} />
       {text ? <span className="shop-bag-toggle__text">{text}</span> : null}
       <span className="shop-sr-only">{label}</span>
-    </button>
+    </ShopPrimaryButton>
   );
 }

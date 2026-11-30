@@ -118,7 +118,7 @@ export default function AdminProducts({
         <p className="shop-admin-results-summary">
           <strong>{filtered.length}</strong> {copy.searchResults} · {products.length} {copy.products.toLocaleLowerCase()}
         </p>
-        <ShopPrimaryButton type="button" className="shop-admin-primary-button" onClick={onCreate}>
+        <ShopPrimaryButton type="button"  onClick={onCreate}>
           <Plus size={17} aria-hidden="true" /><span>{copy.newProduct}</span>
         </ShopPrimaryButton>
       </div>
@@ -247,7 +247,9 @@ export default function AdminProducts({
           {search || filter !== 'all' ? (
             <button type="button" className="shop-admin-text-action" onClick={clearFilters}>{copy.resetFilters}</button>
           ) : (
-            <button type="button" className="shop-admin-text-action" onClick={onCreate}>{copy.createFirstProduct}</button>
+            <ShopPrimaryButton type="button" onClick={onCreate}>
+            <Plus size={17} aria-hidden="true" /><span>{copy.createFirstProduct}</span>
+          </ShopPrimaryButton>
           )}
         </div>
       )}

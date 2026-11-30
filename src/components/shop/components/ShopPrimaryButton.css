@@ -32,12 +32,46 @@
   opacity:.55;
   cursor:not-allowed;
 }
-.shop-primary-button.shop-button--wide { width:100%; }
+.shop-primary-button--wide { width:100%; }
+
+/* Add-to-bag is a primary purchase action; retain its animated bag illustration. */
+.shop-primary-button.shop-bag-toggle {
+  width:48px !important;
+  height:48px !important;
+  min-height:48px !important;
+  flex:0 0 48px !important;
+  padding:0 !important;
+  border-radius:var(--wathiq-radius-option, 14px 14px 14px 7px) !important;
+  background:#087b5b !important;
+  color:#fff !important;
+}
+.shop-primary-button.shop-bag-toggle:hover:not(:disabled) { background:#06694e !important; }
+.shop-primary-button.shop-bag-toggle .shop-bag-toggle__art { width:44px; height:44px; }
+.shop-primary-button.shop-bag-toggle.shop-bag-toggle--detail {
+  display:flex;
+  width:100% !important;
+  height:auto !important;
+  min-height:54px !important;
+  flex:1 1 auto !important;
+  gap:10px;
+  padding:7px 18px !important;
+  border-radius:var(--wathiq-radius-option, 14px 14px 14px 7px) !important;
+}
+.shop-primary-button.shop-bag-toggle.shop-bag-toggle--detail .shop-bag-toggle__art {
+  width:46px;
+  height:46px;
+  flex:0 0 46px;
+}
+.shop-primary-button.shop-bag-toggle .shop-bag-toggle__text {
+  color:inherit;
+  font-size:.81rem;
+  font-weight:800;
+  line-height:1.4;
+}
+.shop-admin-empty .shop-primary-button { margin-top:5px; }
 
 /* Keep the same geometry in admin quick actions, drawers and sign-in. */
-.shop-admin .shop-primary-button.shop-admin-primary-button,
-.shop-admin .shop-primary-button.shop-admin-auth-submit,
-.shop-admin .shop-admin-quick-actions .shop-primary-button.shop-admin-primary-button {
+.shop-admin .shop-primary-button {
   min-height:43px !important;
   padding:9px 16px !important;
   border:0 !important;
@@ -48,15 +82,10 @@
   font-weight:800 !important;
   box-shadow:none !important;
 }
-.shop-admin .shop-primary-button.shop-admin-primary-button:hover:not(:disabled),
-.shop-admin .shop-primary-button.shop-admin-auth-submit:hover:not(:disabled) {
+.shop-admin .shop-primary-button:hover:not(:disabled) {
   background:#06694e !important;
 }
-.shop-admin .shop-primary-button.shop-admin-auth-submit {
-  width:100%;
-  margin-top:3px;
-}
-.shop-admin .shop-admin-drawer-footer-actions .shop-primary-button.shop-admin-primary-button {
+.shop-admin .shop-admin-drawer-footer-actions .shop-primary-button {
   min-width:118px;
   min-height:43px !important;
 }

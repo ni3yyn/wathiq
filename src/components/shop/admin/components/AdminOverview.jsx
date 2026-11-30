@@ -29,7 +29,7 @@ export default function AdminOverview({
           <p>{copy.subtitle}</p>
         </div>
         <div className="shop-admin-quick-actions">
-          <ShopPrimaryButton type="button" className="shop-admin-primary-button" onClick={onCreateProduct}>
+          <ShopPrimaryButton type="button"  onClick={onCreateProduct}>
             <span>{copy.quickAddProduct}</span>
           </ShopPrimaryButton>
           <button type="button" className="shop-admin-secondary-button" onClick={onViewOrders}>

@@ -164,7 +164,7 @@ function ShopSuccessContent({ onClose, order, copy }) {
       </div>
       <PackageCheck size={42} strokeWidth={1.2} aria-hidden="true" />
       <p>{copy.confirmationNote}</p>
-      <ShopPrimaryButton type="button" className="shop-button shop-button--primary shop-button--wide" onClick={onClose}>{copy.close}</ShopPrimaryButton>
+      <ShopPrimaryButton type="button" className="shop-primary-button--wide" onClick={onClose}>{copy.close}</ShopPrimaryButton>
     </div>
   );
 }
@@ -224,7 +224,7 @@ export function ShopPurchaseDrawer({
         <strong>{formatShopPrice(subtotal, lang)}</strong>
       </div>
       <p>{copy.deliveryNote}</p>
-      <ShopPrimaryButton type="button" className="shop-button shop-button--primary shop-button--wide" onClick={onCheckout}>{copy.checkout}</ShopPrimaryButton>
+      <ShopPrimaryButton type="button" className="shop-primary-button--wide" onClick={onCheckout}>{copy.checkout}</ShopPrimaryButton>
     </div>
   ) : view === 'checkout' ? (
     <div className="shop-drawer-footer shop-checkout-footer">
@@ -235,7 +235,7 @@ export function ShopPurchaseDrawer({
         as={motion.button}
         type="submit"
         form={formId}
-        className={'shop-button shop-button--primary' + (hasCheckoutErrors ? ' is-invalid' : '')}
+        className={hasCheckoutErrors ? 'is-invalid' : ''}
         disabled={isSubmitting || cart.length === 0}
         animate={submitButtonControls}
       >

@@ -47,7 +47,7 @@ function ShopProductDetails({
         <ShoppingBag size={30} strokeWidth={1.4} />
         <h1>{copy.productNotFound}</h1>
         <p>{copy.productNotFoundDescription}</p>
-        <ShopPrimaryButton type="button" className="shop-button shop-button--primary" onClick={onBack}>{copy.backToShop}</ShopPrimaryButton>
+        <ShopPrimaryButton type="button" onClick={onBack}>{copy.backToShop}</ShopPrimaryButton>
       </section>
     );
   }

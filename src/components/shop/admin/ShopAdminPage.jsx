@@ -193,7 +193,7 @@ export default function ShopAdminPage() {
                 dir="ltr"
               />
             </label>
-            <ShopPrimaryButton className="shop-admin-auth-submit" type="submit" disabled={submitting}>
+            <ShopPrimaryButton type="submit" disabled={submitting}>
               {submitting ? copy.submitting : copy.submit}
             </ShopPrimaryButton>
           </form>
@@ -503,7 +503,7 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
             <button type="button" className="shop-admin-secondary-button"
               onClick={closeDrawer} disabled={drawerSaving}>{copy.cancel}</button>
             <ShopPrimaryButton type="submit" form="wathiq-shop-admin-product-form"
-              className="shop-admin-primary-button" disabled={drawerSaving}>
+               disabled={drawerSaving}>
               <Save size={16} aria-hidden="true" />
               <span>{drawerSaving ? copy.loading : drawer?.product ? copy.update : copy.create}</span>
             </ShopPrimaryButton>
@@ -530,7 +530,7 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
             <button type="button" className="shop-admin-secondary-button"
               onClick={closeDrawer} disabled={drawerSaving}>{copy.close}</button>
             <ShopPrimaryButton type="submit" form="wathiq-shop-admin-order-form"
-              className="shop-admin-primary-button" disabled={drawerSaving}>
+               disabled={drawerSaving}>
               <CheckCircle2 size={16} aria-hidden="true" />
               <span>{drawerSaving ? copy.loading : copy.updateOrder}</span>
             </ShopPrimaryButton>
