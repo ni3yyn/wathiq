@@ -3181,7 +3181,8 @@
     transition:transform .28s cubic-bezier(.2,.75,.25,1),visibility .28s;
   }
   .shop-admin[dir="rtl"] .shop-admin-sidebar { transform:translateX(105%); }
-  .shop-admin-sidebar.is-mobile-open {
+  .shop-admin-sidebar.is-mobile-open,
+  .shop-admin[dir="rtl"] .shop-admin-sidebar.is-mobile-open {
     transform:translateX(0);
     visibility:visible;
   }
