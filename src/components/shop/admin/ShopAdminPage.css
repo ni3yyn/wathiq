@@ -3631,3 +3631,25 @@
   .shop-admin-filter-select,
   .shop-admin-toolbar-controls > .shop-admin-sort { width:100%; }
 }
+
+
+/* The label frame is transparent; the shared trigger owns the visible control surface. */
+.shop-admin-toolbar-controls > .shop-admin-sort {
+  min-height:0;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+}
+.shop-admin-sort-dropdown { flex:0 1 190px; min-width:142px; }
+@media (max-width:820px) {
+  .shop-admin-sort-dropdown {
+    flex:1 1 0;
+    width:100%;
+    min-width:0;
+  }
+  .shop-admin-toolbar-controls > .shop-admin-sort .shop-dropdown--compact {
+    width:100%;
+    min-width:0;
+  }
+}
