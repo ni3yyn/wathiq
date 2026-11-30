@@ -92,7 +92,7 @@ function ShopProductCard({
       }}
       exit={{ opacity: 0, y: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
     >
-      <div className="shop-product-media-shell">
+      <div className="shop-product-media-shell shop-product-media-shell--satin">
         <button type="button" className="shop-product-media-button" data-shop-product-open={product.id}
           onClick={() => onOpen?.(product)}
           aria-label={(copy.details || 'Details') + ': ' + product.name}>

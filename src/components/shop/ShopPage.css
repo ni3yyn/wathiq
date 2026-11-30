@@ -2215,6 +2215,52 @@ textarea.shop-text-control {
   border-radius:28px;
   background:rgba(255,254,250,.82);
 }
+/* Wathiq satin stage: two broad folded light bands and one narrow ridge.
+   The transparent PNG stays above the fabric layers; no texture asset or JS is needed. */
+.shop-product-media-shell--satin {
+  background:linear-gradient(145deg,#fbfcf8 0%,#eff6ef 60%,#e5efe6 100%);
+}
+.shop-product-media-shell--satin::before,
+.shop-product-media-shell--satin::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.shop-product-media-shell--satin::before {
+  z-index:0;
+  inset:-18% -12%;
+  background:
+    linear-gradient(151deg,
+      transparent 33%,
+      rgba(255,255,255,.96) 41%,
+      rgba(190,220,197,.31) 45%,
+      rgba(255,255,255,.42) 50%,
+      transparent 58%),
+    linear-gradient(27deg,
+      transparent 58%,
+      rgba(255,255,255,.84) 64%,
+      rgba(146,191,157,.19) 68%,
+      transparent 77%);
+  filter:blur(2px);
+}
+.shop-product-media-shell--satin::after {
+  z-index:0;
+  background:
+    linear-gradient(180deg,transparent 62%,rgba(255,255,255,.42)),
+    radial-gradient(ellipse at 8% 78%,rgba(143,189,156,.22),transparent 39%);
+}
+.shop-product-media-shell--satin .shop-product-media-button {
+  position:relative;
+  z-index:1;
+}
+.shop-product-media-shell--satin .shop-product-media {
+  background:transparent;
+}
+.shop-product-media-shell--satin .shop-product-media img {
+  position:relative;
+  z-index:1;
+}
 .shop-product-media-button {
   display:block;
   width:100%;
