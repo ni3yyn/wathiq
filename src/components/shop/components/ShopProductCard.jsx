@@ -65,6 +65,13 @@ function ShopProductCard({
   const discountLocale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
   const priceLabel = formatShopPrice(product.price, lang);
   const oldPriceLabel = isDiscounted ? formatShopPrice(product.compareAtPrice, lang) : null;
+  const productBadge = !product.inStock
+    ? { type: 'unavailable', label: copy.unavailable }
+    : isDiscounted
+      ? { type: 'discount', label: `−${discountPercent.toLocaleString(discountLocale)}%` }
+      : product.featured
+        ? { type: 'featured', label: copy.featured }
+        : null;
 
   return (
     <motion.article
@@ -103,22 +110,6 @@ function ShopProductCard({
               <ImageOff size={28} strokeWidth={1.4} />
             </div>
           )}
-          {(product.featured || isDiscounted || !product.inStock) ? (
-            <div className="shop-product-badges" aria-hidden="true">
-              {product.featured ? (
-                <span className="shop-product-badge shop-product-badge--featured" dir="auto">
-                  <span className="shop-product-badge-mark">✦</span>{copy.featured}
-                </span>
-              ) : null}
-              {!product.inStock ? (
-                <span className="shop-product-badge shop-product-badge--unavailable">{copy.unavailable}</span>
-              ) : isDiscounted ? (
-                <span className="shop-product-badge shop-product-badge--discount">
-                  <bdi dir="ltr">−{discountPercent.toLocaleString(discountLocale)}%</bdi>
-                </span>
-              ) : null}
-            </div>
-          ) : null}
           </motion.div>
         </button>
         <ShopBagToggle
@@ -162,6 +153,11 @@ function ShopProductCard({
             <span className="shop-product-price" dir="auto">{priceLabel}</span>
             {oldPriceLabel ? <del className="shop-product-old-price" dir="auto">{oldPriceLabel}</del> : null}
           </div>
+          {productBadge ? (
+            <span className={`shop-product-status-pill shop-product-status-pill--${productBadge.type}`} dir="auto">
+              {productBadge.type === 'discount' ? <bdi dir="ltr">{productBadge.label}</bdi> : productBadge.label}
+            </span>
+          ) : null}
         </div>
       </div>
     </motion.article>

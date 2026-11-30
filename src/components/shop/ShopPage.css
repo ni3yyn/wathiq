@@ -2196,7 +2196,7 @@ textarea.shop-text-control {
 }
 
 
-/* Product cards: image-first layout, one quiet title and a fully breathable price line. */
+/* Product cards: image-first layout, price and status balanced on one line. */
 .shop-product-grid {
   align-items:stretch;
   grid-auto-rows:1fr;
@@ -2238,69 +2238,6 @@ textarea.shop-text-control {
 .shop-product-media img {
   padding:7%;
   object-fit:contain;
-}
-.shop-product-badges {
-  position:absolute;
-  inset:0;
-  z-index:3;
-  display:block;
-  pointer-events:none;
-}
-.shop-product-badge {
-  position:absolute;
-  inset-block-start:12px;
-  display:inline-flex;
-  box-sizing:border-box;
-  min-width:0;
-  max-width:calc(50% - 18px);
-  min-height:27px;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  padding:5px 10px;
-  overflow:hidden;
-  border:1px solid rgba(20,53,43,.07);
-  border-radius:999px;
-  background:rgba(255,254,250,.96);
-  color:var(--shop-ink);
-  font-size:.67rem;
-  font-weight:850;
-  line-height:1.15;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  box-shadow:0 4px 14px rgba(20,53,43,.09);
-  -webkit-backdrop-filter:blur(12px) saturate(1.1);
-  backdrop-filter:blur(12px) saturate(1.1);
-}
-.shop-product-badge--featured {
-  inset-inline-start:12px;
-  color:var(--shop-accent);
-}
-.shop-product-badge-mark {
-  flex:0 0 auto;
-  color:#c99a38;
-  font-size:.78rem;
-  line-height:1;
-}
-.shop-product-badge--discount,
-.shop-product-badge--unavailable {
-  inset-inline-end:12px;
-}
-.shop-product-badge--discount {
-  border-color:transparent;
-  background:#087b5b;
-  color:#fff;
-  font-variant-numeric:tabular-nums;
-  letter-spacing:.01em;
-}
-.shop-product-badge--discount bdi {
-  direction:ltr;
-  unicode-bidi:isolate;
-}
-.shop-product-badge--unavailable {
-  border-color:rgba(139,81,73,.1);
-  background:rgba(255,247,244,.97);
-  color:#8b5149;
 }
 .shop-product-card .shop-primary-button.shop-bag-toggle.shop-product-image-cart {
   position:absolute;
@@ -2381,40 +2318,41 @@ textarea.shop-text-control {
 .shop-product-name-track { align-items:center; }
 .shop-product-name-text { line-height:1.32; }
 .shop-product-price-row {
+  --shop-product-price-size:clamp(.94rem,8.5cqi,1.22rem);
   display:flex;
   min-width:0;
   align-items:center;
-  justify-content:flex-start;
+  justify-content:space-between;
+  gap:8px;
   margin-top:2px;
   padding-block:3px 8px;
 }
 .shop-product-price-wrap {
   display:flex;
   min-width:0;
-  max-width:100%;
-  align-items:baseline;
-  justify-content:flex-start;
-  flex-wrap:wrap;
-  gap:3px 9px;
+  max-width:54%;
+  flex:0 1 auto;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:1px;
   overflow:visible;
-  white-space:normal;
 }
 .shop-product-price {
-  display:inline-block;
-  min-width:0;
+  display:block;
   max-width:100%;
   overflow:visible;
   color:var(--shop-ink);
-  font-size:clamp(.94rem,8.5cqi,1.22rem);
+  font-size:var(--shop-product-price-size);
   font-weight:900;
-  line-height:1.48;
+  line-height:1.55;
   letter-spacing:-.025em;
   font-variant-numeric:tabular-nums;
   text-align:start;
   white-space:nowrap;
 }
 .shop-product-old-price {
-  display:inline-block;
+  display:block;
   max-width:100%;
   overflow:visible;
   color:rgba(20,53,43,.48);
@@ -2424,6 +2362,46 @@ textarea.shop-text-control {
   font-variant-numeric:tabular-nums;
   text-align:start;
   white-space:nowrap;
+}
+.shop-product-status-pill {
+  display:inline-flex;
+  box-sizing:border-box;
+  min-width:0;
+  max-width:54%;
+  min-height:0;
+  flex:0 1 auto;
+  align-items:center;
+  justify-content:center;
+  padding:3px 7px;
+  overflow:hidden;
+  border:0;
+  border-radius:999px;
+  background:rgba(4,120,87,.09);
+  color:var(--shop-accent);
+  font-size:var(--shop-product-price-size);
+  font-weight:800;
+  line-height:1.35;
+  letter-spacing:-.025em;
+  text-align:center;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.shop-product-status-pill--discount {
+  background:rgba(4,120,87,.13);
+  color:#08734f;
+  font-variant-numeric:tabular-nums;
+}
+.shop-product-status-pill--featured {
+  background:rgba(205,168,83,.17);
+  color:#76561a;
+}
+.shop-product-status-pill--unavailable {
+  background:rgba(139,81,73,.1);
+  color:#8b5149;
+}
+.shop-product-status-pill bdi {
+  direction:ltr;
+  unicode-bidi:isolate;
 }
 @media (max-width:1120px) and (min-width:961px) {
   .shop-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -2437,16 +2415,6 @@ textarea.shop-text-control {
     padding-block:1.35rem 1.8rem;
   }
   .shop-product-media { aspect-ratio:1 / 1.02; }
-  .shop-product-badge {
-    inset-block-start:9px;
-    min-height:24px;
-    max-width:calc(50% - 13px);
-    padding:4px 8px;
-    font-size:.6rem;
-  }
-  .shop-product-badge--featured { inset-inline-start:9px; }
-  .shop-product-badge--discount,
-  .shop-product-badge--unavailable { inset-inline-end:9px; }
   .shop-product-card .shop-primary-button.shop-bag-toggle.shop-product-image-cart {
     left:8px;
     bottom:8px;
@@ -2469,17 +2437,17 @@ textarea.shop-text-control {
     font-size:.92rem;
   }
   .shop-product-price-row {
+    --shop-product-price-size:clamp(.91rem,8.4cqi,1.08rem);
     margin-top:1px;
     padding-block:2px 7px;
   }
-  .shop-product-price {
-    font-size:clamp(.91rem,8.4cqi,1.08rem);
-    line-height:1.52;
+  .shop-product-status-pill {
+    padding:3px 6px;
+    line-height:1.35;
+    max-width:56%;
   }
-  .shop-product-old-price {
-    font-size:clamp(.6rem,4.8cqi,.66rem);
-    line-height:1.5;
-  }
+  .shop-product-price { line-height:1.58; }
+  .shop-product-old-price { font-size:clamp(.6rem,4.8cqi,.66rem); }
 }
 @media (max-width:360px) {
   .shop-product-card .shop-primary-button.shop-bag-toggle.shop-product-image-cart {
@@ -2495,7 +2463,8 @@ textarea.shop-text-control {
     width:40px;
     height:40px;
   }
-  .shop-product-price { font-size:clamp(.88rem,7.7cqi,1rem); }
+  .shop-product-price-row { --shop-product-price-size:clamp(.88rem,7.7cqi,1rem); }
+  .shop-product-status-pill { padding-inline:5px; font-weight:800; }
   .shop-product-old-price { font-size:.58rem; }
 }
 @media (prefers-reduced-motion:reduce) {
