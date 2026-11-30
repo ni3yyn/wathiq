@@ -59,9 +59,20 @@ export default function OrderDetails({ order, lang, copy, onSave, formId, onSavi
         </div>
         <label className="shop-admin-order-status-field">
           <span>{copy.status}</span>
-          <select value={status} onChange={(event) => setStatus(event.target.value)}>
-            {ORDER_STATUSES.map((item) => <option value={item} key={item}>{copy[item]}</option>)}
-          </select>
+          <ShopDropdown
+            value={status}
+            onChange={setStatus}
+            ariaLabel={copy.status}
+            className="shop-dropdown--field"
+            options={ORDER_STATUSES.map((item) => ({
+              value: item,
+              label: copy[item],
+              tone: item,
+              badge: item === 'awaiting_confirmation'
+                ? (lang === 'ar' ? 'جديد' : lang === 'fr' ? 'Nouveau' : 'New')
+                : null,
+            }))}
+          />
         </label>
       </section>
 

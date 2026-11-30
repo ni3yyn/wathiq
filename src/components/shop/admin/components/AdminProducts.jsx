@@ -3,7 +3,7 @@ import {
   CheckSquare, Eye, EyeOff, ImageOff, Package, Pencil, Plus, Search, Trash2, X,
 } from 'lucide-react';
 import { formatAdminMoney, productName, timestampToDate } from '../shopAdminUtils';
-import ShopPrimaryButton from '../../components/ShopPrimaryButton';
+import ShopPrimaryButton from '../../components/ShopPrimaryButton';\nimport ShopDropdown from '../../components/ShopDropdown';
 
 const productUnavailable = (product) => product.inStock === false ||
   (typeof product.stock === 'number' && product.stock <= 0);
@@ -135,14 +135,20 @@ export default function AdminProducts({
         <div className="shop-admin-toolbar-controls">
           <label className="shop-admin-sort">
             <span>{copy.sortBy}</span>
-            <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label={copy.sortBy}>
-              <option value="recent">{copy.newest}</option>
-              <option value="oldest">{copy.oldest}</option>
-              <option value="priceLow">{copy.priceLow}</option>
-              <option value="priceHigh">{copy.priceHigh}</option>
-              <option value="nameAZ">{copy.nameAZ}</option>
-              <option value="nameZA">{copy.nameZA}</option>
-            </select>
+            <ShopDropdown
+              value={sort}
+              onChange={setSort}
+              ariaLabel={copy.sortBy}
+              className="shop-dropdown--compact shop-admin-sort-dropdown"
+              options={[
+                { value: 'recent', label: copy.newest },
+                { value: 'oldest', label: copy.oldest },
+                { value: 'priceLow', label: copy.priceLow },
+                { value: 'priceHigh', label: copy.priceHigh },
+                { value: 'nameAZ', label: copy.nameAZ },
+                { value: 'nameZA', label: copy.nameZA },
+              ]}
+            />
           </label>
           {(search || filter !== 'all' || sort !== 'recent') ? (
             <button type="button" className="shop-admin-clear-filters" onClick={clearFilters}>{copy.resetFilters}</button>

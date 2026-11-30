@@ -50,12 +50,18 @@ export default function AdminOrders({ orders, lang, copy, onSelect }) {
         <div className="shop-admin-toolbar-controls">
           <label className="shop-admin-sort">
             <span>{copy.sortBy}</span>
-            <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label={copy.sortBy}>
-              <option value="newest">{copy.newest}</option>
-              <option value="oldest">{copy.oldest}</option>
-              <option value="priceLow">{copy.priceLow}</option>
-              <option value="priceHigh">{copy.priceHigh}</option>
-            </select>
+            <ShopDropdown
+              value={sort}
+              onChange={setSort}
+              ariaLabel={copy.sortBy}
+              className="shop-dropdown--compact shop-admin-sort-dropdown"
+              options={[
+                { value: 'newest', label: copy.newest, meta: lang === 'ar' ? 'الأحدث أولاً' : lang === 'fr' ? 'Plus récentes' : 'Newest first' },
+                { value: 'oldest', label: copy.oldest },
+                { value: 'priceLow', label: copy.priceLow },
+                { value: 'priceHigh', label: copy.priceHigh },
+              ]}
+            />
           </label>
           {(search || filter !== 'all' || sort !== 'newest') ? (
             <button type="button" className="shop-admin-clear-filters" onClick={clearFilters}>{copy.resetFilters}</button>

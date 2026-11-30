@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ImagePlus, UploadCloud } from 'lucide-react';
-import { SHOP_BRANDS, SHOP_PRODUCT_TYPES, resolveShopProductType } from '../../shopCatalog';
+import { SHOP_BRANDS, SHOP_PRODUCT_TYPES, resolveShopProductType } from '../../shopCatalog';\nimport ShopDropdown from '../../components/ShopDropdown';
 
 const CONTENT_LOCALES = [
   { id: 'ar', labelKey: 'arabicLabel', fallback: 'العربية', dir: 'rtl' },
@@ -188,11 +188,23 @@ export default function ProductEditor({ product, lang, copy, onSave, formId, onS
       <div className="shop-admin-form-grid">
         <label className="shop-admin-field">
           <span>{copy.category}</span>
-          <select value={form.category} onChange={(event) => update('category', event.target.value)} required>
-            {SHOP_PRODUCT_TYPES.map((type) => (
-              <option value={type.id} key={type.id}>{type.label[lang] || type.label.ar}</option>
-            ))}
-          </select>
+          <ShopDropdown
+            name="category"
+            value={form.category}
+            onChange={(value) => update('category', value)}
+            ariaLabel={copy.category}
+            searchable
+            searchPlaceholder={lang === 'ar' ? 'ابحث عن تصنيف…' : lang === 'fr' ? 'Rechercher une catégorie…' : 'Search categories…'}
+            emptyMessage={copy.searchEmpty}
+            className="shop-dropdown--field"
+            options={SHOP_PRODUCT_TYPES.map((type) => ({
+              value: type.id,
+              label: type.label[lang] || type.label.ar,
+              searchText: Object.values(type.label).join(' '),
+              group: lang === 'ar' ? 'تصنيفات المتجر' : lang === 'fr' ? 'Catégories de la boutique' : 'Shop categories',
+            }))}
+            required
+          />
         </label>
 
         <label className="shop-admin-field">

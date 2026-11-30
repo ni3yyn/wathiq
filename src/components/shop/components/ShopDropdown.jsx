@@ -1,0 +1,322 @@
+import React, {
+  useCallback, useEffect, useId, useMemo, useRef, useState,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { Check, ChevronDown, Search } from 'lucide-react';
+import './ShopDropdown.css';
+
+const getOptionText = (option) => {
+  if (option.searchText) return String(option.searchText);
+  if (typeof option.label === 'string' || typeof option.label === 'number') return String(option.label);
+  return '';
+};
+
+const firstEnabledIndex = (entries, preferred = -1) => {
+  if (preferred >= 0 && entries[preferred] && !entries[preferred].option.disabled) return preferred;
+  return entries.findIndex((entry) => !entry.option.disabled);
+};
+
+export default function ShopDropdown({
+  value,
+  onChange,
+  options = [],
+  ariaLabel,
+  placeholder,
+  disabled = false,
+  required = false,
+  name,
+  id,
+  className = '',
+  size = 'md',
+  placement = 'auto',
+  align = 'start',
+  dir = 'auto',
+  searchable = false,
+  searchPlaceholder = 'Search options…',
+  emptyMessage = 'No options found',
+  menuHeader,
+  menuFooter,
+  renderOption,
+  renderValue,
+  menuMaxHeight = 340,
+  menuMinWidth = 220,
+}) {
+  const generatedId = useId();
+  const baseId = id || generatedId;
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const searchRef = useRef(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [position, setPosition] = useState(null);
+
+  const selectedEntry = useMemo(
+    () => options.find((option) => option.value === value),
+    [options, value]
+  );
+  const filteredEntries = useMemo(() => options
+    .map((option, index) => ({ option, index }))
+    .filter(({ option }) => !option.hidden && (
+      !query.trim() ||
+      [getOptionText(option), option.description, option.meta]
+        .filter(Boolean)
+        .join(' ')
+        .toLocaleLowerCase()
+        .includes(query.trim().toLocaleLowerCase())
+    )), [options, query]);
+
+  const closeMenu = useCallback((restoreFocus = false) => {
+    setIsOpen(false);
+    setQuery('');
+    setPosition(null);
+    if (restoreFocus) triggerRef.current?.focus();
+  }, []);
+
+  const openMenu = useCallback(() => {
+    if (disabled) return;
+    const selectedIndex = options.findIndex((option) => option.value === value && !option.disabled);
+    setActiveIndex(firstEnabledIndex(options.map((option) => ({ option })), selectedIndex));
+    setIsOpen(true);
+  }, [disabled, options, value]);
+
+  const chooseOption = useCallback((option) => {
+    if (!option || option.disabled) return;
+    onChange?.(option.value);
+    closeMenu(true);
+  }, [closeMenu, onChange]);
+
+  const updatePosition = useCallback(() => {
+    const anchor = triggerRef.current;
+    if (!anchor || typeof window === 'undefined') return;
+    const rect = anchor.getBoundingClientRect();
+    const margin = 10;
+    const gap = 8;
+    const below = Math.max(0, window.innerHeight - rect.bottom - margin - gap);
+    const above = Math.max(0, rect.top - margin - gap);
+    const estimated = Math.min(menuMaxHeight, Math.max(170, menuRef.current?.scrollHeight || 250));
+    const openAbove = placement === 'top' ||
+      (placement === 'auto' && below < Math.min(estimated, 245) && above > below);
+    const available = openAbove ? above : below;
+    const maxHeight = Math.max(116, Math.min(menuMaxHeight, available));
+    const measured = Math.min(maxHeight, menuRef.current?.scrollHeight || estimated);
+    const top = openAbove
+      ? Math.max(margin, rect.top - measured - gap)
+      : Math.min(window.innerHeight - margin - measured, rect.bottom + gap);
+    const width = Math.min(
+      window.innerWidth - margin * 2,
+      Math.max(rect.width, menuMinWidth)
+    );
+    const rtl = dir === 'rtl' || (dir === 'auto' && document.documentElement.dir === 'rtl');
+    const endAligned = align === 'end' || (align === 'start' && rtl);
+    let left = endAligned ? rect.right - width : rect.left;
+    left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+    setPosition({ top, left, width, maxHeight, openAbove });
+  }, [align, dir, menuMaxHeight, menuMinWidth, placement]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    updatePosition();
+    const onPointerDown = (event) => {
+      if (triggerRef.current?.contains(event.target) || menuRef.current?.contains(event.target)) return;
+      closeMenu(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMenu(true);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [closeMenu, isOpen, updatePosition]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setActiveIndex((current) => firstEnabledIndex(filteredEntries, current));
+  }, [filteredEntries, isOpen]);
+
+  useEffect(() => {
+    if (isOpen && searchable) searchRef.current?.focus();
+  }, [isOpen, searchable]);
+
+  const moveActive = (direction) => {
+    if (!filteredEntries.length) return;
+    let next = activeIndex;
+    for (let attempt = 0; attempt < filteredEntries.length; attempt += 1) {
+      next = (next + direction + filteredEntries.length) % filteredEntries.length;
+      if (!filteredEntries[next].option.disabled) {
+        setActiveIndex(next);
+        return;
+      }
+    }
+  };
+
+  const handleMenuKeyDown = (event) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      moveActive(1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      moveActive(-1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setActiveIndex(firstEnabledIndex(filteredEntries));
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      for (let index = filteredEntries.length - 1; index >= 0; index -= 1) {
+        if (!filteredEntries[index].option.disabled) {
+          setActiveIndex(index);
+          break;
+        }
+      }
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      chooseOption(filteredEntries[activeIndex]?.option);
+    } else if (event.key === 'Tab') {
+      closeMenu(false);
+    }
+  };
+
+  const activeEntry = filteredEntries[activeIndex];
+  const menu = isOpen && typeof document !== 'undefined' ? createPortal(
+    <div
+      ref={menuRef}
+      id={baseId + '-menu'}
+      className={'shop-dropdown-menu' + (position?.openAbove ? ' is-above' : '') + (position ? ' is-positioned' : '')}
+      style={position ? {
+        top: position.top,
+        left: position.left,
+        width: position.width,
+        maxHeight: position.maxHeight,
+      } : undefined}
+      dir={dir}
+      onKeyDown={handleMenuKeyDown}
+    >
+      {searchable ? (
+        <label className="shop-dropdown-search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            ref={searchRef}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
+            autoComplete="off"
+          />
+        </label>
+      ) : null}
+      {menuHeader ? <div className="shop-dropdown-menu-header">{menuHeader}</div> : null}
+      <div className="shop-dropdown-options" role="listbox" aria-label={ariaLabel || placeholder || 'Options'}>
+        {filteredEntries.length ? filteredEntries.map(({ option, index }, visibleIndex) => {
+          const selected = option.value === value;
+          const active = visibleIndex === activeIndex;
+          const badge = option.badge && typeof option.badge === 'object'
+            ? option.badge
+            : option.badge ? { label: option.badge } : null;
+          const custom = renderOption?.(option, { selected, active });
+          return (
+            <React.Fragment key={option.value ?? index}>
+              {option.group && (visibleIndex === 0 || filteredEntries[visibleIndex - 1]?.option.group !== option.group) ? (
+                <div className="shop-dropdown-group-label">{option.group}</div>
+              ) : null}
+              <button
+                type="button"
+                id={baseId + '-option-' + index}
+                className={[
+                  'shop-dropdown-option',
+                  option.tone ? 'is-tone-' + option.tone : '',
+                  active ? 'is-active' : '',
+                  selected ? 'is-selected' : '',
+                  option.disabled ? 'is-disabled' : '',
+                  option.description || option.meta || badge ? 'has-detail' : '',
+                ].filter(Boolean).join(' ')}
+                role="option"
+                aria-selected={selected}
+                disabled={option.disabled}
+                data-option-index={visibleIndex}
+                onMouseEnter={() => setActiveIndex(visibleIndex)}
+                onClick={() => chooseOption(option)}
+              >
+                {custom !== undefined ? custom : option.content !== undefined ? option.content : (
+                  <>
+                    {option.icon ? (
+                      <span className="shop-dropdown-option-icon">{option.icon}</span>
+                    ) : option.tone ? (
+                      <span className="shop-dropdown-option-dot" aria-hidden="true" />
+                    ) : null}
+                    <span className="shop-dropdown-option-copy">
+                      <strong>{option.label}</strong>
+                      {option.description ? <small>{option.description}</small> : null}
+                    </span>
+                    {badge ? <span className={'shop-dropdown-option-badge' + (badge.tone ? ' is-tone-' + badge.tone : '')}>{badge.label}</span> : null}
+                    {option.meta ? <small className="shop-dropdown-option-meta">{option.meta}</small> : null}
+                    <span className="shop-dropdown-option-check">
+                      {selected ? <Check size={16} strokeWidth={2.5} aria-hidden="true" /> : null}
+                    </span>
+                  </>
+                )}
+              </button>
+            </React.Fragment>
+          );
+        }) : <div className="shop-dropdown-empty">{emptyMessage}</div>}
+      </div>
+      {menuFooter ? <div className="shop-dropdown-menu-footer">{menuFooter}</div> : null}
+    </div>,
+    document.body
+  ) : null;
+
+  return (
+    <>
+      <div className={'shop-dropdown ' + className + ' shop-dropdown--' + size} dir={dir}>
+        <button
+          ref={triggerRef}
+          id={baseId}
+          type="button"
+          className="shop-dropdown-trigger"
+          aria-label={ariaLabel}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          aria-controls={baseId + '-menu'}
+          aria-activedescendant={isOpen && activeEntry ? baseId + '-option-' + activeEntry.index : undefined}
+          aria-required={required || undefined}
+          disabled={disabled}
+          onClick={() => (isOpen ? closeMenu(false) : openMenu())}
+          onKeyDown={(event) => {
+            if (isOpen) handleMenuKeyDown(event);
+            else if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
+              event.preventDefault();
+              openMenu();
+            }
+          }}
+        >
+          {renderValue && selectedEntry ? renderValue(selectedEntry) : (
+            <>
+              {selectedEntry?.icon ? <span className="shop-dropdown-trigger-icon">{selectedEntry.icon}</span> : null}
+              <span className="shop-dropdown-trigger-label">
+                {selectedEntry?.label ?? placeholder ?? ''}
+              </span>
+              {selectedEntry?.badge ? (
+                <span className="shop-dropdown-trigger-badge">
+                  {typeof selectedEntry.badge === 'object' ? selectedEntry.badge.label : selectedEntry.badge}
+                </span>
+              ) : null}
+            </>
+          )}
+          <ChevronDown className="shop-dropdown-chevron" size={17} aria-hidden="true" />
+        </button>
+        {name ? <input type="hidden" name={name} value={value ?? ''} /> : null}
+      </div>
+      {menu}
+    </>
+  );
+}
