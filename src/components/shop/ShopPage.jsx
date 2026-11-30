@@ -79,7 +79,11 @@ export default function ShopPage() {
   const viewStageRef = useRef(null);
   const [catalogPaneYOffset, setCatalogPaneYOffset] = useState(0);
   const [detailPaneYOffset, setDetailPaneYOffset] = useState(0);
-  const [catalogPaneParked, setCatalogPaneParked] = useState(false);
+  const [renderedProductId, setRenderedProductId] = useState(productId);
+  const renderedProductIdRef = useRef(renderedProductId);
+  renderedProductIdRef.current = renderedProductId;
+  const routeProductIdRef = useRef(productId);
+  routeProductIdRef.current = productId;
   const pendingPaneHandoffRef = useRef(null);
   const floatingCartRef = useRef(null);
   const floatingCartMarkRef = useRef(null);
@@ -126,6 +130,18 @@ export default function ShopPage() {
     .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, lang)), [rawProducts, lang]);
 
   const selectedProduct = productId ? products.find((product) => product.id === productId) || null : null;
+  const renderedProduct = renderedProductId
+    ? products.find((product) => product.id === renderedProductId) || null
+    : null;
+
+  // Keep the detail content in sync with the URL before the incoming page is painted.
+  // On Back, deliberately retain it until the detail pane finishes sliding away.
+  useLayoutEffect(() => {
+    if (productId && renderedProductIdRef.current !== productId) {
+      renderedProductIdRef.current = productId;
+      setRenderedProductId(productId);
+    }
+  }, [productId]);
 
   useEffect(() => {
     setCatalogState('loading');
@@ -241,7 +257,6 @@ export default function ShopPage() {
           ? Math.max(0, currentScroll + alignmentTarget.getBoundingClientRect().top - headerBottom - 12)
           : 0;
 
-        setCatalogPaneParked(false);
         setCatalogPaneYOffset(0);
         setDetailPaneYOffset(currentScroll - targetScroll);
         pendingPaneHandoffRef.current = {
@@ -275,7 +290,6 @@ export default function ShopPage() {
     } catch { /* session storage is optional */ }
 
     setDetailPaneYOffset(0);
-    setCatalogPaneParked(false);
     setCatalogPaneYOffset(currentScroll - targetScroll);
     pendingPaneHandoffRef.current = {
       view: 'catalog',
@@ -299,11 +313,7 @@ export default function ShopPage() {
     scrollToY(pending.scrollTop);
     if (view === 'detail') {
       setDetailPaneYOffset(0);
-      // Keep the catalog mounted for instant Back navigation, but stop painting
-      // its off-screen layer once the detail page has fully entered.
-      setCatalogPaneParked(true);
     } else {
-      setCatalogPaneParked(false);
       setCatalogPaneYOffset(0);
       if (pending.returningProductId) {
         const returnTarget = Array.from(document.querySelectorAll('[data-shop-product-open]'))
@@ -850,9 +860,7 @@ export default function ShopPage() {
           {catalogHasMounted && (
             <motion.div
               ref={catalogPaneRef}
-              className={'shop-catalog-pane' +
-                (productId ? ' is-inactive' : '') +
-                (catalogPaneParked ? ' is-parked' : '')}
+              className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
               style={catalogPaneYOffset ? { translate: '0 ' + catalogPaneYOffset + 'px' } : undefined}
               initial={false}
               animate={{ x: productId ? '100%' : '0%' }}
@@ -1002,38 +1010,46 @@ export default function ShopPage() {
           )}
 
 
-          <AnimatePresence
+          <motion.div
+            ref={detailPaneRef}
+            className="shop-detail-pane"
+            style={detailPaneYOffset ? { translate: '0 ' + detailPaneYOffset + 'px' } : undefined}
             initial={false}
-            onExitComplete={() => markPaneTransitionComplete('detail-exit')}
+            animate={{ x: productId ? '0%' : '-100%' }}
+            transition={pageTransition}
+            onAnimationComplete={() => {
+              if (routeProductIdRef.current) {
+                markPaneTransitionComplete('detail-enter');
+                return;
+              }
+
+              // Clear the retained detail DOM only after its slide-out is complete.
+              if (renderedProductIdRef.current) {
+                renderedProductIdRef.current = null;
+                setRenderedProductId(null);
+                markPaneTransitionComplete('detail-exit');
+              }
+            }}
+            aria-hidden={!productId}
+            inert={!productId}
           >
-            {productId && (
-              <motion.div
-                key={'shop-detail-pane-' + productId}
-                ref={detailPaneRef}
-                className="shop-detail-pane"
-                style={detailPaneYOffset ? { translate: '0 ' + detailPaneYOffset + 'px' } : undefined}
-                initial={initialViewRef.current ? false : { x: '-100%' }}
-                animate={{ x: '0%' }}
-                exit={{ x: '-100%' }}
-                transition={pageTransition}
-                onAnimationComplete={() => markPaneTransitionComplete('detail-enter')}
-              >
-                <div className="shop-container shop-detail-container">
-                  <ShopProductDetails
-                    product={selectedProduct}
-                    state={catalogState}
-                    lang={lang}
-                    copy={copy}
-                    dir={dir}
-                    cartQuantity={cart.find((item) => item.product.id === selectedProduct?.id)?.quantity || 0}
-                    onBack={backToCatalog}
-                    onAdd={addToCart}
-                    onRetry={retryCatalog}
-                  />
-                </div>
-              </motion.div>
+            {renderedProductId && (
+              <div className="shop-container shop-detail-container">
+                <ShopProductDetails
+                  key={renderedProductId}
+                  product={renderedProduct}
+                  state={catalogState}
+                  lang={lang}
+                  copy={copy}
+                  dir={dir}
+                  cartQuantity={cart.find((item) => item.product.id === renderedProductId)?.quantity || 0}
+                  onBack={backToCatalog}
+                  onAdd={addToCart}
+                  onRetry={retryCatalog}
+                />
+              </div>
             )}
-          </AnimatePresence>
+          </motion.div>
         </div>
       </main>
 
