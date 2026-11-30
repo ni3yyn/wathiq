@@ -4,7 +4,7 @@ import { AlertCircle, ShoppingBag } from 'lucide-react';
 import { useLang } from '../../../context/LangContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SEO from '../../SEO';
-import { ShopDrawer } from '../components/ShopPurchaseFlow';
+import AdminDrawer from './components/AdminDrawer';
 import {
   AdminOrders, AdminOverview, AdminProducts, AdminDashboardLayout, OrderDetails, ProductEditor,
 } from './components';
@@ -221,6 +221,9 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
   const shopDataRef = useRef(shopData);
   shopDataRef.current = shopData;
   const [drawer, setDrawer] = useState(null);
+  const pendingDrawerRef = useRef(null);
+  const locationRef = useRef(location);
+  locationRef.current = location;
   const [notice, setNotice] = useState(null);
   const [retryToken, setRetryToken] = useState(0);
   const noticeTimer = useRef(null);
@@ -243,10 +246,18 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
   // Each detail drawer gets a real history entry; Android's existing hash-first
   // back handler therefore closes the drawer before leaving the admin section.
   useEffect(() => {
-    if (!location.hash.startsWith('#admin-') && drawer) setDrawer(null);
-    if (location.hash.startsWith('#admin-') && !drawer) {
-      navigate({ pathname: location.pathname, search: location.search, hash: '' }, { replace: true });
+    const hasDrawerHash = location.hash.startsWith('#admin-');
+    if (hasDrawerHash) {
+      if (pendingDrawerRef.current) {
+        setDrawer(pendingDrawerRef.current);
+        pendingDrawerRef.current = null;
+      } else if (!drawer) {
+        navigate({ pathname: location.pathname, search: location.search, hash: '' }, { replace: true });
+      }
+      return;
     }
+    if (pendingDrawerRef.current) return;
+    if (drawer) setDrawer(null);
   }, [location.hash, location.pathname, location.search, drawer, navigate]);
 
   const announce = useCallback((message, tone = 'success') => {
@@ -282,19 +293,22 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
     orderSubtotal: orders.reduce((sum, order) => sum + (Number(order.subtotalDzd) || 0), 0),
   }), [products, orders, inventory]);
 
-  const openDrawer = (nextDrawer) => {
+  const openDrawer = useCallback((nextDrawer) => {
+    pendingDrawerRef.current = nextDrawer;
     setDrawer(nextDrawer);
+    const currentLocation = locationRef.current;
     navigate({
-      pathname: location.pathname,
-      search: location.search,
+      pathname: currentLocation.pathname,
+      search: currentLocation.search,
       hash: '#admin-' + nextDrawer.type,
-    }, { state: location.state });
-  };
+    }, { state: currentLocation.state });
+  }, [navigate]);
 
-  const closeDrawer = () => {
-    if (location.hash.startsWith('#admin-')) navigate(-1);
+  const closeDrawer = useCallback(() => {
+    pendingDrawerRef.current = null;
+    if (locationRef.current.hash.startsWith('#admin-')) navigate(-1);
     else setDrawer(null);
-  };
+  }, [navigate]);
 
   const handleSaveProduct = async ({ productId, payload, imageFile }) => {
     try {
@@ -473,7 +487,7 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
         )}
       </AdminDashboardLayout>
 
-      <ShopDrawer
+      <AdminDrawer
         open={drawer?.type === 'product'}
         onClose={closeDrawer}
         title={drawer?.product ? copy.update : copy.create}
@@ -486,9 +500,9 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
           <ProductEditor key={drawer.product?.id || 'new-shop-product'} product={drawer.product}
             lang={lang} copy={copy} onSave={handleSaveProduct} onClose={closeDrawer} />
         ) : null}
-      </ShopDrawer>
+      </AdminDrawer>
 
-      <ShopDrawer
+      <AdminDrawer
         open={drawer?.type === 'order'}
         onClose={closeDrawer}
         title={copy.orderDetails}
@@ -501,7 +515,7 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
           <OrderDetails key={drawer.order.id} order={drawer.order} lang={lang} copy={copy}
             onSave={handleSaveOrder} onClose={closeDrawer} />
         ) : null}
-      </ShopDrawer>
+      </AdminDrawer>
     </>
   );
 }

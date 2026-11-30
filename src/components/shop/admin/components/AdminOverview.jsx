@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-  ArrowUpLeft, ArrowUpRight, Clock3, Package, Plus, ShoppingBag,
-  Sparkles, TrendingUp, Truck,
-} from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import StatCard from './StatCard';
 import {
   formatAdminDate, formatAdminMoney, getOrderStatus, productName, ORDER_STATUSES,
@@ -32,26 +29,26 @@ export default function AdminOverview({
         </div>
         <div className="shop-admin-quick-actions">
           <button type="button" className="shop-admin-primary-button" onClick={onCreateProduct}>
-            <Plus size={16} aria-hidden="true" /><span>{copy.quickAddProduct}</span>
+            <span>{copy.quickAddProduct}</span>
           </button>
           <button type="button" className="shop-admin-secondary-button" onClick={onViewOrders}>
-            <ShoppingBag size={16} aria-hidden="true" /><span>{copy.reviewOrders}</span>
+            <span>{copy.reviewOrders}</span>
           </button>
         </div>
       </section>
 
       <div className="shop-admin-stats-grid">
         <StatCard label={copy.totalProducts} value={stats.products}
-          detail={copy.liveProducts + ': ' + stats.activeProducts} icon={Package} tone="mint" />
+          detail={copy.liveProducts + ': ' + stats.activeProducts} tone="mint" />
         <StatCard label={copy.liveProducts} value={stats.activeProducts}
           detail={stats.products ? Math.round((stats.activeProducts / stats.products) * 100) + '% ' + copy.active : copy.products}
-          icon={Sparkles} />
+          />
         <StatCard label={copy.totalOrders} value={stats.orders}
-          detail={stats.pendingOrders + ' ' + copy.awaiting} icon={ShoppingBag} tone="blue" />
+          detail={stats.pendingOrders + ' ' + copy.awaiting} tone="blue" />
         <StatCard label={copy.pendingOrders} value={stats.pendingOrders}
-          detail={stats.pendingOrders ? copy.attention : copy.noOrders} icon={Clock3} tone="amber" />
+          detail={stats.pendingOrders ? copy.attention : copy.noOrders} tone="amber" />
         <StatCard label={copy.orderSubtotal} value={formatAdminMoney(stats.orderSubtotal, lang)}
-          detail={copy.notRevenue} icon={TrendingUp} tone="subtle" />
+          detail={copy.notRevenue} tone="subtle" />
       </div>
 
       <div className="shop-admin-overview-grid shop-admin-overview-grid--primary">
@@ -67,7 +64,7 @@ export default function AdminOverview({
               {recentOrders.map((order) => (
                 <button type="button" className={'shop-admin-recent-order' + (getOrderStatus(order) === 'awaiting_confirmation' ? ' is-priority' : '')}
                   key={order.id} onClick={() => onSelectOrder(order)}>
-                  <span className="shop-admin-recent-order-icon"><ShoppingBag size={17} /></span>
+                  
                   <span className="shop-admin-recent-main">
                     <strong>{order.orderNumber || order.id.slice(0, 9).toUpperCase()}</strong>
                     <small>{order.customer?.fullName || '—'} · {formatAdminDate(order.createdAt, lang)}</small>
@@ -79,7 +76,7 @@ export default function AdminOverview({
                 </button>
               ))}
             </div>
-          ) : <div className="shop-admin-inline-empty"><ShoppingBag size={22} /><strong>{copy.noOrders}</strong><span>{copy.noOrdersHint}</span></div>}
+          ) : <div className="shop-admin-inline-empty"><strong>{copy.noOrders}</strong><span>{copy.noOrdersHint}</span></div>}
         </section>
 
         <section className="shop-admin-panel shop-admin-pipeline-panel">
@@ -126,7 +123,7 @@ export default function AdminOverview({
                       onClick={() => onEditProduct(product)}>
                       <span className="shop-admin-inventory-product">
                         <span className="shop-admin-mini-product-image">
-                          {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : <Package size={18} />}
+                          {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : }
                         </span>
                         <span><strong>{productName(product, lang)}</strong><small>{product.brand || product.category || copy.products}</small></span>
                       </span>
@@ -144,7 +141,7 @@ export default function AdminOverview({
             </>
           ) : (
             <div className="shop-admin-inventory-healthy">
-              <span><Truck size={20} aria-hidden="true" /></span>
+              
               <strong>{copy.stockHealthy}</strong>
               <small>{copy.noLowStock}</small>
             </div>
@@ -164,7 +161,7 @@ export default function AdminOverview({
                 <button type="button" className="shop-admin-mini-product" key={product.id}
                   onClick={() => onEditProduct(product)}>
                   <span className="shop-admin-mini-product-image">
-                    {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : <Package size={19} />}
+                    {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : }
                   </span>
                   <span className="shop-admin-mini-product-copy">
                     <strong>{productName(product, lang)}</strong>
@@ -174,7 +171,7 @@ export default function AdminOverview({
                 </button>
               ))}
             </div>
-          ) : <div className="shop-admin-inline-empty"><Package size={22} /><strong>{copy.noProducts}</strong><span>{copy.noProductsHint}</span></div>}
+          ) : <div className="shop-admin-inline-empty"><strong>{copy.noProducts}</strong><span>{copy.noProductsHint}</span></div>}
         </section>
       </div>
     </div>
