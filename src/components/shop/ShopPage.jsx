@@ -70,6 +70,7 @@ export default function ShopPage() {
   const copy = useMemo(() => getShopCopy(lang), [lang]);
   const catalogRef = useRef(null);
   const browserLayoutRef = useRef(null);
+  const filterPortalRef = useRef(null);
   const detailPaneRef = useRef(null);
   const floatingCartRef = useRef(null);
   const floatingCartMarkRef = useRef(null);
@@ -335,8 +336,9 @@ export default function ShopPage() {
   }, []);
   const closeFiltersDrawer = useCallback(() => setFiltersOpen(false), []);
 
-  // The desktop rail is fixed outside the animated pane, but only while the
-  // browser section occupies the viewport band beneath the site header.
+  // The filter rail enters when the catalog reaches the sticky header band.
+  // Its live opacity follows the footer edge, so it fades away instead of covering
+  // the footer as the page approaches the end of the catalog.
   useEffect(() => {
     if (productId || !catalogHasMounted) {
       setFilterRailActive(false);
@@ -344,15 +346,32 @@ export default function ShopPage() {
     }
 
     const container = browserLayoutRef.current;
+    const portal = filterPortalRef.current;
     if (!container) return undefined;
 
     let frame = 0;
+    const clamp01 = (value) => Math.max(0, Math.min(1, value));
     const updateVisibility = () => {
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
-        const rect = container.getBoundingClientRect();
+        const containerRect = container.getBoundingClientRect();
         const fixedTop = Math.min(112, Math.max(92, window.innerHeight * 0.118));
-        const visible = rect.top <= fixedTop + 1 && rect.bottom > fixedTop + 80;
+        const footer = document.querySelector('.wathiq-global-footer-wrapper');
+        const footerTop = footer?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
+        const portalBottom = portal?.getBoundingClientRect().bottom ?? window.innerHeight - 18;
+        const fadeRange = Math.max(1, portalBottom - fixedTop);
+        const footerOpacity = Number.isFinite(footerTop)
+          ? clamp01((footerTop - fixedTop) / fadeRange)
+          : 1;
+
+        portal?.style.setProperty('--shop-filter-footer-opacity', footerOpacity.toFixed(3));
+        portal?.style.setProperty('--shop-filter-pointer-events', footerOpacity > 0.025 ? 'auto' : 'none');
+
+        const isDesktop = window.matchMedia('(min-width: 961px)').matches;
+        const visible = isDesktop &&
+          containerRect.top <= fixedTop + 1 &&
+          footerTop > fixedTop + 1;
+
         setFilterRailActive((current) => current === visible ? current : visible);
       });
     };
@@ -729,9 +748,9 @@ export default function ShopPage() {
                   <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
                 </div>
 
-                <div className="shop-browser-layout" ref={browserLayoutRef}>
+                <div className={"shop-browser-layout" + (filterRailActive ? " has-filter-rail" : "")} ref={browserLayoutRef}>
                   {!productId && typeof document !== 'undefined' ? createPortal(
-                    <div className={"wathiq-shop-filter-portal" + (filterRailActive ? " is-active" : "")} dir={dir}>
+                    <div ref={filterPortalRef} className={"wathiq-shop-filter-portal" + (filterRailActive ? " is-active" : "")} dir={dir}>
                       <aside className="shop-filter-sidebar" aria-label={copy.filters}>
                           <div className="shop-filter-sidebar-heading">
                             <h2>{copy.filters}</h2>
