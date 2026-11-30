@@ -9,8 +9,8 @@ function ShopCasinoPrice({ amount, lang = 'ar', className = '' }) {
   )), [locale]);
 
   return (
-    <span className={['shop-casino-price', className].filter(Boolean).join(' ')} aria-label={label} dir="auto">
-      <span className="shop-casino-price-visual" aria-hidden="true">
+    <span className={['shop-casino-price', className].filter(Boolean).join(' ')} aria-label={label} dir="ltr">
+      <span className="shop-casino-price-visual" dir="ltr" aria-hidden="true">
         {Array.from(label).map((character, index) => {
           const digit = digitSymbols.indexOf(character);
           if (digit < 0) {
