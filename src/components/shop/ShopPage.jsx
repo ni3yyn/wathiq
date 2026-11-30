@@ -772,26 +772,31 @@ export default function ShopPage() {
 
                   <div className="shop-results-column">
                     <div className="shop-toolbar">
-                      <label className="shop-search-field">
-                        <Search size={18} aria-hidden="true" />
-                        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-                          placeholder={copy.search} aria-label={copy.search} />
-                      </label>
-                      <button
-                        type="button"
-                        className="shop-filter-open"
-                        aria-label={copy.filters}
-                        aria-haspopup="dialog"
-                        aria-expanded={filtersOpen}
-                        onClick={() => setFiltersOpen(true)}
-                      >
-                        <SlidersHorizontal size={20} strokeWidth={1.9} aria-hidden="true" />
-                        {activeFilterCount > 0 ? <span>{activeFilterCount}</span> : null}
-                      </button>
-                    </div>
-                    <div className="shop-results-meta" role="status" aria-live="polite">
-                      <span>{visibleProducts.length.toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ')}</span>
-                      <span>{copy.products}</span>
+                      <div className="shop-search-combo" role="search">
+                        <label className="shop-search-field">
+                          <Search className="shop-search-icon" size={19} strokeWidth={1.9} aria-hidden="true" />
+                          <input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder={copy.search}
+                            aria-label={copy.search}
+                            autoComplete="off"
+                            enterKeyHint="search"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          className="shop-filter-open"
+                          aria-label={copy.filters}
+                          aria-haspopup="dialog"
+                          aria-expanded={filtersOpen}
+                          onClick={() => setFiltersOpen(true)}
+                        >
+                          <SlidersHorizontal size={20} strokeWidth={1.9} aria-hidden="true" />
+                          {activeFilterCount > 0 ? <span>{activeFilterCount}</span> : null}
+                        </button>
+                      </div>
                     </div>
 
                     <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>

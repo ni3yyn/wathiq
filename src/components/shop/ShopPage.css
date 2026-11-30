@@ -2967,3 +2967,141 @@ textarea.shop-text-control {
   }
 }
 .wathiq-shop-filter-portal button { font-family:inherit; }
+
+
+/* Wathiq unified search: one consistent desktop/mobile surface with filters built in. */
+.shop-toolbar {
+  display:flex;
+  justify-content:flex-start;
+  width:100%;
+  padding:8px 0 18px;
+  border:0 !important;
+}
+.shop-search-combo {
+  position:relative;
+  display:flex;
+  align-items:center;
+  width:min(100%,560px);
+  min-width:0;
+  min-height:54px;
+  padding:5px;
+  gap:5px;
+  border:1px solid rgba(20,53,43,.105);
+  border-radius:var(--wathiq-radius-control,22px 22px 22px 10px);
+  background:linear-gradient(115deg,rgba(255,255,252,.94),rgba(239,247,240,.88));
+  box-shadow:0 5px 18px rgba(22,65,48,.045),inset 0 1px 0 rgba(255,255,255,.92);
+  transition:border-color 220ms ease,box-shadow 260ms ease,background 220ms ease;
+}
+.shop-search-combo:focus-within {
+  border-color:rgba(4,120,87,.32);
+  background:#fffefa;
+  box-shadow:0 0 0 3px rgba(4,120,87,.075),0 8px 22px rgba(22,65,48,.065),inset 0 1px 0 #fff;
+}
+.shop-search-field {
+  display:flex;
+  align-items:center;
+  flex:1 1 auto;
+  width:auto;
+  max-width:none;
+  min-width:0;
+  height:42px;
+  gap:11px;
+  padding-inline:13px 9px;
+  border:0;
+  border-radius:calc(var(--wathiq-radius-control,22px) - 7px);
+  background:transparent;
+  color:rgba(20,53,43,.55);
+  transition:color 200ms ease;
+}
+.shop-search-field:focus-within { border:0; color:var(--shop-accent); }
+.shop-search-field input {
+  width:100%;
+  min-width:0;
+  height:100%;
+  padding:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--shop-ink);
+  font-size:.91rem;
+  font-weight:550;
+  letter-spacing:.005em;
+}
+.shop-search-field input::placeholder { color:rgba(20,53,43,.43); opacity:1; }
+.shop-search-icon { flex:0 0 auto; transition:transform 220ms cubic-bezier(.2,.8,.2,1),color 220ms ease; }
+.shop-search-combo:focus-within .shop-search-icon { transform:scale(1.06); color:var(--shop-accent); }
+.shop-filter-open {
+  position:relative;
+  display:grid;
+  place-items:center;
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  margin:0;
+  padding:0;
+  border:0 !important;
+  border-radius:calc(var(--wathiq-radius-button,60px) - 12px) !important;
+  background:#e8f1e9 !important;
+  color:var(--shop-ink) !important;
+  cursor:pointer;
+  transition:background 200ms ease,transform 200ms cubic-bezier(.2,.8,.2,1),color 200ms ease;
+}
+.shop-filter-open:hover { background:#dcebe0 !important; }
+.shop-filter-open:active { transform:scale(.94); }
+.shop-filter-open:focus-visible { outline:2px solid rgba(4,120,87,.38); outline-offset:2px; }
+.shop-filter-open>span {
+  position:absolute;
+  inset-block-start:1px;
+  inset-inline-end:1px;
+  display:grid;
+  place-items:center;
+  min-width:18px;
+  height:18px;
+  padding-inline:4px;
+  border:1.5px solid #fffefa;
+  border-radius:99px;
+  background:var(--shop-accent);
+  color:#fff;
+  font-size:.61rem;
+  font-weight:850;
+  line-height:1;
+  pointer-events:none;
+}
+.shop-results-meta { display:none !important; }
+@media (max-width:960px) {
+  .shop-toolbar {
+    display:flex;
+    flex-direction:row !important;
+    align-items:center;
+    width:100%;
+    gap:0;
+    padding:8px 0 15px;
+    border:0 !important;
+  }
+  .shop-search-combo { width:100%; max-width:none; min-height:54px; }
+  .shop-search-field {
+    flex:1 1 auto;
+    width:auto;
+    max-width:none;
+    min-width:0;
+    height:42px;
+    padding-inline:12px 8px;
+    border:0;
+    background:transparent;
+  }
+  .shop-filter-open { flex:0 0 44px; width:44px; height:44px; margin:0; }
+}
+@media (max-width:640px) {
+  .shop-toolbar { gap:0; padding:7px 0 13px; }
+  .shop-search-combo {
+    min-height:52px;
+    padding:4px;
+    border-radius:var(--wathiq-radius-control,20px 20px 20px 9px);
+  }
+  .shop-search-field { height:42px; padding-inline:11px 7px; gap:9px; }
+  .shop-search-field input { font-size:.88rem; }
+  .shop-filter-open { flex-basis:44px; width:44px; height:44px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-search-combo,.shop-search-icon,.shop-filter-open { transition:none !important; }
+}
