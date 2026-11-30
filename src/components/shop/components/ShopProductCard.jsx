@@ -122,6 +122,7 @@ function ShopProductCard({
         <ShopBagToggle
           className="shop-add-button shop-product-image-cart"
           active={inCart}
+          bare
           disabled={!product.inStock}
           label={product.name + ' — ' + (product.inStock ? (inCart ? copy.remove : copy.add) : copy.unavailable)}
           onClick={(event) => onAdd(product, 1, event.currentTarget)}

@@ -9,6 +9,7 @@ export default function ShopBagToggle({
   onClick,
   className = '',
   variant = 'card',
+  bare = false,
 }) {
   return (
     <ShopPrimaryButton
@@ -25,7 +26,7 @@ export default function ShopBagToggle({
       disabled={disabled}
       onClick={onClick}
     >
-      <ShopBagArt active={active} />
+      <ShopBagArt active={active} bare={bare} />
       {text ? <span className="shop-bag-toggle__text">{text}</span> : null}
       <span className="shop-sr-only">{label}</span>
     </ShopPrimaryButton>
