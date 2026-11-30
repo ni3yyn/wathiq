@@ -3432,3 +3432,149 @@ textarea.shop-text-control {
   height:1em;
   line-height:1em;
 }
+
+
+/* Real purchase-step carousel: header, scroll area and footer move as one panel. */
+.shop-drawer--purchase {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.shop-drawer--purchase .shop-purchase-flow {
+  flex:1 1 auto;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  contain:layout paint;
+}
+.shop-drawer--purchase .shop-purchase-flow-panel {
+  display:flex;
+  box-sizing:border-box;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  flex:0 0 100%;
+  flex-direction:column;
+  overflow:hidden;
+}
+.shop-drawer--purchase .shop-purchase-flow-track {
+  display:flex;
+  flex-wrap:nowrap;
+  direction:ltr;
+  width:200%;
+  height:100%;
+  min-height:0;
+  transform:translate3d(0,0,0);
+}
+.shop-drawer--purchase .shop-purchase-flow.is-transitioning .shop-purchase-flow-panel {
+  width:50%;
+  flex-basis:50%;
+}
+.shop-drawer--purchase .shop-purchase-flow.is-sliding .shop-purchase-flow-track {
+  transition:transform 560ms cubic-bezier(.76,0,.24,1);
+  will-change:transform;
+}
+.shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-heading {
+  flex:0 0 48px;
+  height:48px;
+  min-height:48px;
+}
+.shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-stage {
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  animation:none !important;
+  transform:none !important;
+}
+.shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-content {
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  padding:10px 0 12px;
+}
+.shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-footer-shell {
+  flex:0 0 auto;
+}
+
+/* Checkout labels line up against the right edge, including searchable locations. */
+.shop-drawer--purchase .shop-input-label,
+.shop-drawer--purchase .shop-form-field > label,
+.shop-drawer--purchase .shop-delivery-options legend {
+  display:block;
+  width:100%;
+  padding-inline:0;
+  text-align:right !important;
+}
+
+/* Reduce footer chrome while keeping strong, easy-to-hit actions. */
+.shop-drawer--purchase .shop-drawer-footer-shell {
+  padding:6px 0 max(8px,env(safe-area-inset-bottom,0px));
+}
+.shop-drawer--purchase .shop-drawer-footer {
+  gap:4px;
+}
+.shop-drawer--purchase .shop-cart-footer-total {
+  gap:10px;
+}
+.shop-drawer--purchase .shop-cart-footer-total-copy {
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+}
+.shop-drawer--purchase .shop-cart-footer-total span {
+  font-size:.76rem;
+  line-height:1.2;
+}
+.shop-drawer--purchase .shop-cart-footer-total strong {
+  font-size:1.18rem;
+  line-height:1.15;
+}
+.shop-drawer--purchase .shop-cart-footer>p {
+  font-size:.62rem;
+  line-height:1.25;
+}
+.shop-drawer--purchase .shop-cart-footer .shop-primary-button,
+.shop-drawer--purchase .shop-checkout-footer .shop-primary-button,
+.shop-drawer--purchase .shop-checkout-footer .shop-button {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:52px;
+  padding:0 !important;
+  font-size:.98rem !important;
+  font-weight:850 !important;
+  line-height:1.15;
+  gap:6px;
+}
+.shop-drawer--purchase .shop-checkout-footer {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.shop-drawer--purchase .shop-checkout-footer .shop-button--quiet {
+  justify-content:center;
+}
+@media (max-width:380px) {
+  .shop-drawer--purchase .shop-checkout-footer {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+  }
+  .shop-drawer--purchase .shop-checkout-footer .shop-primary-button,
+  .shop-drawer--purchase .shop-checkout-footer .shop-button {
+    min-height:50px;
+    padding:0 !important;
+    font-size:.9rem !important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-drawer--purchase .shop-purchase-flow-track,
+  .shop-drawer--purchase .shop-purchase-flow.is-sliding .shop-purchase-flow-track {
+    transition:none !important;
+    will-change:auto;
+  }
+}

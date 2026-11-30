@@ -18,6 +18,13 @@ export default function ShopDrawer({
   const [displayedContent, setDisplayedContent] = useState({
     title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader,
   });
+  const [previousContent, setPreviousContent] = useState(null);
+  const [isSliding, setIsSliding] = useState(false);
+  const displayedContentRef = useRef(displayedContent);
+  displayedContentRef.current = displayedContent;
+  const transitionTimerRef = useRef(0);
+  const transitionFramesRef = useRef([]);
+  const openFramesRef = useRef([]);
   const isVisibleRef = useRef(isVisible);
   isVisibleRef.current = isVisible;
 
@@ -27,26 +34,80 @@ export default function ShopDrawer({
     ? readingDirection
     : displayedContent.contentKey === 'cart' ? -readingDirection : readingDirection;
 
-  // Keep the last visible content mounted while the CSS close transition runs.
+  // Purchase steps keep both panels mounted for one full-width, full-height
+  // sweep. Header, scroll body and footer all belong to the same moving panel.
   useLayoutEffect(() => {
+    const nextContent = {
+      title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader,
+    };
+    const currentContent = displayedContentRef.current;
+
     if (!open) {
       setIsVisible(false);
-      return undefined;
+      setDisplayedContent(nextContent);
+      setPreviousContent(null);
+      setIsSliding(false);
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = 0;
+      transitionFramesRef.current.forEach((frame) => window.cancelAnimationFrame(frame));
+      transitionFramesRef.current = [];
+      return;
     }
 
-    setDisplayedContent({ title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader });
     setIsMounted(true);
 
-    let secondFrame = 0;
-    const firstFrame = window.requestAnimationFrame(() => {
-      secondFrame = window.requestAnimationFrame(() => setIsVisible(true));
-    });
+    const stepChanged = currentContent.contentKey !== contentKey;
+    const canSweep = stepChanged
+      && currentContent.compactHeader
+      && compactHeader
+      && isVisibleRef.current
+      && !prefersReducedMotion;
 
-    return () => {
-      window.cancelAnimationFrame(firstFrame);
-      if (secondFrame) window.cancelAnimationFrame(secondFrame);
-    };
-  }, [open, title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader]);
+    if (canSweep) {
+      setPreviousContent(currentContent);
+      setDisplayedContent(nextContent);
+      setIsSliding(false);
+
+      window.clearTimeout(transitionTimerRef.current);
+      transitionFramesRef.current.forEach((frame) => window.cancelAnimationFrame(frame));
+      transitionFramesRef.current = [];
+
+      const firstFrame = window.requestAnimationFrame(() => {
+        const secondFrame = window.requestAnimationFrame(() => setIsSliding(true));
+        transitionFramesRef.current = [secondFrame];
+      });
+      transitionFramesRef.current = [firstFrame];
+
+      // A fallback covers interrupted / non-firing transitionend events.
+      transitionTimerRef.current = window.setTimeout(() => {
+        setIsSliding(false);
+        setPreviousContent(null);
+        transitionTimerRef.current = 0;
+      }, 620);
+    } else {
+      setDisplayedContent(nextContent);
+      if (stepChanged) {
+        setPreviousContent(null);
+        setIsSliding(false);
+        window.clearTimeout(transitionTimerRef.current);
+        transitionTimerRef.current = 0;
+      }
+    }
+
+    if (!isVisibleRef.current) {
+      openFramesRef.current.forEach((frame) => window.cancelAnimationFrame(frame));
+      const firstFrame = window.requestAnimationFrame(() => {
+        const secondFrame = window.requestAnimationFrame(() => setIsVisible(true));
+        openFramesRef.current = [secondFrame];
+      });
+      openFramesRef.current = [firstFrame];
+    }
+  }, [open, title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader, prefersReducedMotion]);
+
+  useEffect(() => () => {
+    window.clearTimeout(transitionTimerRef.current);
+    [...transitionFramesRef.current, ...openFramesRef.current].forEach((frame) => window.cancelAnimationFrame(frame));
+  }, []);
 
   useEffect(() => {
     if (open || !isMounted) return undefined;
@@ -129,11 +190,84 @@ export default function ShopDrawer({
           aria-labelledby={titleId}
           onClick={(event) => event.stopPropagation()}
         >
-          <div className="shop-drawer-heading">
-            {displayedContent.compactHeader ? (
-              <h2 id={titleId}>{displayedContent.title}</h2>
-            ) : (
-              <>
+          {displayedContent.compactHeader ? (() => {
+            const renderPurchasePanel = (content, outgoing = false) => {
+              const panelTitleId = outgoing ? `${titleId}-previous` : titleId;
+              const panelDirection = content.dir === 'rtl' ? -1 : 1;
+              const panelStepDirection = content.contentKey === 'checkout'
+                ? panelDirection
+                : content.contentKey === 'cart' ? -panelDirection : panelDirection;
+              return (
+                <section
+                  key={`${content.contentKey || 'purchase'}-${outgoing ? 'outgoing' : 'current'}`}
+                  className="shop-purchase-flow-panel"
+                  dir={content.dir}
+                  aria-hidden={outgoing ? 'true' : undefined}
+                  inert={outgoing ? true : undefined}
+                >
+                  <div className="shop-drawer-heading">
+                    <h2 id={panelTitleId}>{content.title}</h2>
+                  </div>
+                  <div
+                    className="shop-drawer-stage"
+                    style={{ '--shop-drawer-step-offset': `${panelStepDirection * 28}px` }}
+                  >
+                    <div
+                      ref={outgoing ? undefined : contentRef}
+                      className="shop-drawer-content"
+                      data-lenis-prevent
+                    >
+                      <div className="shop-drawer-step">{content.children}</div>
+                    </div>
+                    {content.footer ? (
+                      <div className="shop-drawer-footer-shell">{content.footer}</div>
+                    ) : null}
+                  </div>
+                </section>
+              );
+            };
+
+            if (!previousContent) {
+              return (
+                <div className="shop-purchase-flow">
+                  {renderPurchasePanel(displayedContent)}
+                </div>
+              );
+            }
+
+            const isRtl = displayedContent.dir === 'rtl';
+            const fromTransform = isRtl ? -50 : 0;
+            const toTransform = isRtl ? 0 : -50;
+            return (
+              <div className={'shop-purchase-flow is-transitioning' + (isSliding ? ' is-sliding' : '')}>
+                <div
+                  className="shop-purchase-flow-track"
+                  style={{ transform: `translate3d(${isSliding ? toTransform : fromTransform}%,0,0)` }}
+                  onTransitionEnd={(event) => {
+                    if (event.target !== event.currentTarget || event.propertyName !== 'transform') return;
+                    window.clearTimeout(transitionTimerRef.current);
+                    transitionTimerRef.current = 0;
+                    setIsSliding(false);
+                    setPreviousContent(null);
+                  }}
+                >
+                  {isRtl ? (
+                    <>
+                      {renderPurchasePanel(displayedContent)}
+                      {renderPurchasePanel(previousContent, true)}
+                    </>
+                  ) : (
+                    <>
+                      {renderPurchasePanel(previousContent, true)}
+                      {renderPurchasePanel(displayedContent)}
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })() : (
+            <>
+              <div className="shop-drawer-heading">
                 <div className="shop-drawer-heading-copy">
                   {displayedContent.eyebrow && <p className="shop-eyebrow">{displayedContent.eyebrow}</p>}
                   <h2 id={titleId}>{displayedContent.title}</h2>
@@ -142,22 +276,22 @@ export default function ShopDrawer({
                 <button type="button" className="shop-drawer-close" onClick={onClose} aria-label={displayedContent.closeLabel}>
                   <X size={20} aria-hidden="true" />
                 </button>
-              </>
-            )}
-          </div>
+              </div>
 
-          <div
-            key={displayedContent.contentKey || 'shop-drawer-content'}
-            className="shop-drawer-stage"
-            style={{ '--shop-drawer-step-offset': `${stepDirection * 28}px` }}
-          >
-            <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
-              <div className="shop-drawer-step">{displayedContent.children}</div>
-            </div>
-            {displayedContent.footer ? (
-              <div className="shop-drawer-footer-shell">{displayedContent.footer}</div>
-            ) : null}
-          </div>
+              <div
+                key={displayedContent.contentKey || 'shop-drawer-content'}
+                className="shop-drawer-stage"
+                style={{ '--shop-drawer-step-offset': `${stepDirection * 28}px` }}
+              >
+                <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
+                  <div className="shop-drawer-step">{displayedContent.children}</div>
+                </div>
+                {displayedContent.footer ? (
+                  <div className="shop-drawer-footer-shell">{displayedContent.footer}</div>
+                ) : null}
+              </div>
+            </>
+          )}
         </aside>
       </div>
     </div>
