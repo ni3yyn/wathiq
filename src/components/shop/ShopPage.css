@@ -3808,3 +3808,18 @@ textarea.shop-text-control {
 .shop-drawer {
   transition:transform 420ms cubic-bezier(.4,0,.2,1);
 }
+
+
+/* The purchase backdrop fades independently; the drawer panel remains transform-only. */
+.shop-drawer-layer--purchase {
+  background-color:rgba(20,53,43,0);
+  transition:background-color 260ms cubic-bezier(.4,0,.2,1);
+}
+.shop-drawer-layer--purchase.is-open {
+  background-color:rgba(20,53,43,.24);
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-drawer-layer--purchase {
+    transition:none !important;
+  }
+}
