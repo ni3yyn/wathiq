@@ -27,13 +27,16 @@ function ShopTextField({
         />
         {trailing ? <span className="shop-input-affix shop-input-affix--trailing" aria-hidden="true">{trailing}</span> : null}
         {children}
-      </div>
-      {error ? (
-        <small id={errorId} className="shop-field-error" role="status">
-          <AlertCircle size={13} aria-hidden="true" />
-          <span>{error}</span>
+        <small
+          id={errorId}
+          className="shop-field-error-overlay"
+          role="status"
+          aria-hidden={!error}
+        >
+          <AlertCircle size={14} aria-hidden="true" />
+          <span>{error || ''}</span>
         </small>
-      ) : null}
+      </div>
     </div>
   );
 }
