@@ -79,6 +79,7 @@ export default function ShopPage() {
   const viewStageRef = useRef(null);
   const [catalogPaneYOffset, setCatalogPaneYOffset] = useState(0);
   const [detailPaneYOffset, setDetailPaneYOffset] = useState(0);
+  const [catalogPaneParked, setCatalogPaneParked] = useState(false);
   const pendingPaneHandoffRef = useRef(null);
   const floatingCartRef = useRef(null);
   const floatingCartMarkRef = useRef(null);
@@ -240,9 +241,15 @@ export default function ShopPage() {
           ? Math.max(0, currentScroll + alignmentTarget.getBoundingClientRect().top - headerBottom - 12)
           : 0;
 
+        setCatalogPaneParked(false);
         setCatalogPaneYOffset(0);
         setDetailPaneYOffset(currentScroll - targetScroll);
-        pendingPaneHandoffRef.current = { view: 'detail', scrollTop: targetScroll };
+        pendingPaneHandoffRef.current = {
+          view: 'detail',
+          scrollTop: targetScroll,
+          catalogAnimationComplete: false,
+          detailAnimationComplete: false,
+        };
       }
       return undefined;
     }
@@ -268,11 +275,14 @@ export default function ShopPage() {
     } catch { /* session storage is optional */ }
 
     setDetailPaneYOffset(0);
+    setCatalogPaneParked(false);
     setCatalogPaneYOffset(currentScroll - targetScroll);
     pendingPaneHandoffRef.current = {
       view: 'catalog',
       scrollTop: targetScroll,
       returningProductId: previousProductId,
+      catalogAnimationComplete: false,
+      detailExitComplete: false,
     };
     return undefined;
   }, [productId, location.key, scrollToY, holdPaneStageHeight]);
@@ -287,7 +297,11 @@ export default function ShopPage() {
     scrollToY(pending.scrollTop);
     if (view === 'detail') {
       setDetailPaneYOffset(0);
+      // Keep the catalog mounted for instant Back navigation, but stop painting
+      // its off-screen layer once the detail page has fully entered.
+      setCatalogPaneParked(true);
     } else {
+      setCatalogPaneParked(false);
       setCatalogPaneYOffset(0);
       if (pending.returningProductId) {
         const returnTarget = Array.from(document.querySelectorAll('[data-shop-product-open]'))
@@ -304,6 +318,24 @@ export default function ShopPage() {
     }
     lenisRef.current?.start?.();
   }, [scrollToY]);
+
+  // Wait for both the incoming animation and the outgoing pane's actual lifecycle.
+  // This prevents a retained exit layer from flashing above the new page at handoff.
+  const markPaneTransitionComplete = useCallback((phase) => {
+    const pending = pendingPaneHandoffRef.current;
+    if (!pending) return;
+
+    if (phase === 'catalog') pending.catalogAnimationComplete = true;
+    if (phase === 'detail-enter' && pending.view === 'detail') pending.detailAnimationComplete = true;
+    if (phase === 'detail-exit' && pending.view === 'catalog') pending.detailExitComplete = true;
+
+    const isComplete = pending.catalogAnimationComplete && (
+      pending.view === 'detail'
+        ? pending.detailAnimationComplete
+        : pending.detailExitComplete
+    );
+    if (isComplete) completePaneHandoff(pending.view);
+  }, [completePaneHandoff]);
 
   // Never leave smooth scrolling paused if the shop unmounts mid-transition.
   useEffect(() => () => {
@@ -809,16 +841,21 @@ export default function ShopPage() {
 
       <main className={'shop-main' + (productId ? ' shop-main--detail' : '')}>
         <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
-        <div ref={viewStageRef} className="shop-view-stage">
+        <div
+          ref={viewStageRef}
+          className={'shop-view-stage ' + (productId ? 'is-detail-active' : 'is-catalog-active')}
+        >
           {catalogHasMounted && (
             <motion.div
               ref={catalogPaneRef}
-              className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
+              className={'shop-catalog-pane' +
+                (productId ? ' is-inactive' : '') +
+                (catalogPaneParked ? ' is-parked' : '')}
               style={catalogPaneYOffset ? { translate: '0 ' + catalogPaneYOffset + 'px' } : undefined}
               initial={false}
               animate={{ x: productId ? '100%' : '0%' }}
               transition={pageTransition}
-              onAnimationComplete={() => completePaneHandoff('catalog')}
+              onAnimationComplete={() => markPaneTransitionComplete('catalog')}
               aria-hidden={Boolean(productId)}
               inert={Boolean(productId)}
             >
@@ -963,7 +1000,10 @@ export default function ShopPage() {
           )}
 
 
-          <AnimatePresence initial={false}>
+          <AnimatePresence
+            initial={false}
+            onExitComplete={() => markPaneTransitionComplete('detail-exit')}
+          >
             {productId && (
               <motion.div
                 key={'shop-detail-pane-' + productId}
@@ -972,9 +1012,9 @@ export default function ShopPage() {
                 style={detailPaneYOffset ? { translate: '0 ' + detailPaneYOffset + 'px' } : undefined}
                 initial={initialViewRef.current ? false : { x: '-100%' }}
                 animate={{ x: '0%' }}
-                exit={{ x: '-100%', position: 'absolute' }}
+                exit={{ x: '-100%' }}
                 transition={pageTransition}
-                onAnimationComplete={() => completePaneHandoff('detail')}
+                onAnimationComplete={() => markPaneTransitionComplete('detail-enter')}
               >
                 <div className="shop-container shop-detail-container">
                   <ShopProductDetails
