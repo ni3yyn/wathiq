@@ -561,18 +561,35 @@ textarea.shop-form-input { min-height:84px; }
   position:relative; width:100%; min-height:1px;
   overflow-x:clip; overflow-y:visible;
   overflow-anchor:none;
-  transition:height .34s cubic-bezier(.22,1,.36,1);
 }
 .shop-catalog-pane, .shop-detail-pane {
   position:absolute; inset-block-start:0; inset-inline:0;
   width:100%; min-width:0; backface-visibility:hidden;
+  transition:transform .68s cubic-bezier(.36,.18,.2,1);
 }
-.shop-catalog-pane { z-index:1; }
-.shop-detail-pane { z-index:1; }
+.shop-catalog-pane {
+  z-index:1;
+  transform:translate3d(0,0,0);
+}
+.shop-detail-pane {
+  z-index:1;
+  transform:translate3d(-100%,0,0);
+}
+
+/* Move both full-page panes using compositor-only transforms. The vertical
+   scroll handoff remains on the independent translate property and is immediate. */
+.shop-view-stage.is-detail-active .shop-catalog-pane { transform:translate3d(100%,0,0); }
+.shop-view-stage.is-detail-active .shop-detail-pane { transform:translate3d(0,0,0); }
+.shop-view-stage.is-catalog-active .shop-catalog-pane { transform:translate3d(0,0,0); }
+.shop-view-stage.is-catalog-active .shop-detail-pane { transform:translate3d(-100%,0,0); }
 
 /* Keep the page entering the viewport above the page leaving it. */
 .shop-view-stage.is-detail-active .shop-detail-pane { z-index:3; }
 .shop-view-stage.is-catalog-active .shop-catalog-pane { z-index:3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-catalog-pane, .shop-detail-pane { transition-duration:0s; }
+}
 
 /* Reserve room for the small fixed cart and keep the footer clear of it. */
 .wathiq-shop.has-floating-cart .shop-main {
