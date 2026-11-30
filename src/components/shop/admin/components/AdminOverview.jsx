@@ -123,7 +123,7 @@ export default function AdminOverview({
                       onClick={() => onEditProduct(product)}>
                       <span className="shop-admin-inventory-product">
                         <span className="shop-admin-mini-product-image">
-                          {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : }
+                          {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : null}
                         </span>
                         <span><strong>{productName(product, lang)}</strong><small>{product.brand || product.category || copy.products}</small></span>
                       </span>
@@ -161,7 +161,7 @@ export default function AdminOverview({
                 <button type="button" className="shop-admin-mini-product" key={product.id}
                   onClick={() => onEditProduct(product)}>
                   <span className="shop-admin-mini-product-image">
-                    {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : }
+                    {product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" /> : null}
                   </span>
                   <span className="shop-admin-mini-product-copy">
                     <strong>{productName(product, lang)}</strong>
