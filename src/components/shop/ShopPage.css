@@ -3823,3 +3823,37 @@ textarea.shop-text-control {
     transition:none !important;
   }
 }
+
+
+/* Fade the backdrop on its own compositor layer; never tween full-screen background-color. */
+.shop-drawer-layer--purchase,
+.shop-drawer-layer--purchase.is-open {
+  isolation:isolate;
+  background:transparent !important;
+  background-color:transparent !important;
+  transition:none !important;
+}
+.shop-drawer-layer--purchase::before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  background:rgba(20,53,43,.24);
+  opacity:0;
+  pointer-events:none;
+  transform:translateZ(0);
+  will-change:opacity;
+  transition:opacity 260ms cubic-bezier(.4,0,.2,1);
+}
+.shop-drawer-layer--purchase.is-open::before {
+  opacity:1;
+}
+.shop-drawer--purchase {
+  position:relative;
+  z-index:1;
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-drawer-layer--purchase::before {
+    transition:none !important;
+  }
+}
