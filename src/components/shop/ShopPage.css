@@ -3439,10 +3439,13 @@ textarea.shop-text-control {
   display:flex;
   flex-wrap:nowrap;
   direction:ltr;
-  width:200%;
+  width:100%;
   height:100%;
   min-height:0;
   transform:translate3d(0,0,0);
+}
+.shop-drawer--purchase .shop-purchase-flow.is-transitioning .shop-purchase-flow-track {
+  width:200%;
 }
 .shop-drawer--purchase .shop-purchase-flow.is-transitioning .shop-purchase-flow-panel {
   width:50%;
@@ -3557,14 +3560,18 @@ textarea.shop-text-control {
 
 /* Localized casino-style price digits, with independent transform-only reels. */
 .shop-casino-price {
-  display:inline;
   color:inherit;
-  font:inherit;
   font-variant-numeric:tabular-nums;
   white-space:nowrap;
+  direction:ltr;
   unicode-bidi:isolate;
 }
-.shop-casino-price-visual { display:inline; white-space:nowrap; }
+.shop-casino-price-visual {
+  display:inline-block;
+  direction:ltr;
+  unicode-bidi:isolate;
+  white-space:nowrap;
+}
 .shop-casino-price-static { display:inline; white-space:pre; }
 .shop-casino-digit-window {
   display:inline-block;
