@@ -56,16 +56,16 @@ export default function ShopPage() {
   const lenisRef = useRef(lenis);
   lenisRef.current = lenis;
 
-  useEffect(() => {
-    if (!productId || !lenis?.stop) return undefined;
-    lenis.stop();
-    return () => lenis.start?.();
-  }, [productId, lenis]);
   const normalizedPath = location.pathname.replace(/\/+$/, '');
   const pathProductId = normalizedPath.startsWith('/shop/')
     ? decodeProductId(normalizedPath.slice('/shop/'.length).split('/')[0] || '')
     : '';
   const productId = new URLSearchParams(location.search).get('product') || pathProductId;
+  useEffect(() => {
+    if (!productId || !lenis?.stop) return undefined;
+    lenis.stop();
+    return () => lenis.start?.();
+  }, [productId, lenis]);
   const prefersReducedMotion = useShopReducedMotion();
   // Keep the shared image/title morph and the two-page slide in one 680ms rhythm.
   // Simple full-page sweep; the selected image and title remain in their own panes.
