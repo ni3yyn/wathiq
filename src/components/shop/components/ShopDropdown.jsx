@@ -7,7 +7,7 @@ import './ShopDropdown.css';
 
 const normalizeDropdownSearch = (value) => String(value || '')
   .normalize('NFD')
-  .replace(/[\\u0300-\\u036f\\u064b-\\u065f\\u0670\\u0640]/g, '')
+  .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '')
   .toLocaleLowerCase()
   .trim();
 
