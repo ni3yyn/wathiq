@@ -3857,3 +3857,11 @@ textarea.shop-text-control {
     transition:none !important;
   }
 }
+
+
+/* No glass blur anywhere inside the purchase drawer, including its pinned footer. */
+.shop-drawer--purchase .shop-drawer-footer-shell {
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  background:rgba(255,254,250,.99);
+}
