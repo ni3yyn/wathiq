@@ -132,7 +132,6 @@ function ShopProductDetails({
               active={isInCart}
               disabled={!canToggle}
               label={product.name + ' — ' + (isInCart ? copy.remove : product.inStock ? copy.add : copy.unavailable)}
-              text={isInCart ? copy.remove : copy.add}
               onClick={(event) => onAdd(product, quantity, event.currentTarget)}
             />
           </div>

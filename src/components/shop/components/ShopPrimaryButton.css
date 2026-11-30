@@ -35,39 +35,48 @@
 }
 .shop-primary-button--wide { width:100%; }
 
-/* Add-to-bag is a primary purchase action; retain its animated bag illustration. */
+/* Add-to-bag stays visually transparent so only its animated illustration reads. */
 .shop-primary-button.shop-bag-toggle {
+  display:inline-flex;
   width:48px !important;
   height:48px !important;
   min-height:48px !important;
   flex:0 0 48px !important;
   padding:0 !important;
-  border-radius:var(--shop-primary-radius) !important;
-  background:#087b5b !important;
-  color:#fff !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  color:inherit !important;
+  box-shadow:none !important;
 }
-.shop-primary-button.shop-bag-toggle:hover:not(:disabled) { background:#06694e !important; }
-.shop-primary-button.shop-bag-toggle .shop-bag-toggle__art { width:44px; height:44px; }
+.shop-primary-button.shop-bag-toggle:hover:not(:disabled) {
+  background:transparent !important;
+  color:inherit !important;
+}
+.shop-primary-button.shop-bag-toggle .shop-bag-toggle__art {
+  display:block;
+  width:44px;
+  height:44px;
+}
 .shop-primary-button.shop-bag-toggle.shop-bag-toggle--detail {
-  display:flex;
-  width:100% !important;
-  height:auto !important;
+  align-self:flex-start;
+  width:54px !important;
+  height:54px !important;
   min-height:54px !important;
-  flex:1 1 auto !important;
-  gap:10px;
-  padding:7px 18px !important;
-  border-radius:var(--shop-primary-radius) !important;
+  flex:0 0 54px !important;
+  gap:0;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
 }
 .shop-primary-button.shop-bag-toggle.shop-bag-toggle--detail .shop-bag-toggle__art {
-  width:46px;
-  height:46px;
-  flex:0 0 46px;
+  width:52px;
+  height:52px;
+  flex:0 0 52px;
 }
 .shop-primary-button.shop-bag-toggle .shop-bag-toggle__text {
-  color:inherit;
-  font-size:.81rem;
-  font-weight:800;
-  line-height:1.4;
+  display:none !important;
 }
 .shop-admin-empty .shop-primary-button { margin-top:5px; }
 
@@ -80,4 +89,3 @@
   outline:3px solid rgba(8,123,91,.25);
   outline-offset:3px;
 }
-
