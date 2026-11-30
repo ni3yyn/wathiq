@@ -123,7 +123,7 @@ export default function ShopDropdown({
       window.innerWidth - margin * 2,
       Math.max(rect.width, menuMinWidth)
     );
-    const rtl = dir === 'rtl' || (dir === 'auto' && document.documentElement.dir === 'rtl');
+    const rtl = dir === 'rtl' || (dir === 'auto' && window.getComputedStyle(anchor).direction === 'rtl');
     const endAligned = align === 'end' || (align === 'start' && rtl);
     let left = endAligned ? rect.right - width : rect.left;
     left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));

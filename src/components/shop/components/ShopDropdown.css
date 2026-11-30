@@ -268,3 +268,8 @@
   from { opacity:1; transform:translateY(0) scale(1); }
   to { opacity:0; transform:translateY(5px) scale(.99); }
 }
+
+
+.shop-dropdown-option.is-tone-active .shop-dropdown-option-dot { background:#2c8a60; box-shadow:0 0 0 4px rgba(44,138,96,.13); }
+.shop-dropdown-option.is-tone-hidden .shop-dropdown-option-dot { background:#82958a; box-shadow:0 0 0 4px rgba(130,149,138,.13); }
+.shop-dropdown-option.is-tone-out .shop-dropdown-option-dot { background:#b48639; box-shadow:0 0 0 4px rgba(180,134,57,.13); }

@@ -50,9 +50,6 @@ export default function AdminProducts({
     });
   }, [products, lang, search, filter, sort]);
 
-  const filters = [
-    ['all', copy.all], ['active', copy.active], ['hidden', copy.hidden], ['out', copy.outOfStock],
-  ];
   const allVisibleSelected = filtered.length > 0 && filtered.every((product) => selectedIds.has(product.id));
   const selectedCount = selectedIds.size;
 
@@ -134,6 +131,21 @@ export default function AdminProducts({
           </button> : null}
         </label>
         <div className="shop-admin-toolbar-controls">
+          <label className="shop-admin-sort shop-admin-filter-select">
+            <span>{copy.filter}</span>
+            <ShopDropdown
+              value={filter}
+              onChange={setFilter}
+              ariaLabel={copy.filter}
+              className="shop-dropdown--compact"
+              options={[
+                { value: 'all', label: copy.all, badge: counts.all },
+                { value: 'active', label: copy.active, tone: 'active', badge: counts.active },
+                { value: 'hidden', label: copy.hidden, tone: 'hidden', badge: counts.hidden },
+                { value: 'out', label: copy.outOfStock, tone: 'out', badge: counts.out },
+              ]}
+            />
+          </label>
           <label className="shop-admin-sort">
             <span>{copy.sortBy}</span>
             <ShopDropdown
@@ -158,14 +170,6 @@ export default function AdminProducts({
       </div>
 
       <div className="shop-admin-list-tools">
-        <div className="shop-admin-filters" role="group" aria-label={copy.filter}>
-          {filters.map(([id, label]) => (
-            <button type="button" key={id} className={'shop-admin-filter' + (filter === id ? ' is-active' : '')}
-              onClick={() => setFilter(id)} aria-pressed={filter === id}>
-              <span>{label}</span><small>{counts[id]}</small>
-            </button>
-          ))}
-        </div>
         <span className="shop-admin-list-count">{copy.showing} <strong>{filtered.length}</strong> {copy.of} {products.length}</span>
       </div>
 

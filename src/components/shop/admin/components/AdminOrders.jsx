@@ -49,6 +49,24 @@ export default function AdminOrders({ orders, lang, copy, onSelect }) {
           </button> : null}
         </label>
         <div className="shop-admin-toolbar-controls">
+          <label className="shop-admin-sort shop-admin-filter-select">
+            <span>{copy.filter}</span>
+            <ShopDropdown
+              value={filter}
+              onChange={setFilter}
+              ariaLabel={copy.filter}
+              className="shop-dropdown--compact"
+              options={[
+                { value: 'all', label: copy.all, badge: counts.all },
+                ...ORDER_STATUSES.map((item) => ({
+                  value: item,
+                  label: copy[item],
+                  tone: item,
+                  badge: counts[item],
+                })),
+              ]}
+            />
+          </label>
           <label className="shop-admin-sort">
             <span>{copy.sortBy}</span>
             <ShopDropdown
@@ -71,18 +89,6 @@ export default function AdminOrders({ orders, lang, copy, onSelect }) {
       </div>
 
       <div className="shop-admin-list-tools">
-        <div className="shop-admin-filters shop-admin-order-filters" role="group" aria-label={copy.filter}>
-          <button type="button" className={'shop-admin-filter' + (filter === 'all' ? ' is-active' : '')}
-            onClick={() => setFilter('all')} aria-pressed={filter === 'all'}>
-            <span>{copy.all}</span><small>{counts.all}</small>
-          </button>
-          {ORDER_STATUSES.map((status) => (
-            <button type="button" key={status} className={'shop-admin-filter' + (filter === status ? ' is-active' : '')}
-              onClick={() => setFilter(status)} aria-pressed={filter === status}>
-              <span>{copy[status]}</span><small>{counts[status]}</small>
-            </button>
-          ))}
-        </div>
         <span className="shop-admin-list-count">{copy.showing} <strong>{filtered.length}</strong> {copy.of} {orders.length}</span>
       </div>
 
