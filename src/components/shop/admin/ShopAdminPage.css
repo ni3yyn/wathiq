@@ -3260,7 +3260,7 @@
 
 
 /* Keep every admin action on the same Wathiq button contour. */
-:root { --wathiq-radius-button:60px 60px 60px 15px; }
+:root { --wathiq-radius-button:60px 60px 60px 25px; }
 .shop-admin.shop-admin button,
 .shop-admin.shop-admin [role="button"],
 .shop-admin.shop-admin input:is([type="button"],[type="submit"],[type="reset"]),
