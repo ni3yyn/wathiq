@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ShopDrawer from './ShopDrawer';
 import ShopPrimaryButton from './ShopPrimaryButton';
 export { ShopDrawer };
@@ -10,7 +10,98 @@ import { formatShopPrice, validateShopCheckout } from '../shopUtils';
 import AlgeriaLocationFields from './AlgeriaLocationFields';
 import ShopTextField from './ShopTextField';
 
-function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove }) {
+function ShopQuantityReel({ value }) {
+  const digits = String(value).split('');
+  return (
+    <span className="shop-quantity-value" aria-label={String(value)} aria-live="polite">
+      <span className="shop-quantity-value-reels" aria-hidden="true">
+        {digits.map((digit, index) => (
+          <span className="shop-quantity-digit-window" key={index}>
+            <span
+              className="shop-quantity-digit-reel"
+              style={{ transform: `translate3d(0, -${Number(digit) * 1.05}em, 0)` }}
+            >
+              {Array.from({ length: 10 }, (_, number) => (
+                <span key={number}>{number}</span>
+              ))}
+            </span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove, dir }) {
+  const listRef = useRef(null);
+  const removalInFlightRef = useRef(null);
+  const liftAnimationsRef = useRef([]);
+  const [removingId, setRemovingId] = useState(null);
+
+  useLayoutEffect(() => {
+    const removingIdValue = removalInFlightRef.current;
+    if (removingIdValue === null || cart.some((item) => String(item.product.id) === removingIdValue)) return;
+
+    // The list has reflowed without the removed item. Cancelling the filled
+    // lift animations now preserves each sibling's final position without a snap.
+    liftAnimationsRef.current.forEach((animation) => animation.cancel());
+    liftAnimationsRef.current = [];
+    removalInFlightRef.current = null;
+    setRemovingId(null);
+  }, [cart]);
+
+  useEffect(() => () => {
+    liftAnimationsRef.current.forEach((animation) => animation.cancel());
+  }, []);
+
+  const removeProduct = (productId) => {
+    if (removalInFlightRef.current !== null) return;
+
+    const items = Array.from(listRef.current?.querySelectorAll('.shop-cart-item') || []);
+    const item = items.find((node) => node.dataset.cartItemId === String(productId));
+    const reducedMotion = typeof window !== 'undefined'
+      && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (!item || reducedMotion || typeof item.animate !== 'function') {
+      onRemove(productId);
+      return;
+    }
+
+    const itemHeight = item.getBoundingClientRect().height;
+    if (!itemHeight) {
+      onRemove(productId);
+      return;
+    }
+
+    const itemIndex = items.indexOf(item);
+    const sweepDirection = dir === 'rtl' ? -1 : 1;
+    const duration = 360;
+    removalInFlightRef.current = String(productId);
+    setRemovingId(String(productId));
+
+    // Move following rows into the outgoing row's footprint using transforms
+    // only. Their transforms are cleared after React commits the removal.
+    liftAnimationsRef.current = items.slice(itemIndex + 1).map((followingItem) => (
+      followingItem.animate(
+        [
+          { transform: 'translate3d(0, 0, 0)' },
+          { transform: `translate3d(0, -${itemHeight}px, 0)` },
+        ],
+        { duration, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'forwards' }
+      )
+    ));
+
+    const exitAnimation = item.animate(
+      [
+        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)', filter: 'blur(0px)' },
+        { opacity: .48, offset: .58, transform: `translate3d(${sweepDirection * 20}%, -2px, 0) scale(.985)`, filter: 'blur(.4px)' },
+        { opacity: 0, transform: `translate3d(${sweepDirection * 42}%, -4px, 0) scale(.96)`, filter: 'blur(1.2px)' },
+      ],
+      { duration, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }
+    );
+    exitAnimation.onfinish = () => onRemove(productId);
+  };
+
   if (cart.length === 0) {
     return (
       <div className="shop-drawer-empty">
@@ -23,9 +114,13 @@ function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove
   }
 
   return (
-    <div className="shop-cart-list" aria-label={copy.cart}>
+    <div ref={listRef} className="shop-cart-list" aria-label={copy.cart}>
       {cart.map(({ product, quantity }, index) => (
-        <article className="shop-cart-item" key={product.id}>
+        <article
+          className={'shop-cart-item' + (removingId === String(product.id) ? ' is-removing' : '')}
+          data-cart-item-id={String(product.id)}
+          key={product.id}
+        >
           <div className="shop-cart-image">
             {product.imageUrl
               ? <img src={product.imageUrl} alt="" loading="lazy" decoding="async" />
@@ -44,17 +139,17 @@ function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove
 
             <div className="shop-cart-item-actions">
               <div className="shop-quantity-control" aria-label={product.name}>
-                <button type="button" onClick={() => onQuantityChange(product, quantity - 1)} aria-label={copy.decrease}>
+                <button type="button" onClick={() => (quantity <= 1 ? removeProduct(product.id) : onQuantityChange(product, quantity - 1))} aria-label={copy.decrease}>
                   <Minus size={14} aria-hidden="true" />
                 </button>
-                <span aria-live="polite">{quantity}</span>
+                <ShopQuantityReel value={quantity} />
                 <button type="button" onClick={() => onQuantityChange(product, quantity + 1)}
                   disabled={product.stock !== null && quantity >= product.stock} aria-label={copy.increase}>
                   <Plus size={14} aria-hidden="true" />
                 </button>
               </div>
               <button type="button" className="shop-remove-button"
-                onClick={() => onRemove(product.id)} aria-label={copy.remove + ': ' + product.name}>
+                onClick={() => removeProduct(product.id)} aria-label={copy.remove + ': ' + product.name}>
                 <Trash2 size={14} aria-hidden="true" /><span>{copy.remove}</span>
               </button>
               <span className="shop-cart-item-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
@@ -203,10 +298,10 @@ export function ShopPurchaseDrawer({
   const formId = 'wathiq-shop-checkout-form';
   const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
   const config = view === 'checkout'
-    ? { title: copy.checkoutTitle, eyebrow: copy.cart, description: copy.checkoutDescription }
+    ? { title: copy.checkoutTitle }
     : view === 'success'
-      ? { title: copy.successTitle, eyebrow: copy.orderNumber, description: copy.successDescription }
-      : { title: copy.cart, eyebrow: itemCount + ' ' + copy.items, description: '' };
+      ? { title: copy.successTitle }
+      : { title: copy.cart };
 
   const footer = view === 'cart' && cart.length > 0 ? (
     <div className="shop-drawer-footer shop-cart-footer">
@@ -222,9 +317,6 @@ export function ShopPurchaseDrawer({
     </div>
   ) : view === 'checkout' ? (
     <div className="shop-drawer-footer shop-checkout-footer">
-      <button type="button" className="shop-button shop-button--quiet" onClick={onBackToCart} disabled={isSubmitting}>
-        <BackIcon size={16} aria-hidden="true" /><span>{copy.backToCart}</span>
-      </button>
       <ShopPrimaryButton
         type="submit"
         form={formId}
@@ -243,14 +335,17 @@ export function ShopPurchaseDrawer({
           <span>{isSubmitting ? copy.sending : hasCheckoutErrors ? copy.reviewFields : copy.placeOrder}</span>
         </span>
       </ShopPrimaryButton>
+      <button type="button" className="shop-button shop-button--quiet" onClick={onBackToCart} disabled={isSubmitting}>
+        <BackIcon size={16} aria-hidden="true" /><span>{copy.backToCart}</span>
+      </button>
     </div>
   ) : null;
 
   return (
-    <ShopDrawer open={isOpen} onClose={onClose} title={config.title} eyebrow={config.eyebrow}
-      description={config.description} dir={dir} closeLabel={copy.close} contentKey={view} footer={footer}>
+    <ShopDrawer open={isOpen} onClose={onClose} title={config.title}
+      dir={dir} closeLabel={copy.close} contentKey={view} footer={footer} compactHeader>
       {view === 'cart' && <ShopCartContent onClose={onClose} cart={cart} lang={lang} copy={copy}
-        onQuantityChange={onQuantityChange} onRemove={onRemove} />}
+        onQuantityChange={onQuantityChange} onRemove={onRemove} dir={dir} />}
       {view === 'checkout' && <ShopCheckoutContent formId={formId} onSubmit={onSubmit} error={error}
         cart={cart} subtotal={subtotal} lang={lang} copy={copy} dir={dir}
         validationErrors={checkoutErrors} onValidationResult={handleValidationResult}

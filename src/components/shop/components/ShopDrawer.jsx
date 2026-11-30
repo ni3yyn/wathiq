@@ -7,6 +7,7 @@ const DRAWER_EXIT_DURATION_MS = 380;
 
 export default function ShopDrawer({
   open, onClose, title, eyebrow, description, children, footer, dir, closeLabel, contentKey,
+  compactHeader = false,
 }) {
   const panelRef = useRef(null);
   const contentRef = useRef(null);
@@ -15,7 +16,7 @@ export default function ShopDrawer({
   const [isMounted, setIsMounted] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [displayedContent, setDisplayedContent] = useState({
-    title, eyebrow, description, children, footer, dir, closeLabel, contentKey,
+    title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader,
   });
   const isVisibleRef = useRef(isVisible);
   isVisibleRef.current = isVisible;
@@ -33,7 +34,7 @@ export default function ShopDrawer({
       return undefined;
     }
 
-    setDisplayedContent({ title, eyebrow, description, children, footer, dir, closeLabel, contentKey });
+    setDisplayedContent({ title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader });
     setIsMounted(true);
 
     let secondFrame = 0;
@@ -45,7 +46,7 @@ export default function ShopDrawer({
       window.cancelAnimationFrame(firstFrame);
       if (secondFrame) window.cancelAnimationFrame(secondFrame);
     };
-  }, [open, title, eyebrow, description, children, footer, dir, closeLabel, contentKey]);
+  }, [open, title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader]);
 
   useEffect(() => {
     if (open || !isMounted) return undefined;
@@ -121,7 +122,7 @@ export default function ShopDrawer({
       >
         <aside
           ref={panelRef}
-          className="shop-drawer"
+          className={'shop-drawer' + (displayedContent.compactHeader ? ' shop-drawer--purchase' : '')}
           dir={displayedContent.dir}
           role="dialog"
           aria-modal="true"
@@ -129,14 +130,20 @@ export default function ShopDrawer({
           onClick={(event) => event.stopPropagation()}
         >
           <div className="shop-drawer-heading">
-            <div className="shop-drawer-heading-copy">
-              {displayedContent.eyebrow && <p className="shop-eyebrow">{displayedContent.eyebrow}</p>}
+            {displayedContent.compactHeader ? (
               <h2 id={titleId}>{displayedContent.title}</h2>
-              {displayedContent.description && <p className="shop-drawer-description">{displayedContent.description}</p>}
-            </div>
-            <button type="button" className="shop-drawer-close" onClick={onClose} aria-label={displayedContent.closeLabel}>
-              <X size={20} aria-hidden="true" />
-            </button>
+            ) : (
+              <>
+                <div className="shop-drawer-heading-copy">
+                  {displayedContent.eyebrow && <p className="shop-eyebrow">{displayedContent.eyebrow}</p>}
+                  <h2 id={titleId}>{displayedContent.title}</h2>
+                  {displayedContent.description && <p className="shop-drawer-description">{displayedContent.description}</p>}
+                </div>
+                <button type="button" className="shop-drawer-close" onClick={onClose} aria-label={displayedContent.closeLabel}>
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </>
+            )}
           </div>
 
           <div
