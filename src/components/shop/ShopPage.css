@@ -3567,8 +3567,26 @@ textarea.shop-text-control {
   unicode-bidi:isolate;
 }
 .shop-casino-price-visual {
-  display:inline-block;
+  display:inline-flex;
+  flex-direction:row;
+  align-items:baseline;
+  gap:.24em;
   direction:ltr;
+  unicode-bidi:isolate;
+  white-space:nowrap;
+}
+.shop-casino-price-number {
+  display:inline-flex;
+  flex-direction:row;
+  align-items:baseline;
+  direction:ltr;
+  unicode-bidi:isolate;
+  white-space:nowrap;
+}
+.shop-casino-price-currency {
+  display:inline-block;
+  flex:0 0 auto;
+  direction:rtl;
   unicode-bidi:isolate;
   white-space:nowrap;
 }
