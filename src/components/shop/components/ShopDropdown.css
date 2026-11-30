@@ -288,7 +288,6 @@
 .shop-dropdown--quiet .shop-dropdown-trigger { background:transparent !important; }
 @media (max-width:620px) {
   .shop-dropdown--compact { width:100%; min-width:0; }
-  .shop-dropdown-menu { border-radius:19px 19px 19px 10px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .shop-dropdown-trigger,.shop-dropdown-chevron,.shop-dropdown-option,.shop-dropdown-menu { transition:none !important; animation:none !important; }

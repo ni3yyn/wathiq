@@ -73,6 +73,7 @@ export default function ShopDropdown({
         getOptionText(option), option.description, option.meta,
       ].filter(Boolean).join(' ')).includes(normalizeDropdownSearch(query))
     )), [options, query]);
+  const filteredEntryCount = filteredEntries.length;
 
   const closeMenu = useCallback((restoreFocus = false) => {
     setIsOpen(false);
@@ -187,7 +188,7 @@ export default function ShopDropdown({
 
   useEffect(() => {
     if (isOpen) updatePosition();
-  }, [filteredEntries, isOpen, updatePosition]);
+  }, [filteredEntryCount, isOpen, query, updatePosition]);
 
   useEffect(() => {
     if (isOpen && searchable) searchRef.current?.focus();
