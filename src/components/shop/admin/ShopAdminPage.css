@@ -2538,7 +2538,7 @@
   height:100%;
   overflow:hidden;
   overscroll-behavior:none;
-  touch-action:none;
+  touch-action:pan-y pinch-zoom;
 }
 .shop-admin-drawer-panel {
   display:flex !important;
