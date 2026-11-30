@@ -65,7 +65,6 @@ function ShopProductCard({
   const discountLocale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
   const priceLabel = formatShopPrice(product.price, lang);
   const oldPriceLabel = isDiscounted ? formatShopPrice(product.compareAtPrice, lang) : null;
-  const priceScale = Math.max(0.72, 1 - Math.max(0, priceLabel.length - 8) * 0.035);
 
   return (
     <motion.article
@@ -87,10 +86,11 @@ function ShopProductCard({
       }}
       exit={{ opacity: 0, y: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
     >
-      <button type="button" className="shop-product-media-button" data-shop-product-open={product.id}
-        onClick={() => onOpen?.(product)}
-        aria-label={(copy.details || 'Details') + ': ' + product.name}>
-        <motion.div
+      <div className="shop-product-media-shell">
+        <button type="button" className="shop-product-media-button" data-shop-product-open={product.id}
+          onClick={() => onOpen?.(product)}
+          aria-label={(copy.details || 'Details') + ': ' + product.name}>
+          <motion.div
           className="shop-product-media"
           layoutId={'wathiq-product-media-' + product.id}
           transition={{ layout: { duration: motionDuration > 0 ? Math.min(motionDuration, 0.38) : 0, ease: [0.16, 1, 0.3, 1] } }}
@@ -119,18 +119,18 @@ function ShopProductCard({
               ) : null}
             </div>
           ) : null}
-        </motion.div>
-      </button>
+          </motion.div>
+        </button>
+        <ShopBagToggle
+          className="shop-add-button shop-product-image-cart"
+          active={inCart}
+          disabled={!product.inStock}
+          label={product.name + ' — ' + (product.inStock ? (inCart ? copy.remove : copy.add) : copy.unavailable)}
+          onClick={(event) => onAdd(product, 1, event.currentTarget)}
+        />
+      </div>
 
       <div className="shop-product-copy">
-        <div className="shop-product-meta">
-          {product.brand ? (
-            <span className="shop-product-brand" title={product.brand} dir="auto">{product.brand}</span>
-          ) : (
-            <span className="shop-product-brand is-empty" aria-hidden="true">&nbsp;</span>
-          )}
-        </div>
-
         <h2 className="shop-product-name">
           <button type="button" className="shop-product-name-button"
             onClick={() => onOpen?.(product)}
@@ -157,19 +157,11 @@ function ShopProductCard({
           </button>
         </h2>
 
-        <div className="shop-product-purchase">
-          <div className="shop-product-price-wrap" style={{ '--shop-price-scale': priceScale }}>
-            <span className="shop-product-price">{priceLabel}</span>
-            {oldPriceLabel ? <del className="shop-product-old-price">{oldPriceLabel}</del> : null}
+        <div className="shop-product-price-row">
+          <div className="shop-product-price-wrap">
+            <span className="shop-product-price" dir="auto">{priceLabel}</span>
+            {oldPriceLabel ? <del className="shop-product-old-price" dir="auto">{oldPriceLabel}</del> : null}
           </div>
-
-          <ShopBagToggle
-            className="shop-add-button"
-            active={inCart}
-            disabled={!product.inStock}
-            label={product.name + ' — ' + (product.inStock ? (inCart ? copy.remove : copy.add) : copy.unavailable)}
-            onClick={(event) => onAdd(product, 1, event.currentTarget)}
-          />
         </div>
       </div>
     </motion.article>
