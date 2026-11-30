@@ -9,6 +9,7 @@ import {
 import { formatShopPrice, validateShopCheckout } from '../shopUtils';
 import AlgeriaLocationFields from './AlgeriaLocationFields';
 import ShopTextField from './ShopTextField';
+import ShopCasinoPrice from './ShopCasinoPrice';
 
 function ShopQuantityReel({ value }) {
   const digits = String(value).split('');
@@ -134,7 +135,7 @@ function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove
                 <h3 dir="auto"><bdi>{product.name}</bdi></h3>
                 <span className="shop-cart-item-unit-price">{formatShopPrice(product.price, lang)}</span>
               </div>
-              <strong className="shop-cart-item-line-total">{formatShopPrice(product.price * quantity, lang)}</strong>
+              <strong className="shop-cart-item-line-total"><ShopCasinoPrice amount={product.price * quantity} lang={lang} /></strong>
             </div>
 
             <div className="shop-cart-item-actions">
@@ -351,7 +352,7 @@ const ShopCartFooter = memo(function ShopCartFooter({ itemCount, subtotal, lang,
           <span>{copy.subtotal}</span>
           <small><ShopQuantityReel value={itemCount} />{' '}{copy.items}</small>
         </div>
-        <strong>{formatShopPrice(subtotal, lang)}</strong>
+        <strong><ShopCasinoPrice amount={subtotal} lang={lang} /></strong>
       </div>
       <p>{copy.deliveryNote}</p>
       <ShopPrimaryButton type="button" className="shop-primary-button--wide" onClick={onCheckout}>{copy.checkout}</ShopPrimaryButton>
