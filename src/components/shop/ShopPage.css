@@ -3169,7 +3169,7 @@ textarea.shop-text-control {
 @keyframes shop-drawer-step-enter {
   from {
     opacity:0;
-    transform:translate3d(calc(var(--shop-drawer-step-direction,1) * 28px),0,0);
+    transform:translate3d(var(--shop-drawer-step-offset,28px),0,0);
   }
   to { opacity:1; transform:translate3d(0,0,0); }
 }
