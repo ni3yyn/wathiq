@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
@@ -48,6 +48,77 @@ const decodeProductId = (value) => {
   try { return decodeURIComponent(value); } catch { return value; }
 };
 
+// The detail pane owns its retained content locally. That prevents clearing the
+// exiting product from re-rendering the entire catalog at the end of a sweep.
+const ShopDetailPane = memo(forwardRef(function ShopDetailPane({
+  productId, products, catalogState, lang, copy, dir, cart,
+  onBack, onAdd, onRetry, animate, transition, onAnimationComplete,
+}, ref) {
+  const [renderedProductId, setRenderedProductId] = useState(productId);
+  const renderedProductIdRef = useRef(renderedProductId);
+  renderedProductIdRef.current = renderedProductId;
+  const routeProductIdRef = useRef(productId);
+  routeProductIdRef.current = productId;
+
+  useLayoutEffect(() => {
+    if (productId && renderedProductIdRef.current !== productId) {
+      renderedProductIdRef.current = productId;
+      setRenderedProductId(productId);
+    }
+  }, [productId]);
+
+  const renderedProduct = renderedProductId
+    ? products.find((product) => product.id === renderedProductId) || null
+    : null;
+  const cartQuantity = renderedProductId
+    ? cart.find((item) => item.product.id === renderedProductId)?.quantity || 0
+    : 0;
+
+  const handleAnimationComplete = useCallback(() => {
+    if (routeProductIdRef.current) {
+      onAnimationComplete('detail-enter');
+      return;
+    }
+
+    // Remove product content only after the persistent pane is fully off-screen.
+    if (renderedProductIdRef.current) {
+      renderedProductIdRef.current = null;
+      setRenderedProductId(null);
+      onAnimationComplete('detail-exit');
+    }
+  }, [onAnimationComplete]);
+
+  return (
+    <motion.div
+      ref={ref}
+      className="shop-detail-pane"
+      initial={false}
+      animate={animate}
+      transition={transition}
+      onAnimationComplete={handleAnimationComplete}
+      aria-hidden={!productId}
+      inert={!productId}
+    >
+      {renderedProductId && (
+        <div className="shop-container shop-detail-container">
+          <ShopProductDetails
+            key={renderedProductId}
+            product={renderedProduct}
+            state={catalogState}
+            lang={lang}
+            copy={copy}
+            dir={dir}
+            cartQuantity={cartQuantity}
+            onBack={onBack}
+            onAdd={onAdd}
+            onRetry={onRetry}
+          />
+        </div>
+      )}
+    </motion.div>
+  );
+}));
+
 export default function ShopPage() {
   const { lang = 'ar' } = useLang();
   const location = useLocation();
@@ -65,9 +136,19 @@ export default function ShopPage() {
   // Keep the shared image/title morph and the two-page slide in one 680ms rhythm.
   // Simple full-page sweep; the selected image and title remain in their own panes.
   const motionDuration = prefersReducedMotion ? 0 : 0.68;
-  const pageTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : { type: 'tween', duration: 0.68, ease: [0.36, 0.18, 0.2, 1] };
+  const pageTransition = useMemo(() => (
+    prefersReducedMotion
+      ? { duration: 0 }
+      : { type: 'tween', duration: 0.68, ease: [0.36, 0.18, 0.2, 1] }
+  ), [prefersReducedMotion]);
+  const catalogPaneAnimation = useMemo(
+    () => ({ x: productId ? '100%' : '0%' }),
+    [productId]
+  );
+  const detailPaneAnimation = useMemo(
+    () => ({ x: productId ? '0%' : '-100%' }),
+    [productId]
+  );
   const isRtl = lang === 'ar';
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = useMemo(() => getShopCopy(lang), [lang]);
@@ -77,13 +158,8 @@ export default function ShopPage() {
   const catalogPaneRef = useRef(null);
   const detailPaneRef = useRef(null);
   const viewStageRef = useRef(null);
-  const [catalogPaneYOffset, setCatalogPaneYOffset] = useState(0);
-  const [detailPaneYOffset, setDetailPaneYOffset] = useState(0);
-  const [renderedProductId, setRenderedProductId] = useState(productId);
-  const renderedProductIdRef = useRef(renderedProductId);
-  renderedProductIdRef.current = renderedProductId;
-  const routeProductIdRef = useRef(productId);
-  routeProductIdRef.current = productId;
+  const pendingCatalogPaneYOffsetRef = useRef(null);
+  const pendingDetailPaneYOffsetRef = useRef(null);
   const pendingPaneHandoffRef = useRef(null);
   const floatingCartRef = useRef(null);
   const floatingCartMarkRef = useRef(null);
@@ -130,18 +206,6 @@ export default function ShopPage() {
     .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, lang)), [rawProducts, lang]);
 
   const selectedProduct = productId ? products.find((product) => product.id === productId) || null : null;
-  const renderedProduct = renderedProductId
-    ? products.find((product) => product.id === renderedProductId) || null
-    : null;
-
-  // Keep the detail content in sync with the URL before the incoming page is painted.
-  // On Back, deliberately retain it until the detail pane finishes sliding away.
-  useLayoutEffect(() => {
-    if (productId && renderedProductIdRef.current !== productId) {
-      renderedProductIdRef.current = productId;
-      setRenderedProductId(productId);
-    }
-  }, [productId]);
 
   useEffect(() => {
     setCatalogState('loading');
@@ -215,6 +279,22 @@ export default function ShopPage() {
 
   // Freeze the measured stage height for the whole sweep. The active pane can change
   // immediately, but the document height must not change underneath the outgoing page.
+  const applyPaneYOffset = useCallback((paneRef, offset, pendingOffsetRef) => {
+    const pane = paneRef.current;
+    const safeOffset = Number.isFinite(Number(offset)) ? Number(offset) : 0;
+    if (!pane) {
+      pendingOffsetRef.current = safeOffset;
+      return;
+    }
+
+    pendingOffsetRef.current = null;
+    if (Math.abs(safeOffset) < 0.5) {
+      pane.style.removeProperty('translate');
+    } else {
+      pane.style.translate = '0 ' + safeOffset + 'px';
+    }
+  }, []);
+
   const holdPaneStageHeight = useCallback(() => {
     const stage = viewStageRef.current;
     if (!stage) return;
@@ -257,8 +337,8 @@ export default function ShopPage() {
           ? Math.max(0, currentScroll + alignmentTarget.getBoundingClientRect().top - headerBottom - 12)
           : 0;
 
-        setCatalogPaneYOffset(0);
-        setDetailPaneYOffset(currentScroll - targetScroll);
+        applyPaneYOffset(catalogPaneRef, 0, pendingCatalogPaneYOffsetRef);
+        applyPaneYOffset(detailPaneRef, currentScroll - targetScroll, pendingDetailPaneYOffsetRef);
         pendingPaneHandoffRef.current = {
           view: 'detail',
           scrollTop: targetScroll,
@@ -289,8 +369,8 @@ export default function ShopPage() {
       window.sessionStorage.removeItem(scrollKey);
     } catch { /* session storage is optional */ }
 
-    setDetailPaneYOffset(0);
-    setCatalogPaneYOffset(currentScroll - targetScroll);
+    applyPaneYOffset(detailPaneRef, 0, pendingDetailPaneYOffsetRef);
+    applyPaneYOffset(catalogPaneRef, currentScroll - targetScroll, pendingCatalogPaneYOffsetRef);
     pendingPaneHandoffRef.current = {
       view: 'catalog',
       scrollTop: targetScroll,
@@ -301,7 +381,7 @@ export default function ShopPage() {
       detailExitComplete: false,
     };
     return undefined;
-  }, [productId, location.key, scrollToY, holdPaneStageHeight]);
+  }, [productId, location.key, scrollToY, holdPaneStageHeight, applyPaneYOffset]);
 
   const completePaneHandoff = useCallback((view) => {
     const pending = pendingPaneHandoffRef.current;
@@ -312,9 +392,9 @@ export default function ShopPage() {
     pendingPaneHandoffRef.current = null;
     scrollToY(pending.scrollTop);
     if (view === 'detail') {
-      setDetailPaneYOffset(0);
+      applyPaneYOffset(detailPaneRef, 0, pendingDetailPaneYOffsetRef);
     } else {
-      setCatalogPaneYOffset(0);
+      applyPaneYOffset(catalogPaneRef, 0, pendingCatalogPaneYOffsetRef);
       if (pending.returningProductId) {
         const returnTarget = Array.from(document.querySelectorAll('[data-shop-product-open]'))
           .find((element) => element.dataset.shopProductOpen === pending.returningProductId);
@@ -329,7 +409,7 @@ export default function ShopPage() {
       if (activePane) stage.style.height = Math.max(1, Math.ceil(activePane.scrollHeight)) + 'px';
     }
     lenisRef.current?.start?.();
-  }, [scrollToY]);
+  }, [scrollToY, applyPaneYOffset]);
 
   // Wait for both the incoming animation and the outgoing pane's actual lifecycle.
   // This prevents a retained exit layer from flashing above the new page at handoff.
@@ -348,6 +428,10 @@ export default function ShopPage() {
     );
     if (isComplete) completePaneHandoff(pending.view);
   }, [completePaneHandoff]);
+
+  const markCatalogPaneTransitionComplete = useCallback(() => {
+    markPaneTransitionComplete('catalog');
+  }, [markPaneTransitionComplete]);
 
   // Never leave smooth scrolling paused if the shop unmounts mid-transition.
   useEffect(() => () => {
@@ -385,6 +469,12 @@ export default function ShopPage() {
   useLayoutEffect(() => {
     if (!productId) setCatalogHasMounted(true);
   }, [productId]);
+
+  useLayoutEffect(() => {
+    const pendingOffset = pendingCatalogPaneYOffsetRef.current;
+    if (pendingOffset === null || !catalogPaneRef.current) return;
+    applyPaneYOffset(catalogPaneRef, pendingOffset, pendingCatalogPaneYOffsetRef);
+  }, [catalogHasMounted, applyPaneYOffset]);
 
   // Refresh saved cart snapshots against the live catalog so prices, names and availability stay current.
   useEffect(() => {
@@ -861,11 +951,10 @@ export default function ShopPage() {
             <motion.div
               ref={catalogPaneRef}
               className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
-              style={catalogPaneYOffset ? { translate: '0 ' + catalogPaneYOffset + 'px' } : undefined}
               initial={false}
-              animate={{ x: productId ? '100%' : '0%' }}
+              animate={catalogPaneAnimation}
               transition={pageTransition}
-              onAnimationComplete={() => markPaneTransitionComplete('catalog')}
+              onAnimationComplete={markCatalogPaneTransitionComplete}
               aria-hidden={Boolean(productId)}
               inert={Boolean(productId)}
             >
@@ -1010,46 +1099,22 @@ export default function ShopPage() {
           )}
 
 
-          <motion.div
+          <ShopDetailPane
             ref={detailPaneRef}
-            className="shop-detail-pane"
-            style={detailPaneYOffset ? { translate: '0 ' + detailPaneYOffset + 'px' } : undefined}
-            initial={false}
-            animate={{ x: productId ? '0%' : '-100%' }}
+            productId={productId}
+            products={products}
+            catalogState={catalogState}
+            lang={lang}
+            copy={copy}
+            dir={dir}
+            cart={cart}
+            onBack={backToCatalog}
+            onAdd={addToCart}
+            onRetry={retryCatalog}
+            animate={detailPaneAnimation}
             transition={pageTransition}
-            onAnimationComplete={() => {
-              if (routeProductIdRef.current) {
-                markPaneTransitionComplete('detail-enter');
-                return;
-              }
-
-              // Clear the retained detail DOM only after its slide-out is complete.
-              if (renderedProductIdRef.current) {
-                renderedProductIdRef.current = null;
-                setRenderedProductId(null);
-                markPaneTransitionComplete('detail-exit');
-              }
-            }}
-            aria-hidden={!productId}
-            inert={!productId}
-          >
-            {renderedProductId && (
-              <div className="shop-container shop-detail-container">
-                <ShopProductDetails
-                  key={renderedProductId}
-                  product={renderedProduct}
-                  state={catalogState}
-                  lang={lang}
-                  copy={copy}
-                  dir={dir}
-                  cartQuantity={cart.find((item) => item.product.id === renderedProductId)?.quantity || 0}
-                  onBack={backToCatalog}
-                  onAdd={addToCart}
-                  onRetry={retryCatalog}
-                />
-              </div>
-            )}
-          </motion.div>
+            onAnimationComplete={markPaneTransitionComplete}
+          />
         </div>
       </main>
 
