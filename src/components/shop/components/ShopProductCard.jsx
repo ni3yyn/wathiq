@@ -27,7 +27,9 @@ function ShopProductCard({
     let active = true;
     const measure = () => {
       if (!active) return;
-      const nextLongName = text.scrollWidth > viewport.clientWidth + 2;
+      const trailingPadding = Number.parseFloat(window.getComputedStyle(text).paddingInlineEnd) || 0;
+      const contentWidth = Math.max(0, text.scrollWidth - trailingPadding);
+      const nextLongName = contentWidth > viewport.clientWidth + 2;
       setLongName((current) => current === nextLongName ? current : nextLongName);
     };
 

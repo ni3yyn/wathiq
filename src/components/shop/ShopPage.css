@@ -2459,7 +2459,8 @@ textarea.shop-text-control {
   overflow:hidden;
 }
 .shop-product-name-track { align-items:center; }
-.shop-product-name-text { line-height:1.32; }
+.shop-product-name-text { line-height:1.32; padding-inline-end:0; }
+.shop-product-name-viewport.is-overflowing .shop-product-name-text { padding-inline-end:2.6rem; }
 
 /* Center short product names within the same full-width axis as their image.
    Overflowing names retain their marquee; reduced-motion names remain wrapped. */
