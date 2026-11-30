@@ -1,7 +1,7 @@
 /* One primary action system shared by the Wathiq shop and its admin. */
 .shop-primary-button,
 .shop-primary-button.shop-button {
-  --shop-primary-radius:60px 60px 60px 7px;
+  --shop-primary-radius:60px 60px 60px 15px;
   box-sizing:border-box;
   display:inline-flex;
   align-items:center;
