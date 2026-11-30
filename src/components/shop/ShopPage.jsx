@@ -74,7 +74,9 @@ export default function ShopPage() {
   const browserLayoutRef = useRef(null);
   const filterPortalRef = useRef(null);
   const detailPaneRef = useRef(null);
-  const detailEntryScrollPendingRef = useRef(false);
+  const viewStageRef = useRef(null);
+  const [detailTopOffset, setDetailTopOffset] = useState(0);
+  const [detailStageHeight, setDetailStageHeight] = useState(0);
   const floatingCartRef = useRef(null);
   const floatingCartMarkRef = useRef(null);
   const floatingCartCountRef = useRef(null);
@@ -164,6 +166,18 @@ export default function ShopPage() {
       console.warn('[Wathiq Shop] Browse preferences could not be persisted:', error);
     }
   }, [search, activeCategory, filters]);
+
+  // Keep the fixed detail viewport aligned to the actual site header, including resizes.
+  useLayoutEffect(() => {
+    const measureHeader = () => {
+      const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
+      setDetailTopOffset(Math.max(0, Math.ceil(headerBottom)));
+    };
+
+    measureHeader();
+    window.addEventListener('resize', measureHeader, { passive: true });
+    return () => window.removeEventListener('resize', measureHeader);
+  }, []);
 
   // The shop owns its own per-history-entry restoration while mounted. This prevents
   // browser auto-restoration racing the route's content-sized pane transition.
@@ -417,12 +431,15 @@ export default function ShopPage() {
   }, [selectedProduct]);
 
   const openProduct = useCallback((product) => {
-    detailEntryScrollPendingRef.current = true;
     try {
       const currentScroll = window.scrollY;
       window.sessionStorage.setItem(shopScrollKey(location.key, 'y'), String(currentScroll));
     } catch { /* session storage is optional */ }
 
+    const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
+    const stageHeight = viewStageRef.current?.getBoundingClientRect().height || window.innerHeight;
+    setDetailTopOffset(Math.max(0, Math.ceil(headerBottom)));
+    setDetailStageHeight(Math.max(window.innerHeight, Math.ceil(stageHeight)));
     setCatalogHasMounted(true);
     setSkipCatalogReveal(true);
     // Move focus out of the catalog before it becomes aria-hidden.
@@ -432,23 +449,6 @@ export default function ShopPage() {
       state: { shopCatalogEntry: true },
     });
   }, [location.key, navigate]);
-
-  const alignDetailViewAfterEntry = useCallback(() => {
-    if (!productId || !detailEntryScrollPendingRef.current) return;
-
-    const toolbar = detailPaneRef.current?.querySelector('.shop-detail-toolbar');
-    if (!toolbar) return;
-
-    detailEntryScrollPendingRef.current = false;
-    const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
-    const currentScroll = window.scrollY;
-    const targetTop = Math.max(
-      0,
-      currentScroll + toolbar.getBoundingClientRect().top - headerBottom - 12
-    );
-
-    if (Math.abs(targetTop - currentScroll) > 1) scrollToY(targetTop);
-  }, [productId, scrollToY]);
 
   const backToCatalog = useCallback(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -743,7 +743,11 @@ export default function ShopPage() {
 
       <main className={'shop-main' + (productId ? ' shop-main--detail' : '')}>
         <p className="shop-sr-only" role="status" aria-live="polite">{cartNotice}</p>
-        <div className="shop-view-stage">
+        <div
+          ref={viewStageRef}
+          className="shop-view-stage"
+          style={productId && detailStageHeight ? { minHeight: detailStageHeight + 'px' } : undefined}
+        >
           {catalogHasMounted && (
             <motion.div
               className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
@@ -893,6 +897,16 @@ export default function ShopPage() {
             </motion.div>
           )}
 
+
+        </div>
+      </main>
+
+      {typeof document !== 'undefined' ? createPortal(
+        <div
+          className="wathiq-shop wathiq-shop-detail-portal"
+          dir={dir}
+          style={{ '--shop-detail-top': detailTopOffset + 'px' }}
+        >
           <AnimatePresence initial={false}>
             {productId && (
               <motion.div
@@ -903,7 +917,6 @@ export default function ShopPage() {
                 animate={{ x: '0%' }}
                 exit={{ x: '-100%', position: 'absolute' }}
                 transition={pageTransition}
-                onAnimationComplete={alignDetailViewAfterEntry}
                 inert={!productId}
               >
                 <div className="shop-container shop-detail-container">
@@ -922,8 +935,9 @@ export default function ShopPage() {
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
-      </main>
+        </div>,
+        document.body
+      ) : null}
 
       <WathiqFooter />
 

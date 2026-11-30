@@ -573,6 +573,45 @@ textarea.shop-form-input { min-height:84px; }
 }
 .shop-detail-pane { z-index:2; }
 
+/* The product detail is rendered in a body portal, detached from the
+   catalog's document scroll, overflow clipping, and grid layout context. */
+.wathiq-shop-detail-portal {
+  --shop-ink:#14352b;
+  --shop-muted:#4f6d60;
+  --shop-accent:#047857;
+  --shop-hairline:rgba(20,53,43,.12);
+  position:fixed;
+  z-index:32;
+  inset:0;
+  min-height:0;
+  overflow:hidden;
+  pointer-events:none;
+  color:var(--shop-ink);
+  font-family:"Thmanyah Sans",var(--font-main,sans-serif);
+}
+.wathiq-shop-detail-portal .shop-detail-pane {
+  position:absolute;
+  inset-block-start:var(--shop-detail-top,88px);
+  inset-inline:0;
+  box-sizing:border-box;
+  width:100%;
+  height:calc(100dvh - var(--shop-detail-top,88px));
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(20,53,43,.14) transparent;
+  pointer-events:auto;
+}
+@supports not (height:100dvh) {
+  .wathiq-shop-detail-portal .shop-detail-pane {
+    height:calc(100vh - var(--shop-detail-top,88px));
+  }
+}
+
+
 /* Reserve room for the small fixed cart and keep the footer clear of it. */
 .wathiq-shop.has-floating-cart .shop-main {
   padding-bottom:calc(2rem + 76px);
