@@ -1226,7 +1226,8 @@ export default function ShopPage() {
         />
       </ShopDrawer>
 
-      <ShopPurchaseDrawer view={drawerView} onClose={closeDrawer}
+      <ShopPurchaseDrawer view={drawerView === 'closed' ? 'cart' : drawerView}
+        open={drawerView !== 'closed'} onClose={closeDrawer}
         onBackToCart={handleBackToCart}
         onSubmit={handlePlaceOrder} isSubmitting={isSubmitting} error={orderError}
         cart={cart} subtotal={subtotal} lang={lang} copy={copy} dir={dir}

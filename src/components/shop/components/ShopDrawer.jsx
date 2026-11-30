@@ -3,17 +3,16 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useShopReducedMotion } from '../shopMotion';
 
-const DRAWER_EXIT_DURATION_MS = 420;
-
 export default function ShopDrawer({
   open, onClose, title, eyebrow, description, children, footer, dir, closeLabel, contentKey,
   compactHeader = false,
+  prewarm = false,
 }) {
   const panelRef = useRef(null);
   const contentRef = useRef(null);
   const titleId = useId();
   const prefersReducedMotion = useShopReducedMotion();
-  const [isMounted, setIsMounted] = useState(false);
+  const [isMounted, setIsMounted] = useState(() => Boolean(open || prewarm));
   const [isVisible, setIsVisible] = useState(false);
   const [previousContent, setPreviousContent] = useState(null);
   const [isSliding, setIsSliding] = useState(false);
@@ -29,15 +28,22 @@ export default function ShopDrawer({
   const incomingContentRef = useRef(incomingContent);
   incomingContentRef.current = incomingContent;
   const lastOpenContentRef = useRef(incomingContent);
-  const displayedContent = open ? incomingContent : lastOpenContentRef.current;
+  const keepIncomingWhileClosed = prewarm && lastOpenContentRef.current.contentKey === contentKey;
+  const displayedContent = open || keepIncomingWhileClosed ? incomingContent : lastOpenContentRef.current;
 
   // Refresh only when the parent changes this drawer's content props.
   // Local sweep state never reruns this snapshot update.
   useEffect(() => {
-    if (open && lastOpenContentRef.current.contentKey === contentKey) {
+    if ((open || prewarm) && lastOpenContentRef.current.contentKey === contentKey) {
       lastOpenContentRef.current = incomingContentRef.current;
     }
-  }, [open, title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader]);
+  }, [open, prewarm, title, eyebrow, description, children, footer, dir, closeLabel, contentKey, compactHeader]);
+
+  // Once cart content exists, mount its drawer off-screen before the user opens it.
+  // Keep that DOM subtree alive after close so the next swipe never pays its mount cost.
+  useLayoutEffect(() => {
+    if (prewarm && !isMounted) setIsMounted(true);
+  }, [prewarm, isMounted]);
 
   // Only opening/closing or changing steps runs this layout lifecycle.
   useLayoutEffect(() => {
@@ -49,7 +55,7 @@ export default function ShopDrawer({
       transitionFramesRef.current = [];
       setPreviousContent(null);
       setIsSliding(false);
-      lastOpenContentRef.current = incomingContentRef.current;
+      // Keep the last visible snapshot intact until the off-screen panel is reused.
       return;
     }
 
@@ -93,11 +99,17 @@ export default function ShopDrawer({
 
     if (!isVisibleRef.current) {
       openFramesRef.current.forEach((frame) => window.cancelAnimationFrame(frame));
-      const firstFrame = window.requestAnimationFrame(() => {
-        const secondFrame = window.requestAnimationFrame(() => setIsVisible(true));
-        openFramesRef.current = [secondFrame];
-      });
-      openFramesRef.current = [firstFrame];
+      if (isMounted) {
+        // The pre-mounted drawer already has a painted off-screen state.
+        setIsVisible(true);
+      } else {
+        // Empty-cart / first-use fallback: establish the closed style before entering.
+        const firstFrame = window.requestAnimationFrame(() => {
+          const secondFrame = window.requestAnimationFrame(() => setIsVisible(true));
+          openFramesRef.current = [secondFrame];
+        });
+        openFramesRef.current = [firstFrame];
+      }
     }
   }, [open, contentKey, compactHeader, dir, prefersReducedMotion, isMounted]);
 
@@ -107,16 +119,7 @@ export default function ShopDrawer({
   }, []);
 
   useEffect(() => {
-    if (open || !isMounted) return undefined;
-    const timeout = window.setTimeout(
-      () => setIsMounted(false),
-      prefersReducedMotion ? 0 : DRAWER_EXIT_DURATION_MS + 60
-    );
-    return () => window.clearTimeout(timeout);
-  }, [open, isMounted, prefersReducedMotion]);
-
-  useEffect(() => {
-    if (!isMounted) return undefined;
+    if (!open || !isMounted) return undefined;
 
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
@@ -160,7 +163,7 @@ export default function ShopDrawer({
       document.removeEventListener('keydown', onKeyDown);
       previousFocus?.focus?.();
     };
-  }, [isMounted, onClose]);
+  }, [open, isMounted, onClose]);
 
   useEffect(() => {
     if (isVisible && contentRef.current) contentRef.current.scrollTop = 0;
@@ -176,6 +179,7 @@ export default function ShopDrawer({
         dir={displayedContent.dir}
         style={{ direction: 'ltr' }}
         aria-hidden={!isVisible}
+        inert={!isVisible ? true : undefined}
         onClick={() => { if (isVisibleRef.current) onClose(); }}
       >
         <aside

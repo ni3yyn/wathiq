@@ -33,6 +33,52 @@ function ShopQuantityReel({ value }) {
   );
 }
 
+const ShopCartItem = memo(function ShopCartItem({
+  product, quantity, index, lang, copy, isRemoving, onQuantityChange, onRemove,
+}) {
+  return (
+    <article
+      className={'shop-cart-item' + (isRemoving ? ' is-removing' : '')}
+      data-cart-item-id={String(product.id)}
+    >
+      <div className="shop-cart-image">
+        {product.imageUrl
+          ? <img src={product.imageUrl} alt="" loading="lazy" decoding="async" />
+          : <ShoppingBag size={24} strokeWidth={1.3} aria-hidden="true" />}
+      </div>
+      <div className="shop-cart-item-main">
+        <div className="shop-cart-item-heading">
+          <div className="shop-cart-item-identity">
+            <p className="shop-cart-item-brand">{product.brand || product.categoryLabel}</p>
+            <h3 dir="auto"><bdi>{product.name}</bdi></h3>
+            <span className="shop-cart-item-unit-price">{formatShopPrice(product.price, lang)}</span>
+          </div>
+          <strong className="shop-cart-item-line-total"><ShopCasinoPrice amount={product.price * quantity} lang={lang} /></strong>
+        </div>
+        <div className="shop-cart-item-actions">
+          <div className="shop-quantity-control" aria-label={product.name}>
+            <button type="button"
+              onClick={() => (quantity <= 1 ? onRemove(product.id) : onQuantityChange(product, quantity - 1))}
+              aria-label={copy.decrease}>
+              <Minus size={14} aria-hidden="true" />
+            </button>
+            <ShopQuantityReel value={quantity} />
+            <button type="button" onClick={() => onQuantityChange(product, quantity + 1)}
+              disabled={product.stock !== null && quantity >= product.stock} aria-label={copy.increase}>
+              <Plus size={14} aria-hidden="true" />
+            </button>
+          </div>
+          <button type="button" className="shop-remove-button"
+            onClick={() => onRemove(product.id)} aria-label={copy.remove + ': ' + product.name}>
+            <Trash2 size={14} aria-hidden="true" /><span>{copy.remove}</span>
+          </button>
+          <span className="shop-cart-item-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        </div>
+      </div>
+    </article>
+  );
+});
+
 function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove, dir }) {
   const listRef = useRef(null);
   const removalInFlightRef = useRef(null);
@@ -55,7 +101,7 @@ function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove
     liftAnimationsRef.current.forEach((animation) => animation.cancel());
   }, []);
 
-  const removeProduct = (productId) => {
+  const removeProduct = useCallback((productId) => {
     if (removalInFlightRef.current !== null) return;
 
     const items = Array.from(listRef.current?.querySelectorAll('.shop-cart-item') || []);
@@ -101,7 +147,7 @@ function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove
       { duration, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }
     );
     exitAnimation.onfinish = () => onRemove(productId);
-  };
+  }, [dir, onRemove]);
 
   if (cart.length === 0) {
     return (
@@ -117,46 +163,17 @@ function ShopCartContent({ onClose, cart, lang, copy, onQuantityChange, onRemove
   return (
     <div ref={listRef} className="shop-cart-list" aria-label={copy.cart}>
       {cart.map(({ product, quantity }, index) => (
-        <article
-          className={'shop-cart-item' + (removingId === String(product.id) ? ' is-removing' : '')}
-          data-cart-item-id={String(product.id)}
+        <ShopCartItem
           key={product.id}
-        >
-          <div className="shop-cart-image">
-            {product.imageUrl
-              ? <img src={product.imageUrl} alt="" loading="lazy" decoding="async" />
-              : <ShoppingBag size={24} strokeWidth={1.3} aria-hidden="true" />}
-          </div>
-
-          <div className="shop-cart-item-main">
-            <div className="shop-cart-item-heading">
-              <div className="shop-cart-item-identity">
-                <p className="shop-cart-item-brand">{product.brand || product.categoryLabel}</p>
-                <h3 dir="auto"><bdi>{product.name}</bdi></h3>
-                <span className="shop-cart-item-unit-price">{formatShopPrice(product.price, lang)}</span>
-              </div>
-              <strong className="shop-cart-item-line-total"><ShopCasinoPrice amount={product.price * quantity} lang={lang} /></strong>
-            </div>
-
-            <div className="shop-cart-item-actions">
-              <div className="shop-quantity-control" aria-label={product.name}>
-                <button type="button" onClick={() => (quantity <= 1 ? removeProduct(product.id) : onQuantityChange(product, quantity - 1))} aria-label={copy.decrease}>
-                  <Minus size={14} aria-hidden="true" />
-                </button>
-                <ShopQuantityReel value={quantity} />
-                <button type="button" onClick={() => onQuantityChange(product, quantity + 1)}
-                  disabled={product.stock !== null && quantity >= product.stock} aria-label={copy.increase}>
-                  <Plus size={14} aria-hidden="true" />
-                </button>
-              </div>
-              <button type="button" className="shop-remove-button"
-                onClick={() => removeProduct(product.id)} aria-label={copy.remove + ': ' + product.name}>
-                <Trash2 size={14} aria-hidden="true" /><span>{copy.remove}</span>
-              </button>
-              <span className="shop-cart-item-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            </div>
-          </div>
-        </article>
+          product={product}
+          quantity={quantity}
+          index={index}
+          lang={lang}
+          copy={copy}
+          isRemoving={removingId === String(product.id)}
+          onQuantityChange={onQuantityChange}
+          onRemove={removeProduct}
+        />
       ))}
     </div>
   );
@@ -375,7 +392,7 @@ const ShopSuccessContent = memo(function ShopSuccessContent({ onClose, order, co
 });
 
 export const ShopPurchaseDrawer = memo(function ShopPurchaseDrawer({
-  view, onClose, onBackToCart, onSubmit, isSubmitting, error, cart, subtotal, lang, copy, dir,
+  view, open, onClose, onBackToCart, onSubmit, isSubmitting, error, cart, subtotal, lang, copy, dir,
   onQuantityChange, onRemove, onCheckout, order, checkoutSessionId,
 }) {
   const [checkoutStatus, setCheckoutStatus] = useState({
@@ -384,7 +401,7 @@ export const ShopPurchaseDrawer = memo(function ShopPurchaseDrawer({
     shakeKey: 0,
   });
   const checkoutValuesRef = useRef({ ...INITIAL_VALUES });
-  const isOpen = view !== 'closed';
+  const isOpen = typeof open === 'boolean' ? open : view !== 'closed';
   const hasItems = cart.length > 0;
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const formId = 'wathiq-shop-checkout-form';
@@ -441,7 +458,7 @@ export const ShopPurchaseDrawer = memo(function ShopPurchaseDrawer({
   }
 
   return (
-    <ShopDrawer open={isOpen} onClose={onClose} title={title}
+    <ShopDrawer open={isOpen} prewarm={hasItems} onClose={onClose} title={title}
       dir={dir} closeLabel={copy.close} contentKey={view} footer={footer} compactHeader>
       {view === 'cart' && (
         <ShopCartContent onClose={onClose} cart={cart} lang={lang} copy={copy}
