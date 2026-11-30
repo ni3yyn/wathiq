@@ -26,35 +26,40 @@ function LocationDropdown({
       data-field={fieldKey}
     >
       <label className="shop-input-label" htmlFor={fieldId}>{label}</label>
-      <ShopDropdown
-        id={fieldId}
-        name={fieldKey}
-        value={value}
-        onChange={onSelect}
-        options={dropdownOptions}
-        ariaLabel={label}
-        ariaDescribedBy={errorId}
-        invalid={Boolean(error)}
-        placeholder={placeholder}
-        disabled={disabled}
-        required
-        searchable
-        searchPlaceholder={searchPlaceholder}
-        emptyMessage={emptyLabel}
-        className="shop-location-dropdown"
-        menuClassName="shop-location-options-menu"
-        size="lg"
-        dir={dir}
-        placement="auto"
-        menuMaxHeight={360}
-        menuMinWidth={260}
-      />
-      {error ? (
-        <small id={errorId} className="shop-field-error" role="status">
-          <AlertCircle size={13} aria-hidden="true" />
-          <span>{error}</span>
+      <div className="shop-location-control">
+        <ShopDropdown
+          id={fieldId}
+          name={fieldKey}
+          value={value}
+          onChange={onSelect}
+          options={dropdownOptions}
+          ariaLabel={label}
+          ariaDescribedBy={error ? errorId : undefined}
+          invalid={Boolean(error)}
+          placeholder={placeholder}
+          disabled={disabled}
+          required
+          searchable
+          searchPlaceholder={searchPlaceholder}
+          emptyMessage={emptyLabel}
+          className="shop-location-dropdown"
+          menuClassName="shop-location-options-menu"
+          size="lg"
+          dir={dir}
+          placement="auto"
+          menuMaxHeight={360}
+          menuMinWidth={260}
+        />
+        <small
+          id={errorId}
+          className="shop-field-error-overlay"
+          role="status"
+          aria-hidden={!error}
+        >
+          <AlertCircle size={14} aria-hidden="true" />
+          <span>{error || ''}</span>
         </small>
-      ) : null}
+      </div>
     </div>
   );
 }
