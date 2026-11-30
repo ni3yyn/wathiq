@@ -144,7 +144,7 @@ export default function ShopDropdown({
     const available = openAbove ? above : below;
     const maxHeight = Math.min(menuMaxHeight, available);
     const height = Math.min(naturalHeight, maxHeight);
-    const top = openAbove ? rect.top - height : rect.bottom;
+    const top = openAbove ? rect.top - height : viewportTop + rect.bottom;
     const rtl = dir === 'rtl' || (dir === 'auto' && window.getComputedStyle(anchor).direction === 'rtl');
     const endAligned = align === 'end' || (align === 'start' && rtl);
     let left = endAligned ? rect.right - width : rect.left;
