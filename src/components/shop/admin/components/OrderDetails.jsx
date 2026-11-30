@@ -13,6 +13,7 @@ export default function OrderDetails({ order, lang, copy, onSave, formId, onSavi
   const [error, setError] = useState('');
   const customer = order.customer || {};
   const items = Array.isArray(order.items) ? order.items : [];
+  const totalUnits = items.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
 
   const handleSave = async (event) => {
     event.preventDefault();
@@ -41,38 +42,93 @@ export default function OrderDetails({ order, lang, copy, onSave, formId, onSavi
   const amount = Number(order.subtotalDzd) || 0;
   const fee = deliveryFeeDzd === '' ? null : Number(deliveryFeeDzd);
   const total = fee === null ? null : amount + fee;
+  const deliveryMethod = customer.deliveryMethod === 'office'
+    ? copy.office
+    : customer.deliveryMethod === 'home' ? copy.home : '—';
 
   return (
     <form id={formId} className="shop-admin-order-details" onSubmit={handleSave}>
-      <div className="shop-admin-order-detail-summary">
-        <div><span>{copy.orderNumber}</span><strong>{order.orderNumber || order.id}</strong></div>
-        <div><span>{copy.date}</span><strong>{formatAdminDate(order.createdAt, lang)}</strong></div>
-      </div>
+      <section className="shop-admin-order-detail-summary" aria-label={copy.orderDetails}>
+        <div className="shop-admin-order-summary-cell">
+          <span>{copy.orderNumber}</span>
+          <strong dir="ltr">{order.orderNumber || order.id}</strong>
+        </div>
+        <div className="shop-admin-order-summary-cell">
+          <span>{copy.date}</span>
+          <strong>{formatAdminDate(order.createdAt, lang)}</strong>
+        </div>
+        <label className="shop-admin-order-status-field">
+          <span>{copy.status}</span>
+          <select value={status} onChange={(event) => setStatus(event.target.value)}>
+            {ORDER_STATUSES.map((item) => <option value={item} key={item}>{copy[item]}</option>)}
+          </select>
+        </label>
+      </section>
 
       <section className="shop-admin-detail-section">
-        <h3><Phone size={16} />{copy.customerDetails}</h3>
+        <h3><Phone size={18} aria-hidden="true" />{copy.customerDetails}</h3>
         <div className="shop-admin-customer-card">
-          <strong>{customer.fullName || '—'}</strong>
-          {customer.phone ? <a href={'tel:' + customer.phone} dir="ltr">{customer.phone}</a> : <span>—</span>}
-          <div className="shop-admin-customer-meta">
-            <span><MapPin size={14} />{[customer.commune, customer.wilaya].filter(Boolean).join('، ') || '—'}</span>
-            <span><Truck size={14} />{customer.deliveryMethod === 'office' ? copy.office : copy.home}</span>
+          <div className="shop-admin-customer-identity">
+            <div>
+              <small>{copy.customer}</small>
+              <strong>{customer.fullName || '—'}</strong>
+            </div>
+            <div className="shop-admin-customer-phone">
+              <small>{copy.phone}</small>
+              {customer.phone
+                ? <a href={'tel:' + customer.phone} dir="ltr">{customer.phone}</a>
+                : <strong>—</strong>}
+            </div>
           </div>
-          {customer.address ? <p>{customer.address}</p> : null}
-          {customer.notes ? <p className="shop-admin-customer-note">{copy.notes}: {customer.notes}</p> : null}
+
+          <div className="shop-admin-customer-data">
+            <div>
+              <small>{copy.wilaya}</small>
+              <strong>{customer.wilaya || '—'}</strong>
+            </div>
+            <div>
+              <small>{copy.commune}</small>
+              <strong>{customer.commune || '—'}</strong>
+            </div>
+            <div>
+              <small>{copy.deliveryMethod}</small>
+              <strong className="shop-admin-customer-delivery"><Truck size={16} aria-hidden="true" />{deliveryMethod}</strong>
+            </div>
+          </div>
+
+          {customer.address ? (
+            <div className="shop-admin-customer-address">
+              <small>{copy.address}</small>
+              <p><MapPin size={16} aria-hidden="true" />{customer.address}</p>
+            </div>
+          ) : null}
+          {customer.notes ? (
+            <div className="shop-admin-customer-note">
+              <small>{copy.notes}</small>
+              <p>{customer.notes}</p>
+            </div>
+          ) : null}
         </div>
       </section>
 
       <section className="shop-admin-detail-section">
-        <h3><Package size={16} />{copy.items}</h3>
+        <div className="shop-admin-order-section-heading">
+          <h3><Package size={18} aria-hidden="true" />{copy.items}</h3>
+          <span>{copy.totalItems} <strong>{totalUnits}</strong></span>
+        </div>
         <div className="shop-admin-order-lines">
           {items.map((item, index) => (
-            <div className="shop-admin-order-line" key={item.productId || index}>
+            <div className="shop-admin-order-line" key={item.productId || item.id || index}>
               <span className="shop-admin-order-line-image">
-                {item.imageUrl ? <img src={item.imageUrl} alt="" /> : <Package size={17} />}
+                {item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" /> : <Package size={20} />}
               </span>
-              <span className="shop-admin-order-line-copy"><strong>{item.name || '—'}</strong><small>{item.quantity || 1} × {formatAdminMoney(item.unitPrice, lang)}</small></span>
-              <strong>{formatAdminMoney(item.lineTotal ?? (Number(item.unitPrice) * Number(item.quantity || 1)), lang)}</strong>
+              <span className="shop-admin-order-line-copy">
+                <strong>{item.name || '—'}</strong>
+                <small>{item.quantity || 1} × {formatAdminMoney(item.unitPrice, lang)}</small>
+              </span>
+              <strong className="shop-admin-order-line-total">
+                {formatAdminMoney(item.lineTotal ?? (Number(item.unitPrice) * Number(item.quantity || 1)), lang)}
+              </strong>
             </div>
           ))}
           {!items.length ? <p className="shop-admin-muted">{copy.noProducts}</p> : null}
@@ -80,20 +136,27 @@ export default function OrderDetails({ order, lang, copy, onSave, formId, onSavi
       </section>
 
       <section className="shop-admin-detail-section shop-admin-order-financials">
-        <div><span>{copy.subtotal}</span><strong>{formatAdminMoney(amount, lang)}</strong></div>
-        <label><span>{copy.deliveryFee}</span><input type="number" min="0" step="1" value={deliveryFeeDzd}
-          onChange={(event) => setDeliveryFeeDzd(event.target.value)} placeholder="—" /></label>
-        <div className="is-total"><span>{copy.total}</span><strong>{total === null ? '—' : formatAdminMoney(total, lang)}</strong></div>
-        {total === null ? <small>{copy.delivery} · {copy.notTracked}</small> : null}
-      </section>
-
-      <section className="shop-admin-detail-section">
-        <label className="shop-admin-field">
-          <span>{copy.status}</span>
-          <select value={status} onChange={(event) => setStatus(event.target.value)}>
-            {ORDER_STATUSES.map((item) => <option value={item} key={item}>{copy[item]}</option>)}
-          </select>
+        <div className="shop-admin-order-money-row">
+          <span>{copy.subtotal}</span>
+          <strong>{formatAdminMoney(amount, lang)}</strong>
+        </div>
+        <label className="shop-admin-order-money-row shop-admin-order-delivery-fee">
+          <span>{copy.deliveryFee}</span>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            value={deliveryFeeDzd}
+            onChange={(event) => setDeliveryFeeDzd(event.target.value)}
+            placeholder="—"
+            inputMode="numeric"
+          />
         </label>
+        <div className="shop-admin-order-money-row is-total">
+          <span>{copy.total}</span>
+          <strong>{total === null ? '—' : formatAdminMoney(total, lang)}</strong>
+        </div>
+        {total === null ? <small>{copy.delivery} · {copy.notTracked}</small> : null}
       </section>
 
       {error ? <p className="shop-admin-form-error" role="alert">{error}</p> : null}
