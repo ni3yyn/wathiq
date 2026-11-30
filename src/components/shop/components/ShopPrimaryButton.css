@@ -9,7 +9,7 @@
   min-height:43px;
   padding:9px 16px;
   border:0 !important;
-  border-radius:14px 14px 14px 6px !important;
+  border-radius:var(--wathiq-radius-option, 14px 14px 14px 7px) !important;
   background:#087b5b !important;
   color:#fff !important;
   font-family:inherit;
@@ -41,7 +41,7 @@
   min-height:43px !important;
   padding:9px 16px !important;
   border:0 !important;
-  border-radius:14px 14px 14px 6px !important;
+  border-radius:var(--wathiq-radius-option, 14px 14px 14px 7px) !important;
   background:#087b5b !important;
   color:#fff !important;
   font-size:.81rem !important;
@@ -72,7 +72,7 @@
   min-height:43px !important;
   padding:9px 16px !important;
   border:0 !important;
-  border-radius:14px 14px 14px 6px !important;
+  border-radius:var(--wathiq-radius-option, 14px 14px 14px 7px) !important;
   background:#087b5b !important;
   color:#fff !important;
   box-shadow:none;
