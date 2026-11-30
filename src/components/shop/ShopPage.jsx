@@ -281,7 +281,9 @@ export default function ShopPage() {
       view: 'catalog',
       scrollTop: targetScroll,
       returningProductId: previousProductId,
-      catalogAnimationComplete: false,
+      // If browser Back is used on a directly opened product URL, the catalog
+      // is mounted on the following layout pass already at x=0 (no entrance tween).
+      catalogAnimationComplete: !catalogPaneRef.current,
       detailExitComplete: false,
     };
     return undefined;
