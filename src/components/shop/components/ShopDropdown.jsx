@@ -50,6 +50,8 @@ export default function ShopDropdown({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
   const [position, setPosition] = useState(null);
+  const [shouldRenderMenu, setShouldRenderMenu] = useState(false);
+  const closeTimerRef = useRef(null);
 
   const selectedEntry = useMemo(
     () => options.find((option) => option.value === value),
@@ -68,14 +70,28 @@ export default function ShopDropdown({
 
   const closeMenu = useCallback((restoreFocus = false) => {
     setIsOpen(false);
-    setQuery('');
-    setPosition(null);
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      setShouldRenderMenu(false);
+      setQuery('');
+      setPosition(null);
+      closeTimerRef.current = null;
+    }, 145);
     if (restoreFocus) triggerRef.current?.focus();
+  }, []);
+
+  useEffect(() => () => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
   }, []);
 
   const openMenu = useCallback(() => {
     if (disabled) return;
     const selectedIndex = options.findIndex((option) => option.value === value && !option.disabled);
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = null;
+    setQuery('');
+    setPosition(null);
+    setShouldRenderMenu(true);
     setActiveIndex(firstEnabledIndex(options.map((option) => ({ option })), selectedIndex));
     setIsOpen(true);
   }, [disabled, options, value]);
@@ -182,16 +198,27 @@ export default function ShopDropdown({
       event.preventDefault();
       chooseOption(filteredEntries[activeIndex]?.option);
     } else if (event.key === 'Tab') {
-      closeMenu(false);
+      const panel = triggerRef.current?.closest('.shop-admin-drawer-panel');
+      if (panel) {
+        const focusable = Array.from(panel.querySelectorAll(
+          'button:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        ));
+        const currentIndex = focusable.indexOf(triggerRef.current);
+        const destination = focusable[currentIndex + (event.shiftKey ? -1 : 1)];
+        event.preventDefault();
+        closeMenu(false);
+        (destination || triggerRef.current)?.focus();
+      } else {
+        closeMenu(false);
+      }
     }
   };
 
-  const activeEntry = filteredEntries[activeIndex];
-  const menu = isOpen && typeof document !== 'undefined' ? createPortal(
+  const menu = shouldRenderMenu && typeof document !== 'undefined' ? createPortal(
     <div
       ref={menuRef}
       id={baseId + '-menu'}
-      className={'shop-dropdown-menu' + (position?.openAbove ? ' is-above' : '') + (position ? ' is-positioned' : '')}
+      className={'shop-dropdown-menu' + (position?.openAbove ? ' is-above' : '') + (position ? ' is-positioned' : '') + (!isOpen ? ' is-closing' : '')}
       style={{
         top: position?.top ?? 0,
         left: position?.left ?? 0,

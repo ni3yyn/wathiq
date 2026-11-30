@@ -3,7 +3,8 @@ import {
   CheckSquare, Eye, EyeOff, ImageOff, Package, Pencil, Plus, Search, Trash2, X,
 } from 'lucide-react';
 import { formatAdminMoney, productName, timestampToDate } from '../shopAdminUtils';
-import ShopPrimaryButton from '../../components/ShopPrimaryButton';\nimport ShopDropdown from '../../components/ShopDropdown';
+import ShopPrimaryButton from '../../components/ShopPrimaryButton';
+import ShopDropdown from '../../components/ShopDropdown';
 
 const productUnavailable = (product) => product.inStock === false ||
   (typeof product.stock === 'number' && product.stock <= 0);

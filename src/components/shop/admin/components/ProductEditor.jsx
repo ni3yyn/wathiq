@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ImagePlus, UploadCloud } from 'lucide-react';
-import { SHOP_BRANDS, SHOP_PRODUCT_TYPES, resolveShopProductType } from '../../shopCatalog';\nimport ShopDropdown from '../../components/ShopDropdown';
+import { SHOP_BRANDS, SHOP_PRODUCT_TYPES, resolveShopProductType } from '../../shopCatalog';
+import ShopDropdown from '../../components/ShopDropdown';
 
 const CONTENT_LOCALES = [
   { id: 'ar', labelKey: 'arabicLabel', fallback: 'العربية', dir: 'rtl' },

@@ -3,6 +3,7 @@ import { MapPin, Package, Phone, Truck } from 'lucide-react';
 import {
   formatAdminDate, formatAdminMoney, getOrderStatus, ORDER_STATUSES,
 } from '../shopAdminUtils';
+import ShopDropdown from '../../components/ShopDropdown';
 
 export default function OrderDetails({ order, lang, copy, onSave, formId, onSavingChange }) {
   const [status, setStatus] = useState(getOrderStatus(order));

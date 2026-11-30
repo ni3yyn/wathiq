@@ -258,3 +258,13 @@
 @media (prefers-reduced-motion:reduce) {
   .shop-dropdown-trigger,.shop-dropdown-chevron,.shop-dropdown-option,.shop-dropdown-menu { transition:none !important; animation:none !important; }
 }
+
+
+.shop-dropdown-menu.is-closing {
+  pointer-events:none;
+  animation:shop-dropdown-exit .14s ease both;
+}
+@keyframes shop-dropdown-exit {
+  from { opacity:1; transform:translateY(0) scale(1); }
+  to { opacity:0; transform:translateY(5px) scale(.99); }
+}
