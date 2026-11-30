@@ -560,6 +560,7 @@ textarea.shop-form-input { min-height:84px; }
 .shop-view-stage {
   position:relative; width:100%; min-height:1px;
   overflow-x:clip; overflow-y:visible;
+  overflow-anchor:none;
   transition:height .34s cubic-bezier(.22,1,.36,1);
 }
 .shop-catalog-pane, .shop-detail-pane {

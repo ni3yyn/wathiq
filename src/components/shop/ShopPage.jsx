@@ -77,6 +77,9 @@ export default function ShopPage() {
   const catalogPaneRef = useRef(null);
   const detailPaneRef = useRef(null);
   const viewStageRef = useRef(null);
+  const [catalogPaneYOffset, setCatalogPaneYOffset] = useState(0);
+  const [detailPaneYOffset, setDetailPaneYOffset] = useState(0);
+  const pendingPaneHandoffRef = useRef(null);
   const floatingCartRef = useRef(null);
   const floatingCartMarkRef = useRef(null);
   const floatingCartCountRef = useRef(null);
@@ -193,46 +196,99 @@ export default function ShopPage() {
     }
   }, []);
 
-  // A product opened from the grid keeps the exact current viewport Y-position.
-  // Only a directly loaded product URL starts at the top; Back restores the saved grid position.
+  // Keep the document at its current Y during the horizontal sweep. The incoming pane
+  // receives the inverse Y offset, then we hand off the real scroll position at animation end.
   useLayoutEffect(() => {
     const previousProductId = previousProductIdRef.current;
     previousProductIdRef.current = productId;
     const isInitialView = initialViewRef.current;
     initialViewRef.current = false;
 
+    const currentScroll = Number.isFinite(lenisRef.current?.scroll)
+      ? lenisRef.current.scroll
+      : window.scrollY;
+
     if (productId) {
-      if (isInitialView) scrollToY(0);
+      if (isInitialView) {
+        scrollToY(0);
+        return undefined;
+      }
+
+      // Grid -> detail. Preserve the grid stage height so a shorter detail pane cannot
+      // clamp document scrollY while the old grid is still visible during the sweep.
+      if (!previousProductId) {
+        lenisRef.current?.stop?.();
+        const stage = viewStageRef.current;
+        const stageHeight = Math.max(stage?.getBoundingClientRect().height || 0, stage?.scrollHeight || 0);
+        if (stage && stageHeight > 0) stage.style.minHeight = String(Math.ceil(stageHeight)) + 'px';
+
+        const pane = detailPaneRef.current;
+        const alignmentTarget = pane?.querySelector('.shop-detail-toolbar, .shop-detail-state') || pane;
+        const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
+        const targetScroll = alignmentTarget
+          ? Math.max(0, currentScroll + alignmentTarget.getBoundingClientRect().top - headerBottom - 12)
+          : 0;
+
+        setCatalogPaneYOffset(0);
+        setDetailPaneYOffset(currentScroll - targetScroll);
+        pendingPaneHandoffRef.current = { view: 'detail', scrollTop: targetScroll };
+      }
       return undefined;
     }
+
     if (!previousProductId) return undefined;
 
+    // Detail -> grid. Translate the incoming grid to the exact viewport it had before
+    // opening the product. Do not move the detail page while it is still exiting.
+    lenisRef.current?.stop?.();
     const scrollKey = shopScrollKey(location.key, 'y');
     const savedScrollRaw = readShopSessionValue(scrollKey);
-    const savedScroll = savedScrollRaw === null ? null : Number(savedScrollRaw);
+    const parsedSavedScroll = savedScrollRaw === null ? null : Number(savedScrollRaw);
+    const targetScroll = parsedSavedScroll !== null && Number.isFinite(parsedSavedScroll) && parsedSavedScroll >= 0
+      ? parsedSavedScroll
+      : 0;
 
     try {
       window.sessionStorage.removeItem(scrollKey);
     } catch { /* session storage is optional */ }
 
-    const returningProductId = previousProductId;
-    let firstFrame = 0;
-    let secondFrame = 0;
-    firstFrame = window.requestAnimationFrame(() => {
-      secondFrame = window.requestAnimationFrame(() => {
-        if (savedScroll !== null && Number.isFinite(savedScroll) && savedScroll >= 0) {
-          scrollToY(savedScroll);
-        }
-        const returnTarget = Array.from(document.querySelectorAll('[data-shop-product-open]'))
-          .find((element) => element.dataset.shopProductOpen === returningProductId);
-        returnTarget?.focus({ preventScroll: true });
-      });
-    });
-    return () => {
-      window.cancelAnimationFrame(firstFrame);
-      window.cancelAnimationFrame(secondFrame);
+    setDetailPaneYOffset(0);
+    setCatalogPaneYOffset(currentScroll - targetScroll);
+    pendingPaneHandoffRef.current = {
+      view: 'catalog',
+      scrollTop: targetScroll,
+      returningProductId: previousProductId,
     };
+    return undefined;
   }, [productId, location.key, scrollToY]);
+
+  const completePaneHandoff = useCallback((view) => {
+    const pending = pendingPaneHandoffRef.current;
+    if (!pending || pending.view !== view) return;
+
+    // Scroll and remove the visual compensation in the same frame. Their values are
+    // inverses, so the active pane remains in exactly the same viewport position.
+    pendingPaneHandoffRef.current = null;
+    scrollToY(pending.scrollTop);
+    if (view === 'detail') {
+      setDetailPaneYOffset(0);
+    } else {
+      setCatalogPaneYOffset(0);
+      if (pending.returningProductId) {
+        const returnTarget = Array.from(document.querySelectorAll('[data-shop-product-open]'))
+          .find((element) => element.dataset.shopProductOpen === pending.returningProductId);
+        returnTarget?.focus({ preventScroll: true });
+      }
+    }
+
+    viewStageRef.current?.style.removeProperty('min-height');
+    lenisRef.current?.start?.();
+  }, [scrollToY]);
+
+  // Never leave smooth scrolling paused if the shop unmounts mid-transition.
+  useEffect(() => () => {
+    if (pendingPaneHandoffRef.current) lenisRef.current?.start?.();
+  }, []);
 
   useLayoutEffect(() => {
     const previousCategory = previousCategoryRef.current;
@@ -252,44 +308,17 @@ export default function ShopPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [activeCategory, productId, prefersReducedMotion, filtersOpen]);
 
-  // Align the detail toolbar below the fixed header after the route and active pane commit.
-  // The page remains the vertical scroll owner; the measured stage keeps the footer in flow.
+  // Focus the detail toolbar without allowing focus to move the document scroller.
   useLayoutEffect(() => {
     if (!productId) return undefined;
-    let firstFrame = 0;
-    let secondFrame = 0;
-    let cancelled = false;
+    const toolbar = detailPaneRef.current?.querySelector('.shop-detail-toolbar');
+    toolbar?.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
+    return undefined;
+  }, [productId, selectedProduct?.id, catalogState]);
 
-    firstFrame = window.requestAnimationFrame(() => {
-      secondFrame = window.requestAnimationFrame(() => {
-        if (cancelled) return;
-        const pane = detailPaneRef.current;
-        const toolbar = pane?.querySelector('.shop-detail-toolbar');
-        if (!toolbar) return;
-
-        const header = document.querySelector('.wathiq-header-nav');
-        const headerBottom = header?.getBoundingClientRect().bottom || 0;
-        const currentScroll = Number.isFinite(lenisRef.current?.scroll) ? lenisRef.current.scroll : window.scrollY;
-        const targetTop = Math.max(
-          0,
-          currentScroll + toolbar.getBoundingClientRect().top - headerBottom - 12
-        );
-
-        scrollToY(targetTop);
-        toolbar.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
-      });
-    });
-
-    return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(firstFrame);
-      window.cancelAnimationFrame(secondFrame);
-    };
-  }, [productId, selectedProduct?.id, catalogState, scrollToY]);
-
-  // Keep the catalog mounted off-canvas after its first visit so cards and the selected
-  // product's shared image/title anchors are ready for the reverse transition.
-  useEffect(() => {
+  // Mount the catalog before paint on direct-product Back navigation so its incoming
+  // pane receives the vertical compensation before the horizontal transition appears.
+  useLayoutEffect(() => {
     if (!productId) setCatalogHasMounted(true);
   }, [productId]);
 
@@ -453,6 +482,7 @@ export default function ShopPage() {
       window.sessionStorage.setItem(shopScrollKey(location.key, 'y'), String(currentScroll));
     } catch { /* session storage is optional */ }
 
+    lenisRef.current?.stop?.();
     setCatalogHasMounted(true);
     setSkipCatalogReveal(true);
     // Move focus out of the catalog before it becomes aria-hidden.
@@ -761,9 +791,11 @@ export default function ShopPage() {
             <motion.div
               ref={catalogPaneRef}
               className={'shop-catalog-pane' + (productId ? ' is-inactive' : '')}
+              style={catalogPaneYOffset ? { translate: '0 ' + catalogPaneYOffset + 'px' } : undefined}
               initial={false}
               animate={{ x: productId ? '100%' : '0%' }}
               transition={pageTransition}
+              onAnimationComplete={() => completePaneHandoff('catalog')}
               aria-hidden={Boolean(productId)}
               inert={Boolean(productId)}
             >
@@ -914,10 +946,12 @@ export default function ShopPage() {
                 key={'shop-detail-pane-' + productId}
                 ref={detailPaneRef}
                 className="shop-detail-pane"
+                style={detailPaneYOffset ? { translate: '0 ' + detailPaneYOffset + 'px' } : undefined}
                 initial={initialViewRef.current ? false : { x: '-100%' }}
                 animate={{ x: '0%' }}
                 exit={{ x: '-100%', position: 'absolute' }}
                 transition={pageTransition}
+                onAnimationComplete={() => completePaneHandoff('detail')}
               >
                 <div className="shop-container shop-detail-container">
                   <ShopProductDetails
