@@ -69,6 +69,7 @@ export default function ShopPage() {
   const dir = isRtl ? 'rtl' : 'ltr';
   const copy = useMemo(() => getShopCopy(lang), [lang]);
   const catalogRef = useRef(null);
+  const browserLayoutRef = useRef(null);
   const detailPaneRef = useRef(null);
   const floatingCartRef = useRef(null);
   const floatingCartMarkRef = useRef(null);
@@ -87,6 +88,7 @@ export default function ShopPage() {
   const [activeCategory, setActiveCategory] = useState(() => readShopSessionValue('wathiq-shop-category', 'all'));
   const [filters, setFilters] = useState(readSavedShopFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filterRailActive, setFilterRailActive] = useState(false);
   const [catalogHasMounted, setCatalogHasMounted] = useState(() => !productId);
   const previousCategoryRef = useRef(activeCategory);
   const [cart, setCart] = useState(() => {
@@ -332,6 +334,40 @@ export default function ShopPage() {
     setFilters({ featured: false, discounted: false, inStock: false, minPrice: null, maxPrice: null });
   }, []);
   const closeFiltersDrawer = useCallback(() => setFiltersOpen(false), []);
+
+  // The desktop rail is fixed outside the animated pane, but only while the
+  // browser section occupies the viewport band beneath the site header.
+  useEffect(() => {
+    if (productId || !catalogHasMounted) {
+      setFilterRailActive(false);
+      return undefined;
+    }
+
+    const container = browserLayoutRef.current;
+    if (!container) return undefined;
+
+    let frame = 0;
+    const updateVisibility = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const rect = container.getBoundingClientRect();
+        const fixedTop = Math.min(112, Math.max(92, window.innerHeight * 0.118));
+        const visible = rect.top <= fixedTop + 1 && rect.bottom > fixedTop + 80;
+        setFilterRailActive((current) => current === visible ? current : visible);
+      });
+    };
+
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', updateVisibility);
+      window.removeEventListener('resize', updateVisibility);
+    };
+  }, [catalogHasMounted, productId]);
+
 
   const visibleProducts = useMemo(() => {
     const queryText = search.trim().toLocaleLowerCase();
@@ -693,9 +729,9 @@ export default function ShopPage() {
                   <ShopSectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
                 </div>
 
-                <div className="shop-browser-layout">
+                <div className="shop-browser-layout" ref={browserLayoutRef}>
                   {!productId && typeof document !== 'undefined' ? createPortal(
-                    <div className="wathiq-shop-filter-portal" dir={dir}>
+                    <div className={"wathiq-shop-filter-portal" + (filterRailActive ? " is-active" : "")} dir={dir}>
                       <aside className="shop-filter-sidebar" aria-label={copy.filters}>
                           <div className="shop-filter-sidebar-heading">
                             <h2>{copy.filters}</h2>
