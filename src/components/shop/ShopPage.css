@@ -3775,3 +3775,14 @@ textarea.shop-text-control {
 @media (max-width:380px) {
   .shop-drawer--purchase { --shop-drawer-inline-gutter:15px; }
 }
+
+
+/* The exit has its own slower glide; opening remains intentionally snappy. */
+.shop-drawer-layer:not(.is-open) {
+  transition:
+    opacity 560ms cubic-bezier(.4,0,.2,1),
+    visibility 0s linear 560ms;
+}
+.shop-drawer-layer:not(.is-open) .shop-drawer {
+  transition:transform 560ms cubic-bezier(.4,0,.2,1);
+}
