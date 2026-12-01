@@ -4470,7 +4470,7 @@ textarea.shop-text-control {
   box-sizing:border-box;
   padding:14px !important;
   margin:7px 0 0;
-  border:1px solid rgba(20,53,43,.065) !important;
+  border:0 !important;
   border-radius:var(--wathiq-radius-surface,23px 23px 23px 10px) !important;
   background:rgba(4,120,87,.045) !important;
   box-shadow:none !important;
@@ -4621,7 +4621,7 @@ textarea.shop-text-control {
   padding:4px;
   overflow:visible;
   isolation:isolate;
-  border:1px solid rgba(20,53,43,.055);
+  border:0;
   border-radius:var(--wathiq-radius-control,18px 18px 18px 9px);
   background:rgba(227,236,229,.76);
 }
