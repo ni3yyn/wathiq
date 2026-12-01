@@ -1019,7 +1019,14 @@ export default function ShopPage() {
     try {
       const result = await createShopOrder({ customer, items: orderItems });
       setCompletedOrder(result);
-      if (!isDirectCheckout) {
+      if (isDirectCheckout) {
+        const purchasedProductIds = new Set(orderItems.map((item) => item.product.id));
+        const nextCart = cartRef.current.filter((item) => !purchasedProductIds.has(item.product.id));
+        if (nextCart.length !== cartRef.current.length) {
+          cartRef.current = nextCart;
+          setCart(nextCart);
+        }
+      } else {
         cartRef.current = [];
         setCart([]);
       }
