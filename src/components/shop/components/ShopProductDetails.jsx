@@ -1,10 +1,44 @@
-import { memo, useState } from 'react';
+import { memo, useId, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, ChevronDown, ImageOff, Minus, Plus, ShoppingBag, Truck,
 } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
 import ShopBagToggle from './ShopBagToggle';
 import ShopPrimaryButton from './ShopPrimaryButton';
+
+function ShopDetailAccordion({ title, children, dir }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const reactId = useId();
+  const triggerId = `shop-detail-accordion-trigger-${reactId}`;
+  const panelId = `shop-detail-accordion-panel-${reactId}`;
+
+  return (
+    <div className={`shop-detail-accordion${isOpen ? ' is-open' : ''}`}>
+      <button
+        id={triggerId}
+        type="button"
+        className="shop-detail-accordion-trigger"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        onClick={() => setIsOpen((value) => !value)}
+      >
+        <span className="shop-detail-accordion-label">{title}</span>
+        <ChevronDown size={18} aria-hidden="true" />
+      </button>
+      <div
+        id={panelId}
+        className="shop-detail-accordion-panel"
+        role="region"
+        aria-labelledby={triggerId}
+        aria-hidden={!isOpen}
+      >
+        <div className="shop-detail-accordion-inner" dir={dir}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function ShopProductDetails({
   product, state, lang, copy, dir, cartQuantity = 0,
@@ -98,27 +132,23 @@ function ShopProductDetails({
           </div>
 
           {product.inciList ? (
-            <details className="shop-detail-accordion">
-              <summary>
-                <span>{copy.inciList}</span>
-                <ChevronDown size={18} aria-hidden="true" />
-              </summary>
-              <div className="shop-detail-accordion-content" dir="ltr">
-                {product.inciList}
-              </div>
-            </details>
+            <ShopDetailAccordion
+              key={`inci-${product.id || product.sku || product.name}`}
+              title={copy.inciList}
+              dir="ltr"
+            >
+              {product.inciList}
+            </ShopDetailAccordion>
           ) : null}
 
           {product.tips ? (
-            <details className="shop-detail-accordion">
-              <summary>
-                <span>{copy.tips}</span>
-                <ChevronDown size={18} aria-hidden="true" />
-              </summary>
-              <div className="shop-detail-accordion-content" dir={dir}>
-                {product.tips}
-              </div>
-            </details>
+            <ShopDetailAccordion
+              key={`tips-${product.id || product.sku || product.name}`}
+              title={copy.tips}
+              dir={dir}
+            >
+              {product.tips}
+            </ShopDetailAccordion>
           ) : null}
 
           {product.sku ? (
