@@ -194,7 +194,7 @@ function areErrorMapsEqual(left, right) {
 }
 
 const ShopCheckoutSummary = memo(function ShopCheckoutSummary({
-  cart, itemCount, subtotal, lang, copy, dir, wilaya, deliveryMethod,
+  cart, subtotal, lang, copy, dir, wilaya, deliveryMethod,
 }) {
   const rate = getPackersDeliveryRate(wilaya);
   const fee = rate?.[deliveryMethod];
@@ -233,7 +233,6 @@ const ShopCheckoutSummary = memo(function ShopCheckoutSummary({
       </div>
       <div className="shop-checkout-summary-details">
         <div className="shop-checkout-summary-total">
-          <span>{itemCount + ' ' + copy.items}</span>
           <strong>{formatShopPrice(subtotal, lang)}</strong>
         </div>
         <div className="shop-checkout-summary-delivery" aria-live="polite">
@@ -428,7 +427,6 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
       {error ? <p className="shop-submit-error" role="alert" aria-live="polite">{error}</p> : null}
       <ShopCheckoutSummary
         cart={cart}
-        itemCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
         subtotal={subtotal}
         lang={lang}
         copy={copy}
@@ -473,13 +471,12 @@ const ShopCheckoutFooter = memo(function ShopCheckoutFooter({
   );
 });
 
-const ShopCartFooter = memo(function ShopCartFooter({ itemCount, subtotal, lang, copy, onCheckout }) {
+const ShopCartFooter = memo(function ShopCartFooter({ subtotal, lang, copy, onCheckout }) {
   return (
     <div className="shop-drawer-footer shop-cart-footer">
       <div className="shop-cart-footer-total">
         <div className="shop-cart-footer-total-copy">
           <span>{copy.subtotal}</span>
-          <small><ShopQuantityReel value={itemCount} />{' '}{copy.items}</small>
         </div>
         <strong><ShopCasinoPrice amount={subtotal} lang={lang} /></strong>
       </div>
@@ -514,7 +511,6 @@ export const ShopPurchaseDrawer = memo(function ShopPurchaseDrawer({
   const checkoutValuesRef = useRef({ ...INITIAL_VALUES });
   const isOpen = typeof open === 'boolean' ? open : view !== 'closed';
   const hasItems = cart.length > 0;
-  const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const formId = 'wathiq-shop-checkout-form';
   const isCurrentSession = checkoutStatus.sessionId === checkoutSessionId;
   const hasCheckoutErrors = isCurrentSession && checkoutStatus.hasErrors;
@@ -557,7 +553,7 @@ export const ShopPurchaseDrawer = memo(function ShopPurchaseDrawer({
   let footer = null;
   if (view === 'cart' && hasItems) {
     footer = (
-      <ShopCartFooter itemCount={itemCount} subtotal={subtotal} lang={lang}
+      <ShopCartFooter subtotal={subtotal} lang={lang}
         copy={copy} onCheckout={onCheckout} />
     );
   } else if (view === 'checkout') {
