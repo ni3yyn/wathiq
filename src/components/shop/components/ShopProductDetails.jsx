@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, ImageOff, Minus, Plus, ShoppingBag, Truck,
+  ArrowLeft, ArrowRight, ChevronDown, ImageOff, Minus, Plus, ShoppingBag, Truck,
 } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
 import ShopBagToggle from './ShopBagToggle';
@@ -61,7 +61,7 @@ function ShopProductDetails({
 
       <div className="shop-detail-layout">
         <div className="shop-detail-gallery">
-          <div className="shop-detail-image">
+          <div className="shop-detail-image shop-product-media-shell--satin">
             {product.imageUrl && !imageFailed
               ? <img src={product.imageUrl} alt={product.name} decoding="async" fetchPriority="high" onError={() => setImageFailed(true)} />
               : <div className="shop-product-image-fallback" aria-hidden="true"><ImageOff size={40} strokeWidth={1.3} /></div>}
@@ -76,9 +76,7 @@ function ShopProductDetails({
             <span>{product.categoryLabel}</span>
           </div>
           <h1 className="shop-detail-title" dir="auto">
-            <span>
-              <bdi dir="auto">{product.name}</bdi>
-            </span>
+            <bdi dir="auto">{product.name}</bdi>
           </h1>
 
           <div className="shop-detail-price-row">
@@ -98,6 +96,30 @@ function ShopProductDetails({
               ? <p>{product.description}</p>
               : <p className="is-muted">{copy.noDescription}</p>}
           </div>
+
+          {product.inciList ? (
+            <details className="shop-detail-accordion">
+              <summary>
+                <span>{copy.inciList}</span>
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <div className="shop-detail-accordion-content" dir="ltr">
+                {product.inciList}
+              </div>
+            </details>
+          ) : null}
+
+          {product.tips ? (
+            <details className="shop-detail-accordion">
+              <summary>
+                <span>{copy.tips}</span>
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <div className="shop-detail-accordion-content" dir={dir}>
+                {product.tips}
+              </div>
+            </details>
+          ) : null}
 
           {product.sku ? (
             <div className="shop-detail-code"><span>{copy.productCode}</span><strong dir="ltr">{product.sku}</strong></div>
