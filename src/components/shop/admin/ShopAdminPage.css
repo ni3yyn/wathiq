@@ -3680,3 +3680,189 @@
     min-height:92px;
   }
 }
+
+
+
+/* Structured, localized usage-step editor. */
+.shop-admin-tips-editor .shop-admin-localized-heading {
+  align-items: flex-start;
+}
+.shop-admin-tips-editor .shop-admin-localized-heading small {
+  max-width: 420px;
+  line-height: 1.55;
+}
+.shop-admin-tips-locales {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: start;
+  gap: 11px;
+}
+.shop-admin-tip-locale {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 9px;
+}
+.shop-admin-tip-locale-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--sa-line);
+}
+.shop-admin-tip-locale-heading strong {
+  color: var(--sa-ink);
+  font-size: .76rem;
+  font-weight: 850;
+}
+.shop-admin-tip-locale-heading small {
+  color: var(--sa-muted);
+  font-size: .65rem;
+  font-variant-numeric: tabular-nums;
+}
+.shop-admin-tip-list {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.shop-admin-tip-step {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 25px minmax(0,1fr) 25px;
+  align-items: start;
+  gap: 7px;
+  padding: 9px 8px;
+  background: rgba(23,59,48,.035);
+}
+.shop-admin-tip-step-number {
+  display: grid;
+  width: 24px;
+  height: 26px;
+  place-items: center;
+  background: rgba(8,123,91,.09);
+  color: var(--sa-accent-dark);
+  font-size: .68rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.shop-admin-tip-step-fields {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+.shop-admin-tip-step-fields-top {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0,1fr);
+  gap: 7px;
+}
+.shop-admin-tip-step-fields .shop-admin-field {
+  min-width: 0;
+  gap: 4px;
+  font-size: .65rem;
+}
+.shop-admin-tip-step-fields .shop-admin-field input,
+.shop-admin-tip-step-fields .shop-admin-field textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 34px;
+  padding: 7px;
+  background: rgba(255,255,255,.72);
+  font-size: .74rem;
+  line-height: 1.55;
+}
+.shop-admin-tip-step-fields .shop-admin-field textarea {
+  min-height: 66px;
+  resize: vertical;
+}
+.shop-admin-tip-step-remove {
+  display: grid;
+  width: 25px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sa-muted);
+  cursor: pointer;
+  transition: color 160ms ease, transform 160ms ease;
+}
+.shop-admin-tip-step-remove:hover {
+  color: #9a4137;
+}
+.shop-admin-tip-step-remove:active {
+  transform: scale(.92);
+}
+.shop-admin-tip-step-remove:focus-visible,
+.shop-admin-tip-add:focus-visible {
+  outline: 2px solid var(--sa-accent);
+  outline-offset: 2px;
+}
+.shop-admin-tip-empty {
+  margin: 0;
+  padding: 12px 8px;
+  color: var(--sa-muted);
+  font-size: .68rem;
+  line-height: 1.6;
+  background: rgba(23,59,48,.025);
+}
+.shop-admin-tip-add {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 34px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--sa-accent-dark);
+  font-size: .7rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+.shop-admin-tip-add:disabled {
+  color: var(--sa-muted);
+  opacity: .58;
+  cursor: not-allowed;
+}
+@media (min-width:621px) {
+  .shop-admin-tip-step-fields-top {
+    grid-template-columns: minmax(0,1fr) minmax(0,.86fr);
+  }
+}
+@media (max-width:620px) {
+  .shop-admin-tips-locales {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .shop-admin-tip-step {
+    grid-template-columns: 28px minmax(0,1fr) 28px;
+    gap: 9px;
+    padding: 10px;
+  }
+  .shop-admin-tip-step-number {
+    width: 27px;
+    height: 29px;
+  }
+  .shop-admin-tip-step-fields-top {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .shop-admin-tip-step-fields .shop-admin-field input {
+    min-height: 40px;
+  }
+  .shop-admin-tip-step-fields .shop-admin-field textarea {
+    min-height: 76px;
+  }
+  .shop-admin-tip-step-remove {
+    width: 28px;
+    height: 32px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-admin-tip-step-remove {
+    transition: none !important;
+  }
+}
