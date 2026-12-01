@@ -194,11 +194,16 @@ export const normalizeShopTipsSteps = (value) => {
 };
 
 export const localizedShopTips = (value, lang = 'ar') => {
-  const localized = value && typeof value === 'object' && !Array.isArray(value) &&
-    !Array.isArray(value.steps)
-    ? (value[lang] ?? value.ar ?? value.en ?? value.fr ?? '')
-    : value;
-  return normalizeShopTipsSteps(localized);
+  if (value && typeof value === 'object' && !Array.isArray(value) && !Array.isArray(value.steps)) {
+    const candidates = [value[lang], value.ar, value.en, value.fr];
+    const localized = candidates.find((candidate) => {
+      if (Array.isArray(candidate)) return candidate.length > 0;
+      if (candidate && typeof candidate === 'object' && Array.isArray(candidate.steps)) return candidate.steps.length > 0;
+      return Boolean(String(candidate ?? '').trim());
+    });
+    return normalizeShopTipsSteps(localized ?? '');
+  }
+  return normalizeShopTipsSteps(value);
 };
 
 const numericValue = (value) => {
