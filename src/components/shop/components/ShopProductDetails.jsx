@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
 import ShopPrimaryButton from './ShopPrimaryButton';
+import ShopBagToggle from './ShopBagToggle';
 
 function ShopDetailAccordion({ title, children, dir }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -151,15 +152,26 @@ function ShopProductDetails({
           ) : null}
 
           <div className="shop-detail-actions">
-            <ShopPrimaryButton
-              type="button"
-              className="shop-detail-action"
+            <ShopBagToggle
+              className="shop-detail-action shop-detail-action--bag"
+              active={isInCart}
+              bare
+              monochrome
+              solid
               disabled={!product.inStock}
-              onClick={(event) => onAddToCart(product, event.currentTarget)}
-            >
-              <ShoppingBag size={17} strokeWidth={2} aria-hidden="true" />
-              <span>{product.inStock ? (isInCart ? copy.added : copy.add) : copy.unavailable}</span>
-            </ShopPrimaryButton>
+              label={product.name + ' — ' + (product.inStock ? (isInCart ? copy.remove : copy.add) : copy.unavailable)}
+              text={
+                <span className="shop-detail-action-label" aria-hidden="true">
+                  {product.inStock ? (
+                    <span className="shop-detail-action-label-track">
+                      <span>{copy.add}</span>
+                      <span>{copy.remove}</span>
+                    </span>
+                  ) : copy.unavailable}
+                </span>
+              }
+              onClick={(event) => onAddToCart(product, 1, event.currentTarget)}
+            />
             <ShopPrimaryButton
               type="button"
               className="shop-detail-action"

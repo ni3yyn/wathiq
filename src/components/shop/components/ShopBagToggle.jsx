@@ -11,6 +11,8 @@ export default function ShopBagToggle({
   className = '',
   variant = 'card',
   bare = false,
+  monochrome = false,
+  solid = false,
 }) {
   const [showSadFace, setShowSadFace] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
@@ -77,6 +79,7 @@ export default function ShopBagToggle({
         bare && isHovered ? 'is-hovered' : '',
         bare && isShaking ? 'is-shaking' : '',
         variant === 'detail' ? 'shop-bag-toggle--detail' : '',
+        solid ? 'shop-bag-toggle--solid' : '',
         className,
       ].filter(Boolean).join(' ')}
       aria-label={label}
@@ -91,6 +94,7 @@ export default function ShopBagToggle({
         active={active}
         bare={bare}
         sad={bare && showSadFace}
+        monochrome={monochrome}
       />
       {text ? <span className="shop-bag-toggle__text">{text}</span> : null}
       <span className="shop-sr-only">{label}</span>

@@ -4326,9 +4326,11 @@ textarea.shop-text-control {
   width:100%;
   min-width:0;
   min-height:48px;
-  padding:10px 12px;
+  padding:4px 12px;
   gap:8px;
-  font-size:.78rem !important;
+  font-size:.9rem !important;
+  font-weight:800 !important;
+  line-height:1.15;
   white-space:nowrap;
 }
 .shop-detail-actions .shop-detail-action svg {
@@ -4344,16 +4346,115 @@ textarea.shop-text-control {
   }
   .shop-detail-actions .shop-detail-action {
     min-height:47px;
-    padding-inline:10px;
-    font-size:.76rem !important;
+    padding:3px 9px;
+    font-size:.86rem !important;
+    line-height:1.12;
   }
 }
 @media (max-width:360px) {
   .shop-detail-actions { gap:8px; }
   .shop-detail-actions .shop-detail-action {
     min-height:45px;
-    padding-inline:7px;
+    padding:3px 7px;
     gap:6px;
-    font-size:.71rem !important;
+    font-size:.8rem !important;
+    line-height:1.1;
+  }
+}
+
+/* Detail-page bag toggle: card-matched feedback, scaled to the primary CTA. */
+.shop-detail-action--bag .shop-bag-press-motion {
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.shop-detail-action--bag.is-shaking .shop-bag-press-motion {
+  animation:shop-product-cart-shake 560ms cubic-bezier(.2,.75,.25,1) both;
+}
+.shop-detail-action--bag .shop-bag-outline,
+.shop-detail-action--bag .shop-bag-sad-face {
+  transform-box:fill-box;
+  transform-origin:center;
+  transition:
+    opacity 280ms cubic-bezier(.2,.7,.2,1),
+    transform 440ms cubic-bezier(.16,1,.3,1);
+}
+.shop-detail-action--bag .shop-bag-outline {
+  opacity:1;
+  transform:scale(1) rotate(0deg);
+}
+.shop-detail-action--bag .shop-bag-sad-face {
+  opacity:0;
+  transform:scale(.72) rotate(10deg);
+}
+.shop-detail-action--bag .shop-bag-toggle__art.is-sad .shop-bag-outline {
+  opacity:0;
+  transform:scale(.78) rotate(-9deg);
+}
+.shop-detail-action--bag .shop-bag-toggle__art.is-sad .shop-bag-sad-face {
+  opacity:1;
+  transform:scale(1) rotate(0deg);
+}
+.shop-detail-action--bag .shop-bag-mark {
+  transform-box:fill-box;
+  transform-origin:center;
+  transition:opacity 220ms ease,transform 420ms cubic-bezier(.16,1,.3,1);
+}
+.shop-detail-action--bag .shop-bag-plus {
+  opacity:1;
+  transform:scale(1) rotate(0deg);
+}
+.shop-detail-action--bag .shop-bag-check {
+  opacity:0;
+  transform:scale(.45) rotate(-32deg);
+}
+.shop-detail-action--bag .shop-bag-toggle__art.is-added .shop-bag-plus {
+  opacity:0;
+  transform:scale(.5) rotate(36deg);
+}
+.shop-detail-action--bag .shop-bag-toggle__art.is-added .shop-bag-check {
+  opacity:1;
+  transform:scale(1) rotate(0deg);
+}
+.shop-detail-action--bag.is-hovered .shop-bag-toggle__art {
+  transform:translate3d(0,-2px,0) scale(1.05);
+  transition:transform 440ms cubic-bezier(.16,1,.3,1);
+}
+.shop-detail-action-label {
+  display:block;
+  width:100%;
+  height:1.2em;
+  overflow:hidden;
+  line-height:1.2;
+  white-space:nowrap;
+}
+.shop-detail-action-label-track {
+  display:flex;
+  width:100%;
+  height:200%;
+  flex-direction:column;
+  transform:translate3d(0,0,0);
+  transition:transform 420ms cubic-bezier(.16,1,.3,1);
+}
+.shop-detail-action--bag.is-added .shop-detail-action-label-track {
+  transform:translate3d(0,-50%,0);
+}
+.shop-detail-action-label-track > span {
+  display:flex;
+  flex:0 0 50%;
+  min-height:0;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-detail-action--bag .shop-bag-toggle__art,
+  .shop-detail-action--bag .shop-bag-outline,
+  .shop-detail-action--bag .shop-bag-sad-face,
+  .shop-detail-action--bag .shop-bag-mark,
+  .shop-detail-action-label-track {
+    transition:none !important;
+  }
+  .shop-detail-action--bag.is-shaking .shop-bag-press-motion {
+    animation:none !important;
   }
 }

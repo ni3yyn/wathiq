@@ -1,4 +1,4 @@
-export default function ShopBagArt({ active = false, className = '', bare = false, sad = false }) {
+export default function ShopBagArt({ active = false, className = '', bare = false, sad = false, monochrome = false }) {
   return (
     <svg
       viewBox="0 0 64 64"
@@ -14,7 +14,33 @@ export default function ShopBagArt({ active = false, className = '', bare = fals
       focusable="false"
     >
       {bare ? (
-        <g className="shop-bag-press-motion">
+        monochrome ? (
+          <g className="shop-bag-press-motion">
+            <g className="shop-bag-outline">
+              <path
+                d="M20 26H44L46.4 49.5C46.55 51.1 45.3 52.5 43.7 52.5H20.3C18.7 52.5 17.45 51.1 17.6 49.5L20 26Z"
+                stroke="#fffefa" strokeWidth="3.5" strokeLinejoin="round"
+              />
+              <path
+                d="M25 27V22.4C25 17.9 28.1 15 32 15C35.9 15 39 17.9 39 22.4V27"
+                stroke="#fffefa" strokeWidth="3.5" strokeLinecap="round"
+              />
+              <g className="shop-bag-mark shop-bag-plus">
+                <path d="M32 34V45M26.5 39.5H37.5" stroke="#fffefa" strokeWidth="3.4" strokeLinecap="round" />
+              </g>
+              <g className="shop-bag-mark shop-bag-check">
+                <path d="M23.5 39.3L29.2 45L41.1 32.8" stroke="#fffefa" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+            </g>
+            <g className="shop-bag-sad-face">
+              <circle cx="32" cy="32" r="18.5" stroke="#fffefa" strokeWidth="3.4" />
+              <circle cx="25" cy="27.5" r="2.1" fill="#fffefa" />
+              <circle cx="39" cy="27.5" r="2.1" fill="#fffefa" />
+              <path d="M23.5 43.5C26 37.2 38 37.2 40.5 43.5" stroke="#fffefa" strokeWidth="3.4" strokeLinecap="round" />
+            </g>
+          </g>
+        ) : (
+
           <g className="shop-bag-outline">
             <path
               d="M20 26H44L46.4 49.5C46.55 51.1 45.3 52.5 43.7 52.5H20.3C18.7 52.5 17.45 51.1 17.6 49.5L20 26Z"
@@ -54,6 +80,7 @@ export default function ShopBagArt({ active = false, className = '', bare = fals
             <path d="M23.5 44C26 37.5 38 37.5 40.5 44" stroke="#14352b" strokeWidth="3.1" strokeLinecap="round" />
           </g>
         </g>
+        )
       ) : (
         <>
           <path className="shop-bag-toggle__blob"

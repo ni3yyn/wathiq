@@ -89,3 +89,41 @@
   outline:3px solid rgba(8,123,91,.25);
   outline-offset:3px;
 }
+
+/* Filled bag-toggle variant for primary product-detail actions. */
+.shop-primary-button.shop-bag-toggle.shop-bag-toggle--solid {
+  box-sizing:border-box;
+  display:flex;
+  flex:1 1 0 !important;
+  width:100% !important;
+  height:auto !important;
+  min-height:48px !important;
+  padding:4px 12px !important;
+  gap:9px;
+  border:0 !important;
+  border-radius:var(--shop-primary-radius) !important;
+  background:#087b5b !important;
+  color:#fff !important;
+  box-shadow:none !important;
+}
+.shop-primary-button.shop-bag-toggle.shop-bag-toggle--solid:hover:not(:disabled) {
+  background:#06694e !important;
+  color:#fff !important;
+}
+.shop-primary-button.shop-bag-toggle.shop-bag-toggle--solid .shop-bag-toggle__art {
+  display:block;
+  flex:0 0 29px !important;
+  width:29px !important;
+  height:29px !important;
+}
+.shop-primary-button.shop-bag-toggle.shop-bag-toggle--solid .shop-bag-toggle__text {
+  display:flex !important;
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  margin:0;
+  color:#fff;
+  font-size:inherit;
+  line-height:1.15;
+  text-align:center;
+}

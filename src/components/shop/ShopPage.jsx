@@ -885,26 +885,6 @@ export default function ShopPage() {
     animateCartFlight(sourceElement);
     announceCartChange(copy.addedNotice);
   }, [animateCartFlight, announceCartChange, cancelCartFlight, copy.addedNotice, copy.removedNotice, copy.stockLimit]);
-  // Detail-page add is idempotent: pressing it again never removes an existing item.
-  const addDetailProductToCart = useCallback((product, sourceElement = null) => {
-    if (!product?.inStock) return;
-    const current = cartRef.current;
-    if (current.some((item) => item.product.id === product.id)) {
-      announceCartChange(copy.addedNotice);
-      return;
-    }
-    if (product.stock !== null && product.stock < 1) {
-      setCartNotice(copy.stockLimit);
-      return;
-    }
-
-    const nextCart = [...current, { product, quantity: 1 }];
-    cartRef.current = nextCart;
-    setCart(nextCart);
-    animateCartFlight(sourceElement);
-    announceCartChange(copy.addedNotice);
-  }, [animateCartFlight, announceCartChange, copy.addedNotice, copy.stockLimit]);
-
   const updateQuantity = useCallback((product, quantity) => {
     const current = cartRef.current;
     if (quantity < 1) {
@@ -1232,7 +1212,7 @@ export default function ShopPage() {
             dir={dir}
             cart={cart}
             onBack={backToCatalog}
-            onAddToCart={addDetailProductToCart}
+            onAddToCart={addToCart}
             onBuyNow={handleBuyNow}
             onRetry={retryCatalog}
             onAnimationComplete={markPaneTransitionComplete}
