@@ -157,7 +157,7 @@ export default function ShopDropdown({
 
     // Keep the original Wathiq outer corners on the exposed edge and flatten
     // only the two corners where trigger and expanded menu meet.
-    const radii = window.getComputedStyle(anchor).borderRadius.split(/\\s+/);
+    const radii = window.getComputedStyle(anchor).borderRadius.split(/\s+/);
     const [topLeft, topRight, bottomRight, bottomLeft] = radii;
     const triggerBorderRadius = openAbove
       ? `0 0 ${bottomRight} ${bottomLeft}`
