@@ -52,7 +52,7 @@ const decodeProductId = (value) => {
 // exiting product from re-rendering the entire catalog at the end of a sweep.
 const ShopDetailPane = memo(forwardRef(function ShopDetailPane({
   productId, products, catalogState, lang, copy, dir, cart,
-  onBack, onAdd, onRetry, onAnimationComplete,
+  onBack, onAddToCart, onBuyNow, onRetry, onAnimationComplete,
 }, ref) {
   const [renderedProductId, setRenderedProductId] = useState(productId);
   const renderedProductIdRef = useRef(renderedProductId);
@@ -112,7 +112,8 @@ const ShopDetailPane = memo(forwardRef(function ShopDetailPane({
             dir={dir}
             cartQuantity={cartQuantity}
             onBack={onBack}
-            onAdd={onAdd}
+            onAddToCart={onAddToCart}
+            onBuyNow={onBuyNow}
             onRetry={onRetry}
           />
         </div>
@@ -185,6 +186,7 @@ export default function ShopPage() {
   const [drawerView, setDrawerView] = useState('closed');
   const checkoutSessionIdRef = useRef(location.state?.wathiqShopCheckoutSessionId || null);
   const checkoutSessionCounterRef = useRef(0);
+  const checkoutItemsRef = useRef(null);
   const [skipCatalogReveal, setSkipCatalogReveal] = useState(false);
   const [cartNotice, setCartNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -883,6 +885,25 @@ export default function ShopPage() {
     animateCartFlight(sourceElement);
     announceCartChange(copy.addedNotice);
   }, [animateCartFlight, announceCartChange, cancelCartFlight, copy.addedNotice, copy.removedNotice, copy.stockLimit]);
+  // Detail-page add is idempotent: pressing it again never removes an existing item.
+  const addDetailProductToCart = useCallback((product, sourceElement = null) => {
+    if (!product?.inStock) return;
+    const current = cartRef.current;
+    if (current.some((item) => item.product.id === product.id)) {
+      announceCartChange(copy.addedNotice);
+      return;
+    }
+    if (product.stock !== null && product.stock < 1) {
+      setCartNotice(copy.stockLimit);
+      return;
+    }
+
+    const nextCart = [...current, { product, quantity: 1 }];
+    cartRef.current = nextCart;
+    setCart(nextCart);
+    animateCartFlight(sourceElement);
+    announceCartChange(copy.addedNotice);
+  }, [animateCartFlight, announceCartChange, copy.addedNotice, copy.stockLimit]);
 
   const updateQuantity = useCallback((product, quantity) => {
     const current = cartRef.current;
@@ -928,6 +949,7 @@ export default function ShopPage() {
   }, [itemCount]);
 
   const closeDrawer = useCallback(() => {
+    checkoutItemsRef.current = null;
     setDrawerView('closed');
     setOrderError('');
     const isCheckoutStep = locationStateRef.current?.wathiqShopDrawerStep === 'checkout';
@@ -946,7 +968,8 @@ export default function ShopPage() {
     }
   }, [location.state, location.hash]);
 
-  const handleCheckout = useCallback(() => {
+  const handleCheckout = useCallback((itemsOverride = null) => {
+    checkoutItemsRef.current = Array.isArray(itemsOverride) ? itemsOverride : null;
     setOrderError('');
     checkoutSessionCounterRef.current += 1;
     const sessionId = `shop-checkout-${location.key || 'session'}-${checkoutSessionCounterRef.current}`;
@@ -964,14 +987,30 @@ export default function ShopPage() {
     );
     setDrawerView('checkout');
   }, [location.key, location.pathname, location.search, location.state, navigate]);
+  
+  const handleBuyNow = useCallback((product) => {
+    if (!product?.inStock || (product.stock !== null && product.stock < 1)) return;
+    const existing = cartRef.current.find((item) => item.product.id === product.id);
+    const quantity = existing?.quantity || 1;
+    if (product.stock !== null && quantity > product.stock) {
+      setCartNotice(copy.stockLimit);
+      return;
+    }
+
+    // Buy now checks out only this product and leaves the existing bag untouched.
+    openDrawer('cart');
+    handleCheckout([{ product, quantity }]);
+  }, [copy.stockLimit, handleCheckout, openDrawer]);
 
   const handleBackToCart = useCallback(() => {
+    checkoutItemsRef.current = null;
     setOrderError('');
     navigate(-1);
   }, [navigate]);
 
   const handlePlaceOrder = useCallback(async (customer) => {
-    const orderItems = cartRef.current;
+    const isDirectCheckout = Array.isArray(checkoutItemsRef.current);
+    const orderItems = isDirectCheckout ? checkoutItemsRef.current : cartRef.current;
     if (isSubmittingRef.current || orderItems.length === 0) return;
 
     isSubmittingRef.current = true;
@@ -980,8 +1019,11 @@ export default function ShopPage() {
     try {
       const result = await createShopOrder({ customer, items: orderItems });
       setCompletedOrder(result);
-      cartRef.current = [];
-      setCart([]);
+      if (!isDirectCheckout) {
+        cartRef.current = [];
+        setCart([]);
+      }
+      checkoutItemsRef.current = null;
       setDrawerView('success');
     } catch (error) {
       console.error('[Wathiq Shop] Order submission failed:', error);
@@ -1183,7 +1225,8 @@ export default function ShopPage() {
             dir={dir}
             cart={cart}
             onBack={backToCatalog}
-            onAdd={addToCart}
+            onAddToCart={addDetailProductToCart}
+            onBuyNow={handleBuyNow}
             onRetry={retryCatalog}
             onAnimationComplete={markPaneTransitionComplete}
           />
@@ -1252,7 +1295,11 @@ export default function ShopPage() {
         open={drawerView !== 'closed'} onClose={closeDrawer}
         onBackToCart={handleBackToCart}
         onSubmit={handlePlaceOrder} isSubmitting={isSubmitting} error={orderError}
-        cart={cart} subtotal={subtotal} lang={lang} copy={copy} dir={dir}
+        cart={drawerView === 'checkout' && checkoutItemsRef.current ? checkoutItemsRef.current : cart}
+        subtotal={drawerView === 'checkout' && checkoutItemsRef.current
+          ? checkoutItemsRef.current.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+          : subtotal}
+        lang={lang} copy={copy} dir={dir}
         onQuantityChange={updateQuantity} onRemove={removeFromCart}
         onCheckout={handleCheckout} order={completedOrder}
         checkoutSessionId={checkoutSessionIdRef.current || location.key} />

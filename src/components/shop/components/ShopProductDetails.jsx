@@ -1,9 +1,8 @@
 import { memo, useId, useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, ChevronDown, ImageOff, Minus, Plus, ShoppingBag, Truck,
+  ArrowLeft, ArrowRight, ChevronDown, ImageOff, ShoppingBag, Truck, Zap,
 } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
-import ShopBagToggle from './ShopBagToggle';
 import ShopPrimaryButton from './ShopPrimaryButton';
 
 function ShopDetailAccordion({ title, children, dir }) {
@@ -42,17 +41,13 @@ function ShopDetailAccordion({ title, children, dir }) {
 
 function ShopProductDetails({
   product, state, lang, copy, dir, cartQuantity = 0,
-  onBack, onAdd, onRetry,
+  onBack, onAddToCart, onBuyNow, onRetry,
 }) {
-  const [quantity, setQuantity] = useState(1);
   const [imageFailed, setImageFailed] = useState(false);
   const isRtl = dir === 'rtl';
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
 
   const isInCart = cartQuantity > 0;
-  const maxQuantity = product?.stock == null ? 99 : Math.max(1, product.stock);
-  const canToggle = Boolean(product?.inStock && (isInCart || maxQuantity > 0));
-
   if (state === 'loading') {
     return (
       <section className="shop-detail-state" aria-busy="true">
@@ -155,29 +150,25 @@ function ShopProductDetails({
             <div className="shop-detail-code"><span>{copy.productCode}</span><strong dir="ltr">{product.sku}</strong></div>
           ) : null}
 
-          <div className="shop-detail-buy">
-            <div className="shop-detail-quantity">
-              <span>{copy.quantity}</span>
-              <div className="shop-detail-quantity-control">
-                <button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                  disabled={isInCart || quantity <= 1} aria-label={copy.decrease}>
-                  <Minus size={15} aria-hidden="true" />
-                </button>
-                <output aria-live="polite">{isInCart ? cartQuantity : quantity}</output>
-                <button type="button" onClick={() => setQuantity((value) => Math.min(maxQuantity, value + 1))}
-                  disabled={isInCart || quantity >= maxQuantity || !product.inStock} aria-label={copy.increase}>
-                  <Plus size={15} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-            <ShopBagToggle
-              className="shop-detail-add"
-              variant="detail"
-              active={isInCart}
-              disabled={!canToggle}
-              label={product.name + ' — ' + (isInCart ? copy.remove : product.inStock ? copy.add : copy.unavailable)}
-              onClick={(event) => onAdd(product, quantity, event.currentTarget)}
-            />
+          <div className="shop-detail-actions">
+            <ShopPrimaryButton
+              type="button"
+              className="shop-detail-action"
+              disabled={!product.inStock}
+              onClick={(event) => onAddToCart(product, event.currentTarget)}
+            >
+              <ShoppingBag size={17} strokeWidth={2} aria-hidden="true" />
+              <span>{product.inStock ? (isInCart ? copy.added : copy.add) : copy.unavailable}</span>
+            </ShopPrimaryButton>
+            <ShopPrimaryButton
+              type="button"
+              className="shop-detail-action"
+              disabled={!product.inStock}
+              onClick={() => onBuyNow(product)}
+            >
+              <Zap size={17} strokeWidth={2} aria-hidden="true" />
+              <span>{copy.buyNow}</span>
+            </ShopPrimaryButton>
           </div>
 
           <div className="shop-detail-delivery">
