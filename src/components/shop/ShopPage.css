@@ -3076,12 +3076,14 @@ textarea.shop-text-control {
   margin:0;
   padding:0;
   border:0 !important;
-  border-radius:var(--wathiq-radius-option,14px 14px 14px 7px) !important;
-  background:rgba(8,123,91,.07) !important;
+  border-radius:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
   color:rgba(20,53,43,.62) !important;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
-  transition:background 180ms ease,color 180ms ease,transform 180ms ease;
+  transition:color 180ms ease,transform 180ms ease;
 }
 .shop-search-clear svg {
   display:block;
@@ -3091,7 +3093,8 @@ textarea.shop-text-control {
 }
 .shop-search-clear:hover,
 .shop-search-clear:focus-visible {
-  background:rgba(8,123,91,.13) !important;
+  background:transparent !important;
+  box-shadow:none !important;
   color:var(--shop-accent) !important;
 }
 .shop-search-clear:hover svg,
