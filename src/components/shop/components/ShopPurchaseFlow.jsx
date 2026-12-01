@@ -212,7 +212,7 @@ const ShopCheckoutSummary = memo(function ShopCheckoutSummary({
       <div className="shop-checkout-summary-items">
         {cart.map(({ product, quantity }) => (
           <div className="shop-checkout-summary-item" key={product.id}>
-            <div className="shop-checkout-summary-product-copy" dir={dir}>
+            <div className="shop-checkout-summary-product-copy" dir="ltr">
               {product.brand ? <span className="shop-checkout-summary-brand">{product.brand}</span> : null}
               <strong className="shop-checkout-summary-product-name" dir="auto">
                 <bdi>{product.name}</bdi>
@@ -231,18 +231,20 @@ const ShopCheckoutSummary = memo(function ShopCheckoutSummary({
           </div>
         ))}
       </div>
-      <div className="shop-checkout-summary-total">
-        <span>{itemCount + ' ' + copy.items}</span>
-        <strong>{formatShopPrice(subtotal, lang)}</strong>
-      </div>
-      <div className="shop-checkout-summary-delivery" aria-live="polite">
-        <div className="shop-checkout-summary-delivery-copy">
-          <span>{copy.deliveryFee}</span>
-          <small>{duration || (unavailable ? copy.deliveryUnavailable : copy.selectWilayaFirst)}</small>
+      <div className="shop-checkout-summary-details">
+        <div className="shop-checkout-summary-total">
+          <span>{itemCount + ' ' + copy.items}</span>
+          <strong>{formatShopPrice(subtotal, lang)}</strong>
         </div>
-        <strong>{deliveryPrice}</strong>
+        <div className="shop-checkout-summary-delivery" aria-live="polite">
+          <div className="shop-checkout-summary-delivery-copy">
+            <span>{copy.deliveryFee}</span>
+            <small>{duration || (unavailable ? copy.deliveryUnavailable : copy.selectWilayaFirst)}</small>
+          </div>
+          <strong>{deliveryPrice}</strong>
+        </div>
+        <p>{copy.deliveryNote}</p>
       </div>
-      <p>{copy.deliveryNote}</p>
     </section>
   );
 });
