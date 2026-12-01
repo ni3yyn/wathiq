@@ -4591,3 +4591,62 @@ textarea.shop-text-control {
   .shop-checkout-summary-product-copy { padding-inline:10px; }
 }
 
+/* Packers rates: show only the delivery price and stated transit duration. */
+.shop-delivery-option {
+  min-height:68px;
+  align-items:center;
+  gap:10px;
+  padding:9px 12px;
+}
+.shop-delivery-option-copy {
+  display:flex;
+  min-width:0;
+  flex:1 1 auto;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:3px;
+  line-height:1.35;
+}
+.shop-delivery-option-title {
+  color:var(--shop-ink);
+  font-size:.78rem;
+  font-weight:800;
+  line-height:1.35;
+}
+.shop-delivery-option-details {
+  display:flex;
+  min-width:0;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+  line-height:1.35;
+}
+.shop-delivery-option-details strong {
+  color:var(--shop-accent);
+  font-size:.78rem;
+  font-weight:850;
+  white-space:nowrap;
+}
+.shop-delivery-option-details > span {
+  color:var(--shop-muted);
+  font-size:.68rem;
+  font-weight:650;
+  white-space:nowrap;
+}
+.shop-delivery-option.is-unavailable {
+  opacity:.48;
+  cursor:not-allowed;
+}
+.shop-delivery-option.is-unavailable input { cursor:not-allowed; }
+.shop-delivery-options > .shop-field-error {
+  grid-column:1 / -1;
+  margin-top:0;
+}
+@media (max-width:640px) {
+  .shop-delivery-option { min-height:64px; padding:9px 12px; }
+  .shop-delivery-option-title { font-size:.8rem; }
+  .shop-delivery-option-details strong { font-size:.79rem; }
+  .shop-delivery-option-details > span { font-size:.7rem; }
+}
+

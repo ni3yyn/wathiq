@@ -7,6 +7,9 @@ import {
   ShoppingBag, Trash2, Truck
 } from 'lucide-react';
 import { formatShopPrice, validateShopCheckout } from '../shopUtils';
+import {
+  getPackersDeliveryDuration, getPackersDeliveryRate, getPackersUnavailableLabel,
+} from '../data/packersDeliveryRates';
 import AlgeriaLocationFields from './AlgeriaLocationFields';
 import ShopTextField from './ShopTextField';
 import ShopCasinoPrice from './ShopCasinoPrice';
@@ -224,20 +227,50 @@ const ShopCheckoutSummary = memo(function ShopCheckoutSummary({ cart, itemCount,
   );
 });
 
-const ShopDeliveryOptions = memo(function ShopDeliveryOptions({ value, onChange, copy }) {
+const ShopDeliveryOptions = memo(function ShopDeliveryOptions({
+  value, onChange, copy, wilaya, lang, error,
+}) {
+  const rate = getPackersDeliveryRate(wilaya);
+  const duration = rate ? getPackersDeliveryDuration(rate, lang) : '';
+
+  const renderOption = (method, label, Icon) => {
+    const fee = rate?.[method];
+    const unavailable = Boolean(rate) && fee === null;
+
+    return (
+      <label className={[
+        'shop-delivery-option',
+        value === method ? 'is-selected' : '',
+        unavailable ? 'is-unavailable' : '',
+      ].filter(Boolean).join(' ')} key={method}>
+        <input type="radio" name="deliveryMethod" value={method}
+          checked={value === method} disabled={unavailable}
+          onChange={onChange} />
+        <Icon size={19} aria-hidden="true" />
+        <span className="shop-delivery-option-copy">
+          <span className="shop-delivery-option-title">{label}</span>
+          {rate ? (
+            <span className="shop-delivery-option-details">
+              <strong>{unavailable ? getPackersUnavailableLabel(lang) : formatShopPrice(fee, lang)}</strong>
+              <span>{duration}</span>
+            </span>
+          ) : null}
+        </span>
+      </label>
+    );
+  };
+
   return (
-    <fieldset className="shop-delivery-options">
+    <fieldset className="shop-delivery-options" data-field="deliveryMethod"
+      aria-describedby={error ? 'shop-delivery-method-error' : undefined}>
       <legend>{copy.deliveryMethod}</legend>
-      <label className={'shop-delivery-option' + (value === 'home' ? ' is-selected' : '')}>
-        <input type="radio" name="deliveryMethod" value="home" checked={value === 'home'}
-          onChange={onChange} />
-        <Truck size={19} aria-hidden="true" /><span>{copy.homeDelivery}</span>
-      </label>
-      <label className={'shop-delivery-option' + (value === 'office' ? ' is-selected' : '')}>
-        <input type="radio" name="deliveryMethod" value="office" checked={value === 'office'}
-          onChange={onChange} />
-        <MapPin size={19} aria-hidden="true" /><span>{copy.officePickup}</span>
-      </label>
+      {renderOption('home', copy.homeDelivery, Truck)}
+      {renderOption('office', copy.officePickup, MapPin)}
+      {error ? (
+        <span id="shop-delivery-method-error" className="shop-field-error" role="alert">
+          {error}
+        </span>
+      ) : null}
     </fieldset>
   );
 });
@@ -269,20 +302,35 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
     if (previousValues[field] === value) return;
 
     const nextValues = { ...previousValues, [field]: value };
+    if (field === 'wilaya') {
+      const nextRate = getPackersDeliveryRate(value);
+      if (nextRate && nextRate[nextValues.deliveryMethod] === null) {
+        nextValues.deliveryMethod = nextRate.home !== null ? 'home'
+          : nextRate.office !== null ? 'office'
+            : nextValues.deliveryMethod;
+      }
+    }
+
     valuesRef.current = nextValues;
     checkoutValuesRef.current = nextValues;
     setValues(nextValues);
 
     const previousErrors = validationErrorsRef.current;
     if (!Object.prototype.hasOwnProperty.call(previousErrors, field)
-      && !(field === 'wilaya' && Object.prototype.hasOwnProperty.call(previousErrors, 'commune'))
+      && !(field === 'wilaya' && (
+        Object.prototype.hasOwnProperty.call(previousErrors, 'commune')
+        || Object.prototype.hasOwnProperty.call(previousErrors, 'deliveryMethod')
+      ))
       && !(field === 'deliveryMethod' && Object.prototype.hasOwnProperty.call(previousErrors, 'address'))) {
       return;
     }
 
     const nextErrors = { ...previousErrors };
     delete nextErrors[field];
-    if (field === 'wilaya') delete nextErrors.commune;
+    if (field === 'wilaya') {
+      delete nextErrors.commune;
+      delete nextErrors.deliveryMethod;
+    }
     if (field === 'deliveryMethod') delete nextErrors.address;
     commitValidationErrors(nextErrors);
   }, [checkoutValuesRef, commitValidationErrors]);
@@ -291,6 +339,10 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
     event.preventDefault();
     const currentValues = valuesRef.current;
     const nextErrors = validateShopCheckout(currentValues, copy);
+    const selectedRate = getPackersDeliveryRate(currentValues.wilaya);
+    if (selectedRate && selectedRate[currentValues.deliveryMethod] === null) {
+      nextErrors.deliveryMethod = copy.deliveryUnavailable;
+    }
     commitValidationErrors(nextErrors);
 
     if (Object.keys(nextErrors).length) {
@@ -331,7 +383,14 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
         copy={copy}
         dir={dir}
       />
-      <ShopDeliveryOptions value={values.deliveryMethod} onChange={onDeliveryMethodChange} copy={copy} />
+      <ShopDeliveryOptions
+        value={values.deliveryMethod}
+        onChange={onDeliveryMethodChange}
+        copy={copy}
+        wilaya={values.wilaya}
+        lang={lang}
+        error={validationErrors.deliveryMethod}
+      />
       <ShopTextField fieldKey="address" label={values.deliveryMethod === 'home' ? copy.address : copy.addressOptional}
         as="textarea" name="street-address" autoComplete="street-address" rows={2}
         value={values.address} onChange={onAddressChange}
