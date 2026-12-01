@@ -1,6 +1,7 @@
 import { supabase, SUPABASE_FUNCTIONS_URL, SUPABASE_PUBLISHABLE_KEY } from '../../../supabaseClient';
 import { ORDER_STATUSES } from './shopAdminUtils';
 import { getShopProductType, resolveShopProductType } from '../shopCatalog';
+import { normalizeShopTipsSteps } from '../shopUtils';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
@@ -93,6 +94,17 @@ const uploadCloudinaryImage = async (file) => {
   };
 };
 
+const normalizeTipLocale = (value) => {
+  let remaining = 4000;
+  return normalizeShopTipsSteps(value).slice(0, 20).map((step) => {
+    const title = step.title.slice(0, 100);
+    const applyTime = step.applyTime.slice(0, 100);
+    const description = step.description.slice(0, Math.max(0, Math.min(1000, remaining - title.length - applyTime.length)));
+    remaining = Math.max(0, remaining - title.length - applyTime.length - description.length);
+    return { title, description, applyTime };
+  }).filter((step) => step.title || step.description || step.applyTime);
+};
+
 const normalizeProductPayload = (payload) => {
   const price = Number(payload.price);
   if (!Number.isFinite(price) || price < 0) throw new Error('SHOP_ADMIN_INVALID_PRICE');
@@ -137,9 +149,9 @@ const normalizeProductPayload = (payload) => {
       en: String(payload.inciList?.en || '').trim().slice(0, 6000),
     },
     tips: {
-      ar: String(payload.tips?.ar || '').trim().slice(0, 4000),
-      fr: String(payload.tips?.fr || '').trim().slice(0, 4000),
-      en: String(payload.tips?.en || '').trim().slice(0, 4000),
+      ar: normalizeTipLocale(payload.tips?.ar),
+      fr: normalizeTipLocale(payload.tips?.fr),
+      en: normalizeTipLocale(payload.tips?.en),
     },
     category: productType.id,
     categoryLabel: productType.label,
@@ -166,7 +178,7 @@ const toSupabaseProduct = (data, userId) => ({
   name: data.name,
   description: data.description,
   inci_list: Object.values(data.inciList).some(Boolean) ? data.inciList : null,
-  tips: Object.values(data.tips).some(Boolean) ? data.tips : null,
+  tips: Object.values(data.tips).some((steps) => steps.length > 0) ? data.tips : null,
   category: data.category,
   category_label: data.categoryLabel,
   brand: data.brand,
