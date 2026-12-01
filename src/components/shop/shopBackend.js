@@ -2,6 +2,8 @@ export const mapShopProductFromSupabase = (row) => ({
   id: row.id,
   name: row.name || {},
   description: row.description || {},
+  inciList: row.inci_list || null,
+  tips: row.tips || null,
   category: row.category,
   categoryLabel: row.category_label || {},
   brand: row.brand || '',
