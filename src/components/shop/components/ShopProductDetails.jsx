@@ -1,19 +1,32 @@
 import { memo, useId, useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, ChevronDown, ImageOff, ShoppingBag, Truck, Zap,
+  ArrowLeft, ArrowRight, ChevronDown, Clock3, ImageOff, ShoppingBag, Sparkles, Truck, Zap,
 } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
 import ShopPrimaryButton from './ShopPrimaryButton';
 import ShopBagToggle from './ShopBagToggle';
 
-function ShopDetailAccordion({ title, children, dir }) {
+const formatTipStepNumber = (value, lang = 'ar') => {
+  const locale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
+  return new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false }).format(value);
+};
+
+const formatTipStepCount = (value, lang, copy) => {
+  const locale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
+  if (lang === 'ar') return number + (value === 1 ? ' خطوة' : value === 2 ? ' خطوتان' : ' خطوات');
+  return number + (value === 1 ? (lang === 'fr' ? ' étape' : ' step') : (lang === 'fr' ? ' étapes' : ' steps'));
+};
+
+function ShopDetailAccordion({ title, children, dir, variant, summary, count }) {
   const [isOpen, setIsOpen] = useState(false);
   const reactId = useId();
   const triggerId = `shop-detail-accordion-trigger-${reactId}`;
   const panelId = `shop-detail-accordion-panel-${reactId}`;
+  const isTips = variant === 'tips';
 
   return (
-    <div className={`shop-detail-accordion${isOpen ? ' is-open' : ''}`}>
+    <div className={`shop-detail-accordion${isTips ? ' shop-detail-accordion--tips' : ''}${isOpen ? ' is-open' : ''}`}>
       <button
         id={triggerId}
         type="button"
@@ -22,7 +35,16 @@ function ShopDetailAccordion({ title, children, dir }) {
         aria-controls={panelId}
         onClick={() => setIsOpen((value) => !value)}
       >
-        <span className="shop-detail-accordion-label">{title}</span>
+        {isTips ? (
+          <span className="shop-detail-accordion-tips-heading">
+            <span className="shop-detail-accordion-tips-mark"><Sparkles size={19} strokeWidth={1.8} aria-hidden="true" /></span>
+            <span className="shop-detail-accordion-tips-titles">
+              <span className="shop-detail-accordion-label">{title}</span>
+              <small>{summary}</small>
+            </span>
+          </span>
+        ) : <span className="shop-detail-accordion-label">{title}</span>}
+        {isTips && count ? <span className="shop-detail-accordion-tips-count">{count}</span> : null}
         <ChevronDown size={18} aria-hidden="true" />
       </button>
       <div
@@ -32,10 +54,41 @@ function ShopDetailAccordion({ title, children, dir }) {
         aria-labelledby={triggerId}
         aria-hidden={!isOpen}
       >
-        <div className="shop-detail-accordion-inner" dir={dir}>
+        <div className={`shop-detail-accordion-inner${isTips ? ' shop-detail-tips-inner' : ''}`} dir={dir}>
           {children}
         </div>
       </div>
+    </div>
+  );
+}
+
+function ShopProductTips({ steps, lang, copy }) {
+  return (
+    <div className="shop-detail-tips">
+      <div className="shop-detail-tips-intro">
+        <strong>{copy.tipsRoutine}</strong>
+        <span>{copy.tipsOrder}</span>
+      </div>
+      <ol className="shop-detail-tips-list">
+        {steps.map((step, index) => (
+          <li className="shop-detail-tip-step" key={index}>
+            <span className="shop-detail-tip-number-rail" aria-hidden="true">
+              <span>{formatTipStepNumber(index + 1, lang)}</span>
+            </span>
+            <div className="shop-detail-tip-content">
+              {step.title ? <h3 dir="auto">{step.title}</h3> : null}
+              {step.description ? <p dir="auto">{step.description}</p> : null}
+              {step.applyTime ? (
+                <div className="shop-detail-tip-time">
+                  <Clock3 size={15} strokeWidth={1.9} aria-hidden="true" />
+                  <span>{copy.applicationTime}</span>
+                  <strong dir="auto">{step.applyTime}</strong>
+                </div>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -137,13 +190,16 @@ function ShopProductDetails({
             </ShopDetailAccordion>
           ) : null}
 
-          {product.tips ? (
+          {Array.isArray(product.tips) && product.tips.length ? (
             <ShopDetailAccordion
               key={`tips-${product.id || product.sku || product.name}`}
               title={copy.tips}
               dir={dir}
+              variant="tips"
+              summary={formatTipStepCount(product.tips.length, lang, copy) + ' · ' + copy.tipsOrder}
+              count={formatTipStepNumber(product.tips.length, lang)}
             >
-              {product.tips}
+              <ShopProductTips steps={product.tips} lang={lang} copy={copy} />
             </ShopDetailAccordion>
           ) : null}
 
