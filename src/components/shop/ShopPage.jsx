@@ -1120,8 +1120,7 @@ export default function ShopPage() {
                               onClick={() => setSearch('')}
                             >
                               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="8.5" />
-                                <path d="m9 9 6 6M15 9l-6 6" />
+                                <path d="M7 7l10 10M17 7 7 17" />
                               </svg>
                             </button>
                           ) : null}
