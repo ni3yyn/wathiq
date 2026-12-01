@@ -3063,15 +3063,16 @@ textarea.shop-text-control {
   min-width:0;
   height:100%;
   box-sizing:border-box;
-  padding:6px 0;
+  padding:4px 0 7px;
   border:0;
   outline:0;
   background:transparent;
   color:var(--shop-ink);
   font-size:.91rem;
   font-weight:550;
-  line-height:1.5;
+  line-height:1.85;
   letter-spacing:.005em;
+  overflow:visible;
 }
 .shop-search-field input::placeholder { color:rgba(20,53,43,.43); opacity:1; }
 .shop-search-icon { flex:0 0 auto; transition:transform 220ms cubic-bezier(.2,.8,.2,1),color 220ms ease; }
