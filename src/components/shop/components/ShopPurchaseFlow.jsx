@@ -54,7 +54,6 @@ const ShopCartItem = memo(function ShopCartItem({
           <div className="shop-cart-item-identity">
             <p className="shop-cart-item-brand">{product.brand || product.categoryLabel}</p>
             <h3 dir="auto"><bdi>{product.name}</bdi></h3>
-            <span className="shop-cart-item-unit-price">{formatShopPrice(product.price, lang)}</span>
           </div>
           <strong className="shop-cart-item-line-total"><ShopCasinoPrice amount={product.price * quantity} lang={lang} /></strong>
         </div>
