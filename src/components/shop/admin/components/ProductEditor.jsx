@@ -28,6 +28,8 @@ export default function ProductEditor({ product, lang, copy, onSave, formId, onS
   const [form, setForm] = useState(() => ({
     name: localizedValue(product?.name, lang),
     description: localizedValue(product?.description, lang),
+    inciList: localizedValue(product?.inciList, lang),
+    tips: localizedValue(product?.tips, lang),
     brand: product?.brand || '',
     category: resolveShopProductType(product?.category || 'skincare'),
     price: product?.price ?? '',
@@ -180,6 +182,48 @@ export default function ProductEditor({ product, lang, copy, onSave, formId, onS
                 value={form.description[locale.id] || ''}
                 onChange={(event) => updateLocalized('description', locale.id, event.target.value)}
                 maxLength={1200}
+              />
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <section className="shop-admin-localized-section shop-admin-product-rich-field">
+        <div className="shop-admin-localized-heading">
+          <strong>{copy.inciList}</strong>
+          <small>{copy.optional}</small>
+        </div>
+        <div className="shop-admin-localized-grid">
+          {CONTENT_LOCALES.map((locale) => (
+            <label className="shop-admin-field" key={'inci-list-' + locale.id}>
+              <span>{copy[locale.labelKey] || locale.fallback}</span>
+              <textarea
+                dir={locale.dir}
+                rows={4}
+                value={form.inciList[locale.id] || ''}
+                onChange={(event) => updateLocalized('inciList', locale.id, event.target.value)}
+                maxLength={6000}
+              />
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <section className="shop-admin-localized-section shop-admin-product-rich-field">
+        <div className="shop-admin-localized-heading">
+          <strong>{copy.tips}</strong>
+          <small>{copy.optional}</small>
+        </div>
+        <div className="shop-admin-localized-grid">
+          {CONTENT_LOCALES.map((locale) => (
+            <label className="shop-admin-field" key={'tips-' + locale.id}>
+              <span>{copy[locale.labelKey] || locale.fallback}</span>
+              <textarea
+                dir={locale.dir}
+                rows={4}
+                value={form.tips[locale.id] || ''}
+                onChange={(event) => updateLocalized('tips', locale.id, event.target.value)}
+                maxLength={4000}
               />
             </label>
           ))}
