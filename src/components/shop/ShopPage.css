@@ -4716,3 +4716,6 @@ textarea.shop-text-control {
   align-items:center;
   margin:0;
 }
+.shop-drawer--purchase .shop-purchase-flow-panel .shop-checkout-footer {
+  transform:translateY(3px);
+}
