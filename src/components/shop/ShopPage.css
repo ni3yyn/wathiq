@@ -1174,11 +1174,19 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 }
 .shop-cart-item-heading {
   display:flex;
+  direction:ltr;
   align-items:flex-start;
   justify-content:space-between;
   gap:14px;
 }
-.shop-cart-item-identity { min-width:0; }
+.shop-cart-item-identity {
+  min-width:0;
+  text-align:left;
+}
+.shop-cart-item-identity .shop-cart-item-brand,
+.shop-cart-item-identity h3 {
+  text-align:left;
+}
 .shop-cart-item-brand {
   margin:0 0 7px;
   font-size:.68rem;
@@ -1190,14 +1198,6 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   font-size:1.12rem;
   line-height:1.45;
   overflow-wrap:anywhere;
-}
-.shop-cart-item-unit-price {
-  display:block;
-  margin-top:7px;
-  color:rgba(20,53,43,.58);
-  font-size:.78rem;
-  font-weight:600;
-  font-variant-numeric:tabular-nums;
 }
 .shop-cart-item-line-total {
   flex:0 0 auto;
