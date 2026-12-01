@@ -4150,3 +4150,81 @@ textarea.shop-text-control {
   .shop-detail-information { padding:0 2px; }
   .shop-detail-accordion summary { min-height:50px; }
 }
+
+
+/* Seamless product-grid skeleton shimmer.
+   Each sheen is a two-tile track: one card-width tile is visible at both
+   animation endpoints, so the linear transform can wrap without a visual reset. */
+.shop-product-skeleton .shop-skeleton-media {
+  animation:none !important;
+  background-image:none !important;
+  background-position:0 0 !important;
+  background-size:auto !important;
+}
+.shop-product-skeleton .shop-skeleton-media::after,
+.shop-product-skeleton .shop-skeleton-badge::after {
+  inset-block:0;
+  inset-inline-start:0;
+  inset-inline-end:auto;
+  width:200%;
+  height:100%;
+  background-size:50% 100%;
+  background-repeat:repeat-x;
+  transform:translate3d(-50%,0,0);
+  animation:shop-skeleton-seamless-loop 2.8s linear infinite;
+  will-change:transform;
+}
+.shop-product-skeleton .shop-skeleton-media::after {
+  background-image:linear-gradient(108deg,
+    transparent 38%,
+    rgba(255,255,255,.62) 50%,
+    transparent 62%);
+}
+.shop-product-skeleton .shop-skeleton-badge::after {
+  background-image:linear-gradient(105deg,
+    transparent 38%,
+    rgba(255,255,255,.58) 50%,
+    transparent 62%);
+}
+.shop-product-skeleton .shop-skeleton-price,
+.shop-product-skeleton .shop-skeleton-title-line {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  animation:none !important;
+  background-image:none;
+}
+.shop-product-skeleton .shop-skeleton-price::after,
+.shop-product-skeleton .shop-skeleton-title-line::after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset-block:0;
+  inset-inline-start:0;
+  inset-inline-end:auto;
+  width:200%;
+  height:100%;
+  background-size:50% 100%;
+  background-repeat:repeat-x;
+  background-image:linear-gradient(105deg,
+    transparent 38%,
+    rgba(255,255,255,.78) 50%,
+    transparent 62%);
+  transform:translate3d(-50%,0,0);
+  animation:shop-skeleton-seamless-loop 2.8s linear infinite;
+  will-change:transform;
+}
+@keyframes shop-skeleton-seamless-loop {
+  from { transform:translate3d(-50%,0,0); }
+  to { transform:translate3d(0,0,0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-product-skeleton .shop-skeleton-media::after,
+  .shop-product-skeleton .shop-skeleton-badge::after,
+  .shop-product-skeleton .shop-skeleton-price::after,
+  .shop-product-skeleton .shop-skeleton-title-line::after {
+    animation:none !important;
+    transform:translate3d(-50%,0,0) !important;
+    will-change:auto;
+  }
+}
