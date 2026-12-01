@@ -11,7 +11,7 @@ const formatTipStepNumber = (value, lang = 'ar') => {
   return new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false }).format(value);
 };
 
-const formatTipStepCount = (value, lang, copy) => {
+const formatTipStepCount = (value, lang) => {
   const locale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
   if (lang === 'ar') return number + (value === 1 ? ' خطوة' : value === 2 ? ' خطوتان' : ' خطوات');
@@ -196,7 +196,7 @@ function ShopProductDetails({
               title={copy.tips}
               dir={dir}
               variant="tips"
-              summary={formatTipStepCount(product.tips.length, lang, copy) + ' · ' + copy.tipsOrder}
+              summary={formatTipStepCount(product.tips.length, lang) + ' · ' + copy.tipsOrder}
               count={formatTipStepNumber(product.tips.length, lang)}
             >
               <ShopProductTips steps={product.tips} lang={lang} copy={copy} />
