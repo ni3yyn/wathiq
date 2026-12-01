@@ -3058,6 +3058,55 @@ textarea.shop-text-control {
   transition:color 200ms ease;
 }
 .shop-search-field:focus-within { border:0; color:var(--shop-accent); }
+/* Use the custom shake-clear SVG instead of platform-native search cancel chrome. */
+.shop-search-field input::-webkit-search-cancel-button,
+.shop-search-field input::-webkit-search-decoration,
+.shop-search-field input::-webkit-search-results-button,
+.shop-search-field input::-webkit-search-results-decoration {
+  display:none;
+  -webkit-appearance:none;
+}
+.shop-search-field input::-ms-clear { display:none; width:0; height:0; }
+.shop-search-clear {
+  display:grid;
+  flex:0 0 30px;
+  place-items:center;
+  width:30px;
+  height:30px;
+  margin:0;
+  padding:0;
+  border:0 !important;
+  border-radius:var(--wathiq-radius-option,14px 14px 14px 7px) !important;
+  background:rgba(8,123,91,.07) !important;
+  color:rgba(20,53,43,.62) !important;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background 180ms ease,color 180ms ease,transform 180ms ease;
+}
+.shop-search-clear svg {
+  display:block;
+  width:17px;
+  height:17px;
+  transform-origin:center;
+}
+.shop-search-clear:hover,
+.shop-search-clear:focus-visible {
+  background:rgba(8,123,91,.13) !important;
+  color:var(--shop-accent) !important;
+}
+.shop-search-clear:hover svg,
+.shop-search-clear:focus-visible svg {
+  animation:shop-search-clear-shake 520ms cubic-bezier(.2,.8,.2,1) both;
+}
+.shop-search-clear:active { transform:scale(.9); }
+@keyframes shop-search-clear-shake {
+  0%,100% { transform:rotate(0deg) translateX(0); }
+  18% { transform:rotate(-13deg) translateX(-1px); }
+  36% { transform:rotate(11deg) translateX(1px); }
+  54% { transform:rotate(-8deg) translateX(-1px); }
+  72% { transform:rotate(5deg) translateX(0); }
+  88% { transform:rotate(-2deg) translateX(0); }
+}
 /* App.css enforces 16px on every input to prevent mobile zoom. Keep that
    size here, but remove the browser's native searchfield box, whose internal
    WebKit metrics clip tall Arabic glyphs inside a fixed-height input. */
@@ -3160,7 +3209,8 @@ textarea.shop-text-control {
   .shop-filter-open { flex-basis:44px; width:44px; height:44px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .shop-search-combo,.shop-search-icon,.shop-filter-open { transition:none !important; }
+  .shop-search-combo,.shop-search-icon,.shop-filter-open,.shop-search-clear { transition:none !important; }
+  .shop-search-clear:hover svg,.shop-search-clear:focus-visible svg { animation:none !important; }
 }
 
 
