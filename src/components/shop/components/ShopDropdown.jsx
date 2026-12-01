@@ -1,5 +1,5 @@
 import React, {
-  useCallback, useEffect, useId, useMemo, useRef, useState,
+  useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Search } from 'lucide-react';
@@ -171,6 +171,13 @@ export default function ShopDropdown({
     });
   }, [align, dir, menuMaxHeight, placement]);
 
+  // Position the hidden portal synchronously before paint. This prevents the
+  // first visible frame from transitioning from viewport top (0) to the trigger.
+  useLayoutEffect(() => {
+    if (!shouldRenderMenu || position) return;
+    updatePosition();
+  }, [shouldRenderMenu, position, updatePosition]);
+
   useEffect(() => {
     if (!isOpen || !position || isMenuExpanded) return undefined;
     const frame = window.requestAnimationFrame(() => setIsMenuExpanded(true));
@@ -179,7 +186,6 @@ export default function ShopDropdown({
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    updatePosition();
     const onPointerDown = (event) => {
       if (triggerRef.current?.contains(event.target) || menuRef.current?.contains(event.target)) return;
       closeMenu(false);
@@ -220,7 +226,7 @@ export default function ShopDropdown({
 
   useEffect(() => {
     if (isOpen) updatePosition();
-  }, [filteredEntryCount, isOpen, query, updatePosition]);
+  }, [filteredEntryCount, query, updatePosition]);
 
   useEffect(() => {
     if (isOpen && searchable) searchRef.current?.focus();
