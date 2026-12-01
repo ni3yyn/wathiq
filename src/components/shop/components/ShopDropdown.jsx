@@ -59,6 +59,7 @@ export default function ShopDropdown({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [position, setPosition] = useState(null);
   const [shouldRenderMenu, setShouldRenderMenu] = useState(false);
+  const [isMenuExpanded, setIsMenuExpanded] = useState(false);
   const closeTimerRef = useRef(null);
 
   const selectedEntry = useMemo(
@@ -76,6 +77,7 @@ export default function ShopDropdown({
   const filteredEntryCount = filteredEntries.length;
 
   const closeMenu = useCallback((restoreFocus = false) => {
+    setIsMenuExpanded(false);
     setIsOpen(false);
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     closeTimerRef.current = window.setTimeout(() => {
@@ -83,7 +85,7 @@ export default function ShopDropdown({
       setQuery('');
       setPosition(null);
       closeTimerRef.current = null;
-    }, 145);
+    }, 460);
     if (restoreFocus) triggerRef.current?.focus();
   }, []);
 
@@ -98,6 +100,7 @@ export default function ShopDropdown({
     closeTimerRef.current = null;
     setQuery('');
     setPosition(null);
+    setIsMenuExpanded(false);
     setShouldRenderMenu(true);
     setActiveIndex(firstEnabledIndex(options.map((option) => ({ option })), selectedIndex));
     setIsOpen(true);
@@ -149,8 +152,15 @@ export default function ShopDropdown({
     const endAligned = align === 'end' || (align === 'start' && rtl);
     let left = endAligned ? rect.right - width : rect.left;
     left = Math.max(viewportLeft + margin, Math.min(left, viewportLeft + viewportWidth - width - margin));
-    setPosition({ top, left, width, height, maxHeight: height, openAbove });
+    const borderRadius = window.getComputedStyle(anchor).borderRadius;
+    setPosition({ top, left, width, height, maxHeight: height, openAbove, borderRadius });
   }, [align, dir, menuMaxHeight, placement]);
+
+  useEffect(() => {
+    if (!isOpen || !position || isMenuExpanded) return undefined;
+    const frame = window.requestAnimationFrame(() => setIsMenuExpanded(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, [isOpen, isMenuExpanded, position]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -261,14 +271,17 @@ export default function ShopDropdown({
       className={['shop-dropdown-menu', menuClassName, position?.openAbove ? 'is-above' : '', position ? 'is-positioned' : '', !isOpen ? 'is-closing' : ''].filter(Boolean).join(' ')}
       data-lenis-prevent
       style={{
-        top: position?.top ?? 0,
+        top: position
+          ? (position.openAbove && !isMenuExpanded ? position.top + position.height : position.top)
+          : 0,
         left: position?.left ?? 0,
         width: position?.width ?? 220,
-        height: position?.height ?? 'auto',
+        height: isMenuExpanded ? position?.height ?? 0 : 0,
         maxHeight: position?.maxHeight ?? menuMaxHeight,
+        borderRadius: position?.borderRadius ?? '18px 18px 18px 9px',
         minWidth: 0,
         visibility: position ? 'visible' : 'hidden',
-        animationPlayState: position ? 'running' : 'paused',
+        opacity: isMenuExpanded ? 1 : 0,
       }}
       dir={dir}
       onKeyDown={handleMenuKeyDown}
