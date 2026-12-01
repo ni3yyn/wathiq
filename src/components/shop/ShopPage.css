@@ -5064,3 +5064,18 @@ textarea.shop-text-control {
     font-size:1.04rem !important;
   }
 }
+
+
+/* Purchase-step controls use the same Wathiq corner system as the rest
+   of the storefront: control radius for the quantity group, button radius
+   for the remove action and its icon button treatment. */
+.shop-drawer--purchase {
+  --wathiq-radius-control:18px 18px 18px 9px;
+  --wathiq-radius-button:60px 60px 60px 25px;
+}
+.shop-drawer--purchase .shop-quantity-control {
+  border-radius:var(--wathiq-radius-control) !important;
+}
+.shop-drawer--purchase .shop-remove-button {
+  border-radius:var(--wathiq-radius-button) !important;
+}
