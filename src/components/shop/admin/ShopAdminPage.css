@@ -3508,7 +3508,7 @@
   text-align:end;
   font-variant-numeric:tabular-nums;
 }
-.shop-admin-order-delivery-fee input {
+.shop-admin-order-total-field input {
   width:min(160px,42%);
   min-height:46px;
   padding:8px 13px;
@@ -3522,7 +3522,7 @@
   text-align:end;
   font-variant-numeric:tabular-nums;
 }
-.shop-admin-order-delivery-fee input:focus,
+.shop-admin-order-total-field input:focus,
 .shop-admin-order-status-field select:focus {
   box-shadow:0 0 0 3px rgba(8,123,91,.14) !important;
 }
@@ -3535,6 +3535,20 @@
   color:#15372c;
   font-size:1.02rem;
   font-weight:850;
+}
+.shop-admin-order-money-row.is-total > input {
+  width:min(190px,48%);
+  min-height:50px;
+  padding:8px 14px;
+  border:0 !important;
+  border-radius:16px 16px 16px 8px !important;
+  outline:0;
+  background:#f2f7f2 !important;
+  color:#07583f;
+  font-size:1.35rem;
+  font-weight:900;
+  text-align:end;
+  font-variant-numeric:tabular-nums;
 }
 .shop-admin-order-money-row.is-total > strong {
   color:#07583f;

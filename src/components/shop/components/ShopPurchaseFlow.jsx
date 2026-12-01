@@ -355,7 +355,11 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
       return;
     }
 
-    onSubmit(currentValues);
+    const selectedDeliveryFee = selectedRate?.[currentValues.deliveryMethod];
+    onSubmit({
+      ...currentValues,
+      deliveryFeeDzd: typeof selectedDeliveryFee === 'number' ? selectedDeliveryFee : null,
+    });
   }, [commitValidationErrors, copy, onSubmit, onValidationAttempt]);
 
   const onFullNameChange = useCallback((event) => updateField('fullName', event.target.value), [updateField]);

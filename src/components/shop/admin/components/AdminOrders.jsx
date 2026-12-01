@@ -25,8 +25,8 @@ export default function AdminOrders({ orders, lang, copy, onSelect }) {
       (!query || orderSearchText(order).includes(query))
     )).sort((a, b) => {
       if (sort === 'oldest') return (timestampToDate(a.createdAt)?.getTime() || 0) - (timestampToDate(b.createdAt)?.getTime() || 0);
-      if (sort === 'priceLow') return Number(a.subtotalDzd || 0) - Number(b.subtotalDzd || 0);
-      if (sort === 'priceHigh') return Number(b.subtotalDzd || 0) - Number(a.subtotalDzd || 0);
+      if (sort === 'priceLow') return Number(a.totalDzd ?? a.subtotalDzd ?? 0) - Number(b.totalDzd ?? b.subtotalDzd ?? 0);
+      if (sort === 'priceHigh') return Number(b.totalDzd ?? b.subtotalDzd ?? 0) - Number(a.totalDzd ?? a.subtotalDzd ?? 0);
       return (timestampToDate(b.createdAt)?.getTime() || 0) - (timestampToDate(a.createdAt)?.getTime() || 0);
     });
   }, [orders, filter, search, sort]);
@@ -96,7 +96,7 @@ export default function AdminOrders({ orders, lang, copy, onSelect }) {
         <div className="shop-admin-table-wrap">
           <div className="shop-admin-table shop-admin-orders-table">
             <div className="shop-admin-table-head">
-              <span>{copy.orderNumber}</span><span>{copy.customer}</span><span>{copy.date}</span><span>{copy.subtotal}</span><span>{copy.status}</span><span />
+              <span>{copy.orderNumber}</span><span>{copy.customer}</span><span>{copy.date}</span><span>{copy.total}</span><span>{copy.status}</span><span />
             </div>
             {filtered.map((order) => {
               const status = getOrderStatus(order);
@@ -106,7 +106,7 @@ export default function AdminOrders({ orders, lang, copy, onSelect }) {
                   <span className="shop-admin-order-id">{order.orderNumber || order.id.slice(0, 9).toUpperCase()}</span>
                   <span className="shop-admin-order-customer"><strong>{order.customer?.fullName || '—'}</strong><small>{order.customer?.phone || '—'}</small></span>
                   <span className="shop-admin-order-date">{formatAdminDate(order.createdAt, lang)}</span>
-                  <strong className="shop-admin-table-price">{formatAdminMoney(order.subtotalDzd, lang)}</strong>
+                  <strong className="shop-admin-table-price">{order.totalDzd == null ? '—' : formatAdminMoney(order.totalDzd, lang)}</strong>
                   <span className={'shop-admin-status shop-admin-status--' + status}>{copy[status]}</span>
                   <span className="shop-admin-order-open"><Arrow size={16} aria-hidden="true" /></span>
                 </button>

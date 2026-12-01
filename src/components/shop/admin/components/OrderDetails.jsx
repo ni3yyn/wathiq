@@ -7,9 +7,10 @@ import ShopDropdown from '../../components/ShopDropdown';
 
 export default function OrderDetails({ order, lang, copy, onSave, formId, onSavingChange }) {
   const [status, setStatus] = useState(getOrderStatus(order));
-  const [deliveryFeeDzd, setDeliveryFeeDzd] = useState(
-    order.deliveryFeeDzd === null || order.deliveryFeeDzd === undefined ? '' : String(order.deliveryFeeDzd)
-  );
+  const initialTotalDzd = order.totalDzd !== null && order.totalDzd !== undefined
+    ? Number(order.totalDzd)
+    : (Number(order.subtotalDzd) || 0) + (Number(order.deliveryFeeDzd) || 0);
+  const [totalDzd, setTotalDzd] = useState(String(initialTotalDzd));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const customer = order.customer || {};
@@ -18,7 +19,7 @@ export default function OrderDetails({ order, lang, copy, onSave, formId, onSavi
 
   const handleSave = async (event) => {
     event.preventDefault();
-    if (deliveryFeeDzd !== '' && (!Number.isFinite(Number(deliveryFeeDzd)) || Number(deliveryFeeDzd) < 0)) {
+    if (totalDzd.trim() === '' || !Number.isFinite(Number(totalDzd)) || Number(totalDzd) < 0) {
       setError(copy.priceRequired);
       return;
     }
@@ -29,8 +30,7 @@ export default function OrderDetails({ order, lang, copy, onSave, formId, onSavi
       await onSave({
         orderId: order.id,
         status,
-        deliveryFeeDzd,
-        subtotalDzd: order.subtotalDzd,
+        totalDzd: Number(totalDzd),
       });
     } catch (saveError) {
       setError(copy.orderSaveError);
@@ -41,8 +41,8 @@ export default function OrderDetails({ order, lang, copy, onSave, formId, onSavi
   };
 
   const amount = Number(order.subtotalDzd) || 0;
-  const fee = deliveryFeeDzd === '' ? null : Number(deliveryFeeDzd);
-  const total = fee === null ? null : amount + fee;
+  const fee = order.deliveryFeeDzd === null || order.deliveryFeeDzd === undefined
+    ? null : Number(order.deliveryFeeDzd);
   const deliveryMethod = customer.deliveryMethod === 'office'
     ? copy.office
     : customer.deliveryMethod === 'home' ? copy.home : '—';
@@ -152,23 +152,24 @@ export default function OrderDetails({ order, lang, copy, onSave, formId, onSavi
           <span>{copy.subtotal}</span>
           <strong>{formatAdminMoney(amount, lang)}</strong>
         </div>
-        <label className="shop-admin-order-money-row shop-admin-order-delivery-fee">
-          <span>{copy.deliveryFee}</span>
+        {fee !== null ? (
+          <div className="shop-admin-order-money-row">
+            <span>{copy.deliveryFee}</span>
+            <strong>{formatAdminMoney(fee, lang)}</strong>
+          </div>
+        ) : <small>{copy.delivery} · {copy.notTracked}</small>}
+        <label className="shop-admin-order-money-row shop-admin-order-total-field is-total">
+          <span>{copy.orderTotal}</span>
           <input
             type="number"
             min="0"
             step="1"
-            value={deliveryFeeDzd}
-            onChange={(event) => setDeliveryFeeDzd(event.target.value)}
-            placeholder="—"
+            value={totalDzd}
+            onChange={(event) => setTotalDzd(event.target.value)}
             inputMode="numeric"
+            aria-label={copy.orderTotal}
           />
         </label>
-        <div className="shop-admin-order-money-row is-total">
-          <span>{copy.total}</span>
-          <strong>{total === null ? '—' : formatAdminMoney(total, lang)}</strong>
-        </div>
-        {total === null ? <small>{copy.delivery} · {copy.notTracked}</small> : null}
       </section>
 
       {error ? <p className="shop-admin-form-error" role="alert">{error}</p> : null}

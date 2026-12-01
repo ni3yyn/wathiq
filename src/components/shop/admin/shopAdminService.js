@@ -440,26 +440,19 @@ export const deleteShopProduct = async (product) => {
   // Keep Cloudinary images so order snapshots remain usable.
 };
 
-export const updateShopOrder = async ({
-  orderId, status, deliveryFeeDzd, subtotalDzd, adminNote,
-}) => {
+export const updateShopOrder = async ({ orderId, status, totalDzd, adminNote }) => {
   const user = await requireShopAdmin();
   if (!ORDER_STATUSES.includes(status)) throw new Error('SHOP_ADMIN_INVALID_ORDER_STATUS');
 
-  const fee = deliveryFeeDzd === '' || deliveryFeeDzd === null || deliveryFeeDzd === undefined
-    ? null
-    : Number(deliveryFeeDzd);
-  if (fee !== null && (!Number.isFinite(fee) || fee < 0)) {
-    throw new Error('SHOP_ADMIN_INVALID_DELIVERY_FEE');
+  const total = Number(totalDzd);
+  if (totalDzd === '' || totalDzd === null || totalDzd === undefined
+    || !Number.isFinite(total) || total < 0) {
+    throw new Error('SHOP_ADMIN_INVALID_ORDER_TOTAL');
   }
 
-  const subtotal = Number(subtotalDzd);
-  const normalizedSubtotal = Number.isFinite(subtotal) && subtotal >= 0 ? subtotal : null;
   const update = {
     status,
-    delivery_fee_dzd: fee,
-    total_dzd: fee === null || normalizedSubtotal === null ? null : normalizedSubtotal + fee,
-    delivery_cost_status: fee === null ? 'to_be_confirmed' : 'confirmed',
+    total_dzd: total,
     status_updated_at: new Date().toISOString(),
     status_updated_by: user.id,
   };

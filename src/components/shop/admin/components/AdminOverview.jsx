@@ -71,7 +71,7 @@ export default function AdminOverview({
                     <small>{order.customer?.fullName || '—'} · {formatAdminDate(order.createdAt, lang)}</small>
                   </span>
                   <span className="shop-admin-recent-side">
-                    <strong>{formatAdminMoney(order.subtotalDzd, lang)}</strong>
+                    <strong>{formatAdminMoney(order.totalDzd ?? order.subtotalDzd, lang)}</strong>
                     <small className={'shop-admin-status shop-admin-status--' + getOrderStatus(order)}>{copy[getOrderStatus(order)]}</small>
                   </span>
                 </button>

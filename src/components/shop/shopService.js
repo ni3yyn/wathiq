@@ -182,6 +182,11 @@ export const createShopOrder = async ({ customer, items }) => {
   if (!Array.isArray(items) || items.length === 0) throw new Error('SHOP_CART_EMPTY');
   if (items.length > 25) throw new Error('SHOP_CART_LIMIT');
 
+  const deliveryFeeDzd = customer?.deliveryFeeDzd == null ? null : Number(customer.deliveryFeeDzd);
+  if (deliveryFeeDzd !== null && (!Number.isInteger(deliveryFeeDzd) || deliveryFeeDzd < 0)) {
+    throw new Error('SHOP_CUSTOMER_DELIVERY_FEE_INVALID');
+  }
+
   const safeCustomer = {
     fullName: cleanText(customer?.fullName, 120),
     phone: cleanText(customer?.phone, 32),
@@ -189,6 +194,7 @@ export const createShopOrder = async ({ customer, items }) => {
     commune: cleanText(customer?.commune, 100),
     address: cleanText(customer?.address, 500),
     deliveryMethod: customer?.deliveryMethod === 'office' ? 'office' : 'home',
+    deliveryFeeDzd,
     notes: cleanText(customer?.notes, 500),
   };
 
@@ -221,5 +227,6 @@ export const createShopOrder = async ({ customer, items }) => {
     id: data.id,
     orderNumber: data.orderNumber,
     subtotal: Number(data.subtotal) || 0,
+    totalDzd: data.total == null ? null : Number(data.total),
   };
 };
