@@ -4650,20 +4650,26 @@ textarea.shop-text-control {
   .shop-delivery-option-details > span { font-size:.7rem; }
 }
 
-/* Checkout chrome: compact, borderless, softly faded edges.
-   Button sizing remains owned by the existing checkout button rules. */
+/* Checkout chrome: compact and borderless, with soft surface-opacity fades.
+   The existing button sizing rules are deliberately left untouched. */
 .shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-checkout-form) > .shop-drawer-heading {
+  position:relative;
+  z-index:1;
+  display:flex;
   box-sizing:border-box;
   flex:0 0 40px;
+  width:100%;
   height:40px;
   min-height:40px;
   align-items:center;
   justify-content:center;
+  gap:0;
   padding-block:0;
   border:0;
-  position:relative;
 }
 .shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-checkout-form) > .shop-drawer-heading h2 {
+  position:relative;
+  z-index:1;
   width:100%;
   margin:0;
   text-align:center;
@@ -4672,19 +4678,21 @@ textarea.shop-text-control {
 .shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-checkout-form) > .shop-drawer-heading::after {
   content:"";
   position:absolute;
-  z-index:1;
-  inset-inline:var(--shop-drawer-inline-gutter);
-  inset-block-end:-8px;
-  height:8px;
-  background:linear-gradient(to bottom,rgba(20,53,43,.045),rgba(20,53,43,0));
+  z-index:0;
+  inset-inline:0;
+  inset-block-end:-12px;
+  height:12px;
+  background:linear-gradient(to bottom,rgba(255,254,250,.99),rgba(255,254,250,0));
   pointer-events:none;
 }
 .shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-footer-shell:has(.shop-checkout-footer) {
   position:relative;
   display:flex;
+  box-sizing:border-box;
+  width:100%;
   align-items:center;
   justify-content:center;
-  padding-block:2px max(6px,env(safe-area-inset-bottom,0px));
+  padding-block:4px max(6px,env(safe-area-inset-bottom,0px));
   border:0;
   background:rgba(255,254,250,.99);
 }
@@ -4695,11 +4703,16 @@ textarea.shop-text-control {
   inset-inline:0;
   inset-block-start:-12px;
   height:12px;
-  background:linear-gradient(to bottom,rgba(20,53,43,0),rgba(20,53,43,.045));
+  background:linear-gradient(to bottom,rgba(255,254,250,0),rgba(255,254,250,.99));
   pointer-events:none;
 }
 .shop-drawer--purchase .shop-purchase-flow-panel .shop-checkout-footer {
   position:relative;
   z-index:1;
+  display:grid;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
   align-items:center;
+  margin:0;
 }
