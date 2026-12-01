@@ -4047,3 +4047,106 @@ textarea.shop-text-control {
     --shop-filter-drawer-gutter:15px;
   }
 }
+
+
+/* Product detail refinement — isolated from the pane handoff and scroll-position system. */
+.shop-detail-layout {
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  gap:clamp(1.5rem,4vw,4rem);
+}
+.shop-detail-gallery { display:flex; justify-content:center; align-items:flex-start; }
+.shop-detail-image {
+  width:min(100%,520px);
+  aspect-ratio:1 / 1.04;
+  border-radius:28px;
+}
+.shop-detail-image img {
+  width:100%;
+  height:100%;
+  padding:14%;
+  object-fit:contain;
+}
+.shop-detail-information { width:100%; min-width:0; text-align:start; }
+.shop-detail-title {
+  display:block;
+  width:100%;
+  max-width:100%;
+  text-align:start;
+  text-wrap:initial;
+}
+.shop-detail-title > bdi {
+  display:block;
+  width:100%;
+  max-width:100%;
+  text-align:start;
+  unicode-bidi:plaintext;
+}
+.shop-product-name,
+.shop-product-name-button { text-align:start; }
+/* Keep the grid frame unchanged; reduce only the product artwork inside it. */
+.shop-product-media img { padding:12%; }
+
+/* Lightweight native disclosure rows; no motion dependency or extra layout wrapper. */
+.shop-detail-accordion {
+  margin-top:.72rem;
+  border-bottom:1px solid var(--shop-hairline);
+  color:var(--shop-ink);
+}
+.shop-detail-accordion:first-of-type { border-top:1px solid var(--shop-hairline); }
+.shop-detail-accordion summary {
+  display:flex;
+  min-height:54px;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:11px 0;
+  color:var(--shop-ink);
+  font-size:.9rem;
+  font-weight:800;
+  line-height:1.5;
+  list-style:none;
+  cursor:pointer;
+}
+.shop-detail-accordion summary::-webkit-details-marker { display:none; }
+.shop-detail-accordion summary::marker { content:""; }
+.shop-detail-accordion summary svg {
+  flex:0 0 auto;
+  color:var(--shop-accent);
+  transition:transform 180ms ease;
+}
+.shop-detail-accordion[open] summary svg { transform:rotate(180deg); }
+.shop-detail-accordion summary:focus-visible {
+  outline:2px solid var(--shop-accent);
+  outline-offset:4px;
+}
+.shop-detail-accordion-content {
+  padding:0 0 16px;
+  color:var(--shop-muted);
+  font-size:.84rem;
+  line-height:1.85;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+}
+.shop-detail-accordion-content[dir="ltr"] {
+  text-align:left;
+  unicode-bidi:plaintext;
+}
+@media (max-width:900px) {
+  .shop-detail-layout {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:clamp(1.2rem,3vw,2rem);
+  }
+  .shop-detail-image { width:min(100%,480px); }
+}
+@media (max-width:640px) {
+  .shop-detail-layout { grid-template-columns:minmax(0,1fr); gap:1.35rem; }
+  .shop-detail-gallery { justify-content:center; }
+  .shop-detail-image {
+    width:min(100%,470px);
+    aspect-ratio:1 / 1.02;
+    border-radius:24px;
+  }
+  .shop-detail-image img { padding:13%; }
+  .shop-detail-information { padding:0 2px; }
+  .shop-detail-accordion summary { min-height:50px; }
+}
