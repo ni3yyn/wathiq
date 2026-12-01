@@ -1100,7 +1100,7 @@ export default function ShopPage() {
                   <div className="shop-results-column">
                     <div className="shop-toolbar">
                       <div className="shop-search-combo" role="search">
-                        <label className="shop-search-field">
+                        <div className="shop-search-field">
                           <Search className="shop-search-icon" size={19} strokeWidth={1.9} aria-hidden="true" />
                           <input
                             type="search"
@@ -1111,7 +1111,21 @@ export default function ShopPage() {
                             autoComplete="off"
                             enterKeyHint="search"
                           />
-                        </label>
+                          {search.length > 0 ? (
+                            <button
+                              type="button"
+                              className="shop-search-clear"
+                              aria-label={lang === 'ar' ? 'مسح البحث' : lang === 'fr' ? 'Effacer la recherche' : 'Clear search'}
+                              title={lang === 'ar' ? 'مسح البحث' : lang === 'fr' ? 'Effacer la recherche' : 'Clear search'}
+                              onClick={() => setSearch('')}
+                            >
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="8.5" />
+                                <path d="m9 9 6 6M15 9l-6 6" />
+                              </svg>
+                            </button>
+                          ) : null}
+                        </div>
                         <button
                           type="button"
                           className="shop-filter-open"
