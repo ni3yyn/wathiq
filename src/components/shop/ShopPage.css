@@ -4088,24 +4088,25 @@ textarea.shop-text-control {
 
 /* Product information accordions: intrinsic-height animation with no JS measurements. */
 .shop-detail-accordion {
+  --shop-detail-divider-gap:14px;
   margin:0;
   border-bottom:1px solid var(--shop-hairline);
   color:var(--shop-ink);
 }
 .shop-detail-description + .shop-detail-accordion {
-  margin-top:.78rem;
+  margin-top:var(--shop-detail-divider-gap);
   border-top:1px solid var(--shop-hairline);
 }
 .shop-detail-accordion-trigger {
   display:flex;
   box-sizing:border-box;
   width:calc(100% + 16px);
-  min-height:56px;
+  min-height:0;
   align-items:center;
   justify-content:space-between;
   gap:16px;
   margin:0 -8px;
-  padding:11px 8px;
+  padding:var(--shop-detail-divider-gap) 8px;
   border:0;
   border-radius:10px;
   background:transparent;
@@ -4185,7 +4186,10 @@ textarea.shop-text-control {
   text-align:left;
 }
 @media (max-width:640px) {
-  .shop-detail-accordion-trigger { min-height:54px; }
+  .shop-detail-accordion-trigger {
+    min-height:0;
+    padding-block:var(--shop-detail-divider-gap);
+  }
   .shop-detail-accordion-inner { padding-bottom:14px; }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -4302,9 +4306,10 @@ textarea.shop-text-control {
   .shop-detail-accordion { width:100%; min-width:0; }
   .shop-detail-accordion-trigger {
     width:100%;
-    min-height:56px;
+    min-height:0;
     margin:0;
-    padding:12px 0;
+    padding-block:var(--shop-detail-divider-gap);
+    padding-inline:0;
     gap:12px;
     border-radius:8px;
     touch-action:manipulation;
@@ -4325,7 +4330,8 @@ textarea.shop-text-control {
 }
 @media (max-width:380px) {
   .shop-detail-accordion-trigger {
-    min-height:56px;
+    min-height:0;
+    padding-block:var(--shop-detail-divider-gap);
     gap:10px;
     font-size:.88rem;
   }
