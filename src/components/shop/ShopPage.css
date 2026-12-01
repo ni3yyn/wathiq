@@ -4994,3 +4994,39 @@ textarea.shop-text-control {
     height:48px;
   }
 }
+
+
+/* Desktop purchase drawers: establish a definite height through every flex
+   layer so the content viewport can shrink and scroll between the fixed
+   heading and footer instead of being clipped by the carousel track. */
+@media (min-width:641px) {
+  .shop-drawer--purchase .shop-purchase-flow {
+    height:100%;
+    min-height:0;
+  }
+  .shop-drawer--purchase .shop-purchase-flow-track {
+    height:100%;
+    min-height:0;
+  }
+  .shop-drawer--purchase .shop-purchase-flow-panel {
+    height:100%;
+    min-height:0;
+  }
+  .shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-stage {
+    flex:1 1 0%;
+    height:0;
+    min-height:0;
+  }
+  .shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-content {
+    display:block;
+    flex:1 1 0%;
+    height:0;
+    min-height:0;
+    max-height:none;
+    overflow-x:hidden;
+    overflow-y:auto !important;
+    overscroll-behavior-y:contain;
+    touch-action:pan-y;
+    scrollbar-gutter:stable;
+  }
+}
