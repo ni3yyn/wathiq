@@ -196,7 +196,7 @@ function ShopProductDetails({
               title={copy.tips}
               dir={dir}
               variant="tips"
-              summary={formatTipStepCount(product.tips.length, lang) + ' · ' + copy.tipsOrder}
+              summary={formatTipStepCount(product.tips.length, lang)}
               count={formatTipStepNumber(product.tips.length, lang)}
             >
               <ShopProductTips steps={product.tips} lang={lang} copy={copy} />
