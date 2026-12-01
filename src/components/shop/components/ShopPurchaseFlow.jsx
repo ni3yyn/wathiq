@@ -243,7 +243,6 @@ const ShopCheckoutSummary = memo(function ShopCheckoutSummary({
           </div>
           <strong>{deliveryPrice}</strong>
         </div>
-        <p>{copy.deliveryNote}</p>
       </div>
     </section>
   );
@@ -484,7 +483,6 @@ const ShopCartFooter = memo(function ShopCartFooter({ itemCount, subtotal, lang,
         </div>
         <strong><ShopCasinoPrice amount={subtotal} lang={lang} /></strong>
       </div>
-      <p>{copy.deliveryNote}</p>
       <ShopPrimaryButton type="button" className="shop-primary-button--wide" onClick={onCheckout}>{copy.checkout}</ShopPrimaryButton>
     </div>
   );
