@@ -196,6 +196,8 @@ export type Database = {
           created_at: string
           currency: string
           description: Json
+          inci_list: Json | null
+          tips: Json | null
           featured: boolean
           id: string
           image_provider: string | null
@@ -219,6 +221,8 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: Json
+          inci_list?: Json | null
+          tips?: Json | null
           featured?: boolean
           id?: string
           image_provider?: string | null
@@ -242,6 +246,8 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: Json
+          inci_list?: Json | null
+          tips?: Json | null
           featured?: boolean
           id?: string
           image_provider?: string | null
