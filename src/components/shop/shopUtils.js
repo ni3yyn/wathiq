@@ -23,7 +23,7 @@ export const SHOP_COPY = {
     loading: "نحضّر المجموعة لكِ", loadError: "تعذّر تحميل المنتجات",
     loadErrorDescription: "تحققي من اتصالك بالإنترنت ثم حاولي مجدداً.", retry: "إعادة المحاولة",
     products: "منتج", cartEmpty: "سلتك فارغة", cartEmptyDescription: "اختاري منتجاً من المجموعة وسنحتفظ به هنا.",
-    continueShopping: "متابعة التصفح", remove: "حذف", decrease: "تقليل الكمية", increase: "زيادة الكمية",
+    continueShopping: "متابعة التصفح", remove: "إزالة", decrease: "تقليل الكمية", increase: "زيادة الكمية",
     subtotal: "مجموع المنتجات", deliveryFee: "تكلفة التوصيل", deliveryNote: "تُؤكَّد تكلفة التوصيل وطريقته معك قبل تثبيت الطلب.",
     checkout: "متابعة إلى بيانات الطلب", checkoutTitle: "بيانات التوصيل",
     checkoutDescription: "أدخلي معلومات التواصل والعنوان حتى نتمكن من تأكيد طلبك.",
