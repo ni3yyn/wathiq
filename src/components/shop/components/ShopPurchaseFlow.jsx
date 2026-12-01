@@ -193,7 +193,20 @@ function areErrorMapsEqual(left, right) {
     && leftKeys.every((key) => left[key] === right[key]);
 }
 
-const ShopCheckoutSummary = memo(function ShopCheckoutSummary({ cart, itemCount, subtotal, lang, copy, dir }) {
+const ShopCheckoutSummary = memo(function ShopCheckoutSummary({
+  cart, itemCount, subtotal, lang, copy, dir, wilaya, deliveryMethod,
+}) {
+  const rate = getPackersDeliveryRate(wilaya);
+  const fee = rate?.[deliveryMethod];
+  const hasFee = typeof fee === 'number';
+  const unavailable = Boolean(rate) && fee === null;
+  const duration = rate && !unavailable ? getPackersDeliveryDuration(rate, lang) : '';
+  const deliveryPrice = hasFee
+    ? formatShopPrice(fee, lang)
+    : unavailable
+      ? getPackersUnavailableLabel(lang)
+      : '—';
+
   return (
     <section className="shop-checkout-summary" aria-label={copy.cart}>
       <div className="shop-checkout-summary-items">
@@ -222,6 +235,13 @@ const ShopCheckoutSummary = memo(function ShopCheckoutSummary({ cart, itemCount,
         <span>{itemCount + ' ' + copy.items}</span>
         <strong>{formatShopPrice(subtotal, lang)}</strong>
       </div>
+      <div className="shop-checkout-summary-delivery" aria-live="polite">
+        <div className="shop-checkout-summary-delivery-copy">
+          <span>{copy.deliveryFee}</span>
+          <small>{duration || (unavailable ? copy.deliveryUnavailable : copy.selectWilayaFirst)}</small>
+        </div>
+        <strong>{deliveryPrice}</strong>
+      </div>
       <p>{copy.deliveryNote}</p>
     </section>
   );
@@ -231,30 +251,29 @@ const ShopDeliveryOptions = memo(function ShopDeliveryOptions({
   value, onChange, copy, wilaya, lang, error,
 }) {
   const rate = getPackersDeliveryRate(wilaya);
-  const duration = rate ? getPackersDeliveryDuration(rate, lang) : '';
 
   const renderOption = (method, label, Icon) => {
-    const fee = rate?.[method];
-    const unavailable = Boolean(rate) && fee === null;
-
+    const unavailable = Boolean(rate) && rate[method] === null;
     return (
-      <label className={[
-        'shop-delivery-option',
-        value === method ? 'is-selected' : '',
-        unavailable ? 'is-unavailable' : '',
-      ].filter(Boolean).join(' ')} key={method}>
-        <input type="radio" name="deliveryMethod" value={method}
-          checked={value === method} disabled={unavailable}
-          onChange={onChange} />
-        <Icon size={19} aria-hidden="true" />
-        <span className="shop-delivery-option-copy">
-          <span className="shop-delivery-option-title">{label}</span>
-          {rate ? (
-            <span className="shop-delivery-option-details">
-              <strong>{unavailable ? getPackersUnavailableLabel(lang) : formatShopPrice(fee, lang)}</strong>
-              <span>{duration}</span>
-            </span>
-          ) : null}
+      <label
+        className={[
+          'shop-delivery-choice',
+          value === method ? 'is-selected' : '',
+          unavailable ? 'is-unavailable' : '',
+        ].filter(Boolean).join(' ')}
+        key={method}
+      >
+        <input
+          type="radio"
+          name="deliveryMethod"
+          value={method}
+          checked={value === method}
+          disabled={unavailable}
+          onChange={onChange}
+        />
+        <span className="shop-delivery-choice-content">
+          <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
+          <span>{label}</span>
         </span>
       </label>
     );
@@ -264,8 +283,11 @@ const ShopDeliveryOptions = memo(function ShopDeliveryOptions({
     <fieldset className="shop-delivery-options" data-field="deliveryMethod"
       aria-describedby={error ? 'shop-delivery-method-error' : undefined}>
       <legend>{copy.deliveryMethod}</legend>
-      {renderOption('home', copy.homeDelivery, Truck)}
-      {renderOption('office', copy.officePickup, MapPin)}
+      <div className="shop-delivery-selector" data-selected={value}>
+        <span className="shop-delivery-selector-indicator" aria-hidden="true" />
+        {renderOption('home', copy.homeDeliveryShort, Truck)}
+        {renderOption('office', copy.officePickupShort, MapPin)}
+      </div>
       {error ? (
         <span id="shop-delivery-method-error" className="shop-field-error" role="alert">
           {error}
@@ -410,6 +432,8 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
         lang={lang}
         copy={copy}
         dir={dir}
+        wilaya={values.wilaya}
+        deliveryMethod={values.deliveryMethod}
       />
       <span className="shop-checkout-end-spacer" aria-hidden="true" />
     </form>
