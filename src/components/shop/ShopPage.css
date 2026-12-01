@@ -4285,3 +4285,62 @@ textarea.shop-text-control {
     will-change:auto;
   }
 }
+
+
+/* Mobile product-detail layout and accordion ergonomics. */
+@media (max-width:900px) {
+  .shop-detail-layout {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:clamp(1.1rem,3vw,2rem);
+  }
+  .shop-detail-image { width:min(100%,480px); }
+}
+@media (max-width:640px) {
+  .shop-detail-layout {
+    grid-template-columns:minmax(0,1fr);
+    gap:1.35rem;
+  }
+  .shop-detail-gallery { justify-content:center; }
+  .shop-detail-image {
+    width:min(100%,470px);
+    aspect-ratio:1 / 1.02;
+    border-radius:24px;
+  }
+  .shop-detail-image img { padding:13%; }
+  .shop-detail-information { padding:0 2px; }
+
+  .shop-detail-accordion { width:100%; min-width:0; }
+  .shop-detail-accordion-trigger {
+    width:100%;
+    min-height:56px;
+    margin:0;
+    padding:12px 0;
+    gap:12px;
+    border-radius:8px;
+    touch-action:manipulation;
+  }
+  .shop-detail-accordion-label {
+    overflow-wrap:anywhere;
+    text-wrap:pretty;
+  }
+  .shop-detail-accordion-trigger > svg {
+    width:19px;
+    height:19px;
+  }
+  .shop-detail-accordion-inner {
+    padding-bottom:15px;
+    font-size:.86rem;
+    line-height:1.85;
+  }
+}
+@media (max-width:380px) {
+  .shop-detail-accordion-trigger {
+    min-height:56px;
+    gap:10px;
+    font-size:.88rem;
+  }
+  .shop-detail-accordion-inner {
+    font-size:.82rem;
+    line-height:1.82;
+  }
+}
