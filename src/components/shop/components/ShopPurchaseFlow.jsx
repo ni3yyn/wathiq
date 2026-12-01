@@ -190,15 +190,37 @@ function areErrorMapsEqual(left, right) {
     && leftKeys.every((key) => left[key] === right[key]);
 }
 
-const ShopCheckoutSummary = memo(function ShopCheckoutSummary({ itemCount, subtotal, lang, copy }) {
+const ShopCheckoutSummary = memo(function ShopCheckoutSummary({ cart, itemCount, subtotal, lang, copy, dir }) {
   return (
-    <div className="shop-checkout-summary">
-      <div>
+    <section className="shop-checkout-summary" aria-label={copy.cart}>
+      <div className="shop-checkout-summary-items">
+        {cart.map(({ product, quantity }) => (
+          <div className="shop-checkout-summary-item" key={product.id}>
+            <div className="shop-checkout-summary-product-copy" dir={dir}>
+              {product.brand ? <span className="shop-checkout-summary-brand">{product.brand}</span> : null}
+              <strong className="shop-checkout-summary-product-name" dir="auto">
+                <bdi>{product.name}</bdi>
+              </strong>
+              <span className="shop-checkout-summary-product-meta">
+                <bdi>{quantity}</bdi>
+                <span aria-hidden="true"> × </span>
+                <bdi>{formatShopPrice(product.price, lang)}</bdi>
+              </span>
+            </div>
+            <div className="shop-checkout-summary-image" aria-hidden="true">
+              {product.imageUrl
+                ? <img src={product.imageUrl} alt="" loading="lazy" decoding="async" />
+                : <ShoppingBag size={25} strokeWidth={1.4} />}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="shop-checkout-summary-total">
         <span>{itemCount + ' ' + copy.items}</span>
         <strong>{formatShopPrice(subtotal, lang)}</strong>
       </div>
       <p>{copy.deliveryNote}</p>
-    </div>
+    </section>
   );
 });
 
@@ -292,12 +314,6 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
 
   return (
     <form ref={formRef} id={formId} className="shop-checkout-form" onSubmit={handleSubmit} noValidate>
-      <ShopCheckoutSummary
-        itemCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
-        subtotal={subtotal}
-        lang={lang}
-        copy={copy}
-      />
       <div className="shop-form-grid shop-checkout-contact">
         <ShopTextField fieldKey="fullName" label={copy.fullName} name="name" autoComplete="name"
           value={values.fullName} onChange={onFullNameChange}
@@ -324,6 +340,14 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
         value={values.notes} onChange={onNotesChange}
         placeholder={copy.notesPlaceholder} maxLength={500} />
       {error ? <p className="shop-submit-error" role="alert" aria-live="polite">{error}</p> : null}
+      <ShopCheckoutSummary
+        cart={cart}
+        itemCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
+        subtotal={subtotal}
+        lang={lang}
+        copy={copy}
+        dir={dir}
+      />
       <span className="shop-checkout-end-spacer" aria-hidden="true" />
     </form>
   );
