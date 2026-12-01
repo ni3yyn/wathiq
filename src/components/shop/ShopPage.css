@@ -3115,11 +3115,14 @@ textarea.shop-text-control {
   flex:1 1 auto;
   width:100%;
   min-width:0;
-  min-height:0;
-  height:100%;
-  align-self:stretch;
+  min-height:38px;
+  height:auto;
+  align-self:center;
   box-sizing:border-box;
-  padding:0 !important;
+  /* Keep the search text on its own breathing line box. The larger bottom
+     inset prevents Android/WebView from shaving Arabic descenders. */
+  padding:5px 0 9px !important;
+  margin:0;
   border:0;
   border-radius:0;
   outline:0;
@@ -3130,7 +3133,7 @@ textarea.shop-text-control {
   font-family:inherit;
   font-size:16px !important;
   font-weight:550;
-  line-height:1.8 !important;
+  line-height:1.4 !important;
   letter-spacing:normal;
   vertical-align:middle;
 }
