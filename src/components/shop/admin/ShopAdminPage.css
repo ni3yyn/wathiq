@@ -3654,3 +3654,15 @@
     min-width:0;
   }
 }
+
+
+/* Optional product care content needs room for readable multi-line entry. */
+.shop-admin-product-rich-field .shop-admin-localized-grid textarea {
+  min-height:112px;
+  line-height:1.65;
+}
+@media (max-width:620px) {
+  .shop-admin-product-rich-field .shop-admin-localized-grid textarea {
+    min-height:92px;
+  }
+}
