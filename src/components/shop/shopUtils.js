@@ -17,7 +17,7 @@ export const SHOP_COPY = {
     relatedProducts: "قد يعجبك أيضاً", productNotFound: "هذا المنتج غير متاح",
     productNotFoundDescription: "ربما تمت إزالته أو لم يعد معروضاً.",
     noDescription: "لا تتوفر تفاصيل إضافية لهذا المنتج حالياً.",
-    add: "أضيفي إلى السلة", added: "أُضيف إلى السلة", buyNow: "اشتري الآن", unavailable: "غير متوفر حالياً",
+    add: "أضيفي للسلة", added: "أُضيف إلى السلة", buyNow: "اشتري الآن", unavailable: "غير متوفر حالياً",
     noProducts: "لا توجد منتجات معروضة حالياً", noProductsDescription: "نعمل على تحديث المجموعة. عودي قريباً لاكتشاف المنتجات الجديدة.",
     noResults: "لم نعثر على منتجات مطابقة", noResultsDescription: "جرّبي كلمة بحث أخرى أو اختاري تصنيفاً مختلفاً.",
     loading: "نحضّر المجموعة لكِ", loadError: "تعذّر تحميل المنتجات",
