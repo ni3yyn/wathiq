@@ -147,13 +147,28 @@ export default function ShopDropdown({
     const available = openAbove ? above : below;
     const maxHeight = Math.min(menuMaxHeight, available);
     const height = Math.min(naturalHeight, maxHeight);
-    const top = openAbove ? rect.top - height : viewportTop + rect.bottom;
+    // Overlap the portal by one pixel so it visually grows out of the trigger,
+    // with no gap or hairline between the two surfaces.
+    const top = openAbove ? rect.top - height + 1 : viewportTop + rect.bottom - 1;
     const rtl = dir === 'rtl' || (dir === 'auto' && window.getComputedStyle(anchor).direction === 'rtl');
     const endAligned = align === 'end' || (align === 'start' && rtl);
     let left = endAligned ? rect.right - width : rect.left;
     left = Math.max(viewportLeft + margin, Math.min(left, viewportLeft + viewportWidth - width - margin));
-    const borderRadius = window.getComputedStyle(anchor).borderRadius;
-    setPosition({ top, left, width, height, maxHeight: height, openAbove, borderRadius });
+
+    // Keep the original Wathiq outer corners on the exposed edge and flatten
+    // only the two corners where trigger and expanded menu meet.
+    const radii = window.getComputedStyle(anchor).borderRadius.split(/\\s+/);
+    const [topLeft, topRight, bottomRight, bottomLeft] = radii;
+    const triggerBorderRadius = openAbove
+      ? `0 0 ${bottomRight} ${bottomLeft}`
+      : `${topLeft} ${topRight} 0 0`;
+    const menuBorderRadius = openAbove
+      ? `${topLeft} ${topRight} 0 0`
+      : `0 0 ${bottomRight} ${bottomLeft}`;
+    setPosition({
+      top, left, width, height, maxHeight: height, openAbove,
+      triggerBorderRadius, menuBorderRadius,
+    });
   }, [align, dir, menuMaxHeight, placement]);
 
   useEffect(() => {
@@ -278,7 +293,7 @@ export default function ShopDropdown({
         width: position?.width ?? 220,
         height: isMenuExpanded ? position?.height ?? 0 : 0,
         maxHeight: position?.maxHeight ?? menuMaxHeight,
-        borderRadius: position?.borderRadius ?? '18px 18px 18px 9px',
+        borderRadius: position?.menuBorderRadius ?? '0 0 18px 9px',
         minWidth: 0,
         visibility: position ? 'visible' : 'hidden',
         opacity: isMenuExpanded ? 1 : 0,
@@ -371,8 +386,10 @@ export default function ShopDropdown({
           className={[
             'shop-dropdown-trigger',
             isOpen ? 'is-open' : '',
+            shouldRenderMenu && position ? 'is-attached' : '',
             isOpen && position?.openAbove ? 'is-open-above' : '',
           ].filter(Boolean).join(' ')}
+          style={shouldRenderMenu && position ? { borderRadius: position.triggerBorderRadius } : undefined}
           aria-label={ariaLabel}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
