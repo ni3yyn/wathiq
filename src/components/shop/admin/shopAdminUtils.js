@@ -59,7 +59,7 @@ const COPY = {
     nameRequired: 'أدخل اسم المنتج بالعربية على الأقل.', invalidImageUrl: 'رابط الصورة يجب أن يبدأ بـ https://',
     stockHint: 'اترك الكمية فارغة عند عدم تتبع المخزون.', featuredHint: 'إظهار المنتج ضمن الاختيارات المميزة.',
     productsDescription: 'تابع توفر المنتجات والنشر والمخزون من مكان واحد.',
-    ordersDescription: 'راجع الطلبات الجديدة وحدّث حالتها والسعر النهائي للطلب.'
+    ordersDescription: 'راجع الطلبات الجديدة وحدّث حالتها والسعر النهائي للطلب.',
     refresh: 'تحديث', refreshing: 'جارٍ التحديث…', synced: 'متصل ومحدّث',
     syncing: 'جارٍ المزامنة', syncIssue: 'المزامنة متوقفة مؤقتاً', lastUpdated: 'آخر تحديث',
     openMenu: 'فتح القائمة', quickActions: 'إجراءات سريعة', quickAddProduct: 'إضافة منتج',
@@ -128,7 +128,7 @@ const COPY = {
     nameRequired: 'Enter at least an Arabic product name.', invalidImageUrl: 'Image URL must start with https://',
     stockHint: 'Leave quantity empty when stock is not tracked.', featuredHint: 'Highlight this product in the storefront.',
     productsDescription: 'Keep product availability, publication and inventory under control.',
-    ordersDescription: 'Review incoming orders and update their status and final order total.'
+    ordersDescription: 'Review incoming orders and update their status and final order total.',
     refresh: 'Refresh', refreshing: 'Refreshing…', synced: 'Live and up to date',
     syncing: 'Syncing data', syncIssue: 'Sync temporarily interrupted', lastUpdated: 'Last updated',
     openMenu: 'Open navigation', quickActions: 'Quick actions', quickAddProduct: 'Add a product',
@@ -197,7 +197,7 @@ const COPY = {
     nameRequired: 'Saisissez au moins un nom de produit en arabe.', invalidImageUrl: 'L’URL doit commencer par https://',
     stockHint: 'Laissez vide si le stock n’est pas suivi.', featuredHint: 'Mettre en avant ce produit dans la boutique.',
     productsDescription: 'Suivez la disponibilité, la publication et le stock des produits.',
-    ordersDescription: 'Consultez les commandes et modifiez leur statut et le total final.'
+    ordersDescription: 'Consultez les commandes et modifiez leur statut et le total final.',
     refresh: 'Actualiser', refreshing: 'Actualisation…', synced: 'Synchronisé',
     syncing: 'Synchronisation', syncIssue: 'Synchronisation momentanément interrompue', lastUpdated: 'Dernière mise à jour',
     openMenu: 'Ouvrir le menu', quickActions: 'Actions rapides', quickAddProduct: 'Ajouter un produit',
