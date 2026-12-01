@@ -161,6 +161,43 @@ export const localizedText = (value, lang, fallback = '') => {
   return fallback;
 };
 
+export const normalizeShopTipsSteps = (value) => {
+  const source = Array.isArray(value)
+    ? value
+    : value && typeof value === 'object' && Array.isArray(value.steps)
+      ? value.steps
+      : null;
+
+  if (source) {
+    return source.slice(0, 20).map((entry) => {
+      const step = typeof entry === 'string' ? { description: entry } : (entry || {});
+      return {
+        title: String(step.title || step.heading || '').trim(),
+        description: String(step.description || step.instruction || step.text || '').trim(),
+        applyTime: String(step.applyTime || step.timing || step.time || '').trim(),
+      };
+    }).filter((step) => step.title || step.description || step.applyTime);
+  }
+
+  const legacyText = String(value ?? '').trim();
+  if (!legacyText) return [];
+
+  // Legacy text is kept intact, but each non-empty line becomes a numbered step.
+  return legacyText.split(/\r?\n+/).map((line) => line.trim()).filter(Boolean).slice(0, 20).map((line) => ({
+    title: '',
+    description: line.replace(/^\s*(?:[-*•‣▪◦]|\d+[.)、])\s*/u, ''),
+    applyTime: '',
+  })).filter((step) => step.description);
+};
+
+export const localizedShopTips = (value, lang = 'ar') => {
+  const localized = value && typeof value === 'object' && !Array.isArray(value) &&
+    !Array.isArray(value.steps)
+    ? (value[lang] ?? value.ar ?? value.en ?? value.fr ?? '')
+    : value;
+  return normalizeShopTipsSteps(localized);
+};
+
 const numericValue = (value) => {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (typeof value === 'string' && value.trim()) {
@@ -194,7 +231,7 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
     name,
     description,
     inciList: localizedText(raw.inciList || raw.inci_list, lang),
-    tips: localizedText(raw.tips, lang),
+    tips: localizedShopTips(raw.tips, lang),
     brand: textValue(raw.brand || raw.brandName),
     categoryId,
     categoryLabel: categoryLabel || 'Care',
