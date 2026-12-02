@@ -1128,7 +1128,7 @@ export default function ShopPage() {
                     transition={{ layout: { duration: motionDuration, ease: [0.22, 1, 0.36, 1] } }}>
                     <div className="shop-toolbar">
                       <motion.div className="shop-search-combo" role="search"
-                        layout="size" layoutDependency={filterRailActive}
+                        layout layoutDependency={filterRailActive}
                         transition={{ layout: { duration: motionDuration, ease: [0.22, 1, 0.36, 1] } }}>
                         <div className="shop-search-field">
                           <Search className="shop-search-icon" size={19} strokeWidth={1.9} aria-hidden="true" />
