@@ -53,11 +53,11 @@ const COPY = {
     titleBulk: 'اختيارات تناسب بشرتك',
     titleSingle: 'هل يناسبك هذا المنتج؟',
     intro: 'أجيبي عن أسئلة بسيطة لنقيّم المنتجات وفق احتياجاتك.',
-    stepSkin: 'نوع بشرتك',
-    stepNeeds: 'ما الذي يهمك؟',
-    stepAllergies: 'الحساسيات',
+    stepSkin: 'كيف تصفين بشرتك؟',
+    stepNeeds: 'ما أكثر ما تريدين أن نهتم به؟',
+    stepAllergies: 'هل توجد مكوّنات تفضّلين تجنّبها؟',
     skinHelp: 'اختاري الأقرب لطبيعة بشرتك.',
-    scalpLabel: 'نوع فروة الرأس (اختياري)',
+    scalpLabel: 'وماذا عن فروة رأسك؟ (اختياري)',
     scalpHelp: 'يفيد عند تقييم منتجات الشعر.',
     noSelection: 'لا ينطبق / لا أعرف',
     concernsSkin: 'اهتمامات البشرة',
@@ -106,11 +106,11 @@ const COPY = {
     titleBulk: 'Find what suits your skin',
     titleSingle: 'Is this product suitable for you?',
     intro: 'Answer a few quick questions so we can compare formulas with your needs.',
-    stepSkin: 'Your skin type',
-    stepNeeds: 'Your concerns',
-    stepAllergies: 'Allergies',
+    stepSkin: 'How would you describe your skin?',
+    stepNeeds: 'What would you like us to focus on?',
+    stepAllergies: 'Are there ingredients you avoid?',
     skinHelp: 'Choose the description closest to your skin.',
-    scalpLabel: 'Scalp type (optional)',
+    scalpLabel: 'And what about your scalp? (optional)',
     scalpHelp: 'Useful when checking hair products.',
     noSelection: 'Not sure / Not applicable',
     concernsSkin: 'Skin concerns',
@@ -159,11 +159,11 @@ const COPY = {
     titleBulk: 'Des soins adaptés à votre peau',
     titleSingle: 'Ce produit vous convient-il ?',
     intro: 'Répondez à quelques questions pour comparer les formules à vos besoins.',
-    stepSkin: 'Votre type de peau',
-    stepNeeds: 'Vos préoccupations',
-    stepAllergies: 'Allergies',
+    stepSkin: 'Comment décririez-vous votre peau ?',
+    stepNeeds: 'Sur quoi souhaitez-vous que nous nous concentrions ?',
+    stepAllergies: 'Y a-t-il des ingrédients à éviter ?',
     skinHelp: 'Choisissez la description qui correspond le mieux à votre peau.',
-    scalpLabel: 'Type de cuir chevelu (facultatif)',
+    scalpLabel: 'Et votre cuir chevelu ? (facultatif)',
     scalpHelp: 'Utile pour évaluer les produits capillaires.',
     noSelection: 'Je ne sais pas / Non applicable',
     concernsSkin: 'Préoccupations de la peau',
@@ -298,6 +298,14 @@ const getStatusText = (status, copy) => {
   if (status === 'danger') return copy.danger;
   return copy.unknown;
 };
+
+function RevealText({ text }) {
+  const words = String(text || '').split(/(\\s+)/);
+  return <span className="shop-suitability-reveal" aria-label={String(text || '')}>
+    {words.map((word,index) => /\\s+/.test(word) ? word :
+      <span className="shop-suitability-reveal-word" style={{'--reveal-index':index}} key={index} aria-hidden="true">{word}</span>)}
+  </span>;
+}
 
 function ChoiceButton({ active, children, onClick, dir, className = '' }) {
   return (
@@ -491,7 +499,7 @@ export default function ShopSkinSuitability({
       {step === 0 ? (
         <div className="shop-suitability-step">
           <div className="shop-suitability-question">
-            <h3>{copy.stepSkin}</h3>
+            <h3><RevealText text={copy.stepSkin} /></h3>
             <p>{copy.skinHelp}</p>
           </div>
           <div className="shop-suitability-options shop-suitability-options--skin">
@@ -538,7 +546,7 @@ export default function ShopSkinSuitability({
       {step === 1 ? (
         <div className="shop-suitability-step">
           <div className="shop-suitability-question">
-            <h3>{copy.stepNeeds}</h3>
+            <h3><RevealText text={copy.stepNeeds} /></h3>
             <p>{copy.optional}</p>
           </div>
           {renderConditionGroup(conditionGroups.skin, copy.concernsSkin)}
@@ -550,7 +558,7 @@ export default function ShopSkinSuitability({
       {step === 2 ? (
         <div className="shop-suitability-step">
           <div className="shop-suitability-question">
-            <h3>{copy.stepAllergies}</h3>
+            <h3><RevealText text={copy.stepAllergies} /></h3>
             <p>{copy.allergyHelp}</p>
           </div>
           <div className="shop-suitability-options">
@@ -722,7 +730,9 @@ export default function ShopSkinSuitability({
   const drawerContent = phase === 'quiz'
     ? (
       <>
-        <p className="shop-suitability-intro">{copy.intro}</p>
+        <p className="shop-suitability-intro">{mode === 'single' && productName
+          ? (lang === 'ar' ? `خلّينا نرى كيف يتوافق ${productName} مع احتياجاتك.` : lang === 'fr' ? `Voyons si ${productName} correspond à vos besoins.` : `Let’s see how ${productName} fits your needs.`)
+          : copy.intro}</p>
         {renderQuiz()}
       </>
     )
@@ -763,6 +773,7 @@ export default function ShopSkinSuitability({
       contentKey={mode + ':' + phase + ':' + (phase === 'quiz' ? step : 'result')}
       footer={footer}
       compactHeader
+      fullScreen
       prewarm
     >
       <div className="shop-suitability-drawer">
