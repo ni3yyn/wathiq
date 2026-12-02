@@ -694,14 +694,19 @@ export default function ShopSkinSuitability({
   };
 
   const drawerTitle = mode === 'single' ? copy.titleSingle : copy.titleBulk;
-  const footer = phase === 'quiz' ? (
-    <div className="shop-drawer-footer shop-checkout-footer" dir={dir}>
-      {step > 0 ? (
-        <button type="button" className="shop-button shop-button--quiet" onClick={() => setStep((value) => Math.max(0, value - 1))}>
-          {dir === 'rtl' ? <ArrowRight size={17} /> : <ArrowLeft size={17} />}
-          <span>{copy.back}</span>
-        </button>
-      ) : <span aria-hidden="true" />}
+  const footer = phase === 'quiz' ? {
+    dir,
+    secondary: step > 0 ? (
+      <button
+        type="button"
+        className="shop-drawer-secondary-action"
+        onClick={() => setStep((value) => Math.max(0, value - 1))}
+      >
+        {dir === 'rtl' ? <ArrowRight size={17} /> : <ArrowLeft size={17} />}
+        <span>{copy.back}</span>
+      </button>
+    ) : null,
+    primary: (
       <ShopPrimaryButton
         type="button"
         className="shop-primary-button--wide"
@@ -711,8 +716,8 @@ export default function ShopSkinSuitability({
         <span>{step === 2 ? copy.evaluate : copy.next}</span>
         {dir === 'rtl' ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}
       </ShopPrimaryButton>
-    </div>
-  ) : null;
+    ),
+  } : null;
 
   const drawerContent = phase === 'quiz'
     ? (
