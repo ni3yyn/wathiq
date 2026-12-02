@@ -3306,7 +3306,7 @@ textarea.shop-text-control {
   flex:1 1 auto;
   min-width:0;
   min-height:0;
-  padding:10px 0 12px;
+  padding-block:10px 12px;
 }
 
 /* Checkout labels line up against the right edge, including searchable locations. */
