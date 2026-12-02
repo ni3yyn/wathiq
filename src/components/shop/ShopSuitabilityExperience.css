@@ -1321,3 +1321,46 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 .shop-suitability-close {
   display:none !important;
 }
+
+/* The refraction canvas is decorative only. The native answer button is a
+   separate sibling above it, so no library-created layer can intercept taps. */
+.shop-suitability-glass-slot {
+  position:relative;
+  isolation:isolate;
+  z-index:0;
+}
+.shop-suitability-liquid-glass {
+  z-index:1 !important;
+  pointer-events:none !important;
+}
+.shop-suitability-liquid-glass *,
+.shop-suitability-liquid-glass svg,
+.shop-suitability-liquid-glass canvas {
+  pointer-events:none !important;
+}
+.shop-suitability-glass-surface {
+  display:block;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.shop-suitability-glass-slot > .shop-suitability-choice {
+  position:absolute !important;
+  z-index:5 !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  margin:0 !important;
+  pointer-events:auto !important;
+  touch-action:manipulation;
+  cursor:pointer;
+}
+.shop-suitability-question-panel.is-active,
+.shop-suitability-question-panel.is-active .shop-suitability-quiz,
+.shop-suitability-question-panel.is-active .shop-suitability-question-scene,
+.shop-suitability-question-panel.is-active .shop-suitability-step,
+.shop-suitability-question-panel.is-active .shop-suitability-options,
+.shop-suitability-question-panel.is-active .shop-suitability-glass-slot {
+  pointer-events:auto !important;
+}
