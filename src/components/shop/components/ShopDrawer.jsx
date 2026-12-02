@@ -2,6 +2,55 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useShopReducedMotion } from '../shopMotion';
+import './ShopDrawer.css';
+
+/**
+ * Shared drawer footer contract:
+ * - content: optional summary placed above the actions
+ * - secondary: optional quiet action
+ * - primary: optional main action
+ *
+ * The component owns the action order, widths, spacing and safe-area shell.
+ */
+function renderDrawerFooter(footer, dir) {
+  if (!footer) return null;
+
+  const content = footer.content ?? null;
+  const secondary = footer.secondary ?? null;
+  const primary = footer.primary ?? null;
+  const hasTwoActions = Boolean(secondary && primary);
+  const hasOneAction = Boolean(secondary || primary) && !hasTwoActions;
+  const footerDir = footer.dir || dir;
+
+  if (content === null && !secondary && !primary) return null;
+
+  return (
+    <div className="shop-drawer-footer-shell">
+      <div className="shop-drawer-footer" dir={footerDir}>
+        {content !== null ? (
+          <div className="shop-drawer-footer-content">{content}</div>
+        ) : null}
+        {secondary || primary ? (
+          <div
+            className={'shop-drawer-footer-actions' + (hasTwoActions ? ' has-two-actions' : hasOneAction ? ' has-one-action' : '')}
+            dir="ltr"
+          >
+            {secondary ? (
+              <div className="shop-drawer-footer-action shop-drawer-footer-action--secondary" dir={footerDir}>
+                {secondary}
+              </div>
+            ) : null}
+            {primary ? (
+              <div className="shop-drawer-footer-action shop-drawer-footer-action--primary" dir={footerDir}>
+                {primary}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 export default function ShopDrawer({
   open, onClose, title, eyebrow, description, children, footer, dir, closeLabel, contentKey,
@@ -174,7 +223,7 @@ export default function ShopDrawer({
       dir={displayedContent.dir}
     >
       <div
-        className={'shop-drawer-layer' + (isVisible ? ' is-open' : '') + (displayedContent.compactHeader ? ' shop-drawer-layer--purchase' : '') + (usesRightSwipe ? ' shop-drawer-layer--right-swipe' : '')}
+        className={'shop-drawer-layer' + (isVisible ? ' is-open' : '') + (displayedContent.compactHeader ? ' shop-drawer-layer--compact' : '') + (usesRightSwipe ? ' shop-drawer-layer--right-swipe' : '')}
         dir={displayedContent.dir}
         style={{ direction: 'ltr' }}
         aria-hidden={!isVisible}
@@ -183,7 +232,7 @@ export default function ShopDrawer({
       >
         <aside
           ref={panelRef}
-          className={'shop-drawer' + (displayedContent.compactHeader ? ' shop-drawer--purchase' : '') + (usesRightSwipe ? ' shop-drawer--right-swipe' : '')}
+          className={'shop-drawer' + (displayedContent.compactHeader ? ' shop-drawer--compact' : '') + (usesRightSwipe ? ' shop-drawer--right-swipe' : '')}
           dir={displayedContent.dir}
           role="dialog"
           aria-modal="true"
@@ -196,7 +245,7 @@ export default function ShopDrawer({
               return (
                 <section
                   key={content.contentKey || 'purchase'}
-                  className="shop-purchase-flow-panel"
+                  className="shop-drawer-flow-panel"
                   dir={content.dir}
                   aria-hidden={outgoing ? 'true' : undefined}
                   inert={outgoing ? true : undefined}
@@ -212,9 +261,7 @@ export default function ShopDrawer({
                     >
                       <div className="shop-drawer-step">{content.children}</div>
                     </div>
-                    {content.footer ? (
-                      <div className="shop-drawer-footer-shell">{content.footer}</div>
-                    ) : null}
+                    {renderDrawerFooter(content.footer, content.dir)}
                   </div>
                 </section>
               );
@@ -225,9 +272,9 @@ export default function ShopDrawer({
             const fromTransform = isRtl ? -50 : 0;
             const toTransform = isRtl ? 0 : -50;
             return (
-              <div className={'shop-purchase-flow' + (isTransitioning ? ' is-transitioning' : '') + (isSliding ? ' is-sliding' : '')}>
+              <div className={'shop-drawer-flow' + (isTransitioning ? ' is-transitioning' : '') + (isSliding ? ' is-sliding' : '')}>
                 <div
-                  className="shop-purchase-flow-track"
+                  className="shop-drawer-flow-track"
                   style={{
                     transform: isTransitioning
                       ? `translate3d(${isSliding ? toTransform : fromTransform}%,0,0)`
@@ -279,9 +326,7 @@ export default function ShopDrawer({
                 <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
                   <div className="shop-drawer-step">{displayedContent.children}</div>
                 </div>
-                {displayedContent.footer ? (
-                  <div className="shop-drawer-footer-shell">{displayedContent.footer}</div>
-                ) : null}
+                {renderDrawerFooter(displayedContent.footer, displayedContent.dir)}
               </div>
             </>
           )}
