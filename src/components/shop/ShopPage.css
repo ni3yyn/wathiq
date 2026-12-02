@@ -892,7 +892,6 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 .shop-delivery-option svg { flex:0 0 auto; color:#047857; }
 .shop-submit-error { padding:11px 13px; margin:0; border-radius:14px; background:rgba(161,75,64,.07); color:#963e35; font-size:.8rem; line-height:1.65; }
 .shop-checkout-end-spacer { display:block; min-height:4px; }
-.shop-cart-footer>p { margin:0 0 2px; color:var(--shop-muted); font-size:.72rem; line-height:1.55; }
 
 
 .shop-drawer-layer { z-index:4800; align-items:stretch; }
@@ -947,8 +946,6 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   .shop-cart-image { width:72px; }
 
 .shop-floating-cart { bottom:calc(102px + env(safe-area-inset-bottom,0px)); }
-}
-@media (max-width:380px) {
 }
 @media (prefers-reduced-motion:reduce) {
   .shop-input-shell, .shop-input-shell::after, .shop-delivery-option { transition:none !important; }
@@ -1228,17 +1225,6 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   font-weight:700;
   font-variant-numeric:tabular-nums;
   letter-spacing:.08em;
-}
-.shop-cart-footer-total-copy {
-  display:flex;
-  flex-direction:column;
-  gap:5px;
-}
-.shop-cart-footer>p {
-  margin:0 0 4px;
-  color:var(--shop-muted);
-  font-size:.73rem;
-  line-height:1.65;
 }
 
 .shop-drawer-empty {
@@ -3249,13 +3235,6 @@ textarea.shop-text-control {
   transform:scale(.95);
   background:rgba(161,75,64,.13);
 }
-.shop-drawer--compact .shop-cart-footer>p {
-  margin:0;
-  font-size:.68rem;
-  line-height:1.35;
-}
-@media (max-width:380px) {
-}
 @media (prefers-reduced-motion:reduce) {
   .shop-drawer--compact .shop-drawer-stage,
   .shop-drawer--compact .shop-quantity-digit-reel,
@@ -3265,25 +3244,6 @@ textarea.shop-text-control {
     transition:none !important;
     will-change:auto;
   }
-}
-
-.shop-drawer--compact .shop-cart-footer-total-copy small .shop-quantity-value {
-  min-width:0;
-  height:1em;
-  margin-inline-end:2px;
-  font-size:.74rem;
-  font-weight:800;
-  vertical-align:middle;
-}
-.shop-drawer--compact .shop-cart-footer-total-copy small .shop-quantity-digit-window {
-  width:.58em;
-  height:1em;
-  line-height:1em;
-}
-.shop-drawer--compact .shop-cart-footer-total-copy small .shop-quantity-digit-reel > span {
-  flex-basis:1em;
-  height:1em;
-  line-height:1em;
 }
 
 
@@ -3357,17 +3317,6 @@ textarea.shop-text-control {
   width:100%;
   padding-inline:0;
   text-align:right !important;
-}
-.shop-drawer--compact .shop-cart-footer-total-copy {
-  display:flex;
-  flex-direction:column;
-  gap:1px;
-}
-.shop-drawer--compact .shop-cart-footer>p {
-  font-size:.62rem;
-  line-height:1.25;
-}
-@media (max-width:380px) {
 }
 @media (prefers-reduced-motion:reduce) {
   .shop-drawer--compact .shop-drawer-flow-track,
@@ -4552,68 +4501,6 @@ textarea.shop-text-control {
 }
 
 
-/* Every compact ShopDrawer uses the same title geometry and safe-area origin.
-   Content-specific cart/checkout fades remain scoped to their own panels. */
-.shop-drawer--compact {
-  padding-top:env(safe-area-inset-top,0px) !important;
-  padding-bottom:0 !important;
-}
-.shop-drawer--compact .shop-drawer-flow-panel > .shop-drawer-heading {
-  position:relative;
-  z-index:1;
-  display:flex;
-  box-sizing:border-box;
-  flex:0 0 40px;
-  width:100%;
-  height:40px;
-  min-height:40px;
-  align-items:center;
-  justify-content:center;
-  gap:0;
-  padding-block:0;
-  border:0;
-}
-.shop-drawer--compact .shop-drawer-flow-panel > .shop-drawer-heading h2 {
-  position:relative;
-  z-index:1;
-  display:flex;
-  box-sizing:border-box;
-  width:100%;
-  height:100%;
-  min-height:0;
-  align-items:center;
-  justify-content:center;
-  margin:0;
-  line-height:1.05;
-  text-align:center;
-}
-.shop-drawer--compact .shop-drawer-flow-panel:has(.shop-cart-list) > .shop-drawer-heading::after,
-.shop-drawer--compact .shop-drawer-flow-panel:has(.shop-checkout-form) > .shop-drawer-heading::after {
-  content:"";
-  position:absolute;
-  z-index:0;
-  inset-inline:0;
-  inset-block-end:-48px;
-  height:48px;
-  background:linear-gradient(to bottom,
-    rgba(255,254,250,.99) 0%,
-    rgba(255,254,250,.88) 20%,
-    rgba(255,254,250,.58) 48%,
-    rgba(255,254,250,.24) 76%,
-    rgba(255,254,250,0) 100%);
-  pointer-events:none;
-}
-
-/* Mobile compact headers are short and vertically centered in every drawer. */
-@media (max-width:640px) {
-  .shop-drawer--compact .shop-drawer-flow-panel > .shop-drawer-heading {
-    flex:0 0 32px;
-    height:32px;
-    min-height:32px;
-  }
-}
-
-
 /* Desktop purchase drawers: establish a definite height through every flex
    layer so the content viewport can shrink and scroll between the fixed
    heading and footer instead of being clipped by the carousel track. */
@@ -4850,7 +4737,6 @@ textarea.shop-text-control {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-
 
 /* Cart subtotal is content inside the shared footer, not a footer variant. */
 .shop-drawer-footer-content .shop-cart-footer-total {
