@@ -3525,19 +3525,9 @@ textarea.shop-text-control {
     display:none;
   }
 }
-
-
-/* Keep the purchase cart scrollbar on the drawer edge while preserving
-   the original inset for the heading, cart content, and footer. */
-.shop-drawer--compact {
-  --shop-drawer-inline-gutter:clamp(22px,3vw,36px);
-  padding-inline:0;
-}
 @media (max-width:640px) {
-  .shop-drawer--compact { --shop-drawer-inline-gutter:18px; }
 }
 @media (max-width:380px) {
-  .shop-drawer--compact { --shop-drawer-inline-gutter:15px; }
 }
 
 
