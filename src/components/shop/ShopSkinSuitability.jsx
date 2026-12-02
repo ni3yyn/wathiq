@@ -64,7 +64,7 @@ const COPY = {
     concernsOther: 'اعتبارات إضافية',
     optional: 'اختياري',
     allergyHelp: 'اختاري ما يجب أن ننتبه إليه في المكونات.',
-    privacy: 'سنحفظ اختياراتك في هذا المتصفح فقط، ولن ننشئ حساباً أو ملفاً شخصياً.',
+    privacy: 'نحفظ اختياراتك في هذا المتصفح، ونرسلها للتحليل عند طلب التقييم فقط. لا ننشئ حساباً أو ملفاً شخصياً.',
     back: 'رجوع',
     next: 'متابعة',
     evaluate: 'اعرضي النتيجة',
@@ -114,7 +114,7 @@ const COPY = {
     concernsOther: 'Other considerations',
     optional: 'Optional',
     allergyHelp: 'Select anything we should watch for in the ingredient list.',
-    privacy: 'Your choices stay in this browser only. No account or customer profile is created.',
+    privacy: 'Your choices are saved in this browser and sent for analysis only when you request a check. No account or customer profile is created.',
     back: 'Back',
     next: 'Continue',
     evaluate: 'Show my result',
@@ -164,7 +164,7 @@ const COPY = {
     concernsOther: 'Autres considérations',
     optional: 'Facultatif',
     allergyHelp: 'Indiquez les éléments à surveiller dans la liste des ingrédients.',
-    privacy: 'Vos choix restent dans ce navigateur. Aucun compte ni profil client n’est créé.',
+    privacy: 'Vos choix sont enregistrés dans ce navigateur et envoyés pour analyse uniquement lorsque vous demandez une évaluation. Aucun compte ni profil client n’est créé.',
     back: 'Retour',
     next: 'Continuer',
     evaluate: 'Voir mon résultat',
@@ -440,8 +440,7 @@ export default function ShopSkinSuitability({
     const entries = Array.isArray(result?.recommendations) ? result.recommendations : [];
     return entries
       .map((entry) => ({ ...entry, shopProduct: liveProductById.get(String(entry.id)) || null }))
-      .filter((entry) => entry.shopProduct && entry.shopProduct.inStock && entry.score !== null)
-      .slice(0, 8);
+      .filter((entry) => entry.shopProduct && entry.shopProduct.inStock && entry.score !== null);
   }, [result, liveProductById]);
 
   const getErrorMessage = () => {
