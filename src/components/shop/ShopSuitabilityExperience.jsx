@@ -1,8 +1,8 @@
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, ShieldCheck, Sparkles } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import './ShopSuitabilityGlassButton.css';
 import './ShopSuitabilityExperience.css';
+import './ShopSuitabilityGlassButton.css';
 
 const STORAGE_KEY = 'wathiq-shop-skin-preferences:v1';
 const API_BASE = String(import.meta.env.VITE_ANALYZE_API_URL || 'https://oilguard-backend.vercel.app').replace(/\/+$/, '');
