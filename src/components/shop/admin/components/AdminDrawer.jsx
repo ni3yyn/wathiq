@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 
 export default function AdminDrawer({
   open, onClose, title, eyebrow, description, children, footer,
-  dir = 'ltr', closeLabel,
+  dir = 'ltr', closeLabel, variant = 'default',
 }) {
   const panelRef = useRef(null);
   const scrollRef = useRef(null);
@@ -94,7 +94,7 @@ export default function AdminDrawer({
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="shop-admin-drawer-root" dir="ltr">
+    <div className={'shop-admin-drawer-root' + (variant === 'purchase' ? ' is-purchase-style' : '')} dir="ltr">
       <div className="shop-admin-drawer-backdrop" onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}>
