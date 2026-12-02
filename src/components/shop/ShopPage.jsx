@@ -1318,15 +1318,23 @@ export default function ShopPage() {
         title="تصفية المنتجات"
         dir="rtl"
         contentKey="filters"
-        footer={(
-          <div className="shop-filter-drawer-footer">
-            <button type="button" className="shop-button shop-button--quiet" onClick={clearBrowseFilters}
-              disabled={activeFilterCount === 0}>{copy.clearFilters}</button>
-            <ShopPrimaryButton type="button" className="shop-filter-apply" onClick={closeFiltersDrawer}>
+        footer={{
+          secondary: (
+            <button
+              type="button"
+              className="shop-drawer-secondary-action"
+              onClick={clearBrowseFilters}
+              disabled={activeFilterCount === 0}
+            >
+              {copy.clearFilters}
+            </button>
+          ),
+          primary: (
+            <ShopPrimaryButton type="button" className="shop-primary-button--wide" onClick={closeFiltersDrawer}>
               {copy.filterShowResults.replace('{count}', visibleProducts.length.toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ'))}
             </ShopPrimaryButton>
-          </div>
-        )}
+          ),
+        }}
       >
         <ShopFilterControls
           categories={categories}
