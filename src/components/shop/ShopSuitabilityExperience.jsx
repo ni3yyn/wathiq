@@ -1138,6 +1138,17 @@ export default function ShopSuitabilityExperience({
         ) : null}
       </div>
 
+      <div
+        className={'shop-suitability-auto-progress' + (advanceDelay ? ' is-running' : '')}
+        aria-hidden="true"
+      >
+        <span
+          key={advanceToken}
+          style={{ '--advance-duration': advanceDelay + 'ms' }}
+        />
+      </div>
+      <p className="shop-suitability-privacy">{copy.privacy}</p>
+
       {(
         (step === 0 && Boolean(profile.skinType) && !scalpTouched)
         || step === 1
@@ -1154,17 +1165,6 @@ export default function ShopSuitabilityExperience({
           </button>
         </div>
       ) : null}
-
-      <div
-        className={'shop-suitability-auto-progress' + (advanceDelay ? ' is-running' : '')}
-        aria-hidden="true"
-      >
-        <span
-          key={advanceToken}
-          style={{ '--advance-duration': advanceDelay + 'ms' }}
-        />
-      </div>
-      <p className="shop-suitability-privacy">{copy.privacy}</p>
     </div>
   );
 
