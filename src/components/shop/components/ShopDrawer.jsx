@@ -55,6 +55,7 @@ function renderDrawerFooter(footer, dir) {
 export default function ShopDrawer({
   open, onClose, title, eyebrow, description, children, footer, dir, closeLabel, contentKey,
   compactHeader = false,
+  fullScreen = false,
   prewarm = false,
   showCloseButton = true,
 }) {
@@ -230,7 +231,7 @@ export default function ShopDrawer({
       >
         <aside
           ref={panelRef}
-          className={'shop-drawer' + (displayedContent.compactHeader ? ' shop-drawer--compact' : '')}
+          className={'shop-drawer' + (displayedContent.compactHeader ? ' shop-drawer--compact' : '') + (fullScreen ? ' shop-drawer--fullscreen' : '')}
           dir={displayedContent.dir}
           role="dialog"
           aria-modal="true"
