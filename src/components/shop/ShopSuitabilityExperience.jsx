@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, ShieldCheck, Sparkles } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { ShopSuitabilityGlassDefinitions, SHOP_SUITABILITY_GLASS_FILTER_ID } from './ShopSuitabilityGlass';
+import './ShopSuitabilityGlassButton.css';
 import './ShopSuitabilityExperience.css';
 
 const STORAGE_KEY = 'wathiq-shop-skin-preferences:v1';
@@ -532,15 +532,9 @@ const MemoizedOptionIllustration = memo(OptionIllustration);
 const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, item, group, index = 0 }) {
   return (
     <div className="shop-suitability-glass-slot">
-      <span className="shop-suitability-liquid-glass" aria-hidden="true">
-        <span
-          className="shop-suitability-glass-surface"
-          style={{ filter: 'url(#' + SHOP_SUITABILITY_GLASS_FILTER_ID + ')' }}
-        />
-      </span>
       <button
         type="button"
-        className={'shop-suitability-choice' + (active ? ' is-selected' : '')}
+        className={'shop-suitability-choice glass-btn' + (active ? ' is-selected' : '')}
         aria-pressed={active}
         onClick={onClick}
         dir={dir}
@@ -553,7 +547,6 @@ const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir
           <MemoizedOptionIllustration id={item?.id || 'other'} group={group || 'other'} />
         </span>
         <span className="shop-suitability-choice-label">{children}</span>
-        <span className="shop-suitability-choice-glint" aria-hidden="true" />
       </button>
     </div>
   );
@@ -1044,7 +1037,6 @@ export default function ShopSuitabilityExperience({
     const questionCount = 6;
     return (
       <div className="shop-suitability-quiz" dir={dir}>
-        <ShopSuitabilityGlassDefinitions />
         <div className="shop-suitability-progress" style={{ '--question-count': questionCount }} aria-label={copy.progress + ' ' + (step + 1) + ' / ' + questionCount}>
           {Array.from({ length: questionCount }, (_, index) => <span key={index} className={index <= step ? 'is-active' : ''} />)}
         </div>

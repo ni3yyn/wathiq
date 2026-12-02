@@ -1,6 +1,15 @@
-MIT License
+# Liquid Glass Components — MIT License
 
-Copyright (c) 2025 MAX ROVENSKY
+The Wathiq suitability answer-button styling in `ShopSuitabilityGlassButton.css`
+is adapted from the `glass-button.css` component in
+[Liquid Glass Components](https://github.com/jcm-developer/liquid-glass-components)
+v2.1.0 by Jaume Cortés Monzón.
+
+The optional refraction JavaScript and backdrop blur are not included. The
+adaptation retains the specular rim, inset highlights, translucent tint,
+accessible focus/contrast fallbacks and press response.
+
+Copyright (c) 2026 Jaume Cortés Monzón
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
