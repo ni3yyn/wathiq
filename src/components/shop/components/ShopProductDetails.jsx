@@ -1,6 +1,6 @@
 import { memo, useId, useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, ChevronDown, ImageOff, ShoppingBag, Truck, Zap,
+  ArrowLeft, ArrowRight, ChevronDown, ImageOff, ShieldCheck, ShoppingBag, Truck, Zap,
 } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
 import ShopPrimaryButton from './ShopPrimaryButton';
@@ -71,7 +71,7 @@ function ShopProductTips({ steps, lang, copy }) {
 
 function ShopProductDetails({
   product, state, lang, copy, dir, cartQuantity = 0,
-  onBack, onAddToCart, onBuyNow, onRetry,
+  onBack, onAddToCart, onBuyNow, onRetry, onCheckSuitability,
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   const isRtl = dir === 'rtl';
@@ -211,6 +211,15 @@ function ShopProductDetails({
               <span>{copy.buyNow}</span>
             </ShopPrimaryButton>
           </div>
+
+          <button
+            type="button"
+            className="shop-detail-suitability"
+            onClick={() => onCheckSuitability?.(product)}
+          >
+            <ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />
+            <span>{lang === 'ar' ? 'هل يناسب بشرتك؟' : lang === 'fr' ? 'Ce produit vous convient-il ?' : 'Is it suitable for you?'}</span>
+          </button>
 
           <div className="shop-detail-delivery">
             <Truck size={18} aria-hidden="true" />
