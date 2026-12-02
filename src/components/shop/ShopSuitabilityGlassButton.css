@@ -82,8 +82,8 @@
   -webkit-backdrop-filter:none !important;
   backdrop-filter:none !important;
   filter:none !important;
-  opacity:1 !important;
-  transform:translate3d(0,0,0) scale(1) !important;
+  opacity:1;
+  transform:translate3d(0,0,0) scale(1);
   cursor:pointer;
   user-select:none;
   touch-action:manipulation;
