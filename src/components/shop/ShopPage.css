@@ -5176,3 +5176,84 @@ textarea.shop-text-control {
   color: var(--shop-ink);
   font-weight: 750;
 }
+
+
+/* Wathiq's product-fit helper stays separate from the purchase actions. */
+.shop-detail-suitability {
+  display:flex;
+  width:100%;
+  min-height:48px;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  margin-top:13px;
+  padding:10px 14px;
+  border:1px solid rgba(38,123,95,.18);
+  border-radius:18px 18px 18px 9px;
+  background:rgba(38,123,95,.055);
+  color:#1d674f;
+  font-size:.88rem;
+  font-weight:850;
+  cursor:pointer;
+  transition:background 180ms ease,border-color 180ms ease,transform 180ms ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.shop-detail-suitability:hover {
+  border-color:rgba(38,123,95,.38);
+  background:rgba(38,123,95,.095);
+}
+.shop-detail-suitability:active { transform:scale(.99); }
+
+/* Fixed catalogue CTA: centered in the available space beside the floating bag. */
+.shop-suitability-floating-cta {
+  position:fixed;
+  z-index:1080;
+  left:50%;
+  bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  min-width:210px;
+  min-height:54px;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:10px 22px;
+  border:1px solid rgba(29,103,79,.13);
+  border-radius:60px 60px 60px 25px;
+  background:rgba(29,103,79,.96);
+  color:#fff;
+  box-shadow:0 12px 32px -17px rgba(12,45,33,.48),0 2px 7px rgba(20,53,43,.1);
+  -webkit-backdrop-filter:blur(16px) saturate(1.12);
+  backdrop-filter:blur(16px) saturate(1.12);
+  font-size:.93rem;
+  font-weight:900;
+  cursor:pointer;
+  transform:translateX(-50%);
+  transition:background 180ms ease,box-shadow 180ms ease,transform 180ms ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.shop-suitability-floating-cta:hover {
+  background:#175b45;
+  box-shadow:0 14px 34px -17px rgba(12,45,33,.54),0 3px 9px rgba(20,53,43,.12);
+}
+.shop-suitability-floating-cta:active { transform:translateX(-50%) scale(.97); }
+.shop-suitability-floating-cta:focus-visible,
+.shop-detail-suitability:focus-visible {
+  outline:2px solid #267b5f;
+  outline-offset:3px;
+}
+@media (max-width:640px) {
+  .shop-suitability-floating-cta {
+    left:calc(50% + 22px);
+    bottom:calc(13px + env(safe-area-inset-bottom,0px));
+    width:min(230px,calc(100vw - 112px));
+    min-width:0;
+    min-height:52px;
+    padding-inline:12px;
+    font-size:.86rem;
+  }
+  .shop-main:not(.shop-main--detail) { padding-bottom:calc(2rem + 84px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-detail-suitability,
+  .shop-suitability-floating-cta { transition:none; }
+}
