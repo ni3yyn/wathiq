@@ -950,6 +950,7 @@ export default function ShopSuitabilityExperience({
     questionTransition,
     step,
     profile.skinType,
+    profile.scalpType,
     scalpTouched,
     transitionToStep,
     clearAutoAdvance,
