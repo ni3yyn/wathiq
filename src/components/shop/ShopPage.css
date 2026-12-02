@@ -5283,3 +5283,14 @@ textarea.shop-text-control {
     backdrop-filter:none !important;
   }
 }
+
+
+/* Keep the shop page sharp behind every drawer at every viewport size.
+   The generic suitability drawer does not use the purchase/right-swipe modifiers,
+   so it must not inherit the legacy full-screen backdrop blur. */
+.shop-drawer-layer,
+.shop-drawer-layer--purchase,
+.shop-drawer-layer--right-swipe {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
