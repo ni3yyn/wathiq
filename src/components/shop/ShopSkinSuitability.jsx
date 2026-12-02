@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ArrowLeft, ArrowRight, Check, ChevronDown, LoaderCircle, ShieldCheck, Sparkles } from 'lucide-react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, ArrowLeft, ArrowRight, Check, LoaderCircle, ShieldCheck, Sparkles } from 'lucide-react';
 import ShopDrawer from './components/ShopDrawer';
 import './ShopSkinSuitability.css';
 
