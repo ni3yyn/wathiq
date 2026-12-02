@@ -744,7 +744,7 @@ export default function ShopSuitabilityExperience({
         ? computedStyle.boxShadow
         : '0 12px 32px -17px rgba(12,45,33,.48)',
       color: computedStyle?.color || '#fff',
-      label: trigger?.textContent?.replace(/\\s+/g, ' ').trim() || '',
+      label: trigger?.textContent?.replace(/\s+/g, ' ').trim() || '',
     };
     setOrigin(rect && rect.width > 0 && rect.height > 0 ? {
       top: rect.top,
