@@ -1132,3 +1132,42 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   backdrop-filter:none !important;
   filter:none !important;
 }
+
+
+/* Keep the active quiz centered in the usable viewport below the fixed top bar.
+   The scene owns the available height; the quiz itself must keep natural content height. */
+.shop-suitability-scene-stack {
+  display:flex;
+  box-sizing:border-box;
+  min-height:calc(100dvh - 72px - 34px - env(safe-area-inset-bottom,0px));
+  align-items:center;
+  justify-content:safe center;
+}
+
+.shop-suitability-question-panel.is-active {
+  flex:0 0 auto;
+  align-self:center;
+  width:100%;
+  padding-block:0;
+}
+
+.shop-suitability-quiz {
+  width:min(100%,760px);
+  min-height:0 !important;
+  height:auto;
+  justify-content:center;
+  margin-inline:auto;
+  padding-block:0 !important;
+}
+
+@media (max-width:760px) {
+  .shop-suitability-scene-stack {
+    min-height:calc(100dvh - 64px - 34px - env(safe-area-inset-bottom,0px));
+  }
+}
+
+@media (max-width:420px) {
+  .shop-suitability-scene-stack {
+    min-height:calc(100dvh - 60px - 34px - env(safe-area-inset-bottom,0px));
+  }
+}
