@@ -1291,3 +1291,33 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 @media (prefers-reduced-motion:reduce) {
   .shop-suitability-experience-portal { scroll-behavior:auto; }
 }
+
+/* LiquidGlass is an optical overlay; only its real answer controls receive taps. */
+.shop-suitability-liquid-glass,
+.shop-suitability-liquid-glass > svg,
+.shop-suitability-liquid-glass > .glass,
+.shop-suitability-liquid-glass .glass__warp {
+  pointer-events:none !important;
+}
+.shop-suitability-liquid-glass > .glass > div:not(.glass__warp),
+.shop-suitability-liquid-glass .shop-suitability-choice {
+  pointer-events:auto !important;
+  touch-action:manipulation;
+}
+.shop-suitability-progress {
+  grid-template-columns:repeat(var(--question-count,6),minmax(0,1fr));
+}
+.shop-suitability-experience-topbar {
+  display:flex;
+  justify-content:flex-end;
+}
+.shop-suitability-experience-brand {
+  margin-inline-start:auto;
+}
+.shop-suitability-advance-row {
+  display:none !important;
+}
+.shop-suitability-back,
+.shop-suitability-close {
+  display:none !important;
+}
