@@ -563,6 +563,7 @@ export default function ShopSuitabilityExperience({
   const [isExpanded, setIsExpanded] = useState(false);
   const [origin, setOrigin] = useState(null);
   const [questionTransition, setQuestionTransition] = useState('idle');
+  const [questionMovement, setQuestionMovement] = useState('forward');
   const [advanceDelay, setAdvanceDelay] = useState(0);
   const [advanceToken, setAdvanceToken] = useState(0);
   const requestSequence = useRef(0);
@@ -642,6 +643,7 @@ export default function ShopSuitabilityExperience({
   const transitionToStep = useCallback((nextStep) => {
     clearAutoAdvance();
     if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+    setQuestionMovement(nextStep >= step ? 'forward' : 'backward');
     setAdvanceDelay(0);
     setQuestionTransition('exiting');
     transitionTimerRef.current = window.setTimeout(() => {
@@ -652,7 +654,7 @@ export default function ShopSuitabilityExperience({
         transitionTimerRef.current = 0;
       }, 560);
     }, 230);
-  }, [clearAutoAdvance]);
+  }, [clearAutoAdvance, step]);
 
   const submitQuiz = useCallback(() => {
     if (!profile.skinType) {
@@ -681,6 +683,7 @@ export default function ShopSuitabilityExperience({
     setErrorCode('');
     setPhase('quiz');
     requestSequence.current += 1;
+    setQuestionMovement('forward');
     setQuestionTransition('entering');
     setScene('quiz');
     transitionTimerRef.current = window.setTimeout(() => {
@@ -979,6 +982,7 @@ export default function ShopSuitabilityExperience({
         key={step}
         className={'shop-suitability-question-scene' + (questionTransition === 'exiting' ? ' is-exiting' : questionTransition === 'entering' ? ' is-entering' : '')}
         data-direction={dir}
+        data-movement={questionMovement}
       >
         {step === 0 ? (
           <div className="shop-suitability-step">
