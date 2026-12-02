@@ -772,6 +772,11 @@ export default function ShopSuitabilityExperience({
       setPhase('quiz');
     }
 
+    clearAutoAdvance();
+    if (transitionTimerRef.current) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = 0;
+    }
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const firstFrame = window.requestAnimationFrame(() => {
       const secondFrame = window.requestAnimationFrame(() => setIsExpanded(true));
@@ -790,8 +795,13 @@ export default function ShopSuitabilityExperience({
         window.clearTimeout(expansionTimerRef.current);
         expansionTimerRef.current = 0;
       }
+      clearAutoAdvance();
+      if (transitionTimerRef.current) {
+        window.clearTimeout(transitionTimerRef.current);
+        transitionTimerRef.current = 0;
+      }
     };
-  }, [open, mode, productId, runEvaluation, triggerElement, portalTarget, closeExperience]);
+  }, [open, mode, productId, runEvaluation, triggerElement, portalTarget, closeExperience, clearAutoAdvance]);
 
   useEffect(() => {
     if (!isMounted) return undefined;
