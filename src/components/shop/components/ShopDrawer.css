@@ -491,3 +491,18 @@
     will-change:auto;
   }
 }
+
+
+/* Opt-in immersive drawer surface; other drawer frames remain unchanged. */
+.shop-drawer--fullscreen {
+  --shop-drawer-width:100vw;
+  width:100vw;
+  max-width:100vw;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.shop-drawer--fullscreen.shop-drawer--compact {
+  height:100dvh;
+  max-height:100dvh;
+}
