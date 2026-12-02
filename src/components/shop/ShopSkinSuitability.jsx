@@ -300,9 +300,9 @@ const getStatusText = (status, copy) => {
 };
 
 function RevealText({ text }) {
-  const words = String(text || '').split(/(\\s+)/);
+  const words = String(text || '').split(/(\s+)/);
   return <span className="shop-suitability-reveal" aria-label={String(text || '')}>
-    {words.map((word,index) => /\\s+/.test(word) ? word :
+    {words.map((word,index) => /\s+/.test(word) ? word :
       <span className="shop-suitability-reveal-word" style={{'--reveal-index':index}} key={index} aria-hidden="true">{word}</span>)}
   </span>;
 }
