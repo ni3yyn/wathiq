@@ -1364,3 +1364,32 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 .shop-suitability-question-panel.is-active .shop-suitability-glass-slot {
   pointer-events:auto !important;
 }
+
+/* Final hit-testing contract: never inert/disable the quiz scene during motion. */
+.shop-suitability-experience-portal,
+.shop-suitability-experience-shell,
+.shop-suitability-experience-canvas,
+.shop-suitability-experience-scroll,
+.shop-suitability-scene-stack,
+.shop-suitability-question-panel.is-active,
+.shop-suitability-question-panel.is-active .shop-suitability-quiz,
+.shop-suitability-question-panel.is-active .shop-suitability-question-scene,
+.shop-suitability-question-panel.is-active .shop-suitability-step,
+.shop-suitability-question-panel.is-active .shop-suitability-options,
+.shop-suitability-question-panel.is-active .shop-suitability-glass-slot {
+  pointer-events:auto !important;
+}
+.shop-suitability-question-scene.is-exiting {
+  pointer-events:auto !important;
+}
+.shop-suitability-experience-portal {
+  z-index:2147483646 !important;
+}
+.shop-suitability-experience-shell {
+  z-index:1 !important;
+}
+.shop-suitability-glass-slot > .shop-suitability-choice {
+  z-index:2147483647 !important;
+  pointer-events:auto !important;
+  cursor:pointer !important;
+}
