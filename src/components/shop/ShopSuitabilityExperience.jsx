@@ -549,24 +549,25 @@ function ChoiceButton({ active, children, onClick, dir, item, group, index = 0 }
         }}
         mode="standard"
       >
-        <button
-          type="button"
-          className={'shop-suitability-choice' + (active ? ' is-selected' : '')}
-          aria-pressed={active}
-          onClick={onClick}
-          dir={dir}
-          style={{ '--option-index': index }}
-        >
-          <span className="shop-suitability-choice-mark" aria-hidden="true">
-            {active ? <Check size={15} strokeWidth={2.7} /> : null}
-          </span>
-          <span className="shop-suitability-choice-art">
-            <OptionIllustration id={item?.id || 'other'} group={group || 'other'} />
-          </span>
-          <span className="shop-suitability-choice-label">{children}</span>
-          <span className="shop-suitability-choice-glint" aria-hidden="true" />
-        </button>
+        <span className="shop-suitability-glass-surface" aria-hidden="true" />
       </LiquidGlass>
+      <button
+        type="button"
+        className={'shop-suitability-choice' + (active ? ' is-selected' : '')}
+        aria-pressed={active}
+        onClick={onClick}
+        dir={dir}
+        style={{ '--option-index': index }}
+      >
+        <span className="shop-suitability-choice-mark" aria-hidden="true">
+          {active ? <Check size={15} strokeWidth={2.7} /> : null}
+        </span>
+        <span className="shop-suitability-choice-art">
+          <OptionIllustration id={item?.id || 'other'} group={group || 'other'} />
+        </span>
+        <span className="shop-suitability-choice-label">{children}</span>
+        <span className="shop-suitability-choice-glint" aria-hidden="true" />
+      </button>
     </div>
   );
 }
