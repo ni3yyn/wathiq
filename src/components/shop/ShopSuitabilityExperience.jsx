@@ -639,21 +639,13 @@ export default function ShopSuitabilityExperience({
       window.clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = 0;
     }
+    setAdvanceDelay(0);
   }, []);
 
   const scheduleAutoAdvance = useCallback((delay = 1150) => {
     setAdvanceDelay(delay);
     setAdvanceToken((current) => current + 1);
   }, []);
-
-  useEffect(() => {
-    if (!advanceToken || !advanceDelay || scene !== 'quiz' || questionTransition !== 'idle') return undefined;
-    const timer = window.setTimeout(() => {
-      if (step === 5) submitQuiz();
-      else transitionToStep(step + 1);
-    }, advanceDelay);
-    return () => window.clearTimeout(timer);
-  }, [advanceToken, advanceDelay, scene, questionTransition, step, submitQuiz, transitionToStep]);
 
   const runEvaluation = useCallback(async (selectedProfile) => {
     const sequence = ++requestSequence.current;
@@ -733,6 +725,15 @@ export default function ShopSuitabilityExperience({
     setScene('thank-you');
     void runEvaluation(safeProfile);
   }, [profile, runEvaluation]);
+
+  useEffect(() => {
+    if (!advanceToken || !advanceDelay || scene !== 'quiz' || questionTransition !== 'idle') return undefined;
+    const timer = window.setTimeout(() => {
+      if (step === 5) submitQuiz();
+      else transitionToStep(step + 1);
+    }, advanceDelay);
+    return () => window.clearTimeout(timer);
+  }, [advanceToken, advanceDelay, scene, questionTransition, step, submitQuiz, transitionToStep]);
 
   const editAnswers = useCallback(() => {
     clearAutoAdvance();
