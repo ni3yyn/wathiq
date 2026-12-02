@@ -2637,10 +2637,10 @@ textarea.shop-text-control {
   --shop-filter-column-width:clamp(205px,18vw,236px);
   gap:0;
   grid-template-columns:0px minmax(0,1fr);
-  transition:
-    grid-template-columns 680ms cubic-bezier(.22,1,.36,1),
-    column-gap 680ms cubic-bezier(.22,1,.36,1);
-  will-change:grid-template-columns;
+  /* The final grid geometry is applied once. Product cards animate between
+     their previous and next boxes with compositor-friendly FLIP transforms. */
+  transition:none;
+  will-change:auto;
 }
 .shop-browser-layout.has-filter-rail {
   grid-template-columns:var(--shop-filter-column-width) minmax(0,1fr);
