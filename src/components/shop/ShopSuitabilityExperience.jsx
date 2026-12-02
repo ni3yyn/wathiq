@@ -529,17 +529,44 @@ function OptionIllustration({ id, group }) {
 
 function ChoiceButton({ active, children, onClick, dir, item, group, index = 0 }) {
   return (
-    <LiquidGlass className="shop-suitability-liquid-glass" displacementScale={22}
-      blurAmount={0.055} saturation={155} aberrationIntensity={1.1}
-      elasticity={0.16} cornerRadius={18} padding="0" style={{ width: "100%", height: "100%" }} mode="standard">
-      <button type="button" className={'shop-suitability-choice' + (active ? ' is-selected' : '')}
-        aria-pressed={active} onClick={onClick} dir={dir} style={{ '--option-index': index }}>
-        <span className="shop-suitability-choice-mark" aria-hidden="true">{active ? <Check size={15} strokeWidth={2.7} /> : null}</span>
-        <span className="shop-suitability-choice-art"><OptionIllustration id={item?.id || 'other'} group={group || 'other'} /></span>
-        <span className="shop-suitability-choice-label">{children}</span>
-        <span className="shop-suitability-choice-glint" aria-hidden="true" />
-      </button>
-    </LiquidGlass>
+    <div className="shop-suitability-glass-slot">
+      <LiquidGlass
+        className="shop-suitability-liquid-glass"
+        displacementScale={14}
+        blurAmount={0.055}
+        saturation={142}
+        aberrationIntensity={0.7}
+        elasticity={0}
+        cornerRadius={18}
+        padding="0"
+        style={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          width: '100%',
+          height: '100%',
+        }}
+        mode="standard"
+      >
+        <button
+          type="button"
+          className={'shop-suitability-choice' + (active ? ' is-selected' : '')}
+          aria-pressed={active}
+          onClick={onClick}
+          dir={dir}
+          style={{ '--option-index': index }}
+        >
+          <span className="shop-suitability-choice-mark" aria-hidden="true">
+            {active ? <Check size={15} strokeWidth={2.7} /> : null}
+          </span>
+          <span className="shop-suitability-choice-art">
+            <OptionIllustration id={item?.id || 'other'} group={group || 'other'} />
+          </span>
+          <span className="shop-suitability-choice-label">{children}</span>
+          <span className="shop-suitability-choice-glint" aria-hidden="true" />
+        </button>
+      </LiquidGlass>
+    </div>
   );
 }
 
