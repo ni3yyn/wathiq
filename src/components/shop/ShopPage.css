@@ -2091,7 +2091,6 @@ textarea.shop-text-control {
   color:var(--shop-accent) !important;
 }
 .shop-filter-drawer-footer .shop-filter-apply { flex:1 1 auto; }
-.shop-drawer:has(.shop-filter-controls) .shop-drawer-content { padding-top:4px; }
 .shop-drawer:has(.shop-filter-controls) .shop-filter-section:first-child { border-top:0; padding-top:13px; }
 
 @media (max-width:1120px) and (min-width:961px) {
