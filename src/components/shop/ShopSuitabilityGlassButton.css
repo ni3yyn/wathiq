@@ -36,7 +36,8 @@
   z-index:2 !important;
   display:flex;
   box-sizing:border-box;
-  width:100% !important;
+  width:fit-content !important;
+  max-width:100%;
   height:auto !important;
   min-width:0;
   min-height:72px !important;
@@ -537,7 +538,8 @@
   border-radius:24px 24px 24px 12px !important;
 }
 .shop-suitability-choice.glass-btn {
-  padding:6px 4px !important;
+  justify-self:center;
+  padding:5px 2px !important;
   min-height:76px !important;
   gap:4px;
   flex-direction:column;
@@ -560,10 +562,12 @@
   max-width:25px;
 }
 .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
-  flex:1 1 auto;
-  width:100%;
+  flex:0 1 auto;
+  width:auto !important;
+  max-width:100%;
   min-width:0;
-  padding-inline:1px;
+  align-self:center;
+  padding-inline:0;
   font-size:clamp(1rem,1.12vw,1.1rem);
   font-weight:800;
   line-height:1.24;
@@ -590,7 +594,7 @@
   }
   .shop-suitability-choice.glass-btn {
     min-height:72px !important;
-    padding:5px 3px !important;
+    padding:4px 1px !important;
   }
   .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
     font-size:1rem;
@@ -600,7 +604,7 @@
   .shop-suitability-options { gap:7px; }
   .shop-suitability-choice.glass-btn {
     min-height:68px !important;
-    padding:4px 2px !important;
+    padding:3px 1px !important;
   }
   .shop-suitability-choice.glass-btn .shop-suitability-choice-art,
   .shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
