@@ -1,44 +1,54 @@
 /*
- * Wathiq suitability glass button.
+ * Wathiq suitability choices — adapted from the glass-button component in
+ * Liquid Glass Components v2.1.0 by Jaume Cortés Monzón (MIT).
+ * https://github.com/jcm-developer/liquid-glass-components
  *
- * Adapted from the "glass-button.css" component in Liquid Glass Components
- * v2.1.0 by Jaume Cortés Monzón (MIT).
- * Source: https://github.com/jcm-developer/liquid-glass-components
+ * Motion/UX references applied:
+ * - iurysza/agent-skills — better-ui (hover gating, touch states, icon alignment)
+ * - mthines/agent-skills — design/animations (interaction feedback, timing, safe properties)
  *
- * The optional refraction engine and all backdrop blur are intentionally omitted:
- * these controls sit over a soft gradient rather than photo/video content.
- * The rim, inset specular lighting, tint and press response remain.
+ * No backdrop blur, refraction engine, canvas, or extra runtime dependency.
+ * The optical material is made from crisp specular rims, tint, and short motion.
  */
 
 .shop-suitability-experience-portal {
-  --glass-tint-rgb: 255 255 255;
-  --glass-tint: .34;
-  --glass-rim: .88;
-  --glass-text-primary: #174735;
-  --glass-text-shadow: none;
-  --glass-bg: rgb(var(--glass-tint-rgb) / var(--glass-tint));
-  --glass-bg-hover: rgb(255 255 255 / .48);
-  --glass-shadow-rim:
-    inset 1.5px 1.5px 0 -0.5px rgb(255 255 255 / .94),
-    inset -1px -1px 0 -0.5px rgb(255 255 255 / .52),
-    inset 0 0 0 1px rgb(255 255 255 / .24);
-  --glass-shadow: none;
-  --glass-press-scale: 1.018;
-  --glass-duration-fast: 145ms;
-  --glass-easing-smooth: cubic-bezier(.2,.75,.25,1);
-  --glass-focus-offset: 3px;
-  --glass-focus-ring: 0 0 0 2px #fff, 0 0 0 4px #286f4e;
+  --glass-duration-fast:150ms;
+  --glass-easing-smooth:cubic-bezier(.2,.8,.2,1);
+  --glass-press-scale:.975;
+  font-family:"Thmanyah Sans",var(--font-main,"Tajawal",sans-serif);
+  font-synthesis:none;
+}
+
+.shop-suitability-options {
+  gap:12px;
+}
+.shop-suitability-options--skin,
+.shop-suitability-options--scalp {
+  width:min(100%,560px);
+}
+.shop-suitability-options--allergies {
+  width:min(100%,760px);
 }
 
 .shop-suitability-glass-slot {
-  contain:layout paint;
+  position:relative;
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  height:80px;
+  min-width:0;
+  min-height:0;
   overflow:visible;
+  isolation:isolate;
+  /* Layout containment is safe; paint containment would clip the hover scale. */
+  contain:layout;
 }
 
+/* Native React button is the only interactive layer. */
 .shop-suitability-choice.glass-btn {
   position:absolute !important;
   inset:0 !important;
-  z-index:5 !important;
+  z-index:2 !important;
   display:flex;
   box-sizing:border-box;
   width:100% !important;
@@ -46,38 +56,48 @@
   min-width:0;
   min-height:0 !important;
   margin:0;
-  padding:8px 10px 7px;
+  padding:9px 34px 9px 12px;
   align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  gap:3px;
+  justify-content:flex-start;
+  flex-direction:row;
+  gap:9px;
   overflow:hidden;
   isolation:isolate;
-  border:1px solid rgba(255,255,255,.92) !important;
-  border-radius:16px;
-  background:linear-gradient(145deg,rgba(255,255,255,.48),rgba(255,255,255,.28)) !important;
-  color:var(--glass-text-primary) !important;
-  text-align:center;
+  border:1px solid rgba(255,255,255,.94) !important;
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(255,255,255,.43),rgba(255,255,255,.24)) !important;
+  color:#174735 !important;
+  text-align:start;
+  font-family:"Thmanyah Sans",var(--font-main,"Tajawal",sans-serif) !important;
+  font-size:.92rem;
+  font-weight:700;
+  line-height:1.3;
+  letter-spacing:0;
+  font-synthesis:none;
   text-shadow:none;
-  box-shadow:var(--glass-shadow-rim) !important;
+  box-shadow:
+    inset 1.5px 1.5px 0 -0.5px rgba(255,255,255,.98),
+    inset -1px -1px 0 -0.5px rgba(255,255,255,.52),
+    inset 0 0 0 1px rgba(255,255,255,.2) !important;
   -webkit-backdrop-filter:none !important;
   backdrop-filter:none !important;
   filter:none !important;
   opacity:1 !important;
-  transform:none;
-  scale:1;
+  transform:translate3d(0,0,0) scale(1) !important;
   cursor:pointer;
   user-select:none;
   touch-action:manipulation;
   -webkit-tap-highlight-color:transparent;
   transition:
-    scale var(--glass-duration-fast) var(--glass-easing-smooth),
-    background var(--glass-duration-fast) var(--glass-easing-smooth),
-    border-color var(--glass-duration-fast) ease,
-    box-shadow var(--glass-duration-fast) ease !important;
-  animation:suitability-glass-button-arrive 220ms var(--glass-easing-smooth) both !important;
+    transform 150ms var(--glass-easing-smooth),
+    background 150ms var(--glass-easing-smooth),
+    border-color 150ms ease,
+    color 150ms ease !important;
+  animation:suitability-choice-enter 230ms var(--glass-easing-smooth) both !important;
+  animation-delay:calc(var(--option-index,0) * 34ms + 35ms);
 }
 
+/* Static optical rim; only the highlight opacity moves. */
 .shop-suitability-choice.glass-btn::before {
   content:"";
   position:absolute;
@@ -88,17 +108,17 @@
   background:
     linear-gradient(
       132deg,
-      rgba(255,255,255,.46) 0%,
-      rgba(255,255,255,.16) 28%,
+      rgba(255,255,255,.54) 0%,
+      rgba(255,255,255,.18) 25%,
       transparent 48%,
-      rgba(255,255,255,.07) 72%,
-      rgba(255,255,255,.28) 100%
+      rgba(255,255,255,.07) 76%,
+      rgba(255,255,255,.32) 100%
     );
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.96),
-    inset 1px 0 0 rgba(255,255,255,.36),
+    inset 0 1px 0 rgba(255,255,255,.98),
+    inset 1px 0 0 rgba(255,255,255,.4),
     inset 0 -1px 0 rgba(255,255,255,.34);
-  opacity:.9;
+  opacity:.92;
   pointer-events:none;
 }
 
@@ -112,91 +132,202 @@
   background:
     radial-gradient(
       125px circle at var(--glass-mx,50%) var(--glass-my,50%),
-      rgba(255,255,255,.48),
+      rgba(255,255,255,.55),
       transparent 72%
     );
   opacity:0;
-  transition:opacity var(--glass-duration-fast) ease;
+  transition:opacity 150ms ease;
 }
 
-.shop-suitability-choice.glass-btn > * {
+/* Scope content layering: the marker below must keep its absolute geometry. */
+.shop-suitability-choice.glass-btn > .shop-suitability-choice-art,
+.shop-suitability-choice.glass-btn > .shop-suitability-choice-label {
   position:relative;
   z-index:1;
 }
 
-.shop-suitability-choice.glass-btn:hover {
-  border-color:rgba(255,255,255,1) !important;
-  background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.36)) !important;
-  box-shadow:
-    inset 1.5px 1.5px 0 -0.5px rgba(255,255,255,.98),
-    inset -1px -1px 0 -0.5px rgba(255,255,255,.56),
-    inset 0 0 0 1px rgba(255,255,255,.3) !important;
-}
-
-.shop-suitability-choice.glass-btn:hover::after,
-.shop-suitability-choice.glass-btn:active::after {
-  opacity:.9;
-}
-
-.shop-suitability-choice.glass-btn:active {
-  scale:var(--glass-press-scale);
-}
-
-.shop-suitability-choice.glass-btn.is-selected {
-  border-color:rgba(48,137,96,.76) !important;
-  background:linear-gradient(145deg,rgba(248,255,250,.72),rgba(222,245,231,.52)) !important;
-  color:#12452f !important;
-  box-shadow:
-    inset 1.5px 1.5px 0 -0.5px rgba(255,255,255,.98),
-    inset -1px -1px 0 -0.5px rgba(255,255,255,.68),
-    inset 0 0 0 1px rgba(52,139,98,.22),
-    inset 0 -8px 18px -16px rgba(35,122,79,.3) !important;
-}
-
-.shop-suitability-choice.glass-btn.is-selected::before {
-  background:
-    linear-gradient(
-      132deg,
-      rgba(255,255,255,.58) 0%,
-      rgba(255,255,255,.2) 30%,
-      transparent 52%,
-      rgba(221,250,232,.12) 78%,
-      rgba(255,255,255,.3) 100%
-    );
-}
-
-.shop-suitability-choice.glass-btn:focus-visible {
-  outline:2px solid #205f42;
-  outline-offset:3px;
-  box-shadow:var(--glass-shadow-rim),var(--glass-focus-ring) !important;
-}
-
-.shop-suitability-choice.glass-btn .shop-suitability-choice-mark {
-  border:1px solid rgba(40,105,74,.16);
-  background:rgba(255,255,255,.48);
-  color:#236b49;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.92);
-}
-
-.shop-suitability-choice.glass-btn.is-selected .shop-suitability-choice-mark {
-  border-color:rgba(45,126,87,.2);
-  background:rgba(255,255,255,.86);
-  color:#1e8054;
-}
-
 .shop-suitability-choice.glass-btn .shop-suitability-choice-art {
-  color:#31845e !important;
+  display:grid;
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  place-items:center;
+  color:#287a58 !important;
+  transform:scale(1);
+  transition:transform 180ms var(--glass-easing-smooth);
+}
+
+.shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
+  display:block;
+  width:42px;
+  height:42px;
+  max-width:42px;
+  overflow:visible;
+  color:inherit;
 }
 
 .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  max-width:100%;
   color:#174735 !important;
-  font-weight:600;
+  font-family:inherit !important;
+  font-size:.92rem;
+  font-weight:700;
+  line-height:1.32;
+  letter-spacing:0;
+  text-align:start;
+  text-wrap:pretty;
+  overflow-wrap:anywhere;
   text-shadow:none;
 }
 
+/* Fixed logical-end checkbox slot. It never enters or leaves layout. */
+.shop-suitability-choice.glass-btn .shop-suitability-choice-mark {
+  position:absolute !important;
+  z-index:3;
+  top:7px;
+  inset-inline-end:7px;
+  display:grid;
+  box-sizing:border-box;
+  width:20px;
+  height:20px;
+  padding:0;
+  place-items:center;
+  border:1px solid rgba(35,94,66,.22);
+  border-radius:7px;
+  background:rgba(255,255,255,.62);
+  color:#2c7955;
+  opacity:.56;
+  transform:scale(.94);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95);
+  transition:
+    opacity 140ms ease,
+    transform 170ms var(--glass-easing-smooth),
+    background 150ms ease,
+    border-color 150ms ease;
+  pointer-events:none;
+}
+
+.shop-suitability-choice.glass-btn .shop-suitability-choice-mark svg {
+  display:block;
+  width:13px;
+  height:13px;
+  opacity:0;
+  transform:scale(.62);
+  transition:opacity 120ms ease,transform 170ms var(--glass-easing-smooth);
+}
+
+.shop-suitability-choice.glass-btn.is-selected {
+  border-color:rgba(42,129,88,.72) !important;
+  background:linear-gradient(145deg,rgba(248,255,250,.68),rgba(221,244,230,.5)) !important;
+  color:#12452f !important;
+  box-shadow:
+    inset 1.5px 1.5px 0 -0.5px rgba(255,255,255,.98),
+    inset -1px -1px 0 -0.5px rgba(255,255,255,.64),
+    inset 0 0 0 1px rgba(52,139,98,.2) !important;
+  transform:translate3d(0,0,0) scale(1) !important;
+}
+.shop-suitability-choice.glass-btn.is-selected::after {
+  opacity:.28;
+}
+.shop-suitability-choice.glass-btn.is-selected .shop-suitability-choice-art {
+  transform:scale(1.035);
+}
+.shop-suitability-choice.glass-btn.is-selected .shop-suitability-choice-mark {
+  border-color:rgba(37,121,81,.3);
+  background:#287b55;
+  color:#fff;
+  opacity:1;
+  transform:scale(1);
+}
+.shop-suitability-choice.glass-btn.is-selected .shop-suitability-choice-mark svg {
+  opacity:1;
+  transform:scale(1);
+}
+
+/* Remove the old upward translate on every pointer type; hover only scales slightly. */
+.shop-suitability-choice.glass-btn:hover:not(.is-selected) {
+  transform:translate3d(0,0,0) scale(1.008) !important;
+}
+.shop-suitability-choice.glass-btn:active {
+  transform:translate3d(0,0,0) scale(.975) !important;
+  transition-duration:85ms !important;
+}
 @media (hover:hover) and (pointer:fine) {
+  .shop-suitability-choice.glass-btn:hover:not(.is-selected)::after {
+    opacity:.56;
+  }
+  .shop-suitability-choice.glass-btn:hover:not(.is-selected) .shop-suitability-choice-art {
+    transform:scale(1.035);
+  }
+}
+@media (hover:none) {
   .shop-suitability-choice.glass-btn:hover:not(.is-selected) {
-    scale:1.008;
+    transform:translate3d(0,0,0) scale(1) !important;
+  }
+}
+
+/* Keep question changes responsive and coherent with the 140ms exit timer. */
+.shop-suitability-question-scene.is-exiting {
+  animation:suitability-question-skill-exit 135ms ease-in both !important;
+}
+.shop-suitability-question-scene.is-entering {
+  animation:suitability-question-skill-enter 230ms var(--glass-easing-smooth) both !important;
+}
+.shop-suitability-question-panel.is-active {
+  animation:suitability-question-panel-skill-enter 300ms var(--glass-easing-smooth) both !important;
+}
+
+@keyframes suitability-choice-enter {
+  from { opacity:0; transform:translate3d(0,6px,0) scale(.99); }
+  to { opacity:1; transform:translate3d(0,0,0) scale(1); }
+}
+@keyframes suitability-question-skill-exit {
+  from { opacity:1; transform:translate3d(0,0,0); }
+  to { opacity:0; transform:translate3d(0,-4px,0); }
+}
+@keyframes suitability-question-skill-enter {
+  from { opacity:0; transform:translate3d(0,7px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes suitability-question-panel-skill-enter {
+  from { opacity:0; transform:translate3d(0,9px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+
+@media (max-width:760px) {
+  .shop-suitability-options {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .shop-suitability-glass-slot {
+    height:78px;
+  }
+  .shop-suitability-choice.glass-btn {
+    padding:8px 32px 8px 9px;
+    border-radius:21px;
+    gap:7px;
+    font-size:.86rem;
+  }
+  .shop-suitability-choice.glass-btn .shop-suitability-choice-art,
+  .shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
+    width:36px;
+    height:36px;
+    max-width:36px;
+    flex-basis:36px;
+  }
+  .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
+    font-size:.86rem;
+    line-height:1.25;
+  }
+  .shop-suitability-choice.glass-btn .shop-suitability-choice-mark {
+    width:19px;
+    height:19px;
+    top:6px;
+    inset-inline-end:6px;
+    border-radius:6px;
   }
 }
 
@@ -213,7 +344,6 @@
     display:none;
   }
 }
-
 @media (prefers-contrast:more) {
   .shop-suitability-choice.glass-btn,
   .shop-suitability-choice.glass-btn.is-selected {
@@ -227,18 +357,22 @@
     display:none;
   }
 }
-
 @media (prefers-reduced-motion:reduce) {
   .shop-suitability-choice.glass-btn,
-  .shop-suitability-choice.glass-btn::after {
-    transition:none !important;
+  .shop-suitability-choice.glass-btn::before,
+  .shop-suitability-choice.glass-btn::after,
+  .shop-suitability-choice.glass-btn .shop-suitability-choice-mark,
+  .shop-suitability-choice.glass-btn .shop-suitability-choice-mark svg,
+  .shop-suitability-choice.glass-btn .shop-suitability-choice-art {
     animation:none !important;
+    transition:none !important;
   }
-  .shop-suitability-choice.glass-btn:active {
-    scale:1;
+  .shop-suitability-choice.glass-btn:active,
+  .shop-suitability-choice.glass-btn:hover,
+  .shop-suitability-choice.glass-btn.is-selected {
+    transform:none !important;
   }
 }
-
 @media (forced-colors:active) {
   .shop-suitability-choice.glass-btn,
   .shop-suitability-choice.glass-btn.is-selected {
@@ -253,12 +387,5 @@
   }
   .shop-suitability-choice.glass-btn:focus-visible {
     outline:3px solid Highlight;
-  }
-}
-
-@media (max-width:760px) {
-  .shop-suitability-choice.glass-btn {
-    padding:8px 8px 7px;
-    border-radius:15px;
   }
 }

@@ -541,7 +541,7 @@ const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir
         style={{ '--option-index': index }}
       >
         <span className="shop-suitability-choice-mark" aria-hidden="true">
-          {active ? <Check size={15} strokeWidth={2.7} /> : null}
+          <Check size={13} strokeWidth={2.8} />
         </span>
         <span className="shop-suitability-choice-art">
           <MemoizedOptionIllustration id={item?.id || 'other'} group={group || 'other'} />
