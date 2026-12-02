@@ -531,24 +531,22 @@ const MemoizedOptionIllustration = memo(OptionIllustration);
 
 const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, item, group, index = 0 }) {
   return (
-    <div className="shop-suitability-glass-slot">
-      <button
-        type="button"
-        className={'shop-suitability-choice glass-btn' + (active ? ' is-selected' : '')}
-        aria-pressed={active}
-        onClick={onClick}
-        dir={dir}
-        style={{ '--option-index': index }}
-      >
-        <span className="shop-suitability-choice-mark" aria-hidden="true">
-          <Check size={13} strokeWidth={2.8} />
-        </span>
-        <span className="shop-suitability-choice-art">
-          <MemoizedOptionIllustration id={item?.id || 'other'} group={group || 'other'} />
-        </span>
-        <span className="shop-suitability-choice-label">{children}</span>
-      </button>
-    </div>
+    <button
+      type="button"
+      className={'shop-suitability-choice glass-btn' + (active ? ' is-selected' : '')}
+      aria-pressed={active}
+      onClick={onClick}
+      dir={dir}
+      style={{ '--option-index': index }}
+    >
+      <span className="shop-suitability-choice-mark" aria-hidden="true">
+        <Check size={13} strokeWidth={2.8} />
+      </span>
+      <span className="shop-suitability-choice-art">
+        <MemoizedOptionIllustration id={item?.id || 'other'} group={group || 'other'} />
+      </span>
+      <span className="shop-suitability-choice-label">{children}</span>
+    </button>
   );
 }, (previous, next) => (
   previous.active === next.active
@@ -1046,12 +1044,7 @@ export default function ShopSuitabilityExperience({
           {step === 0 ? <div className="shop-suitability-step">
             <div className="shop-suitability-question"><h2><RevealText text={copy.stepSkin} /></h2><p>{copy.skinHelp}</p></div>
             <div
-              className="shop-suitability-options shop-suitability-options--skin shop-suitability-options--single"
-              style={{
-                '--switcher-count': SKIN_TYPES.length,
-                '--switcher-index': Math.max(0, SKIN_TYPES.findIndex((item) => item.id === profile.skinType)),
-              }}
-              data-has-selection={profile.skinType ? 'true' : 'false'}
+              className="shop-suitability-options shop-suitability-options--skin"
             >
               {SKIN_TYPES.map((item,index)=><ChoiceButton key={item.id} item={item} group="skin" index={index} active={profile.skinType===item.id}
                 onClick={()=>{updateProfile('skinType',item.id);setErrorCode('');transitionToStep(1);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
@@ -1060,14 +1053,7 @@ export default function ShopSuitabilityExperience({
           {step === 1 ? <div className="shop-suitability-step">
             <div className="shop-suitability-question"><h2><RevealText text={copy.stepScalp} /></h2><p>{copy.scalpHelp} · {copy.optional}</p></div>
             <div
-              className="shop-suitability-options shop-suitability-options--scalp shop-suitability-options--single"
-              style={{
-                '--switcher-count': SCALP_TYPES.length + 1,
-                '--switcher-index': profile.scalpType
-                  ? SCALP_TYPES.findIndex((item) => item.id === profile.scalpType)
-                  : SCALP_TYPES.length,
-              }}
-              data-has-selection="true"
+              className="shop-suitability-options shop-suitability-options--scalp"
             >
               {SCALP_TYPES.map((item,index)=><ChoiceButton key={item.id} item={item} group="scalp" index={index} active={profile.scalpType===item.id}
                 onClick={()=>{updateProfile('scalpType',item.id);transitionToStep(2);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}

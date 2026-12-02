@@ -29,40 +29,23 @@
 .shop-suitability-options--allergies {
   width:min(100%,760px);
 }
-
-.shop-suitability-glass-slot {
-  position:relative;
-  display:block;
-  box-sizing:border-box;
-  width:100%;
-  height:80px;
-  min-width:0;
-  min-height:0;
-  overflow:visible;
-  isolation:isolate;
-  /* Layout containment is safe; paint containment would clip the hover scale. */
-  contain:layout;
-}
-
 /* Native React button is the only interactive layer. */
 .shop-suitability-choice.glass-btn {
-  position:absolute !important;
-  inset:0 !important;
+  position:relative !important;
+  inset:auto !important;
   z-index:2 !important;
   display:flex;
   box-sizing:border-box;
   width:100% !important;
-  height:100% !important;
+  height:auto !important;
   min-width:0;
-  min-height:0 !important;
+  min-height:72px !important;
   margin:0;
-  padding-block:9px;
-  padding-inline-start:12px;
-  padding-inline-end:34px;
+  padding:6px 5px !important;
   align-items:center;
-  justify-content:flex-start;
-  flex-direction:row;
-  gap:9px;
+  justify-content:center;
+  flex-direction:column;
+  gap:4px;
   overflow:hidden;
   isolation:isolate;
   border:1px solid rgba(255,255,255,.94) !important;
@@ -304,10 +287,7 @@
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:10px;
   }
-  .shop-suitability-glass-slot {
-    height:78px;
-  }
-  .shop-suitability-choice.glass-btn {
+.shop-suitability-choice.glass-btn {
     padding-block:8px;
     padding-inline-start:9px;
     padding-inline-end:32px;
@@ -406,8 +386,7 @@
 }
 
 
-/* Switcher-inspired answer controls: transparent surfaces, crisp optical rims,
-   and a sliding glass segment for the two single-choice questions. No blur. */
+/* Standalone answer controls: transparent glass surfaces with crisp optical rims. No blur. */
 .shop-suitability-experience-portal {
   --c-glass:#b9cfc2;
   --c-light:#fff;
@@ -417,11 +396,6 @@
   --glass-reflex-dark:1;
   --glass-reflex-light:1;
 }
-
-.shop-suitability-glass-slot {
-  height:68px;
-}
-
 .shop-suitability-choice.glass-btn {
   border:0 !important;
   border-radius:999em !important;
@@ -538,231 +512,105 @@
   line-height:1.28;
 }
 
-/* The two radio-like steps use one transparent glass rail and a moving
-   selected segment, mirroring the supplied switcher rather than card tiles. */
-.shop-suitability-options--single {
-  position:relative;
-  display:flex !important;
-  box-sizing:border-box;
-  width:min(100%,760px);
-  height:76px;
-  min-height:76px;
-  flex-wrap:nowrap;
+/* Every quiz step uses the same independent glass-button grid.
+   There is no shared dock, rail, or sliding selection container. */
+.shop-suitability-options {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
   align-items:stretch;
-  gap:0 !important;
-  padding:5px;
-  overflow:visible;
-  border:0;
-  border-radius:999em;
-  background:transparent !important;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb,var(--c-light) 14%,transparent),
-    inset 1.8px 3px 0 -2px color-mix(in srgb,var(--c-light) 78%,transparent),
-    inset -2px -2px 0 -2px color-mix(in srgb,var(--c-light) 66%,transparent),
-    inset -3px -8px 1px -6px color-mix(in srgb,var(--c-light) 44%,transparent),
-    inset -.3px -1px 4px 0 color-mix(in srgb,var(--c-dark) 9%,transparent),
-    inset -1.5px 2.5px 0 -2px color-mix(in srgb,var(--c-dark) 12%,transparent),
-    inset 0 3px 4px -2px color-mix(in srgb,var(--c-dark) 12%,transparent),
-    inset 2px -6.5px 1px -4px color-mix(in srgb,var(--c-dark) 7%,transparent),
-    0 1px 5px color-mix(in srgb,var(--c-dark) 5%,transparent);
-  isolation:isolate;
+  gap:clamp(8px,1.35vw,12px);
+  width:min(100%,680px);
+  margin-inline:auto;
 }
-
-.shop-suitability-options--single::before {
-  content:"";
-  position:absolute;
-  z-index:0;
-  inset:0;
-  border-radius:inherit;
-  background:transparent;
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb,var(--c-light) 76%,transparent),
-    inset 1px 0 0 color-mix(in srgb,var(--c-light) 34%,transparent),
-    inset 0 -1px 0 color-mix(in srgb,var(--c-light) 26%,transparent);
-  pointer-events:none;
+.shop-suitability-options--skin,
+.shop-suitability-options--scalp,
+.shop-suitability-options--allergies {
+  width:min(100%,680px);
+  margin-inline:auto;
 }
-
-.shop-suitability-options--single::after {
-  content:"";
-  position:absolute;
-  z-index:0;
-  inset-block:5px;
-  inset-inline-start:5px;
-  width:calc((100% - 10px) / var(--switcher-count,4));
-  border-radius:999em;
-  background:transparent;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb,var(--c-light) 24%,transparent),
-    inset 1.8px 3px 0 -2px color-mix(in srgb,var(--c-light) 92%,transparent),
-    inset -2px -2px 0 -2px color-mix(in srgb,var(--c-light) 78%,transparent),
-    inset -3px -8px 1px -6px color-mix(in srgb,var(--c-light) 58%,transparent),
-    inset -.3px -1px 4px 0 color-mix(in srgb,var(--c-dark) 12%,transparent),
-    inset -1.5px 2.5px 0 -2px color-mix(in srgb,var(--c-dark) 18%,transparent),
-    inset 0 3px 4px -2px color-mix(in srgb,var(--c-dark) 17%,transparent),
-    inset 2px -6.5px 1px -4px color-mix(in srgb,var(--c-dark) 9%,transparent),
-    0 1px 5px color-mix(in srgb,var(--c-dark) 8%,transparent),
-    0 6px 16px color-mix(in srgb,var(--c-dark) 6%,transparent);
-  opacity:0;
-  transform:translateX(0) scale(.96);
-  transition:
-    transform 400ms cubic-bezier(1,0,.4,1),
-    opacity 180ms ease,
-    box-shadow 400ms cubic-bezier(1,0,.4,1);
-  pointer-events:none;
+.shop-suitability-group > .shop-suitability-options {
+  width:100%;
+  margin-inline:0;
 }
-
-.shop-suitability-options--single[data-has-selection="true"]::after {
-  opacity:1;
-  transform:translateX(0) scale(1);
+.shop-suitability-choice.glass-btn,
+.shop-suitability-choice.glass-btn.is-selected {
+  border-radius:24px 24px 24px 12px !important;
 }
-
-.shop-suitability-experience-portal[dir="rtl"] .shop-suitability-options--single::after {
-  transform:translateX(calc(var(--switcher-index,0) * -100%)) scale(.96);
-}
-
-.shop-suitability-experience-portal[dir="rtl"] .shop-suitability-options--single[data-has-selection="true"]::after {
-  transform:translateX(calc(var(--switcher-index,0) * -100%)) scale(1);
-}
-
-.shop-suitability-experience-portal[dir="ltr"] .shop-suitability-options--single::after {
-  transform:translateX(calc(var(--switcher-index,0) * 100%)) scale(.96);
-}
-
-.shop-suitability-experience-portal[dir="ltr"] .shop-suitability-options--single[data-has-selection="true"]::after {
-  transform:translateX(calc(var(--switcher-index,0) * 100%)) scale(1);
-}
-
-.shop-suitability-options--single > .shop-suitability-glass-slot {
-  position:relative;
-  z-index:1;
-  flex:1 1 0;
-  width:0;
-  height:100%;
-  min-width:0;
-  min-height:0;
-  contain:layout;
-}
-
-.shop-suitability-options--single .shop-suitability-choice.glass-btn {
-  position:absolute !important;
-  inset:0 !important;
-  z-index:1 !important;
-  display:flex;
-  width:100% !important;
-  height:100% !important;
+.shop-suitability-choice.glass-btn {
+  padding:6px 4px !important;
+  min-height:76px !important;
+  gap:4px;
   flex-direction:column;
   justify-content:center;
-  gap:1px;
-  padding:2px 3px !important;
-  border:0 !important;
-  border-radius:999em !important;
-  background:transparent !important;
-  box-shadow:none !important;
-  color:var(--c-content) !important;
-  transform:none !important;
+  text-align:center;
+  transition:
+    transform 230ms cubic-bezier(.2,.8,.2,1),
+    box-shadow 260ms cubic-bezier(.2,.8,.2,1),
+    color 180ms ease,
+    background 180ms ease !important;
 }
-
-.shop-suitability-options--single .shop-suitability-choice.glass-btn::before,
-.shop-suitability-options--single .shop-suitability-choice.glass-btn::after {
-  display:none !important;
+.shop-suitability-choice.glass-btn .shop-suitability-choice-art {
+  flex:0 0 25px;
+  width:25px;
+  height:25px;
 }
-
-.shop-suitability-options--single .shop-suitability-choice.glass-btn.is-selected {
-  background:transparent !important;
-  box-shadow:none !important;
-  color:#123f2d !important;
+.shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
+  width:25px;
+  height:25px;
+  max-width:25px;
 }
-
-.shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-choice-art {
-  flex:0 0 27px;
-  width:27px;
-  height:27px;
+.shop-suitability-choice.glass-btn .shop-suitability-choice-label {
+  flex:1 1 auto;
+  width:100%;
+  min-width:0;
+  padding-inline:1px;
+  font-size:clamp(1rem,1.12vw,1.1rem);
+  font-weight:800;
+  line-height:1.24;
+  text-align:center;
+  text-wrap:pretty;
+  overflow-wrap:anywhere;
 }
-
-.shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
-  width:27px;
-  height:27px;
-  max-width:27px;
+.shop-suitability-choice.glass-btn:hover:not(.is-selected) {
+  transform:translate3d(0,0,0) scale(1.018) !important;
 }
-
-.shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
-  font-size:.78rem;
-  line-height:1.2;
+@media (hover:none) {
+  .shop-suitability-choice.glass-btn:hover:not(.is-selected) {
+    transform:none !important;
+  }
 }
-
-.shop-suitability-options--single .shop-suitability-choice.glass-btn:hover:not(.is-selected) {
-  background:transparent !important;
-  box-shadow:none !important;
-  transform:none !important;
-  color:var(--c-action) !important;
+.shop-suitability-choice.glass-btn:active {
+  transform:translate3d(0,1px,0) scale(.95) !important;
+  transition-duration:90ms !important;
 }
-
-.shop-suitability-options--single .shop-suitability-choice.glass-btn:active {
-  transform:scale(.97) !important;
-}
-
 @media (max-width:760px) {
-  .shop-suitability-glass-slot {
-    height:64px;
+  .shop-suitability-options {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
   }
-
-  .shop-suitability-options--single {
-    height:72px;
-    min-height:72px;
-    padding:4px;
-  }
-
-  .shop-suitability-options--single::after {
-    inset-block:4px;
-    inset-inline-start:4px;
-    width:calc((100% - 8px) / var(--switcher-count,4));
-  }
-
   .shop-suitability-choice.glass-btn {
-    padding-inline:8px !important;
+    min-height:72px !important;
+    padding:5px 3px !important;
   }
-
-  .shop-suitability-choice.glass-btn .shop-suitability-choice-art {
-    flex-basis:27px;
-    width:27px;
-    height:27px;
-  }
-
-  .shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
-    width:27px;
-    height:27px;
-    max-width:27px;
-  }
-
   .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
-    font-size:.81rem;
-  }
-
-  .shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
-    font-size:.74rem;
+    font-size:1rem;
   }
 }
-
 @media (max-width:380px) {
-  .shop-suitability-options--single {
-    height:68px;
-    min-height:68px;
+  .shop-suitability-options { gap:7px; }
+  .shop-suitability-choice.glass-btn {
+    min-height:68px !important;
+    padding:4px 2px !important;
   }
-
-  .shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
-    width:23px;
-    height:23px;
-    max-width:23px;
+  .shop-suitability-choice.glass-btn .shop-suitability-choice-art,
+  .shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
+    width:22px;
+    height:22px;
+    max-width:22px;
+    flex-basis:22px;
   }
-
-  .shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-choice-art {
-    flex-basis:23px;
-    width:23px;
-    height:23px;
-  }
-
-  .shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
-    font-size:.69rem;
+  .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
+    font-size:.96rem;
   }
 }
 
@@ -773,23 +621,15 @@
 }
 
 @media (forced-colors:active) {
-  .shop-suitability-choice.glass-btn,
-  .shop-suitability-options--single {
+  .shop-suitability-choice.glass-btn {
     border:1px solid ButtonText !important;
     box-shadow:none !important;
     color:ButtonText !important;
   }
 
-  .shop-suitability-options--single::before,
-  .shop-suitability-options--single::after,
   .shop-suitability-choice.glass-btn::before,
   .shop-suitability-choice.glass-btn::after {
     display:none !important;
   }
 }
 
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-options--single::after {
-    transition:none !important;
-  }
-}
