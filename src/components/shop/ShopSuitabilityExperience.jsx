@@ -571,7 +571,8 @@ export default function ShopSuitabilityExperience({
   const closeTimerRef = useRef(0);
   const expansionTimerRef = useRef(0);
   const expansionFrameRefs = useRef([]);
-  const questionTimerRef = useRef(0);
+  const advanceTimerRef = useRef(0);
+  const transitionTimerRef = useRef(0);
   const thankYouEnteredAtRef = useRef(0);
   const triggerElementRef = useRef(triggerElement);
   const onCloseRef = useRef(onClose);
@@ -592,9 +593,9 @@ export default function ShopSuitabilityExperience({
   );
 
   const clearAutoAdvance = useCallback(() => {
-    if (questionTimerRef.current) {
-      window.clearTimeout(questionTimerRef.current);
-      questionTimerRef.current = 0;
+    if (advanceTimerRef.current) {
+      window.clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = 0;
     }
   }, []);
 
@@ -640,15 +641,15 @@ export default function ShopSuitabilityExperience({
 
   const transitionToStep = useCallback((nextStep) => {
     clearAutoAdvance();
-    if (questionTimerRef.current) window.clearTimeout(questionTimerRef.current);
+    if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
     setAdvanceDelay(0);
     setQuestionTransition('exiting');
-    questionTimerRef.current = window.setTimeout(() => {
+    transitionTimerRef.current = window.setTimeout(() => {
       setStep(nextStep);
       setQuestionTransition('entering');
-      questionTimerRef.current = window.setTimeout(() => {
+      transitionTimerRef.current = window.setTimeout(() => {
         setQuestionTransition('idle');
-        questionTimerRef.current = 0;
+        transitionTimerRef.current = 0;
       }, 560);
     }, 230);
   }, [clearAutoAdvance]);
@@ -675,16 +676,16 @@ export default function ShopSuitabilityExperience({
 
   const editAnswers = useCallback(() => {
     clearAutoAdvance();
-    if (questionTimerRef.current) window.clearTimeout(questionTimerRef.current);
+    if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
     setStep(0);
     setErrorCode('');
     setPhase('quiz');
     requestSequence.current += 1;
     setQuestionTransition('entering');
     setScene('quiz');
-    questionTimerRef.current = window.setTimeout(() => {
+    transitionTimerRef.current = window.setTimeout(() => {
       setQuestionTransition('idle');
-      questionTimerRef.current = 0;
+      transitionTimerRef.current = 0;
     }, 560);
   }, [clearAutoAdvance]);
 
@@ -696,7 +697,10 @@ export default function ShopSuitabilityExperience({
     }
     closingRef.current = true;
     clearAutoAdvance();
-    if (questionTimerRef.current) window.clearTimeout(questionTimerRef.current);
+    if (transitionTimerRef.current) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = 0;
+    }
     setAdvanceDelay(0);
     setIsExpanded(false);
     setScene('closing');
@@ -864,14 +868,14 @@ export default function ShopSuitabilityExperience({
 
     setAdvanceDelay(delay);
     setAdvanceToken((value) => value + 1);
-    questionTimerRef.current = window.setTimeout(() => {
-      questionTimerRef.current = 0;
+    advanceTimerRef.current = window.setTimeout(() => {
+      advanceTimerRef.current = 0;
       action?.();
     }, delay);
     return () => {
-      if (questionTimerRef.current) {
-        window.clearTimeout(questionTimerRef.current);
-        questionTimerRef.current = 0;
+      if (advanceTimerRef.current) {
+        window.clearTimeout(advanceTimerRef.current);
+        advanceTimerRef.current = 0;
       }
     };
   }, [
