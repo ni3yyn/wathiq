@@ -518,6 +518,7 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
       </AdminDrawer>
 
       <AdminDrawer
+        variant="purchase"
         open={drawer?.type === 'order'}
         onClose={closeDrawer}
         title={copy.orderDetails}
