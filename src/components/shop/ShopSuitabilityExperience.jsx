@@ -581,6 +581,7 @@ export default function ShopSuitabilityExperience({
   const triggerElementRef = useRef(triggerElement);
   const onCloseRef = useRef(onClose);
   const closeButtonRef = useRef(null);
+  const lenisRef = useRef(lenis);
   const shellRef = useRef(null);
   const experienceScrollRef = useRef(null);
   const previousPageRootInertRef = useRef(null);
@@ -588,6 +589,7 @@ export default function ShopSuitabilityExperience({
 
   triggerElementRef.current = triggerElement;
   onCloseRef.current = onClose;
+  lenisRef.current = lenis;
 
   const conditionGroups = useMemo(() => ({
     skin: CONDITIONS.filter((item) => item.group === 'skin'),
@@ -862,9 +864,10 @@ export default function ShopSuitabilityExperience({
     if (!isMounted) return undefined;
     const previousBodyOverflow = document.body.style.overflow;
     const previousDocumentOverflow = document.documentElement.style.overflow;
-    const lenisWasStopped = Boolean(lenis?.isStopped);
+    const activeLenis = lenisRef.current;
+    const lenisWasStopped = Boolean(activeLenis?.isStopped);
 
-    if (lenis && !lenisWasStopped) lenis.stop?.();
+    if (activeLenis && !lenisWasStopped) activeLenis.stop?.();
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
 
@@ -879,9 +882,9 @@ export default function ShopSuitabilityExperience({
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousBodyOverflow;
       document.documentElement.style.overflow = previousDocumentOverflow;
-      if (lenis && !lenisWasStopped) lenis.start?.();
+      if (activeLenis && !lenisWasStopped) activeLenis.start?.();
     };
-  }, [isMounted, lenis, closeExperience]);
+  }, [isMounted, closeExperience]);
 
   useEffect(() => {
     if (isExpanded && closeButtonRef.current) closeButtonRef.current.focus({ preventScroll: true });
