@@ -64,7 +64,10 @@ export default function ShopDrawer({
   const prefersReducedMotion = useShopReducedMotion();
   const [isMounted, setIsMounted] = useState(() => Boolean(open || prewarm));
   const [isVisible, setIsVisible] = useState(false);
-  const [isStepEntering, setIsStepEntering] = useState(false);
+  const [previousContent, setPreviousContent] = useState(null);
+  const [isSliding, setIsSliding] = useState(false);
+  const transitionTimerRef = useRef(0);
+  const transitionFramesRef = useRef([]);
   const openFramesRef = useRef([]);
   const isVisibleRef = useRef(isVisible);
   isVisibleRef.current = isVisible;
@@ -96,7 +99,12 @@ export default function ShopDrawer({
   useLayoutEffect(() => {
     if (!open) {
       if (isVisibleRef.current) setIsVisible(false);
-      setIsStepEntering(false);
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = 0;
+      transitionFramesRef.current.forEach((frame) => window.cancelAnimationFrame(frame));
+      transitionFramesRef.current = [];
+      setPreviousContent(null);
+      setIsSliding(false);
       // Keep the last visible snapshot intact until the off-screen panel is reused.
       return;
     }
@@ -114,9 +122,31 @@ export default function ShopDrawer({
         && isVisibleRef.current
         && !prefersReducedMotion;
 
-      // Animate only the incoming screen. Rendering two adjacent panels here
-      // exposed both full pages during the sweep and made the drawer look split.
-      setIsStepEntering(canSweep);
+      window.clearTimeout(transitionTimerRef.current);
+      transitionFramesRef.current.forEach((frame) => window.cancelAnimationFrame(frame));
+      transitionFramesRef.current = [];
+
+      if (canSweep) {
+        // Keep the outgoing screen underneath the incoming screen. Both occupy
+        // the exact same viewport, so the horizontal sweep never creates a split view.
+        setPreviousContent(previous);
+        setIsSliding(false);
+        const firstFrame = window.requestAnimationFrame(() => {
+          const secondFrame = window.requestAnimationFrame(() => setIsSliding(true));
+          transitionFramesRef.current = [secondFrame];
+        });
+        transitionFramesRef.current = [firstFrame];
+
+        transitionTimerRef.current = window.setTimeout(() => {
+          setIsSliding(false);
+          setPreviousContent(null);
+          transitionTimerRef.current = 0;
+        }, 520);
+      } else {
+        setPreviousContent(null);
+        setIsSliding(false);
+        transitionTimerRef.current = 0;
+      }
     }
 
     if (!isVisibleRef.current) {
@@ -132,7 +162,8 @@ export default function ShopDrawer({
   }, [open, contentKey, compactHeader, dir, prefersReducedMotion, isMounted]);
 
   useEffect(() => () => {
-    openFramesRef.current.forEach((frame) => window.cancelAnimationFrame(frame));
+    window.clearTimeout(transitionTimerRef.current);
+    [...transitionFramesRef.current, ...openFramesRef.current].forEach((frame) => window.cancelAnimationFrame(frame));
   }, []);
 
   useEffect(() => {
@@ -208,30 +239,62 @@ export default function ShopDrawer({
           aria-labelledby={titleId}
           onClick={(event) => event.stopPropagation()}
         >
-          {displayedContent.compactHeader ? (
-            <div className="shop-drawer-flow">
-              <section
-                key={displayedContent.contentKey || 'purchase'}
-                className={'shop-drawer-flow-panel' + (isStepEntering ? ' is-entering' : '')}
-                dir={displayedContent.dir}
-              >
-                <div className="shop-drawer-heading">
-                  <h2 id={titleId}>{displayedContent.title}</h2>
-                </div>
-                <div className="shop-drawer-stage">
-                  <div
-                    ref={contentRef}
-                    className="shop-drawer-content"
-                    dir="ltr"
-                    data-lenis-prevent
-                  >
-                    <div className="shop-drawer-step" dir={displayedContent.dir}>{displayedContent.children}</div>
+          {displayedContent.compactHeader ? (() => {
+            const renderDrawerPanel = (content, panelState = 'current') => {
+              const outgoing = panelState === 'outgoing';
+              const incoming = panelState === 'incoming';
+              const panelTitleId = outgoing ? `${titleId}-previous` : titleId;
+              const panelClass = [
+                'shop-drawer-flow-panel',
+                outgoing ? 'is-outgoing' : '',
+                incoming ? 'is-incoming' : '',
+                incoming && isSliding ? 'is-sliding' : '',
+              ].filter(Boolean).join(' ');
+              return (
+                <section
+                  key={content.contentKey || 'purchase'}
+                  className={panelClass}
+                  dir={content.dir}
+                  aria-hidden={outgoing ? 'true' : undefined}
+                  inert={outgoing ? true : undefined}
+                  onAnimationEnd={(event) => {
+                    if (!incoming || event.target !== event.currentTarget || event.animationName.indexOf('shop-drawer-step-sweep-') !== 0) return;
+                    window.clearTimeout(transitionTimerRef.current);
+                    transitionTimerRef.current = 0;
+                    setIsSliding(false);
+                    setPreviousContent(null);
+                  }}
+                >
+                  <div className="shop-drawer-heading">
+                    <h2 id={panelTitleId}>{content.title}</h2>
                   </div>
-                  {renderDrawerFooter(displayedContent.footer, displayedContent.dir)}
-                </div>
-              </section>
-            </div>
-          ) : (
+                  <div className="shop-drawer-stage">
+                    <div
+                      ref={outgoing ? undefined : contentRef}
+                      className="shop-drawer-content"
+                      dir="ltr"
+                      data-lenis-prevent
+                    >
+                      <div className="shop-drawer-step" dir={content.dir}>{content.children}</div>
+                    </div>
+                    {renderDrawerFooter(content.footer, content.dir)}
+                  </div>
+                </section>
+              );
+            };
+
+            const isTransitioning = Boolean(previousContent);
+            return (
+              <div className={'shop-drawer-flow' + (isTransitioning ? ' is-transitioning' : '')}>
+                {isTransitioning ? (
+                  <>
+                    {renderDrawerPanel(previousContent, 'outgoing')}
+                    {renderDrawerPanel(displayedContent, 'incoming')}
+                  </>
+                ) : renderDrawerPanel(displayedContent)}
+              </div>
+            );
+          })() : (
             <>
               <div className="shop-drawer-heading">
                 <div className="shop-drawer-heading-copy">

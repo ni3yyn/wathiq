@@ -327,6 +327,7 @@
   contain: layout paint;
 }
 .shop-drawer--compact .shop-drawer-flow {
+  position: relative;
   display: flex;
   width: 100%;
   height: 100%;
@@ -336,6 +337,29 @@
   overflow: hidden;
   contain: layout paint style;
   isolation: isolate;
+}
+.shop-drawer--compact .shop-drawer-flow.is-transitioning .shop-drawer-flow-panel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  flex: 0 0 100%;
+}
+.shop-drawer--compact .shop-drawer-flow-panel.is-outgoing { z-index: 0; }
+.shop-drawer--compact .shop-drawer-flow-panel.is-incoming { z-index: 1; }
+.shop-drawer--compact .shop-drawer-flow-panel.is-incoming.is-sliding {
+  animation: shop-drawer-step-sweep-ltr 440ms cubic-bezier(.65, 0, .35, 1) both;
+}
+.shop-drawer--compact .shop-drawer-flow-panel[dir="rtl"].is-incoming.is-sliding {
+  animation-name: shop-drawer-step-sweep-rtl;
+}
+@keyframes shop-drawer-step-sweep-ltr {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes shop-drawer-step-sweep-rtl {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
 .shop-drawer--compact .shop-drawer-flow-panel {
@@ -352,20 +376,7 @@
   backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
 }
-.shop-drawer--compact .shop-drawer-flow-panel.is-entering {
-  animation: shop-drawer-screen-enter 360ms cubic-bezier(.22, .75, .25, 1) both;
-}
-.shop-drawer--compact .shop-drawer-flow-panel[dir="rtl"].is-entering {
-  animation-name: shop-drawer-screen-enter-rtl;
-}
-@keyframes shop-drawer-screen-enter {
-  from { opacity: .68; transform: translate3d(16px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@keyframes shop-drawer-screen-enter-rtl {
-  from { opacity: .68; transform: translate3d(-16px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
+
 .shop-drawer--compact .shop-drawer-flow-panel .shop-drawer-stage {
   display: flex;
   width: 100%;
@@ -434,8 +445,9 @@
 @media (prefers-reduced-motion: reduce) {
   .shop-drawer-layer::before,
   .shop-drawer,
-  .shop-drawer--compact .shop-drawer-flow-panel.is-entering {
+  .shop-drawer--compact .shop-drawer-flow-panel.is-incoming.is-sliding {
     transition: none !important;
+    animation: none !important;
     will-change: auto;
   }
 }
