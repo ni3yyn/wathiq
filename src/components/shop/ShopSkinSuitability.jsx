@@ -78,6 +78,7 @@ const COPY = {
     close: 'إغلاق',
     openProduct: 'عرض المنتج',
     noResults: 'لم نجد منتجاً متاحاً يمكن ترشيحه حالياً.',
+    noSafeMatches: 'لم يجتز أي منتج فحوصات الملاءمة والتنبيهات التي اخترتِها.',
     noCatalog: 'قائمة المنتجات قيد التجهيز. عودي لاحقاً.',
     catalogNeedsInci: 'تحتاج بعض المنتجات إلى قائمة مكونات كاملة ونوع منتج صحيح قبل تقييمها.',
     noInci: 'لا تتوفر لدينا قائمة مكونات مكتملة لهذا المنتج حتى نقيّمه بثقة.',
@@ -130,6 +131,7 @@ const COPY = {
     close: 'Close',
     openProduct: 'View product',
     noResults: 'No available products could be recommended right now.',
+    noSafeMatches: 'No product passed the safety checks for the preferences you selected.',
     noCatalog: 'The product list is still being prepared. Please check again soon.',
     catalogNeedsInci: 'Some products need a complete INCI list and a supported product type before they can be evaluated.',
     noInci: 'We do not yet have a complete ingredient list for this product, so we cannot assess it reliably.',
@@ -182,6 +184,7 @@ const COPY = {
     close: 'Fermer',
     openProduct: 'Voir le produit',
     noResults: 'Aucun produit disponible ne peut être recommandé pour le moment.',
+    noSafeMatches: 'Aucun produit ne passe les contrôles de sécurité liés à vos choix.',
     noCatalog: 'La liste des produits est en cours de préparation. Revenez bientôt.',
     catalogNeedsInci: 'Certains produits nécessitent une liste INCI complète et un type de produit pris en charge avant leur évaluation.',
     noInci: 'Nous ne disposons pas encore d’une liste INCI complète pour évaluer ce produit de manière fiable.',
@@ -674,7 +677,13 @@ export default function ShopSkinSuitability({
         ) : (
           <div className="shop-suitability-empty">
             <AlertCircle size={26} strokeWidth={1.5} aria-hidden="true" />
-            <h3>{!hasCatalog ? copy.noCatalog : result?.fallback === 'CATALOG_PRODUCTS_NEED_COMPLETE_INCI' ? copy.catalogNeedsInci : copy.noResults}</h3>
+            <h3>{!hasCatalog
+              ? copy.noCatalog
+              : result?.fallback === 'CATALOG_PRODUCTS_NEED_COMPLETE_INCI'
+                ? copy.catalogNeedsInci
+                : result?.fallback === 'NO_SAFE_MATCHES'
+                  ? copy.noSafeMatches
+                  : copy.noResults}</h3>
             <p>{copy.recommendationNote}</p>
           </div>
         )}
