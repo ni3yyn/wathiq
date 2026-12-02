@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import { useShopReducedMotion } from './shopMotion';
 import { AnimatePresence } from 'framer-motion';
-import { Search, ShoppingBag, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Search, ShoppingBag, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
 import WathiqFooter from '../WathiqFooter';
@@ -12,6 +12,7 @@ import {
   ShopPurchaseDrawer, ShopProductCard, ShopSectionHeading, ShopProductDetails, ShopPrimaryButton,
 } from './components';
 import ShopDrawer from './components/ShopDrawer';
+import ShopSkinSuitability from './ShopSkinSuitability';
 import ShopFilterControls from './components/ShopFilterControls';
 import ShopBagArt from './components/ShopBagArt';
 import { getShopCopy, formatShopPrice, getProductSearchText, normalizeShopProduct } from './shopUtils';
@@ -52,7 +53,7 @@ const decodeProductId = (value) => {
 // exiting product from re-rendering the entire catalog at the end of a sweep.
 const ShopDetailPane = memo(forwardRef(function ShopDetailPane({
   productId, products, catalogState, lang, copy, dir, cart,
-  onBack, onAddToCart, onBuyNow, onRetry, onAnimationComplete,
+  onBack, onAddToCart, onBuyNow, onRetry, onCheckSuitability, onAnimationComplete,
 }, ref) {
   const [renderedProductId, setRenderedProductId] = useState(productId);
   const renderedProductIdRef = useRef(renderedProductId);
@@ -115,6 +116,7 @@ const ShopDetailPane = memo(forwardRef(function ShopDetailPane({
             onAddToCart={onAddToCart}
             onBuyNow={onBuyNow}
             onRetry={onRetry}
+            onCheckSuitability={onCheckSuitability}
           />
         </div>
       )}
@@ -193,6 +195,9 @@ export default function ShopPage() {
   const isSubmittingRef = useRef(false);
   const [orderError, setOrderError] = useState('');
   const [completedOrder, setCompletedOrder] = useState(null);
+  const [suitabilityOpen, setSuitabilityOpen] = useState(false);
+  const [suitabilityMode, setSuitabilityMode] = useState('bulk');
+  const [suitabilityProduct, setSuitabilityProduct] = useState(null);
 
   const products = useMemo(() => rawProducts
     .map((product) => normalizeShopProduct(product.id, product, lang))
@@ -693,6 +698,27 @@ export default function ShopPage() {
       state: { shopCatalogEntry: true },
     });
   }, [location.key, navigate]);
+
+  const openBulkSuitability = useCallback(() => {
+    setSuitabilityMode('bulk');
+    setSuitabilityProduct(null);
+    setSuitabilityOpen(true);
+  }, []);
+
+  const openSingleSuitability = useCallback((product) => {
+    setSuitabilityMode('single');
+    setSuitabilityProduct(product || null);
+    setSuitabilityOpen(true);
+  }, []);
+
+  const closeSuitability = useCallback(() => {
+    setSuitabilityOpen(false);
+  }, []);
+
+  const openRecommendedProduct = useCallback((product) => {
+    setSuitabilityOpen(false);
+    openProduct(product);
+  }, [openProduct]);
 
   const backToCatalog = useCallback(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -1228,6 +1254,7 @@ export default function ShopPage() {
             onAddToCart={addToCart}
             onBuyNow={handleBuyNow}
             onRetry={retryCatalog}
+            onCheckSuitability={openSingleSuitability}
             onAnimationComplete={markPaneTransitionComplete}
           />
         </div>
@@ -1254,6 +1281,29 @@ export default function ShopPage() {
           ) : null}
         </span>
       </button>
+
+      {!productId ? (
+        <button
+          type="button"
+          className="shop-suitability-floating-cta"
+          onClick={openBulkSuitability}
+        >
+          <Sparkles size={19} strokeWidth={1.9} aria-hidden="true" />
+          <span>{lang === 'ar' ? 'اختاري ما يناسبك' : lang === 'fr' ? 'Choisir pour moi' : 'Choose for me'}</span>
+        </button>
+      ) : null}
+
+      <ShopSkinSuitability
+        open={suitabilityOpen}
+        onClose={closeSuitability}
+        mode={suitabilityMode}
+        productId={suitabilityProduct?.id || selectedProduct?.id || ''}
+        productName={suitabilityProduct?.name || selectedProduct?.name || ''}
+        products={products}
+        lang={lang}
+        dir={dir}
+        onOpenProduct={openRecommendedProduct}
+      />
 
       <ShopDrawer
         open={filtersOpen}
