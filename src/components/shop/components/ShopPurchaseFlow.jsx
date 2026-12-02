@@ -438,13 +438,14 @@ const ShopCheckoutContent = memo(function ShopCheckoutContent({
   );
 });
 
-const ShopCheckoutFooter = memo(function ShopCheckoutFooter({
+function createShopCheckoutFooter({
   formId, isSubmitting, hasCheckoutErrors, validationShakeKey, hasItems, copy, onBackToCart, dir,
 }) {
   const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
   const buttonState = isSubmitting ? 'sending' : hasCheckoutErrors ? 'invalid' : 'ready';
-  return (
-    <div className="shop-drawer-footer shop-checkout-footer">
+
+  return {
+    primary: (
       <ShopPrimaryButton
         type="submit"
         form={formId}
@@ -463,26 +464,33 @@ const ShopCheckoutFooter = memo(function ShopCheckoutFooter({
           <span>{isSubmitting ? copy.sending : hasCheckoutErrors ? copy.reviewFields : copy.placeOrder}</span>
         </span>
       </ShopPrimaryButton>
-      <button type="button" className="shop-button shop-button--quiet" onClick={onBackToCart} disabled={isSubmitting}>
-        <BackIcon size={16} aria-hidden="true" /><span>{copy.backToCart}</span>
+    ),
+    secondary: (
+      <button type="button" className="shop-drawer-secondary-action" onClick={onBackToCart} disabled={isSubmitting}>
+        <BackIcon size={16} aria-hidden="true" />
+        <span>{copy.backToCart}</span>
       </button>
-    </div>
-  );
-});
+    ),
+  };
+}
 
-const ShopCartFooter = memo(function ShopCartFooter({ subtotal, lang, copy, onCheckout }) {
-  return (
-    <div className="shop-drawer-footer shop-cart-footer">
+function createShopCartFooter({ subtotal, lang, copy, onCheckout }) {
+  return {
+    content: (
       <div className="shop-cart-footer-total">
         <div className="shop-cart-footer-total-copy">
           <span>{copy.subtotal}</span>
         </div>
         <strong><ShopCasinoPrice amount={subtotal} lang={lang} /></strong>
       </div>
-      <ShopPrimaryButton type="button" className="shop-primary-button--wide" onClick={onCheckout}>{copy.checkout}</ShopPrimaryButton>
-    </div>
-  );
-});
+    ),
+    primary: (
+      <ShopPrimaryButton type="button" className="shop-primary-button--wide" onClick={onCheckout}>
+        {copy.checkout}
+      </ShopPrimaryButton>
+    ),
+  };
+}
 
 const ShopSuccessContent = memo(function ShopSuccessContent({ onClose, order, copy }) {
   return (
@@ -551,16 +559,12 @@ export const ShopPurchaseDrawer = memo(function ShopPurchaseDrawer({
 
   let footer = null;
   if (view === 'cart' && hasItems) {
-    footer = (
-      <ShopCartFooter subtotal={subtotal} lang={lang}
-        copy={copy} onCheckout={onCheckout} />
-    );
+    footer = createShopCartFooter({ subtotal, lang, copy, onCheckout });
   } else if (view === 'checkout') {
-    footer = (
-      <ShopCheckoutFooter formId={formId} isSubmitting={isSubmitting}
-        hasCheckoutErrors={hasCheckoutErrors} validationShakeKey={validationShakeKey}
-        hasItems={hasItems} copy={copy} onBackToCart={onBackToCart} dir={dir} />
-    );
+    footer = createShopCheckoutFooter({
+      formId, isSubmitting, hasCheckoutErrors, validationShakeKey,
+      hasItems, copy, onBackToCart, dir,
+    });
   }
 
   return (
