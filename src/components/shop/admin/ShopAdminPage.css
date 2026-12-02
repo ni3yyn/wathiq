@@ -324,7 +324,7 @@
   .shop-admin-form-grid { grid-template-columns: 1fr 1fr; gap: 11px; }
   .shop-admin-order-detail-summary { gap: 8px; padding: 10px; }
   .shop-admin-secondary-button { min-height: 42px; padding-inline: 11px; font-size: .75rem; }
-  .shop-admin .shop-drawer { width: 100%; padding: 18px 15px; }
+  
 }
 @media (max-width: 390px) {
   .shop-admin-form-grid { grid-template-columns: 1fr; }
@@ -971,7 +971,7 @@
 .shop-admin-order-financials label input {
   border-radius:11px 4px 11px 4px;
 }
-.shop-admin .shop-drawer { border-radius:25px 0 0 10px; }
+
 .shop-admin-auth-card { border-radius:25px 8px 25px 8px; }
 .shop-admin-auth-mark { border-radius:15px 5px 15px 5px; }
 .shop-admin-auth-field input { border-radius:11px 4px 11px 4px; }
