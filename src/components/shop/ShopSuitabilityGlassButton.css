@@ -404,3 +404,392 @@
   backdrop-filter:none !important;
   filter:none !important;
 }
+
+
+/* Switcher-inspired answer controls: transparent surfaces, crisp optical rims,
+   and a sliding glass segment for the two single-choice questions. No blur. */
+.shop-suitability-experience-portal {
+  --c-glass:#b9cfc2;
+  --c-light:#fff;
+  --c-dark:#16382c;
+  --c-content:#174735;
+  --c-action:#287a58;
+  --glass-reflex-dark:1;
+  --glass-reflex-light:1;
+}
+
+.shop-suitability-glass-slot {
+  height:68px;
+}
+
+.shop-suitability-choice.glass-btn {
+  border:0 !important;
+  border-radius:999em !important;
+  background:transparent !important;
+  color:var(--c-content) !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb,var(--c-light) 13%,transparent),
+    inset 1.8px 3px 0 -2px color-mix(in srgb,var(--c-light) 78%,transparent),
+    inset -2px -2px 0 -2px color-mix(in srgb,var(--c-light) 68%,transparent),
+    inset -3px -8px 1px -6px color-mix(in srgb,var(--c-light) 43%,transparent),
+    inset -.3px -1px 4px 0 color-mix(in srgb,var(--c-dark) 9%,transparent),
+    inset -1.5px 2.5px 0 -2px color-mix(in srgb,var(--c-dark) 13%,transparent),
+    inset 0 3px 4px -2px color-mix(in srgb,var(--c-dark) 12%,transparent),
+    inset 2px -6.5px 1px -4px color-mix(in srgb,var(--c-dark) 7%,transparent),
+    0 1px 5px color-mix(in srgb,var(--c-dark) 6%,transparent) !important;
+  padding-inline:12px !important;
+  text-align:center;
+  transition:
+    box-shadow 400ms cubic-bezier(1,0,.4,1),
+    color 160ms ease,
+    transform 160ms cubic-bezier(.5,0,0,1) !important;
+}
+
+.shop-suitability-choice.glass-btn::before {
+  background:transparent !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb,var(--c-light) 78%,transparent),
+    inset 1px 0 0 color-mix(in srgb,var(--c-light) 36%,transparent),
+    inset 0 -1px 0 color-mix(in srgb,var(--c-light) 24%,transparent);
+  opacity:.92;
+}
+
+.shop-suitability-choice.glass-btn::after {
+  background:transparent !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb,var(--c-light) 22%,transparent),
+    inset 1px 2px 0 -1px color-mix(in srgb,var(--c-light) 70%,transparent),
+    inset -1px -2px 0 -1px color-mix(in srgb,var(--c-dark) 12%,transparent);
+  opacity:0;
+  transform:scale(.94);
+  transition:
+    opacity 220ms ease,
+    transform 400ms cubic-bezier(1,0,.4,1),
+    box-shadow 400ms cubic-bezier(1,0,.4,1);
+}
+
+.shop-suitability-choice.glass-btn.is-selected {
+  border:0 !important;
+  border-radius:999em !important;
+  background:transparent !important;
+  color:#123f2d !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb,var(--c-light) 22%,transparent),
+    inset 1.8px 3px 0 -2px color-mix(in srgb,var(--c-light) 92%,transparent),
+    inset -2px -2px 0 -2px color-mix(in srgb,var(--c-light) 78%,transparent),
+    inset -3px -8px 1px -6px color-mix(in srgb,var(--c-light) 60%,transparent),
+    inset -.3px -1px 4px 0 color-mix(in srgb,var(--c-dark) 12%,transparent),
+    inset -1.5px 2.5px 0 -2px color-mix(in srgb,var(--c-dark) 18%,transparent),
+    inset 0 3px 4px -2px color-mix(in srgb,var(--c-dark) 17%,transparent),
+    inset 2px -6.5px 1px -4px color-mix(in srgb,var(--c-dark) 9%,transparent),
+    0 1px 5px color-mix(in srgb,var(--c-dark) 8%,transparent),
+    0 6px 16px color-mix(in srgb,var(--c-dark) 6%,transparent) !important;
+  transform:translate3d(0,0,0) scale(1) !important;
+}
+
+.shop-suitability-choice.glass-btn.is-selected::after {
+  opacity:1;
+  transform:scale(1);
+}
+
+.shop-suitability-choice.glass-btn:hover:not(.is-selected) {
+  background:transparent !important;
+  color:var(--c-action) !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb,var(--c-light) 22%,transparent),
+    inset 1.8px 3px 0 -2px color-mix(in srgb,var(--c-light) 90%,transparent),
+    inset -2px -2px 0 -2px color-mix(in srgb,var(--c-light) 78%,transparent),
+    inset -3px -8px 1px -6px color-mix(in srgb,var(--c-light) 58%,transparent),
+    inset -.3px -1px 4px 0 color-mix(in srgb,var(--c-dark) 11%,transparent),
+    inset -1.5px 2.5px 0 -2px color-mix(in srgb,var(--c-dark) 16%,transparent),
+    inset 0 3px 4px -2px color-mix(in srgb,var(--c-dark) 15%,transparent),
+    inset 2px -6.5px 1px -4px color-mix(in srgb,var(--c-dark) 8%,transparent),
+    0 1px 5px color-mix(in srgb,var(--c-dark) 7%,transparent) !important;
+  transform:translate3d(0,0,0) scale(1.018) !important;
+}
+
+.shop-suitability-choice.glass-btn:active {
+  background:transparent !important;
+  transform:translate3d(0,0,0) scale(.975) !important;
+}
+
+.shop-suitability-choice.glass-btn .shop-suitability-choice-mark {
+  display:none !important;
+}
+
+.shop-suitability-choice.glass-btn .shop-suitability-choice-art {
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  color:#287a58 !important;
+}
+
+.shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
+  width:30px;
+  height:30px;
+  max-width:30px;
+}
+
+.shop-suitability-choice.glass-btn .shop-suitability-choice-label {
+  color:inherit !important;
+  text-align:center;
+  font-size:.86rem;
+  font-weight:750;
+  line-height:1.28;
+}
+
+/* The two radio-like steps use one transparent glass rail and a moving
+   selected segment, mirroring the supplied switcher rather than card tiles. */
+.shop-suitability-options--single {
+  position:relative;
+  display:flex !important;
+  box-sizing:border-box;
+  width:min(100%,760px);
+  height:76px;
+  min-height:76px;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  gap:0 !important;
+  padding:5px;
+  overflow:visible;
+  border:0;
+  border-radius:999em;
+  background:transparent !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb,var(--c-light) 14%,transparent),
+    inset 1.8px 3px 0 -2px color-mix(in srgb,var(--c-light) 78%,transparent),
+    inset -2px -2px 0 -2px color-mix(in srgb,var(--c-light) 66%,transparent),
+    inset -3px -8px 1px -6px color-mix(in srgb,var(--c-light) 44%,transparent),
+    inset -.3px -1px 4px 0 color-mix(in srgb,var(--c-dark) 9%,transparent),
+    inset -1.5px 2.5px 0 -2px color-mix(in srgb,var(--c-dark) 12%,transparent),
+    inset 0 3px 4px -2px color-mix(in srgb,var(--c-dark) 12%,transparent),
+    inset 2px -6.5px 1px -4px color-mix(in srgb,var(--c-dark) 7%,transparent),
+    0 1px 5px color-mix(in srgb,var(--c-dark) 5%,transparent);
+  isolation:isolate;
+}
+
+.shop-suitability-options--single::before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  border-radius:inherit;
+  background:transparent;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb,var(--c-light) 76%,transparent),
+    inset 1px 0 0 color-mix(in srgb,var(--c-light) 34%,transparent),
+    inset 0 -1px 0 color-mix(in srgb,var(--c-light) 26%,transparent);
+  pointer-events:none;
+}
+
+.shop-suitability-options--single::after {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset-block:5px;
+  inset-inline-start:5px;
+  width:calc((100% - 10px) / var(--switcher-count,4));
+  border-radius:999em;
+  background:transparent;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb,var(--c-light) 24%,transparent),
+    inset 1.8px 3px 0 -2px color-mix(in srgb,var(--c-light) 92%,transparent),
+    inset -2px -2px 0 -2px color-mix(in srgb,var(--c-light) 78%,transparent),
+    inset -3px -8px 1px -6px color-mix(in srgb,var(--c-light) 58%,transparent),
+    inset -.3px -1px 4px 0 color-mix(in srgb,var(--c-dark) 12%,transparent),
+    inset -1.5px 2.5px 0 -2px color-mix(in srgb,var(--c-dark) 18%,transparent),
+    inset 0 3px 4px -2px color-mix(in srgb,var(--c-dark) 17%,transparent),
+    inset 2px -6.5px 1px -4px color-mix(in srgb,var(--c-dark) 9%,transparent),
+    0 1px 5px color-mix(in srgb,var(--c-dark) 8%,transparent),
+    0 6px 16px color-mix(in srgb,var(--c-dark) 6%,transparent);
+  opacity:0;
+  transform:translateX(0) scale(.96);
+  transition:
+    transform 400ms cubic-bezier(1,0,.4,1),
+    opacity 180ms ease,
+    box-shadow 400ms cubic-bezier(1,0,.4,1);
+  pointer-events:none;
+}
+
+.shop-suitability-options--single[data-has-selection="true"]::after {
+  opacity:1;
+  transform:translateX(0) scale(1);
+}
+
+.shop-suitability-experience-portal[dir="rtl"] .shop-suitability-options--single::after {
+  transform:translateX(calc(var(--switcher-index,0) * -100%)) scale(.96);
+}
+
+.shop-suitability-experience-portal[dir="rtl"] .shop-suitability-options--single[data-has-selection="true"]::after {
+  transform:translateX(calc(var(--switcher-index,0) * -100%)) scale(1);
+}
+
+.shop-suitability-experience-portal[dir="ltr"] .shop-suitability-options--single::after {
+  transform:translateX(calc(var(--switcher-index,0) * 100%)) scale(.96);
+}
+
+.shop-suitability-experience-portal[dir="ltr"] .shop-suitability-options--single[data-has-selection="true"]::after {
+  transform:translateX(calc(var(--switcher-index,0) * 100%)) scale(1);
+}
+
+.shop-suitability-options--single > .shop-suitability-glass-slot {
+  position:relative;
+  z-index:1;
+  flex:1 1 0;
+  width:0;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  contain:layout;
+}
+
+.shop-suitability-options--single .shop-suitability-choice.glass-btn {
+  position:absolute !important;
+  inset:0 !important;
+  z-index:1 !important;
+  display:flex;
+  width:100% !important;
+  height:100% !important;
+  flex-direction:column;
+  justify-content:center;
+  gap:1px;
+  padding:2px 3px !important;
+  border:0 !important;
+  border-radius:999em !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:var(--c-content) !important;
+  transform:none !important;
+}
+
+.shop-suitability-options--single .shop-suitability-choice.glass-btn::before,
+.shop-suitability-options--single .shop-suitability-choice.glass-btn::after {
+  display:none !important;
+}
+
+.shop-suitability-options--single .shop-suitability-choice.glass-btn.is-selected {
+  background:transparent !important;
+  box-shadow:none !important;
+  color:#123f2d !important;
+}
+
+.shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-choice-art {
+  flex:0 0 27px;
+  width:27px;
+  height:27px;
+}
+
+.shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
+  width:27px;
+  height:27px;
+  max-width:27px;
+}
+
+.shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
+  font-size:.78rem;
+  line-height:1.2;
+}
+
+.shop-suitability-options--single .shop-suitability-choice.glass-btn:hover:not(.is-selected) {
+  background:transparent !important;
+  box-shadow:none !important;
+  transform:none !important;
+  color:var(--c-action) !important;
+}
+
+.shop-suitability-options--single .shop-suitability-choice.glass-btn:active {
+  transform:scale(.97) !important;
+}
+
+@media (max-width:760px) {
+  .shop-suitability-glass-slot {
+    height:64px;
+  }
+
+  .shop-suitability-options--single {
+    height:72px;
+    min-height:72px;
+    padding:4px;
+  }
+
+  .shop-suitability-options--single::after {
+    inset-block:4px;
+    inset-inline-start:4px;
+    width:calc((100% - 8px) / var(--switcher-count,4));
+  }
+
+  .shop-suitability-choice.glass-btn {
+    padding-inline:8px !important;
+  }
+
+  .shop-suitability-choice.glass-btn .shop-suitability-choice-art {
+    flex-basis:27px;
+    width:27px;
+    height:27px;
+  }
+
+  .shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
+    width:27px;
+    height:27px;
+    max-width:27px;
+  }
+
+  .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
+    font-size:.81rem;
+  }
+
+  .shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
+    font-size:.74rem;
+  }
+}
+
+@media (max-width:380px) {
+  .shop-suitability-options--single {
+    height:68px;
+    min-height:68px;
+  }
+
+  .shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-option-illustration {
+    width:23px;
+    height:23px;
+    max-width:23px;
+  }
+
+  .shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-choice-art {
+    flex-basis:23px;
+    width:23px;
+    height:23px;
+  }
+
+  .shop-suitability-options--single .shop-suitability-choice.glass-btn .shop-suitability-choice-label {
+    font-size:.69rem;
+  }
+}
+
+/* Keep keyboard focus visible without adding a filled control surface. */
+.shop-suitability-choice.glass-btn:focus-visible {
+  outline:2px solid color-mix(in srgb,var(--c-action) 72%,transparent);
+  outline-offset:3px;
+}
+
+@media (forced-colors:active) {
+  .shop-suitability-choice.glass-btn,
+  .shop-suitability-options--single {
+    border:1px solid ButtonText !important;
+    box-shadow:none !important;
+    color:ButtonText !important;
+  }
+
+  .shop-suitability-options--single::before,
+  .shop-suitability-options--single::after,
+  .shop-suitability-choice.glass-btn::before,
+  .shop-suitability-choice.glass-btn::after {
+    display:none !important;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .shop-suitability-options--single::after {
+    transition:none !important;
+  }
+}

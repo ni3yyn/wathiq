@@ -1045,14 +1045,30 @@ export default function ShopSuitabilityExperience({
           data-direction={dir} data-movement={questionMovement}>
           {step === 0 ? <div className="shop-suitability-step">
             <div className="shop-suitability-question"><h2><RevealText text={copy.stepSkin} /></h2><p>{copy.skinHelp}</p></div>
-            <div className="shop-suitability-options shop-suitability-options--skin">
+            <div
+              className="shop-suitability-options shop-suitability-options--skin shop-suitability-options--single"
+              style={{
+                '--switcher-count': SKIN_TYPES.length,
+                '--switcher-index': Math.max(0, SKIN_TYPES.findIndex((item) => item.id === profile.skinType)),
+              }}
+              data-has-selection={profile.skinType ? 'true' : 'false'}
+            >
               {SKIN_TYPES.map((item,index)=><ChoiceButton key={item.id} item={item} group="skin" index={index} active={profile.skinType===item.id}
                 onClick={()=>{updateProfile('skinType',item.id);setErrorCode('');transitionToStep(1);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
             </div>
           </div> : null}
           {step === 1 ? <div className="shop-suitability-step">
             <div className="shop-suitability-question"><h2><RevealText text={copy.stepScalp} /></h2><p>{copy.scalpHelp} · {copy.optional}</p></div>
-            <div className="shop-suitability-options shop-suitability-options--scalp">
+            <div
+              className="shop-suitability-options shop-suitability-options--scalp shop-suitability-options--single"
+              style={{
+                '--switcher-count': SCALP_TYPES.length + 1,
+                '--switcher-index': profile.scalpType
+                  ? SCALP_TYPES.findIndex((item) => item.id === profile.scalpType)
+                  : SCALP_TYPES.length,
+              }}
+              data-has-selection="true"
+            >
               {SCALP_TYPES.map((item,index)=><ChoiceButton key={item.id} item={item} group="scalp" index={index} active={profile.scalpType===item.id}
                 onClick={()=>{updateProfile('scalpType',item.id);transitionToStep(2);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
               <ChoiceButton item={{id:'no_selection'}} group="other" index={SCALP_TYPES.length} active={profile.scalpType===null}
