@@ -485,16 +485,16 @@ export default function ShopSuitabilityExperience({
     }, 140);
   }, [clearAutoAdvance, step]);
 
-  const submitQuiz = useCallback(() => {
-    if (!profile.skinType) {
+  const submitQuiz = useCallback((profileToSubmit = profile) => {
+    if (!profileToSubmit.skinType) {
       setErrorCode('SKIN_TYPE_REQUIRED');
       return;
     }
     const safeProfile = {
-      skinType: profile.skinType,
-      scalpType: profile.scalpType || null,
-      allergies: [...new Set(profile.allergies || [])],
-      conditions: [...new Set(profile.conditions || [])],
+      skinType: profileToSubmit.skinType,
+      scalpType: profileToSubmit.scalpType || null,
+      allergies: [...new Set(profileToSubmit.allergies || [])],
+      conditions: [...new Set(profileToSubmit.conditions || [])],
     };
     writeSavedProfile(safeProfile);
     setProfile(safeProfile);
@@ -814,7 +814,7 @@ export default function ShopSuitabilityExperience({
               ...current,
               conditions: current.conditions.filter((id) => !items.some((item) => item.id === id)),
             }));
-            scheduleAutoAdvance(320);
+            transitionToStep(step + 1);
           }}
           dir={dir}
         >
@@ -830,7 +830,7 @@ export default function ShopSuitabilityExperience({
               ...current,
               conditions: current.conditions.filter((id) => !items.some((item) => item.id === id)),
             }));
-            scheduleAutoAdvance(320);
+            transitionToStep(step + 1);
           }}
           dir={dir}
         >
@@ -897,14 +897,18 @@ export default function ShopSuitabilityExperience({
               <ChoiceButton index={ALLERGIES.length}
                 active={false}
                 onClick={() => {
-                  setProfile((current) => ({ ...current, allergies: [] }));
-                  scheduleAutoAdvance(320);
+                  clearAutoAdvance();
+                  const clearedProfile = { ...profile, allergies: [] };
+                  setProfile(clearedProfile);
+                  submitQuiz(clearedProfile);
                 }} dir={dir}>{copy.dontKnow}</ChoiceButton>
               <ChoiceButton index={ALLERGIES.length + 1}
                 active={false}
                 onClick={() => {
-                  setProfile((current) => ({ ...current, allergies: [] }));
-                  scheduleAutoAdvance(320);
+                  clearAutoAdvance();
+                  const clearedProfile = { ...profile, allergies: [] };
+                  setProfile(clearedProfile);
+                  submitQuiz(clearedProfile);
                 }} dir={dir}>{copy.none}</ChoiceButton>
             </div>
           </div> : null}
