@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Save, ShoppingBag } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Save, ShoppingBag } from 'lucide-react';
 import { useLang } from '../../../context/LangContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SEO from '../../SEO';
@@ -518,8 +518,6 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
       </AdminDrawer>
 
       <AdminDrawer
-        variant="purchase"
-        contentKey={drawer?.order?.id || 'admin-order-details'}
         open={drawer?.type === 'order'}
         onClose={closeDrawer}
         title={copy.orderDetails}
@@ -528,17 +526,14 @@ function ShopAdminDashboard({ lang, shopAdminUser }) {
         dir={dir}
         closeLabel={copy.close}
         footer={
-          <div className="shop-drawer-footer shop-checkout-footer">
+          <div className="shop-admin-drawer-footer-actions">
+            <button type="button" className="shop-admin-secondary-button"
+              onClick={closeDrawer} disabled={drawerSaving}>{copy.close}</button>
             <ShopPrimaryButton type="submit" form="wathiq-shop-admin-order-form"
-               className="shop-primary-button--wide" disabled={drawerSaving}>
+               disabled={drawerSaving}>
               <CheckCircle2 size={16} aria-hidden="true" />
               <span>{drawerSaving ? copy.loading : copy.updateOrder}</span>
             </ShopPrimaryButton>
-            <button type="button" className="shop-button shop-button--quiet"
-              onClick={closeDrawer} disabled={drawerSaving}>
-              {dir === 'rtl' ? <ArrowRight size={16} aria-hidden="true" /> : <ArrowLeft size={16} aria-hidden="true" />}
-              <span>{copy.close}</span>
-            </button>
           </div>
         }
       >
