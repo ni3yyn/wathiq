@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, ChevronDown, LoaderCircle, ShieldCheck, Sparkles } from 'lucide-react';
 import ShopDrawer from './components/ShopDrawer';
 import './ShopSkinSuitability.css';
@@ -237,7 +237,45 @@ const writeSavedProfile = (profile) => {
 };
 
 const getReasonText = (reason, lang, copy) => {
-  if (lang === 'ar' && reason?.text) return reason.text;
+  const code = String(reason?.code || '');
+  const localizedReasons = {
+    allergy_match: {
+      ar: 'يحتوي على مكوّن مرتبط بحساسية اخترتِها.',
+      en: 'Contains an ingredient linked to an allergy you selected.',
+      fr: 'Contient un ingrédient lié à une allergie que vous avez indiquée.',
+    },
+    allergy_ambiguous_source: {
+      ar: 'يوجد مكوّن قد يرتبط بحساسيتك، لكن مصدره غير محدد.',
+      en: 'An ingredient may be related to your allergy, but its source is unclear.',
+      fr: 'Un ingrédient peut être lié à votre allergie, mais sa provenance est incertaine.',
+    },
+    comedogenic_severe: {
+      ar: 'يحتوي على مكوّن قد يزيد احتمال انسداد المسام.',
+      en: 'Contains an ingredient that may increase the chance of clogged pores.',
+      fr: 'Contient un ingrédient susceptible de favoriser l’obstruction des pores.',
+    },
+    comedogenic_moderate: {
+      ar: 'قد لا يناسب البشرة المعرّضة لانسداد المسام.',
+      en: 'May be less suitable for skin prone to clogged pores.',
+      fr: 'Peut être moins adapté aux peaux sujettes aux pores obstrués.',
+    },
+  };
+
+  if (localizedReasons[code]?.[lang]) return localizedReasons[code][lang];
+  if (code.startsWith('negative_synergy_')) {
+    return lang === 'ar'
+      ? 'بعض المكوّنات قد لا تتوافق جيداً معاً.'
+      : lang === 'fr'
+        ? 'Certains ingrédients peuvent être moins compatibles entre eux.'
+        : 'Some ingredients may not work well together.';
+  }
+  if (code.startsWith('beneficial_')) {
+    return lang === 'ar'
+      ? 'توجد مكوّنات تدعم بعض احتياجاتك.'
+      : lang === 'fr'
+        ? 'Certains ingrédients répondent à vos besoins.'
+        : copy.genericGood;
+  }
   if (reason?.type === 'danger') return copy.genericDanger;
   if (reason?.type === 'warning') return copy.genericWarning;
   if (reason?.type === 'good' || reason?.type === 'info') return copy.genericGood;
@@ -335,7 +373,7 @@ export default function ShopSkinSuitability({
     }
   }, [mode, productId]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) {
       requestSequence.current += 1;
       return undefined;
