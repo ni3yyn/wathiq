@@ -1,5 +1,5 @@
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ArrowLeft, ArrowRight, Check, ShieldCheck, Sparkles } from 'lucide-react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import './ShopSuitabilityExperience.css';
 import './ShopSuitabilityGlassButton.css';
@@ -330,224 +330,16 @@ function RevealText({ text }) {
   );
 }
 
-function OptionIllustration({ id, group }) {
-  const reactId = useId().replace(/:/g, '');
-  const uniqueGradient = 'suitability-art-' + reactId;
-  const skinArt = {
-    oily: (
-      <g>
-        <path d="M60 14C50 28 39 39 39 52a21 21 0 0 0 42 0c0-13-11-25-21-38Z" />
-        <path d="M52 54c2-7 7-11 13-14" />
-        <path d="m86 22 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" />
-        <circle cx="31" cy="33" r="3" />
-      </g>
-    ),
-    dry: (
-      <g>
-        <path d="M60 17C46 30 36 41 36 54a24 24 0 0 0 48 0c0-13-10-24-24-37Z" />
-        <path d="m48 56 8-8 6 7 9-13" />
-        <path d="M46 69c8 5 20 5 28 0" />
-        <path d="m88 23 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" />
-      </g>
-    ),
-    combo: (
-      <g>
-        <path d="M60 17C48 30 39 41 39 53a21 21 0 0 0 42 0c0-12-9-23-21-36Z" />
-        <path d="M60 22v51" />
-        <path d="M47 55c3-5 6-7 11-8M68 62c3-5 6-7 11-8" />
-        <circle cx="30" cy="30" r="4" />
-        <circle cx="91" cy="36" r="3" />
-      </g>
-    ),
-    normal: (
-      <g>
-        <circle cx="60" cy="49" r="21" />
-        <path d="M60 17v8M60 73v8M28 49h8M84 49h8M38 27l6 6M76 65l6 6M82 27l-6 6M44 65l-6 6" />
-        <path d="M50 51c5 5 15 5 20 0" />
-        <path d="M54 43h.1M66 43h.1" />
-      </g>
-    ),
-  };
-  const scalpArt = {
-    oily: (
-      <g>
-        <path d="M32 70c7-35 17-51 28-51s21 16 28 51M44 73c5-22 10-34 16-34s11 12 16 34" />
-        <path d="M60 14c-5 7-8 12-8 17a8 8 0 0 0 16 0c0-5-3-10-8-17Z" />
-        <path d="m85 23 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" />
-      </g>
-    ),
-    dry: (
-      <g>
-        <path d="M32 70c7-35 17-51 28-51s21 16 28 51M44 73c5-22 10-34 16-34s11 12 16 34" />
-        <path d="m43 31 5-5M75 27l6 6M55 47l-5 5M72 51l5 5M60 14l-3 5 4 4-4 4" />
-        <circle cx="89" cy="29" r="3" />
-        <circle cx="29" cy="48" r="2.5" />
-      </g>
-    ),
-    normal: (
-      <g>
-        <path d="M29 71c8-36 19-54 31-54s23 18 31 54M43 73c6-24 11-36 17-36s11 12 17 36" />
-        <path d="M47 27c7-7 19-7 26 0M49 50c6 7 16 7 22 0" />
-        <path d="m89 23 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" />
-      </g>
-    ),
-  };
-  const conditionArt = {
-    acne_prone: (
-      <g>
-        <path d="M31 59c4-20 16-31 29-31s25 11 29 31" />
-        <circle cx="47" cy="47" r="5" /><circle cx="69" cy="41" r="3.5" /><circle cx="76" cy="59" r="4" />
-        <path d="M40 69c11 7 29 7 40 0" />
-      </g>
-    ),
-    fungal_acne: (
-      <g>
-        <circle cx="60" cy="49" r="21" />
-        <circle cx="49" cy="43" r="5" /><circle cx="68" cy="39" r="4" /><circle cx="70" cy="57" r="6" /><circle cx="47" cy="60" r="3" />
-        <path d="M60 17v8M60 73v8M28 49h8M84 49h8" />
-      </g>
-    ),
-    sensitive_skin: (
-      <g>
-        <path d="M60 16 83 25v18c0 17-10 27-23 35-13-8-23-18-23-35V25Z" />
-        <path d="M60 34c-9 9-13 15-13 21a13 13 0 0 0 26 0c0-6-4-12-13-21Z" />
-        <path d="M51 56c3 3 6 4 9 4" />
-      </g>
-    ),
-    rosacea_prone: (
-      <g>
-        <path d="M36 42c7-10 17-15 24-15s17 5 24 15v20c-7 8-17 12-24 12S43 70 36 62Z" />
-        <circle cx="46" cy="54" r="8" /><circle cx="74" cy="54" r="8" />
-        <path d="M55 64c3 2 7 2 10 0M56 45h.1M64 45h.1" />
-      </g>
-    ),
-    eczema_prone: (
-      <g>
-        <path d="M60 18c-15 13-23 25-23 38a23 23 0 0 0 46 0c0-13-8-25-23-38Z" />
-        <path d="M46 58c8-9 17-12 28-10M48 66c9-4 17-4 25-1" />
-        <path d="M60 19c0 12-5 20-15 25" />
-      </g>
-    ),
-    sensitive_scalp: (
-      <g>
-        <path d="M31 72c8-37 18-55 29-55s21 18 29 55M44 74c5-24 10-37 16-37s11 13 16 37" />
-        <path d="M60 22v16M52 30h16M54 24l12 12M66 24 54 36" />
-      </g>
-    ),
-    dandruff: (
-      <g>
-        <path d="M31 72c8-37 18-55 29-55s21 18 29 55M44 74c5-24 10-37 16-37s11 13 16 37" />
-        <path d="m43 30 5-5M76 29l5 5M52 46l-4 4M70 53l5 5" />
-        <path d="m88 23 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" />
-      </g>
-    ),
-    pregnancy_nursing: (
-      <g>
-        <path d="M71 23a25 25 0 1 0 25 37A23 23 0 0 1 71 23Z" />
-        <path d="M43 65c9-16 21-24 36-25-1 18-12 31-36 25Z" />
-        <path d="M46 63c10-6 19-13 29-21" />
-      </g>
-    ),
-    high_blood_pressure: (
-      <g>
-        <path d="M23 51h18l8-17 13 32 10-23 7 8h18" />
-        <circle cx="60" cy="51" r="32" />
-        <path d="M60 12v7M60 83v7M21 51h7M92 51h7" />
-      </g>
-    ),
-  };
-  const allergyArt = {
-    nuts: (
-      <g>
-        <path d="M60 20c-18 6-27 20-23 35 3 13 14 22 23 22s20-9 23-22c4-15-5-29-23-35Z" />
-        <path d="M60 24c-1 17-9 31-20 40M60 24c1 17 9 31 20 40" />
-        <path d="M60 20c-2-8-8-12-15-13M60 20c4-8 10-11 17-11" />
-      </g>
-    ),
-    soy: (
-      <g>
-        <path d="M35 62c-4-18 9-36 29-39 12-2 23 4 26 13 4 12-4 28-21 37-14 7-30 3-34-11Z" />
-        <path d="M44 60c12-12 25-21 42-24" />
-        <circle cx="49" cy="51" r="5" /><circle cx="62" cy="43" r="5" /><circle cx="75" cy="37" r="5" />
-      </g>
-    ),
-    fragrance: (
-      <g>
-        <path d="M49 30h22v8H49zM54 19h12v11H54zM44 38h32l5 37H39Z" />
-        <path d="M50 52h20M56 61h8" />
-        <path d="m87 24 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" />
-      </g>
-    ),
-    salicylates: (
-      <g>
-        <path d="M60 72V28M60 47c-14-16-26-17-31-5 8 12 18 15 31 5ZM60 56c14-16 26-17 31-5-8 12-18 15-31 5Z" />
-        <path d="M60 28c-4-10-11-14-19-12M60 28c4-10 11-14 19-12" />
-      </g>
-    ),
-    gluten: (
-      <g>
-        <path d="M60 77V17M60 31 44 20M60 42 42 32M60 53 43 44M60 64 46 56M60 31l16-11M60 42l18-10M60 53l17-9M60 64l14-8" />
-        <path d="M43 20c-1-7 2-11 8-12M42 32c-2-7 1-11 7-13M43 44c-2-6 1-10 7-12M46 56c-1-6 2-9 7-11M77 20c1-7-2-11-8-12M78 32c2-7-1-11-7-13M77 44c2-6-1-10-7-12M74 56c1-6-2-9-7-11" />
-      </g>
-    ),
-    bees: (
-      <g>
-        <path d="m60 16 17 10v20L60 56 43 46V26Z" />
-        <path d="m60 56 17 10v10M43 46 26 56v20l17 10 17-10V56" />
-        <ellipse cx="82" cy="31" rx="8" ry="6" />
-        <path d="M78 26l-4-7M86 26l5-7M78 31h8M82 25v12" />
-      </g>
-    ),
-  };
-  const otherArt = (
-    <g>
-      <path d="M60 18c-15 13-23 25-23 38a23 23 0 0 0 46 0c0-13-8-25-23-38Z" />
-      <path d="M48 58c7-10 17-14 27-12" />
-    </g>
-  );
-  const art = group === 'skin'
-    ? skinArt[id] || otherArt
-    : group === 'scalp'
-      ? scalpArt[id] || otherArt
-      : group === 'allergy'
-        ? allergyArt[id] || otherArt
-        : conditionArt[id] || otherArt;
-
-  return (
-    <svg className={'shop-suitability-option-illustration art-' + group} viewBox="0 0 120 94" aria-hidden="true">
-      <defs>
-        <linearGradient id={uniqueGradient} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="currentColor" stopOpacity=".18" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity=".025" />
-        </linearGradient>
-      </defs>
-      <ellipse cx="60" cy="51" rx="42" ry="34" fill={'url(#' + uniqueGradient + ')'} />
-      <g className="shop-suitability-art-lines" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        {art}
-      </g>
-      <circle className="shop-suitability-art-orbit" cx="60" cy="49" r="39" fill="none" stroke="currentColor" strokeOpacity=".13" strokeWidth="1" strokeDasharray="2 5" />
-    </svg>
-  );
-}
-
-const MemoizedOptionIllustration = memo(OptionIllustration);
-
-const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, item, group, index = 0 }) {
+const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, index = 0, multiple = false }) {
   return (
     <button
       type="button"
-      className={'shop-suitability-choice glass-btn' + (active ? ' is-selected' : '')}
+      className={'shop-suitability-choice glass-btn' + (active ? ' is-selected' : '') + (multiple ? ' is-multi-select' : '')}
       aria-pressed={active}
       onClick={onClick}
       dir={dir}
       style={{ '--option-index': index }}
     >
-      <span className="shop-suitability-choice-mark" aria-hidden="true">
-        <Check size={13} strokeWidth={2.8} />
-      </span>
-      <span className="shop-suitability-choice-art">
-        <MemoizedOptionIllustration id={item?.id || 'other'} group={group || 'other'} />
-      </span>
       <span className="shop-suitability-choice-label">{children}</span>
     </button>
   );
@@ -555,9 +347,8 @@ const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir
   previous.active === next.active
   && previous.children === next.children
   && previous.dir === next.dir
-  && previous.group === next.group
   && previous.index === next.index
-  && previous.item?.id === next.item?.id
+  && previous.multiple === next.multiple
 ));
 
 export default function ShopSuitabilityExperience({
@@ -1001,8 +792,7 @@ export default function ShopSuitabilityExperience({
         {items.map((item, index) => (
           <ChoiceButton
             key={item.id}
-            item={item}
-            group={group}
+            multiple
             index={index}
             active={profile.conditions.includes(item.id)}
             onClick={() => {
@@ -1065,7 +855,7 @@ export default function ShopSuitabilityExperience({
             <div
               className="shop-suitability-options shop-suitability-options--skin"
             >
-              {SKIN_TYPES.map((item,index)=><ChoiceButton key={item.id} item={item} group="skin" index={index} active={profile.skinType===item.id}
+              {SKIN_TYPES.map((item,index)=><ChoiceButton key={item.id} index={index} active={profile.skinType===item.id}
                 onClick={()=>{updateProfile('skinType',item.id);setErrorCode('');transitionToStep(1);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
             </div>
           </div> : null}
@@ -1074,12 +864,12 @@ export default function ShopSuitabilityExperience({
             <div
               className="shop-suitability-options shop-suitability-options--scalp"
             >
-              {SCALP_TYPES.map((item,index)=><ChoiceButton key={item.id} item={item} group="scalp" index={index} active={profile.scalpType===item.id}
+              {SCALP_TYPES.map((item,index)=><ChoiceButton key={item.id} index={index} active={profile.scalpType===item.id}
                 onClick={()=>{updateProfile('scalpType',item.id);transitionToStep(2);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
-              <ChoiceButton item={{id:'unknown_scalp'}} group="other" index={SCALP_TYPES.length}
+              <ChoiceButton index={SCALP_TYPES.length}
                 active={false}
                 onClick={()=>{updateProfile('scalpType',null);transitionToStep(2);}} dir={dir}>{copy.dontKnow}</ChoiceButton>
-              <ChoiceButton item={{id:'no_scalp'}} group="other" index={SCALP_TYPES.length+1}
+              <ChoiceButton index={SCALP_TYPES.length+1}
                 active={false}
                 onClick={()=>{updateProfile('scalpType',null);transitionToStep(2);}} dir={dir}>{copy.none}</ChoiceButton>
             </div>
@@ -1099,18 +889,18 @@ export default function ShopSuitabilityExperience({
           {step === 5 ? <div className="shop-suitability-step">
             <div className="shop-suitability-question"><h2><RevealText text={copy.stepAllergies} /></h2><p>{copy.allergyHelp} · {copy.optional}</p></div>
             <div className="shop-suitability-options shop-suitability-options--allergies">
-              {ALLERGIES.map((item,index)=><ChoiceButton key={item.id} item={item} group="allergy" index={index} active={profile.allergies.includes(item.id)}
+              {ALLERGIES.map((item,index)=><ChoiceButton key={item.id} index={index} multiple active={profile.allergies.includes(item.id)}
                 onClick={() => {
                   toggleArrayValue('allergies', item.id);
                   scheduleAutoAdvance();
                 }} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
-              <ChoiceButton item={{ id: 'unknown_allergies' }} group="other" index={ALLERGIES.length}
+              <ChoiceButton index={ALLERGIES.length}
                 active={false}
                 onClick={() => {
                   setProfile((current) => ({ ...current, allergies: [] }));
                   scheduleAutoAdvance(320);
                 }} dir={dir}>{copy.dontKnow}</ChoiceButton>
-              <ChoiceButton item={{ id: 'no_allergies' }} group="other" index={ALLERGIES.length + 1}
+              <ChoiceButton index={ALLERGIES.length + 1}
                 active={false}
                 onClick={() => {
                   setProfile((current) => ({ ...current, allergies: [] }));
