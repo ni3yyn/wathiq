@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, LoaderCircle, ShieldCheck, Sparkles } from 'lucide-react';
 import ShopDrawer from './components/ShopDrawer';
+import ShopPrimaryButton from './components/ShopPrimaryButton';
 import './ShopSkinSuitability.css';
 
 const STORAGE_KEY = 'wathiq-shop-skin-preferences:v1';
@@ -694,22 +695,22 @@ export default function ShopSkinSuitability({
 
   const drawerTitle = mode === 'single' ? copy.titleSingle : copy.titleBulk;
   const footer = phase === 'quiz' ? (
-    <div className="shop-suitability-footer" dir={dir}>
+    <div className="shop-drawer-footer shop-checkout-footer" dir={dir}>
       {step > 0 ? (
-        <button type="button" className="shop-suitability-secondary" onClick={() => setStep((value) => Math.max(0, value - 1))}>
+        <button type="button" className="shop-button shop-button--quiet" onClick={() => setStep((value) => Math.max(0, value - 1))}>
           {dir === 'rtl' ? <ArrowRight size={17} /> : <ArrowLeft size={17} />}
-          {copy.back}
+          <span>{copy.back}</span>
         </button>
-      ) : <span />}
-      <button
+      ) : <span aria-hidden="true" />}
+      <ShopPrimaryButton
         type="button"
-        className="shop-suitability-submit"
+        className="shop-primary-button--wide"
         onClick={() => step < 2 ? setStep((value) => value + 1) : submitQuiz()}
         disabled={step === 0 && !profile.skinType}
       >
-        {step === 2 ? copy.evaluate : copy.next}
+        <span>{step === 2 ? copy.evaluate : copy.next}</span>
         {dir === 'rtl' ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}
-      </button>
+      </ShopPrimaryButton>
     </div>
   ) : null;
 
@@ -752,12 +753,11 @@ export default function ShopSkinSuitability({
       open={open}
       onClose={onClose}
       title={phase === 'results' ? (mode === 'single' ? copy.resultSingle : copy.resultBulk) : drawerTitle}
-      eyebrow="WATHIQ"
-      description={phase === 'quiz' ? copy.intro : undefined}
       dir={dir}
       closeLabel={copy.close}
-      contentKey="skin-suitability"
+      contentKey={mode + ':' + phase + ':' + (phase === 'quiz' ? step : 'result')}
       footer={footer}
+      compactHeader
       prewarm
     >
       <div className="shop-suitability-drawer">
