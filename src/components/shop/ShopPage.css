@@ -4810,12 +4810,13 @@ textarea.shop-text-control {
 }
 
 
-/* Cart uses the exact same compact heading and feathered edge fades as checkout. */
-.shop-drawer--purchase:has(.shop-cart-list) {
+/* Every compact ShopDrawer uses the same title geometry and safe-area origin.
+   Content-specific cart/checkout fades remain scoped to their own panels. */
+.shop-drawer--purchase {
   padding-top:env(safe-area-inset-top,0px) !important;
   padding-bottom:0 !important;
 }
-.shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-cart-list) > .shop-drawer-heading {
+.shop-drawer--purchase .shop-purchase-flow-panel > .shop-drawer-heading {
   position:relative;
   z-index:1;
   display:flex;
@@ -4830,7 +4831,7 @@ textarea.shop-text-control {
   padding-block:0;
   border:0;
 }
-.shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-cart-list) > .shop-drawer-heading h2 {
+.shop-drawer--purchase .shop-purchase-flow-panel > .shop-drawer-heading h2 {
   position:relative;
   z-index:1;
   display:flex;
@@ -4844,86 +4845,7 @@ textarea.shop-text-control {
   line-height:1.05;
   text-align:center;
 }
-.shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-cart-list) > .shop-drawer-heading::after {
-  content:"";
-  position:absolute;
-  z-index:0;
-  inset-inline:0;
-  inset-block-end:-48px;
-  height:48px;
-  background:linear-gradient(to bottom,
-    rgba(255,254,250,.99) 0%,
-    rgba(255,254,250,.88) 20%,
-    rgba(255,254,250,.58) 48%,
-    rgba(255,254,250,.24) 76%,
-    rgba(255,254,250,0) 100%);
-  pointer-events:none;
-}
-.shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-footer-shell:has(.shop-cart-footer) {
-  position:relative;
-  display:flex;
-  box-sizing:border-box;
-  width:100%;
-  align-items:center;
-  justify-content:center;
-  padding-block:4px max(6px,env(safe-area-inset-bottom,0px));
-  border:0;
-  background:rgba(255,254,250,.99);
-}
-.shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-footer-shell:has(.shop-cart-footer)::before {
-  content:"";
-  position:absolute;
-  z-index:0;
-  inset-inline:0;
-  inset-block-start:-52px;
-  height:52px;
-  background:linear-gradient(to bottom,
-    rgba(255,254,250,0) 0%,
-    rgba(255,254,250,.18) 22%,
-    rgba(255,254,250,.48) 50%,
-    rgba(255,254,250,.82) 78%,
-    rgba(255,254,250,.99) 100%);
-  pointer-events:none;
-}
-.shop-drawer--purchase .shop-purchase-flow-panel .shop-cart-footer {
-  position:relative;
-  z-index:1;
-  width:100%;
-  transform:translateY(3px);
-}
-
-/* Checkout chrome: compact and borderless, with soft surface-opacity fades.
-   The existing button sizing rules are deliberately left untouched. */
-/* The shared drawer shell adds 20px vertical padding. Remove that inherited
-   offset for checkout so its compact title is centered against the real top
-   edge, while still honoring a device's notch/status-bar safe area. */
-.shop-drawer--purchase:has(.shop-checkout-form) {
-  padding-top:env(safe-area-inset-top,0px) !important;
-  padding-bottom:0 !important;
-}
-.shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-checkout-form) > .shop-drawer-heading {
-  position:relative;
-  z-index:1;
-  display:flex;
-  box-sizing:border-box;
-  flex:0 0 40px;
-  width:100%;
-  height:40px;
-  min-height:40px;
-  align-items:center;
-  justify-content:center;
-  gap:0;
-  padding-block:0;
-  border:0;
-}
-.shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-checkout-form) > .shop-drawer-heading h2 {
-  position:relative;
-  z-index:1;
-  width:100%;
-  margin:0;
-  text-align:center;
-  line-height:1.2;
-}
+.shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-cart-list) > .shop-drawer-heading::after,
 .shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-checkout-form) > .shop-drawer-heading::after {
   content:"";
   position:absolute;
@@ -4939,6 +4861,7 @@ textarea.shop-text-control {
     rgba(255,254,250,0) 100%);
   pointer-events:none;
 }
+.shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-footer-shell:has(.shop-cart-footer),
 .shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-footer-shell:has(.shop-checkout-footer) {
   position:relative;
   display:flex;
@@ -4950,6 +4873,7 @@ textarea.shop-text-control {
   border:0;
   background:rgba(255,254,250,.99);
 }
+.shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-footer-shell:has(.shop-cart-footer)::before,
 .shop-drawer--purchase .shop-purchase-flow-panel .shop-drawer-footer-shell:has(.shop-checkout-footer)::before {
   content:"";
   position:absolute;
@@ -4965,60 +4889,27 @@ textarea.shop-text-control {
     rgba(255,254,250,.99) 100%);
   pointer-events:none;
 }
+.shop-drawer--purchase .shop-purchase-flow-panel .shop-cart-footer,
 .shop-drawer--purchase .shop-purchase-flow-panel .shop-checkout-footer {
   position:relative;
   z-index:1;
+  width:100%;
+  transform:translateY(3px);
+}
+.shop-drawer--purchase .shop-purchase-flow-panel .shop-checkout-footer {
   display:grid;
   box-sizing:border-box;
-  width:100%;
   min-width:0;
   align-items:center;
   margin:0;
 }
-.shop-drawer--purchase .shop-purchase-flow-panel .shop-checkout-footer {
-  transform:translateY(3px);
-}
 
-
-/* Mobile checkout header: reclaim vertical space and center the title in the
-   actual header box, overriding the shared 48px purchase-drawer heading. */
+/* Mobile compact headers are short and vertically centered in every drawer. */
 @media (max-width:640px) {
-  .shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-cart-list) > .shop-drawer-heading {
-    box-sizing:border-box;
-    flex:0 0 32px !important;
-    height:32px !important;
-    min-height:32px !important;
-    align-items:center !important;
-    justify-content:center !important;
-    padding-block:0 !important;
-  }
-  .shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-cart-list) > .shop-drawer-heading::after {
-    inset-block-end:-48px;
-    height:48px;
-  }
-  .shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-checkout-form) > .shop-drawer-heading {
-    box-sizing:border-box;
-    flex:0 0 32px !important;
-    height:32px !important;
-    min-height:32px !important;
-    align-items:center !important;
-    justify-content:center !important;
-    padding-block:0 !important;
-  }
-  .shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-checkout-form) > .shop-drawer-heading h2 {
-    display:flex;
-    box-sizing:border-box;
-    height:100%;
-    min-height:0;
-    align-items:center;
-    justify-content:center;
-    margin:0;
-    line-height:1.05;
-    text-align:center;
-  }
-  .shop-drawer--purchase .shop-purchase-flow-panel:has(.shop-checkout-form) > .shop-drawer-heading::after {
-    inset-block-end:-48px;
-    height:48px;
+  .shop-drawer--purchase .shop-purchase-flow-panel > .shop-drawer-heading {
+    flex:0 0 32px;
+    height:32px;
+    min-height:32px;
   }
 }
 
