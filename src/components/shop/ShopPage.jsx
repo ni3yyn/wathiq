@@ -1220,7 +1220,8 @@ export default function ShopPage() {
                             inCart={cart.some((item) => item.product.id === product.id)} onAdd={addToCart}
                             onOpen={openProduct} motionDuration={motionDuration}
                             revealIndex={index} revealKey={activeCategory}
-                            revealEnabled={!skipCatalogReveal} />
+                            revealEnabled={!skipCatalogReveal}
+                            layoutDependency={filterRailActive} />
                         ))}
                       </AnimatePresence>
                     </div>
