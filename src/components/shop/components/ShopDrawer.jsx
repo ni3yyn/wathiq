@@ -56,14 +56,12 @@ export default function ShopDrawer({
   open, onClose, title, eyebrow, description, children, footer, dir, closeLabel, contentKey,
   compactHeader = false,
   prewarm = false,
-  motionPreset = 'default',
   showCloseButton = true,
 }) {
   const panelRef = useRef(null);
   const contentRef = useRef(null);
   const titleId = useId();
   const prefersReducedMotion = useShopReducedMotion();
-  const usesRightSwipe = compactHeader || motionPreset === 'right-swipe';
   const [isMounted, setIsMounted] = useState(() => Boolean(open || prewarm));
   const [isVisible, setIsVisible] = useState(false);
   const [previousContent, setPreviousContent] = useState(null);
@@ -223,7 +221,7 @@ export default function ShopDrawer({
       dir={displayedContent.dir}
     >
       <div
-        className={'shop-drawer-layer' + (isVisible ? ' is-open' : '') + (displayedContent.compactHeader ? ' shop-drawer-layer--compact' : '') + (usesRightSwipe ? ' shop-drawer-layer--right-swipe' : '')}
+        className={'shop-drawer-layer' + (isVisible ? ' is-open' : '')}
         dir={displayedContent.dir}
         style={{ direction: 'ltr' }}
         aria-hidden={!isVisible}
@@ -232,7 +230,7 @@ export default function ShopDrawer({
       >
         <aside
           ref={panelRef}
-          className={'shop-drawer' + (displayedContent.compactHeader ? ' shop-drawer--compact' : '') + (usesRightSwipe ? ' shop-drawer--right-swipe' : '')}
+          className={'shop-drawer' + (displayedContent.compactHeader ? ' shop-drawer--compact' : '')}
           dir={displayedContent.dir}
           role="dialog"
           aria-modal="true"
@@ -256,10 +254,10 @@ export default function ShopDrawer({
                   <div className="shop-drawer-stage">
                     <div
                       ref={outgoing ? undefined : contentRef}
-                      className="shop-drawer-content"
+                      className="shop-drawer-content" dir="ltr"
                       data-lenis-prevent
                     >
-                      <div className="shop-drawer-step">{content.children}</div>
+                      <div className="shop-drawer-step" dir={content.dir}>{content.children}</div>
                     </div>
                     {renderDrawerFooter(content.footer, content.dir)}
                   </div>
@@ -323,8 +321,8 @@ export default function ShopDrawer({
                 key={displayedContent.contentKey || 'shop-drawer-content'}
                 className="shop-drawer-stage"
               >
-                <div ref={contentRef} className="shop-drawer-content" data-lenis-prevent>
-                  <div className="shop-drawer-step">{displayedContent.children}</div>
+                <div ref={contentRef} className="shop-drawer-content" dir="ltr" data-lenis-prevent>
+                  <div className="shop-drawer-step" dir={displayedContent.dir}>{displayedContent.children}</div>
                 </div>
                 {renderDrawerFooter(displayedContent.footer, displayedContent.dir)}
               </div>
