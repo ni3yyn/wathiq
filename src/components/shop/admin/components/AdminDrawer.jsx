@@ -1,21 +1,17 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import ShopDrawer from '../../components/ShopDrawer';
-import '../../ShopPage.css';
 
 export default function AdminDrawer({
   open, onClose, title, eyebrow, description, children, footer,
-  dir = 'ltr', closeLabel, variant = 'default', contentKey = 'admin-order-details',
+  dir = 'ltr', closeLabel,
 }) {
   const panelRef = useRef(null);
   const scrollRef = useRef(null);
   const titleId = useId();
 
   useEffect(() => {
-    // The purchase variant delegates lifecycle, focus, scroll, header, footer,
-    // close-button policy and sweep transitions to the shared ShopDrawer.
-    if (variant === 'purchase' || !open) return undefined;
+    if (!open) return undefined;
 
     const previousFocus = document.activeElement;
     const page = document.documentElement;
@@ -93,29 +89,12 @@ export default function AdminDrawer({
       window.scrollTo(scrollX, scrollY);
       if (previousFocus?.isConnected) previousFocus.focus?.();
     };
-  }, [open, onClose, variant]);
-
-  if (variant === 'purchase') {
-    return (
-      <ShopDrawer
-        open={open}
-        onClose={onClose}
-        title={title}
-        dir={dir}
-        closeLabel={closeLabel}
-        contentKey={contentKey}
-        footer={footer}
-        compactHeader
-      >
-        {children}
-      </ShopDrawer>
-    );
-  }
+  }, [open, onClose]);
 
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className={'shop-admin-drawer-root' + (variant === 'purchase' ? ' is-purchase-style' : '')} dir="ltr">
+    <div className="shop-admin-drawer-root" dir="ltr">
       <div className="shop-admin-drawer-backdrop" onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}>
