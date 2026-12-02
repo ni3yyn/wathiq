@@ -267,8 +267,8 @@
 }
 
 @keyframes suitability-choice-enter {
-  from { opacity:0; transform:translate3d(0,6px,0) scale(.99); }
-  to { opacity:1; transform:translate3d(0,0,0) scale(1); }
+  from { opacity:0; }
+  to { opacity:1; }
 }
 @keyframes suitability-question-skill-exit {
   from { opacity:1; transform:translate3d(0,0,0); }
@@ -652,9 +652,17 @@
 
 
 
-/* Text-only answer controls: remove the unused illustration space. */
+/* Text-only button proportions and unified organic interaction states. */
 .shop-suitability-choice.glass-btn {
   min-height:62px !important;
+  transform-origin:50% 50%;
+  will-change:transform;
+  transition:
+    transform 420ms cubic-bezier(.22,1,.36,1),
+    box-shadow 460ms cubic-bezier(.22,1,.36,1),
+    background-color 360ms ease,
+    border-color 360ms ease,
+    color 320ms ease !important;
 }
 
 @media (max-width:760px) {
@@ -669,106 +677,112 @@
   }
 }
 
-/* Multi-select choices keep the same glass finish; selection is communicated by scale only. */
-.shop-suitability-choice.glass-btn.is-multi-select.is-selected {
-  border:0 !important;
+/* Selection is a soft light around the glass, never a filled surface. */
+.shop-suitability-choice.glass-btn.is-selected {
+  border:1px solid rgba(54,157,94,.62) !important;
   background:transparent !important;
-  color:var(--c-content) !important;
+  color:#174b33 !important;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb,var(--c-light) 13%,transparent),
-    inset 1.8px 3px 0 -2px color-mix(in srgb,var(--c-light) 78%,transparent),
-    inset -2px -2px 0 -2px color-mix(in srgb,var(--c-light) 68%,transparent),
-    inset -3px -8px 1px -6px color-mix(in srgb,var(--c-light) 43%,transparent),
-    inset -.3px -1px 4px 0 color-mix(in srgb,var(--c-dark) 9%,transparent),
-    inset -1.5px 2.5px 0 -2px color-mix(in srgb,var(--c-dark) 13%,transparent),
-    inset 0 3px 4px -2px color-mix(in srgb,var(--c-dark) 12%,transparent),
-    inset 2px -6.5px 1px -4px color-mix(in srgb,var(--c-dark) 7%,transparent),
-    0 1px 5px color-mix(in srgb,var(--c-dark) 6%,transparent) !important;
-  transform:translate3d(0,0,0) scale(1.045) !important;
+    inset 0 1px 0 rgba(255,255,255,.92),
+    inset 0 0 0 1px rgba(255,255,255,.48),
+    inset 0 0 13px rgba(89,190,122,.1),
+    0 0 0 1px rgba(65,166,103,.24),
+    0 0 10px 1px rgba(65,166,103,.25),
+    0 0 24px 3px rgba(65,166,103,.14) !important;
+  transform:translate3d(0,0,0) scale(1.018) !important;
 }
 
-.shop-suitability-choice.glass-btn.is-multi-select.is-selected::after {
-  opacity:0 !important;
-  transform:scale(.94) !important;
+.shop-suitability-choice.glass-btn.is-selected::after {
+  background:radial-gradient(
+    ellipse at 50% 50%,
+    rgba(112,205,143,.2) 0%,
+    rgba(112,205,143,.08) 48%,
+    transparent 80%
+  ) !important;
+  opacity:1 !important;
+  transform:scale(1) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.48),
+    inset 0 0 12px rgba(88,182,119,.09);
 }
 
+.shop-suitability-choice.glass-btn.is-selected .shop-suitability-choice-label {
+  color:#174b33 !important;
+  font-weight:850;
+}
+
+/* Multi-select buttons receive a slightly clearer halo without changing size or fill. */
+.shop-suitability-choice.glass-btn.is-multi-select.is-selected {
+  border-color:rgba(47,151,88,.78) !important;
+  background:transparent !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.96),
+    inset 0 0 0 1px rgba(255,255,255,.56),
+    inset 0 0 16px rgba(89,190,122,.13),
+    0 0 0 1px rgba(65,166,103,.3),
+    0 0 13px 2px rgba(65,166,103,.3),
+    0 0 28px 5px rgba(65,166,103,.18) !important;
+  transform:translate3d(0,0,0) scale(1.02) !important;
+}
+
+/* Soft hover, fast contact, slower natural release. No positional jump. */
+@media (hover:hover) and (pointer:fine) {
+  .shop-suitability-choice.glass-btn:hover:not(.is-selected) {
+    transform:translate3d(0,0,0) scale(1.012) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.92),
+      0 0 10px rgba(255,255,255,.28),
+      0 5px 14px -12px rgba(22,75,49,.3) !important;
+  }
+
+  .shop-suitability-choice.glass-btn.is-selected:hover {
+    transform:translate3d(0,0,0) scale(1.025) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.96),
+      inset 0 0 16px rgba(89,190,122,.15),
+      0 0 0 1px rgba(65,166,103,.32),
+      0 0 16px 3px rgba(65,166,103,.34),
+      0 0 32px 6px rgba(65,166,103,.2) !important;
+  }
+}
+
+/* A tactile press that compresses in place, then eases back without a snap. */
+.shop-suitability-choice.glass-btn:active,
+.shop-suitability-choice.glass-btn:hover:active {
+  transform:translate3d(0,0,0) scale(.945) !important;
+  transition-duration:95ms !important;
+  box-shadow:
+    inset 0 3px 10px rgba(19,71,46,.16),
+    inset 0 1px 0 rgba(255,255,255,.52),
+    0 1px 3px rgba(19,71,46,.08) !important;
+}
+
+.shop-suitability-choice.glass-btn.is-selected:active,
+.shop-suitability-choice.glass-btn.is-selected:hover:active,
 .shop-suitability-choice.glass-btn.is-multi-select.is-selected:active {
-  transform:translate3d(0,0,0) scale(1.015) !important;
+  border-color:rgba(43,142,83,.82) !important;
+  background:transparent !important;
+  transform:translate3d(0,0,0) scale(.945) !important;
+  box-shadow:
+    inset 0 3px 12px rgba(31,111,66,.2),
+    inset 0 1px 0 rgba(255,255,255,.62),
+    0 0 8px rgba(65,166,103,.18) !important;
 }
 
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-choice.glass-btn.is-multi-select.is-selected,
-  .shop-suitability-choice.glass-btn.is-multi-select.is-selected:active {
+@media (hover:none) {
+  .shop-suitability-choice.glass-btn:hover:not(.is-selected),
+  .shop-suitability-choice.glass-btn.is-selected:hover {
     transform:none !important;
   }
 }
 
-
-/* Clear, unmistakable selected state for multi-select answers.
-   Preserve the glass material and use no icons or extra elements. */
-.shop-suitability-choice.glass-btn.is-multi-select.is-selected {
-  border:1px solid rgba(39,137,82,.76) !important;
-  background:linear-gradient(145deg,rgba(231,250,237,.94),rgba(179,226,194,.78)) !important;
-  color:#12452f !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.98),
-    inset 0 0 0 1px rgba(255,255,255,.44),
-    inset 0 -3px 8px rgba(25,104,61,.09),
-    0 0 0 2px rgba(43,145,88,.2),
-    0 7px 18px -10px rgba(25,104,61,.42) !important;
-  transform:translate3d(0,0,0) scale(1.035) !important;
-}
-
-.shop-suitability-choice.glass-btn.is-multi-select.is-selected::before {
-  opacity:1;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,1),
-    inset 1px 0 0 rgba(255,255,255,.64),
-    inset 0 -1px 0 rgba(40,132,78,.22);
-}
-
-.shop-suitability-choice.glass-btn.is-multi-select.is-selected::after {
-  opacity:.9 !important;
-  transform:scale(1) !important;
-  box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,.58),
-    inset 0 2px 0 rgba(255,255,255,.65),
-    inset 0 -2px 5px rgba(27,112,66,.12);
-}
-
-.shop-suitability-choice.glass-btn.is-multi-select.is-selected .shop-suitability-choice-label {
-  color:#12452f !important;
-  font-weight:850;
-}
-
-/* Make the physical press response obvious on both pointer and touch input. */
-.shop-suitability-choice.glass-btn:active,
-.shop-suitability-choice.glass-btn:hover:active {
-  transform:translate3d(0,3px,0) scale(.88) !important;
-  transition-duration:75ms !important;
-  box-shadow:
-    inset 0 4px 12px rgba(19,71,46,.2),
-    inset 0 1px 0 rgba(255,255,255,.42),
-    0 1px 2px rgba(19,71,46,.08) !important;
-}
-
-.shop-suitability-choice.glass-btn.is-multi-select.is-selected:active,
-.shop-suitability-choice.glass-btn.is-multi-select.is-selected:hover:active {
-  border-color:rgba(25,112,65,.92) !important;
-  background:linear-gradient(145deg,rgba(190,231,202,.98),rgba(150,210,171,.9)) !important;
-  transform:translate3d(0,3px,0) scale(.88) !important;
-  box-shadow:
-    inset 0 4px 12px rgba(19,71,46,.2),
-    inset 0 1px 0 rgba(255,255,255,.48),
-    0 1px 2px rgba(19,71,46,.08) !important;
-}
-
 @media (prefers-reduced-motion:reduce) {
+  .shop-suitability-choice.glass-btn,
   .shop-suitability-choice.glass-btn:active,
   .shop-suitability-choice.glass-btn:hover:active,
-  .shop-suitability-choice.glass-btn.is-multi-select.is-selected,
-  .shop-suitability-choice.glass-btn.is-multi-select.is-selected:active,
-  .shop-suitability-choice.glass-btn.is-multi-select.is-selected:hover:active {
+  .shop-suitability-choice.glass-btn.is-selected,
+  .shop-suitability-choice.glass-btn.is-selected:active,
+  .shop-suitability-choice.glass-btn.is-selected:hover:active {
     transform:none !important;
     transition:none !important;
   }
