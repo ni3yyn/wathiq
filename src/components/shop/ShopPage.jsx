@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import { useShopReducedMotion } from './shopMotion';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Search, ShoppingBag, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
@@ -1123,7 +1123,8 @@ export default function ShopPage() {
 
                   <div className="shop-filter-sidebar-spacer" aria-hidden="true" />
 
-                  <div className="shop-results-column">
+                  <motion.div className="shop-results-column" layout="position" layoutDependency={filterRailActive}
+                    transition={{ layout: { duration: motionDuration, ease: [0.22, 1, 0.36, 1] } }}>
                     <div className="shop-toolbar">
                       <div className="shop-search-combo" role="search">
                         <div className="shop-search-field">
@@ -1235,7 +1236,7 @@ export default function ShopPage() {
                     </div>
                   )}
                     </section>
-                  </div>
+                  </motion.div>
                 </div>
               </div>
             </div>
