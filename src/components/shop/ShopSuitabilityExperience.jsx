@@ -733,19 +733,29 @@ export default function ShopSuitabilityExperience({
       ? triggerElement
       : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     const rect = trigger?.getBoundingClientRect?.();
-    const computedRadius = trigger ? window.getComputedStyle(trigger).borderRadius : '24px';
+    const computedStyle = trigger ? window.getComputedStyle(trigger) : null;
+    const anchorStyle = {
+      radius: computedStyle?.borderRadius || '28px',
+      background: computedStyle?.backgroundColor && computedStyle.backgroundColor !== 'rgba(0, 0, 0, 0)'
+        ? computedStyle.backgroundColor
+        : 'rgba(29,103,79,.96)',
+      border: computedStyle?.borderColor || 'rgba(255,255,255,.25)',
+      shadow: computedStyle?.boxShadow && computedStyle.boxShadow !== 'none'
+        ? computedStyle.boxShadow
+        : '0 12px 32px -17px rgba(12,45,33,.48)',
+    };
     setOrigin(rect && rect.width > 0 && rect.height > 0 ? {
       top: rect.top,
       left: rect.left,
       width: rect.width,
       height: rect.height,
-      radius: computedRadius,
+      ...anchorStyle,
     } : {
       top: Math.max(12, window.innerHeight - 84),
       left: Math.max(12, (window.innerWidth - 220) / 2),
       width: Math.min(220, window.innerWidth - 24),
       height: 58,
-      radius: '28px',
+      ...anchorStyle,
     });
     portalTarget?.classList.add('is-suitability-active');
     isMountedRef.current = true;
@@ -1243,6 +1253,9 @@ export default function ShopSuitabilityExperience({
     '--anchor-width': origin.width + 'px',
     '--anchor-height': origin.height + 'px',
     '--anchor-radius': origin.radius,
+    '--anchor-background': origin.background,
+    '--anchor-border': origin.border,
+    '--anchor-shadow': origin.shadow,
   } : undefined;
 
   if (!isMounted || typeof document === 'undefined' || !portalTarget) return null;
