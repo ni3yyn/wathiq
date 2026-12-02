@@ -963,9 +963,15 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   z-index:1;
   pointer-events:auto;
 }
-.shop-suitability-experience-shell,
-.shop-suitability-experience-shell * {
+.shop-suitability-experience-shell {
   pointer-events:auto;
+}
+
+/* The welcome is a full-viewport visual scene. Once it rolls away it must
+   never remain a transparent hit target above the question panel. */
+.shop-suitability-welcome,
+.shop-suitability-welcome.is-leaving {
+  pointer-events:none !important;
 }
 .shop-suitability-experience-canvas {
   background:transparent;
