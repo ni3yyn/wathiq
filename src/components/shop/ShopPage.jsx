@@ -12,7 +12,7 @@ import {
   ShopPurchaseDrawer, ShopProductCard, ShopSectionHeading, ShopProductDetails, ShopPrimaryButton,
 } from './components';
 import ShopDrawer from './components/ShopDrawer';
-import ShopSkinSuitability from './ShopSkinSuitability';
+import ShopSuitabilityExperience from './ShopSuitabilityExperience';
 import ShopFilterControls from './components/ShopFilterControls';
 import ShopBagArt from './components/ShopBagArt';
 import { getShopCopy, formatShopPrice, getProductSearchText, normalizeShopProduct } from './shopUtils';
@@ -198,6 +198,8 @@ export default function ShopPage() {
   const [suitabilityOpen, setSuitabilityOpen] = useState(false);
   const [suitabilityMode, setSuitabilityMode] = useState('bulk');
   const [suitabilityProduct, setSuitabilityProduct] = useState(null);
+  const shopRootRef = useRef(null);
+  const suitabilityTriggerRef = useRef(null);
 
   const products = useMemo(() => rawProducts
     .map((product) => normalizeShopProduct(product.id, product, lang))
@@ -699,13 +701,15 @@ export default function ShopPage() {
     });
   }, [location.key, navigate]);
 
-  const openBulkSuitability = useCallback(() => {
+  const openBulkSuitability = useCallback((triggerElement) => {
+    if (triggerElement) suitabilityTriggerRef.current = triggerElement;
     setSuitabilityMode('bulk');
     setSuitabilityProduct(null);
     setSuitabilityOpen(true);
   }, []);
 
-  const openSingleSuitability = useCallback((product) => {
+  const openSingleSuitability = useCallback((product, triggerElement) => {
+    if (triggerElement) suitabilityTriggerRef.current = triggerElement;
     setSuitabilityMode('single');
     setSuitabilityProduct(product || null);
     setSuitabilityOpen(true);
@@ -1062,7 +1066,7 @@ export default function ShopPage() {
   }, [productId, skipCatalogReveal]);
 
   return (
-    <div className={'search-home-wrapper wathiq-shop has-floating-cart' + (productId ? ' is-product-detail' : '')} dir={dir}>
+    <div ref={shopRootRef} className={'search-home-wrapper wathiq-shop has-floating-cart' + (productId ? ' is-product-detail' : '')} dir={dir}>
       <SEO
         title={selectedProduct
           ? selectedProduct.name + ' | ' + (isRtl ? 'المتجر' : lang === 'fr' ? 'Boutique' : 'Shop')
@@ -1291,14 +1295,14 @@ export default function ShopPage() {
         <button
           type="button"
           className="shop-suitability-floating-cta"
-          onClick={openBulkSuitability}
+          onClick={(event) => openBulkSuitability(event.currentTarget)}
         >
           <Sparkles size={19} strokeWidth={1.9} aria-hidden="true" />
           <span>{lang === 'ar' ? 'اختاري ما يناسبك' : lang === 'fr' ? 'Choisir pour moi' : 'Choose for me'}</span>
         </button>
       ) : null}
 
-      <ShopSkinSuitability
+      <ShopSuitabilityExperience
         open={suitabilityOpen}
         onClose={closeSuitability}
         mode={suitabilityMode}
@@ -1308,6 +1312,8 @@ export default function ShopPage() {
         lang={lang}
         dir={dir}
         onOpenProduct={openRecommendedProduct}
+        portalTarget={shopRootRef.current}
+        triggerElement={suitabilityTriggerRef.current}
       />
 
       <ShopDrawer

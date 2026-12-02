@@ -215,7 +215,7 @@ function ShopProductDetails({
           <button
             type="button"
             className="shop-detail-suitability"
-            onClick={() => onCheckSuitability?.(product)}
+            onClick={(event) => onCheckSuitability?.(product, event.currentTarget)}
           >
             <ShieldCheck size={18} strokeWidth={1.8} aria-hidden="true" />
             <span>{lang === 'ar' ? 'هل يناسب بشرتك؟' : lang === 'fr' ? 'Ce produit vous convient-il ?' : 'Is it suitable for you?'}</span>
