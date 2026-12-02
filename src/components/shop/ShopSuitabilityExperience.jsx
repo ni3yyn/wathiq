@@ -617,7 +617,6 @@ export default function ShopSuitabilityExperience({
   const lenisRef = useRef(lenis);
   const shellRef = useRef(null);
   const experienceScrollRef = useRef(null);
-  const previousPageRootInertRef = useRef(null);
   const restoreFocusOnCloseRef = useRef(false);
 
   triggerElementRef.current = triggerElement;
@@ -891,10 +890,6 @@ export default function ShopSuitabilityExperience({
   useLayoutEffect(() => {
     if (!pageRoot) return;
     if (isMounted) {
-      if (previousPageRootInertRef.current === null) {
-        previousPageRootInertRef.current = Boolean(pageRoot.inert);
-      }
-      pageRoot.inert = true;
       pageRoot.classList.add('is-suitability-active');
       document.body.classList.add('wathiq-suitability-active');
       return;
@@ -902,10 +897,6 @@ export default function ShopSuitabilityExperience({
 
     pageRoot.classList.remove('is-suitability-active');
     document.body.classList.remove('wathiq-suitability-active');
-    if (previousPageRootInertRef.current !== null) {
-      pageRoot.inert = previousPageRootInertRef.current;
-      previousPageRootInertRef.current = null;
-    }
   }, [isMounted, pageRoot]);
 
   useLayoutEffect(() => {
@@ -1063,7 +1054,7 @@ export default function ShopSuitabilityExperience({
           {Array.from({ length: questionCount }, (_, index) => <span key={index} className={index <= step ? 'is-active' : ''} />)}
         </div>
         <div key={step} className={'shop-suitability-question-scene' + (questionTransition === 'exiting' ? ' is-exiting' : questionTransition === 'entering' ? ' is-entering' : '')}
-          aria-hidden={questionTransition === 'exiting'} inert={questionTransition === 'exiting' ? true : undefined}
+          aria-hidden={questionTransition === 'exiting'}
           data-direction={dir} data-movement={questionMovement}>
           {step === 0 ? <div className="shop-suitability-step">
             <div className="shop-suitability-question"><h2><RevealText text={copy.stepSkin} /></h2><p>{copy.skinHelp}</p></div>
