@@ -390,7 +390,8 @@
   flex:1 1 auto;
   min-width:0;
   min-height:0;
-  padding-block:10px 12px;
+  /* Keep the first content line below the compact header's 48px fade. */
+  padding-block:44px 12px;
 }
 
 /* Keep the compact title centered and aligned across every step. */
