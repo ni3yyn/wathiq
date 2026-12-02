@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ArrowLeft, ArrowRight, Check, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Check, ShieldCheck, Sparkles } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import LiquidGlass from 'liquid-glass-react';
 import './ShopSuitabilityExperience.css';
@@ -545,6 +545,7 @@ function ChoiceButton({ active, children, onClick, dir, item, group, index = 0 }
           left: '50%',
           width: '100%',
           height: '100%',
+          pointerEvents: 'none',
         }}
         mode="standard"
       >
@@ -612,7 +613,6 @@ export default function ShopSuitabilityExperience({
   const thankYouEnteredAtRef = useRef(0);
   const triggerElementRef = useRef(triggerElement);
   const onCloseRef = useRef(onClose);
-  const closeButtonRef = useRef(null);
   const lenisRef = useRef(lenis);
   const shellRef = useRef(null);
   const experienceScrollRef = useRef(null);
@@ -640,6 +640,20 @@ export default function ShopSuitabilityExperience({
       advanceTimerRef.current = 0;
     }
   }, []);
+
+  const scheduleAutoAdvance = useCallback((delay = 1150) => {
+    setAdvanceDelay(delay);
+    setAdvanceToken((current) => current + 1);
+  }, []);
+
+  useEffect(() => {
+    if (!advanceToken || !advanceDelay || scene !== 'quiz' || questionTransition !== 'idle') return undefined;
+    const timer = window.setTimeout(() => {
+      if (step === 5) submitQuiz();
+      else transitionToStep(step + 1);
+    }, advanceDelay);
+    return () => window.clearTimeout(timer);
+  }, [advanceToken, advanceDelay, scene, questionTransition, step, submitQuiz, transitionToStep]);
 
   const runEvaluation = useCallback(async (selectedProfile) => {
     const sequence = ++requestSequence.current;
@@ -925,10 +939,6 @@ export default function ShopSuitabilityExperience({
     };
   }, [isMounted, closeExperience]);
 
-  useEffect(() => {
-    if (isExpanded && closeButtonRef.current) closeButtonRef.current.focus({ preventScroll: true });
-  }, [isExpanded]);
-
   useLayoutEffect(() => {
     if (experienceScrollRef.current) experienceScrollRef.current.scrollTop = 0;
   }, [scene, step]);
@@ -1014,22 +1024,40 @@ export default function ShopSuitabilityExperience({
             group={group}
             index={index}
             active={profile.conditions.includes(item.id)}
-            onClick={() => toggleArrayValue('conditions', item.id)}
+            onClick={() => {
+              toggleArrayValue('conditions', item.id);
+              scheduleAutoAdvance();
+            }}
             dir={dir}
           >
             {localLabel(item, lang)}
           </ChoiceButton>
         ))}
+        <ChoiceButton
+          item={{ id: 'no_concerns_' + group }}
+          group="other"
+          index={items.length}
+          active={false}
+          onClick={() => {
+            setProfile((current) => ({
+              ...current,
+              conditions: current.conditions.filter((id) => !items.some((item) => item.id === id)),
+            }));
+            scheduleAutoAdvance(320);
+          }}
+          dir={dir}
+        >
+          {copy.noSelection}
+        </ChoiceButton>
       </div>
     </section>
   );
 
   const renderQuiz = () => {
     const questionCount = 6;
-    const goNext = () => step === 5 ? submitQuiz() : transitionToStep(step + 1);
     return (
       <div className="shop-suitability-quiz" dir={dir}>
-        <div className="shop-suitability-progress" aria-label={copy.progress + ' ' + (step + 1) + ' / ' + questionCount}>
+        <div className="shop-suitability-progress" style={{ '--question-count': questionCount }} aria-label={copy.progress + ' ' + (step + 1) + ' / ' + questionCount}>
           {Array.from({ length: questionCount }, (_, index) => <span key={index} className={index <= step ? 'is-active' : ''} />)}
         </div>
         <div key={step} className={'shop-suitability-question-scene' + (questionTransition === 'exiting' ? ' is-exiting' : questionTransition === 'entering' ? ' is-entering' : '')}
@@ -1067,14 +1095,20 @@ export default function ShopSuitabilityExperience({
             <div className="shop-suitability-question"><h2><RevealText text={copy.stepAllergies} /></h2><p>{copy.allergyHelp} · {copy.optional}</p></div>
             <div className="shop-suitability-options shop-suitability-options--allergies">
               {ALLERGIES.map((item,index)=><ChoiceButton key={item.id} item={item} group="allergy" index={index} active={profile.allergies.includes(item.id)}
-                onClick={()=>toggleArrayValue('allergies',item.id)} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
+                onClick={() => {
+                  toggleArrayValue('allergies', item.id);
+                  scheduleAutoAdvance();
+                }} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
+              <ChoiceButton item={{ id: 'no_allergies' }} group="other" index={ALLERGIES.length}
+                active={false}
+                onClick={() => {
+                  setProfile((current) => ({ ...current, allergies: [] }));
+                  scheduleAutoAdvance(320);
+                }} dir={dir}>{copy.noSelection}</ChoiceButton>
             </div>
           </div> : null}
         </div>
         <p className="shop-suitability-privacy">{copy.privacy}</p>
-        <div className="shop-suitability-advance-row"><button type="button" onClick={goNext}>
-          <span>{step===5?copy.evaluate:copy.next}</span>{dir==='rtl'?<ArrowLeft size={18}/>:<ArrowRight size={18}/>}
-        </button></div>
       </div>
     );
   };
@@ -1271,7 +1305,6 @@ export default function ShopSuitabilityExperience({
           ));
           if (!focusable.length) {
             event.preventDefault();
-            closeButtonRef.current?.focus();
             return;
           }
           const first = focusable[0];
@@ -1300,26 +1333,6 @@ export default function ShopSuitabilityExperience({
               <img src="/wathiq-logo.png" alt="" />
               <span>WATHIQ</span>
             </div>
-            {scene === 'quiz' && step > 0 ? (
-              <button
-                type="button"
-                className="shop-suitability-back"
-                onClick={() => transitionToStep(Math.max(0, step - 1))}
-              >
-                {dir === 'rtl' ? <ArrowRight size={17} /> : <ArrowLeft size={17} />}
-                <span>{copy.back}</span>
-              </button>
-            ) : <span className="shop-suitability-topbar-spacer" />}
-            <button
-              ref={closeButtonRef}
-              type="button"
-              className="shop-suitability-close"
-              onClick={() => closeExperience(true)}
-              aria-label={copy.close}
-              title={copy.close}
-            >
-              <X size={19} strokeWidth={1.8} />
-            </button>
           </div>
 
           <div ref={experienceScrollRef} className="shop-suitability-experience-scroll" data-lenis-prevent>
