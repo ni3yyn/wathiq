@@ -240,7 +240,7 @@ export default function ShopDrawer({
           onClick={(event) => event.stopPropagation()}
         >
           {displayedContent.compactHeader ? (() => {
-            const renderPurchasePanel = (content, outgoing = false) => {
+            const renderDrawerPanel = (content, outgoing = false) => {
               const panelTitleId = outgoing ? `${titleId}-previous` : titleId;
               return (
                 <section
@@ -291,16 +291,16 @@ export default function ShopDrawer({
                   {isTransitioning ? (
                     isRtl ? (
                       <>
-                        {renderPurchasePanel(displayedContent)}
-                        {renderPurchasePanel(previousContent, true)}
+                        {renderDrawerPanel(displayedContent)}
+                        {renderDrawerPanel(previousContent, true)}
                       </>
                     ) : (
                       <>
-                        {renderPurchasePanel(previousContent, true)}
-                        {renderPurchasePanel(displayedContent)}
+                        {renderDrawerPanel(previousContent, true)}
+                        {renderDrawerPanel(displayedContent)}
                       </>
                     )
-                  ) : renderPurchasePanel(displayedContent)}
+                  ) : renderDrawerPanel(displayedContent)}
                 </div>
               </div>
             );
