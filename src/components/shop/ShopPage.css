@@ -2091,7 +2091,6 @@ textarea.shop-text-control {
   color:var(--shop-accent) !important;
 }
 .shop-filter-drawer-footer .shop-filter-apply { flex:1 1 auto; }
-.shop-drawer:has(.shop-filter-controls) .shop-drawer-heading { padding-bottom:18px; }
 .shop-drawer:has(.shop-filter-controls) .shop-drawer-content { padding-top:4px; }
 .shop-drawer:has(.shop-filter-controls) .shop-filter-section:first-child { border-top:0; padding-top:13px; }
 
@@ -3996,13 +3995,10 @@ textarea.shop-text-control {
   }
 }
 
-/* Mobile filter panel: same full-height right-edge sheet as the cart,
-   with an intentionally quiet Arabic-only heading and compact actions. */
+/* Filter-specific body and action layout. The panel, title geometry,
+   and horizontal gutter come from ShopDrawer's shared compact-header mode. */
 .shop-drawer--right-swipe:has(.shop-filter-controls) {
-  --shop-filter-drawer-gutter:clamp(20px,3vw,34px);
   box-sizing:border-box;
-  padding:calc(22px + env(safe-area-inset-top,0px)) 0
-    max(12px,env(safe-area-inset-bottom,0px));
   border:0 !important;
   border-radius:0 !important;
   background:rgba(255,254,250,.99) !important;
@@ -4010,31 +4006,11 @@ textarea.shop-text-control {
   direction:rtl;
   text-align:right;
 }
-.shop-drawer--right-swipe:has(.shop-filter-controls) .shop-drawer-heading {
-  display:flex;
-  align-items:center;
-  justify-content:flex-start;
-  gap:0;
-  padding:0 var(--shop-filter-drawer-gutter) 9px;
-  border:0 !important;
-  text-align:right;
-}
-.shop-drawer--right-swipe:has(.shop-filter-controls) .shop-drawer-heading-copy {
-  width:100%;
-  min-width:0;
-  text-align:right;
-}
-.shop-drawer--right-swipe:has(.shop-filter-controls) .shop-drawer-heading h2 {
-  margin:0;
-  font-size:1.42rem;
-  line-height:1.35;
-  text-align:right;
-}
 .shop-drawer--right-swipe:has(.shop-filter-controls) .shop-drawer-content {
   /* Keep the scrollport full-bleed so its scrollbar hugs the physical right edge. */
   width:100%;
   box-sizing:border-box;
-  padding:7px var(--shop-filter-drawer-gutter) 10px;
+  padding:7px var(--shop-drawer-inline-gutter) 10px;
   direction:ltr;
   text-align:right;
   scrollbar-gutter:stable;
@@ -4057,7 +4033,7 @@ textarea.shop-text-control {
   gap:8px;
 }
 .shop-drawer--right-swipe:has(.shop-filter-controls) .shop-drawer-footer-shell {
-  padding:8px var(--shop-filter-drawer-gutter) max(8px,env(safe-area-inset-bottom,0px));
+  padding-block:8px max(8px,env(safe-area-inset-bottom,0px));
 }
 .shop-drawer--right-swipe:has(.shop-filter-controls) .shop-filter-drawer-footer .shop-button {
   min-height:40px;
@@ -4076,11 +4052,6 @@ textarea.shop-text-control {
 .shop-drawer--right-swipe:has(.shop-filter-controls) .shop-price-range-values > div {
   direction:rtl;
   text-align:right;
-}
-@media (max-width:380px) {
-  .shop-drawer--right-swipe:has(.shop-filter-controls) {
-    --shop-filter-drawer-gutter:15px;
-  }
 }
 
 
