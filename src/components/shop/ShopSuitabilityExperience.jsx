@@ -584,6 +584,7 @@ export default function ShopSuitabilityExperience({
   const shellRef = useRef(null);
   const experienceScrollRef = useRef(null);
   const previousPageRootInertRef = useRef(null);
+  const restoreFocusOnCloseRef = useRef(false);
 
   triggerElementRef.current = triggerElement;
   onCloseRef.current = onClose;
@@ -708,6 +709,12 @@ export default function ShopSuitabilityExperience({
     closingRef.current = true;
     requestSequence.current += 1;
     clearAutoAdvance();
+    if (expansionTimerRef.current) {
+      window.clearTimeout(expansionTimerRef.current);
+      expansionTimerRef.current = 0;
+    }
+    expansionFrameRefs.current.forEach((frame) => window.cancelAnimationFrame(frame));
+    expansionFrameRefs.current = [];
     if (transitionTimerRef.current) {
       window.clearTimeout(transitionTimerRef.current);
       transitionTimerRef.current = 0;
@@ -722,8 +729,7 @@ export default function ShopSuitabilityExperience({
       setIsMounted(false);
       setScene('closed');
       closingRef.current = false;
-      const trigger = triggerElementRef.current;
-      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+      restoreFocusOnCloseRef.current = true;
       if (notifyParent) onCloseRef.current?.();
       closeTimerRef.current = 0;
     }, reducedMotion ? 0 : 900);
@@ -842,6 +848,13 @@ export default function ShopSuitabilityExperience({
       pageRoot.inert = previousPageRootInertRef.current;
       previousPageRootInertRef.current = null;
     }
+  }, [isMounted, pageRoot]);
+
+  useLayoutEffect(() => {
+    if (isMounted || !restoreFocusOnCloseRef.current) return;
+    restoreFocusOnCloseRef.current = false;
+    const trigger = triggerElementRef.current;
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
   }, [isMounted, pageRoot]);
 
   useEffect(() => {
@@ -1127,6 +1140,7 @@ export default function ShopSuitabilityExperience({
         <div className="shop-suitability-advance-row">
           <button
             type="button"
+            disabled={questionTransition !== 'idle'}
             onClick={() => step < 2 ? transitionToStep(step + 1) : submitQuiz()}
           >
             <span>{step === 2 ? copy.evaluate : copy.next}</span>
@@ -1373,6 +1387,7 @@ export default function ShopSuitabilityExperience({
               <button
                 type="button"
                 className="shop-suitability-back"
+                disabled={questionTransition !== 'idle'}
                 onClick={() => transitionToStep(Math.max(0, step - 1))}
               >
                 {dir === 'rtl' ? <ArrowRight size={17} /> : <ArrowLeft size={17} />}
