@@ -5257,3 +5257,29 @@ textarea.shop-text-control {
   .shop-detail-suitability,
   .shop-suitability-floating-cta { transition:none; }
 }
+
+
+/* Full-screen mobile shop drawers do not need any glass/backdrop blur.
+   Keep the sheet fully opaque so the page behind it stays sharp and untouched. */
+@media (max-width:640px) {
+  .shop-drawer-layer,
+  .shop-drawer-layer--purchase,
+  .shop-drawer-layer--right-swipe {
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+
+  .shop-drawer,
+  .shop-drawer--purchase,
+  .shop-drawer--right-swipe {
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+    background:#fffefa !important;
+  }
+
+  .shop-drawer-footer-shell,
+  .shop-drawer--purchase .shop-drawer-footer-shell {
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+}
