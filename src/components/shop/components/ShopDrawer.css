@@ -337,23 +337,7 @@
   contain: layout paint style;
   isolation: isolate;
 }
-.shop-drawer--compact .shop-drawer-flow-track {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  flex-wrap: nowrap;
-  direction: ltr;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  transform-style: preserve-3d;
-}
-.shop-drawer--compact .shop-drawer-flow.is-transitioning .shop-drawer-flow-track { width: 200%; }
-.shop-drawer--compact .shop-drawer-flow.is-transitioning .shop-drawer-flow-panel { width: 50%; flex-basis: 50%; }
-.shop-drawer--compact .shop-drawer-flow.is-sliding .shop-drawer-flow-track {
-  transition: transform 440ms cubic-bezier(.65, 0, .35, 1);
-  will-change: transform;
-}
+
 .shop-drawer--compact .shop-drawer-flow-panel {
   display: flex;
   box-sizing: border-box;
@@ -367,6 +351,20 @@
   contain: layout paint style;
   backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
+}
+.shop-drawer--compact .shop-drawer-flow-panel.is-entering {
+  animation: shop-drawer-screen-enter 360ms cubic-bezier(.22, .75, .25, 1) both;
+}
+.shop-drawer--compact .shop-drawer-flow-panel[dir="rtl"].is-entering {
+  animation-name: shop-drawer-screen-enter-rtl;
+}
+@keyframes shop-drawer-screen-enter {
+  from { opacity: .68; transform: translate3d(16px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes shop-drawer-screen-enter-rtl {
+  from { opacity: .68; transform: translate3d(-16px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .shop-drawer--compact .shop-drawer-flow-panel .shop-drawer-stage {
   display: flex;
@@ -436,8 +434,7 @@
 @media (prefers-reduced-motion: reduce) {
   .shop-drawer-layer::before,
   .shop-drawer,
-  .shop-drawer--compact .shop-drawer-flow-track,
-  .shop-drawer--compact .shop-drawer-flow.is-sliding .shop-drawer-flow-track {
+  .shop-drawer--compact .shop-drawer-flow-panel.is-entering {
     transition: none !important;
     will-change: auto;
   }
