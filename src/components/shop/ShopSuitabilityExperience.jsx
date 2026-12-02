@@ -688,6 +688,7 @@ export default function ShopSuitabilityExperience({
     clearAutoAdvance();
     if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
     setStep(0);
+    setScalpTouched(false);
     setErrorCode('');
     setPhase('quiz');
     requestSequence.current += 1;
