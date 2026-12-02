@@ -1312,8 +1312,10 @@ export default function ShopPage() {
         lang={lang}
         dir={dir}
         onOpenProduct={openRecommendedProduct}
-        portalTarget={shopRootRef.current}
+        portalTarget={typeof document !== 'undefined' ? document.body : null}
+        pageRoot={shopRootRef.current}
         triggerElement={suitabilityTriggerRef.current}
+        lenis={lenis}
       />
 
       <ShopDrawer

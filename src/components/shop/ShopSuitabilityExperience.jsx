@@ -550,7 +550,9 @@ export default function ShopSuitabilityExperience({
   dir = 'rtl',
   onOpenProduct,
   portalTarget,
+  pageRoot,
   triggerElement,
+  lenis,
 }) {
   const copy = COPY[lang] || COPY.ar;
   const [profile, setProfile] = useState(EMPTY_PROFILE);
@@ -564,6 +566,7 @@ export default function ShopSuitabilityExperience({
   const [origin, setOrigin] = useState(null);
   const [questionTransition, setQuestionTransition] = useState('idle');
   const [questionMovement, setQuestionMovement] = useState('forward');
+  const [scalpTouched, setScalpTouched] = useState(false);
   const [advanceDelay, setAdvanceDelay] = useState(0);
   const [advanceToken, setAdvanceToken] = useState(0);
   const requestSequence = useRef(0);
@@ -578,6 +581,9 @@ export default function ShopSuitabilityExperience({
   const triggerElementRef = useRef(triggerElement);
   const onCloseRef = useRef(onClose);
   const closeButtonRef = useRef(null);
+  const shellRef = useRef(null);
+  const experienceScrollRef = useRef(null);
+  const previousPageRootInertRef = useRef(null);
 
   triggerElementRef.current = triggerElement;
   onCloseRef.current = onClose;
@@ -643,6 +649,7 @@ export default function ShopSuitabilityExperience({
   const transitionToStep = useCallback((nextStep) => {
     clearAutoAdvance();
     if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+    if (nextStep === 0) setScalpTouched(false);
     setQuestionMovement(nextStep >= step ? 'forward' : 'backward');
     setAdvanceDelay(0);
     setQuestionTransition('exiting');
@@ -699,6 +706,7 @@ export default function ShopSuitabilityExperience({
       return;
     }
     closingRef.current = true;
+    requestSequence.current += 1;
     clearAutoAdvance();
     if (transitionTimerRef.current) {
       window.clearTimeout(transitionTimerRef.current);
@@ -718,7 +726,7 @@ export default function ShopSuitabilityExperience({
       if (trigger?.isConnected) trigger.focus({ preventScroll: true });
       if (notifyParent) onCloseRef.current?.();
       closeTimerRef.current = 0;
-    }, reducedMotion ? 0 : 760);
+    }, reducedMotion ? 0 : 900);
   }, [clearAutoAdvance]);
 
   useLayoutEffect(() => {
@@ -762,7 +770,6 @@ export default function ShopSuitabilityExperience({
       height: 58,
       ...anchorStyle,
     });
-    portalTarget?.classList.add('is-suitability-active');
     isMountedRef.current = true;
     setIsMounted(true);
     setIsExpanded(false);
@@ -770,6 +777,7 @@ export default function ShopSuitabilityExperience({
     setQuestionTransition('idle');
     setAdvanceDelay(0);
     setStep(0);
+    setScalpTouched(false);
 
     const savedProfile = readSavedProfile();
     let landingScene = 'welcome';
@@ -818,11 +826,31 @@ export default function ShopSuitabilityExperience({
     };
   }, [open, mode, productId, runEvaluation, triggerElement, portalTarget, closeExperience, clearAutoAdvance]);
 
+  useLayoutEffect(() => {
+    if (!pageRoot) return;
+    if (isMounted) {
+      if (previousPageRootInertRef.current === null) {
+        previousPageRootInertRef.current = Boolean(pageRoot.inert);
+      }
+      pageRoot.inert = true;
+      pageRoot.classList.add('is-suitability-active');
+      return;
+    }
+
+    pageRoot.classList.remove('is-suitability-active');
+    if (previousPageRootInertRef.current !== null) {
+      pageRoot.inert = previousPageRootInertRef.current;
+      previousPageRootInertRef.current = null;
+    }
+  }, [isMounted, pageRoot]);
+
   useEffect(() => {
     if (!isMounted) return undefined;
     const previousBodyOverflow = document.body.style.overflow;
     const previousDocumentOverflow = document.documentElement.style.overflow;
-    portalTarget?.classList.add('is-suitability-active');
+    const lenisWasStopped = Boolean(lenis?.isStopped);
+
+    if (lenis && !lenisWasStopped) lenis.stop?.();
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
 
@@ -837,13 +865,17 @@ export default function ShopSuitabilityExperience({
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousBodyOverflow;
       document.documentElement.style.overflow = previousDocumentOverflow;
-      portalTarget?.classList.remove('is-suitability-active');
+      if (lenis && !lenisWasStopped) lenis.start?.();
     };
-  }, [isMounted, portalTarget, closeExperience]);
+  }, [isMounted, lenis, closeExperience]);
 
   useEffect(() => {
     if (isExpanded && closeButtonRef.current) closeButtonRef.current.focus({ preventScroll: true });
   }, [isExpanded]);
+
+  useLayoutEffect(() => {
+    if (experienceScrollRef.current) experienceScrollRef.current.scrollTop = 0;
+  }, [scene, step]);
 
   useEffect(() => {
     if (scene !== 'welcome') return undefined;
@@ -869,34 +901,26 @@ export default function ShopSuitabilityExperience({
 
   useEffect(() => {
     clearAutoAdvance();
-    if (scene !== 'quiz' || phase !== 'quiz' || questionTransition !== 'idle') {
+    if (
+      scene !== 'quiz'
+      || phase !== 'quiz'
+      || questionTransition !== 'idle'
+      || step !== 0
+      || !profile.skinType
+      || !scalpTouched
+    ) {
       setAdvanceDelay(0);
       return undefined;
     }
 
-    let delay = 0;
-    let action = null;
-    if (step === 0) {
-      if (!profile.skinType) {
-        setAdvanceDelay(0);
-        return undefined;
-      }
-      delay = profile.scalpType ? 950 : 3400;
-      action = () => transitionToStep(1);
-    } else if (step === 1) {
-      delay = profile.conditions.length ? 2450 : 9800;
-      action = () => transitionToStep(2);
-    } else {
-      delay = profile.allergies.length ? 2450 : 9800;
-      action = submitQuiz;
-    }
-
+    const delay = 900;
     setAdvanceDelay(delay);
     setAdvanceToken((value) => value + 1);
     advanceTimerRef.current = window.setTimeout(() => {
       advanceTimerRef.current = 0;
-      action?.();
+      transitionToStep(1);
     }, delay);
+
     return () => {
       if (advanceTimerRef.current) {
         window.clearTimeout(advanceTimerRef.current);
@@ -909,11 +933,8 @@ export default function ShopSuitabilityExperience({
     questionTransition,
     step,
     profile.skinType,
-    profile.scalpType,
-    profile.conditions,
-    profile.allergies,
+    scalpTouched,
     transitionToStep,
-    submitQuiz,
     clearAutoAdvance,
   ]);
 
@@ -937,7 +958,18 @@ export default function ShopSuitabilityExperience({
     const entries = Array.isArray(result?.recommendations) ? result.recommendations : [];
     return entries
       .map((entry) => ({ ...entry, shopProduct: liveProductById.get(String(entry.id)) || null }))
-      .filter((entry) => entry.shopProduct && entry.shopProduct.inStock && entry.score !== null);
+      .filter((entry) => (
+        entry.shopProduct
+        && entry.shopProduct.inStock
+        && entry.score !== null
+        && entry.score !== undefined
+        && entry.score !== ''
+        && Number.isFinite(Number(entry.score))
+      ))
+      .map((entry) => ({
+        ...entry,
+        score: Math.max(0, Math.min(100, Number(entry.score))),
+      }));
   }, [result, liveProductById]);
 
     const getErrorMessage = () => {
@@ -1013,7 +1045,7 @@ export default function ShopSuitabilityExperience({
               <h3><RevealText text={copy.scalpLabel} /></h3>
               <p>{copy.scalpHelp}</p>
             </div>
-            <div className="shop-suitability-options">
+            <div className="shop-suitability-options shop-suitability-options--scalp">
               {SCALP_TYPES.map((item, index) => (
                 <ChoiceButton
                   key={item.id}
@@ -1021,7 +1053,10 @@ export default function ShopSuitabilityExperience({
                   group="scalp"
                   index={index}
                   active={profile.scalpType === item.id}
-                  onClick={() => updateProfile('scalpType', profile.scalpType === item.id ? null : item.id)}
+                  onClick={() => {
+                    setScalpTouched(true);
+                    updateProfile('scalpType', profile.scalpType === item.id ? null : item.id);
+                  }}
                   dir={dir}
                 >
                   {localLabel(item, lang)}
@@ -1031,8 +1066,11 @@ export default function ShopSuitabilityExperience({
                 item={{ id: 'no_selection' }}
                 group="other"
                 index={SCALP_TYPES.length}
-                active={!profile.scalpType}
-                onClick={() => updateProfile('scalpType', null)}
+                active={scalpTouched && !profile.scalpType}
+                onClick={() => {
+                  setScalpTouched(true);
+                  updateProfile('scalpType', null);
+                }}
                 dir={dir}
               >
                 {copy.noSelection}
@@ -1081,6 +1119,22 @@ export default function ShopSuitabilityExperience({
         ) : null}
       </div>
 
+      {(
+        (step === 0 && Boolean(profile.skinType) && !scalpTouched)
+        || step === 1
+        || step === 2
+      ) ? (
+        <div className="shop-suitability-advance-row">
+          <button
+            type="button"
+            onClick={() => step < 2 ? transitionToStep(step + 1) : submitQuiz()}
+          >
+            <span>{step === 2 ? copy.evaluate : copy.next}</span>
+            {dir === 'rtl' ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+          </button>
+        </div>
+      ) : null}
+
       <div
         className={'shop-suitability-auto-progress' + (advanceDelay ? ' is-running' : '')}
         aria-hidden="true"
@@ -1120,7 +1174,10 @@ export default function ShopSuitabilityExperience({
     if (!result) return null;
     const quality = result.analysis_quality || 'complete';
     const status = result.personalMatch?.status || 'unknown';
-    const scoreAvailable = quality !== 'insufficient' && Number.isFinite(Number(result.oilGuardScore));
+    const hasScore = result.oilGuardScore !== null
+      && result.oilGuardScore !== undefined
+      && result.oilGuardScore !== '';
+    const scoreAvailable = quality !== 'insufficient' && hasScore && Number.isFinite(Number(result.oilGuardScore));
     const score = scoreAvailable ? Math.max(0, Math.min(100, Number(result.oilGuardScore))) : null;
     const reasons = result.personalMatch?.reasons || [];
 
@@ -1265,13 +1322,37 @@ export default function ShopSuitabilityExperience({
     '--anchor-color': origin.color,
   } : undefined;
 
-  if (!isMounted || typeof document === 'undefined' || !portalTarget) return null;
+  if (!isMounted || typeof document === 'undefined' || !portalTarget || !pageRoot) return null;
 
   const experience = (
     <div className="shop-suitability-experience-portal" dir={dir}>
       <div
+        ref={shellRef}
         className={'shop-suitability-experience-shell' + (isExpanded ? ' is-expanded' : '')}
         style={shellStyle}
+        onKeyDown={(event) => {
+          if (event.key !== 'Tab') return;
+          const focusable = Array.from(shellRef.current?.querySelectorAll(
+            'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])'
+          ) || []).filter((element) => (
+            element.getClientRects().length > 0
+            && !element.closest('[aria-hidden="true"]')
+          ));
+          if (!focusable.length) {
+            event.preventDefault();
+            closeButtonRef.current?.focus();
+            return;
+          }
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && (document.activeElement === first || !shellRef.current?.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && (document.activeElement === last || !shellRef.current?.contains(document.activeElement))) {
+            event.preventDefault();
+            first.focus();
+          }
+        }}
         role="dialog"
         aria-modal="true"
         aria-label={mode === 'single' ? copy.titleSingle : copy.titleBulk}
@@ -1310,7 +1391,7 @@ export default function ShopSuitabilityExperience({
             </button>
           </div>
 
-          <div className="shop-suitability-experience-scroll" data-lenis-prevent>
+          <div ref={experienceScrollRef} className="shop-suitability-experience-scroll" data-lenis-prevent>
             {(scene === 'welcome' || scene === 'quiz') ? (
               <div className="shop-suitability-scene-stack">
                 <section
