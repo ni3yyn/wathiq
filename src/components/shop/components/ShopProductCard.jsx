@@ -7,7 +7,7 @@ import { formatShopPrice } from '../shopUtils';
 
 function ShopProductCard({
   product, lang, copy, onAdd, onOpen, inCart, motionDuration = 0.62,
-  revealIndex = 0, revealKey = '', revealEnabled = true,
+  revealIndex = 0, revealKey = '', revealEnabled = true, layoutDependency = false,
 }, forwardedRef) {
   const [imageFailed, setImageFailed] = useState(false);
   const [longName, setLongName] = useState(false);
@@ -16,6 +16,10 @@ function ShopProductCard({
   const previousRevealKeyRef = useRef(revealKey);
   const [revealActive, setRevealActive] = useState(true);
   const prefersReducedMotion = useShopReducedMotion();
+  const layoutTransition = {
+    duration: prefersReducedMotion ? 0 : 0.68,
+    ease: [0.22, 1, 0.36, 1],
+  };
   const marqueeEnabled = !prefersReducedMotion;
   const staggerDelay = revealEnabled && !prefersReducedMotion ? Math.min(Math.max(0, revealIndex), 8) * 0.055 : 0;
 
@@ -79,6 +83,9 @@ function ShopProductCard({
       ref={forwardedRef}
       className="shop-product-card"
       data-shop-product-card={product.id}
+      layout
+      layoutDependency={layoutDependency}
+      transition={{ layout: layoutTransition }}
       initial={motionDuration > 0 && revealEnabled ? 'hidden' : false}
       animate={revealActive ? 'visible' : 'hidden'}
       variants={{
@@ -94,7 +101,8 @@ function ShopProductCard({
       }}
       exit={{ opacity: 0, y: 0, transition: { duration: 0.14, ease: 'easeOut' } }}
     >
-      <div className="shop-product-media-shell shop-product-media-shell--satin">
+      <motion.div layout layoutDependency={layoutDependency} transition={{ layout: layoutTransition }}
+        className="shop-product-media-shell shop-product-media-shell--satin">
         <button type="button" className="shop-product-media-button" data-shop-product-open={product.id}
           onClick={() => onOpen?.(product)}
           aria-label={(copy.details || 'Details') + ': ' + product.name}>
@@ -125,9 +133,10 @@ function ShopProductCard({
           label={product.name + ' — ' + (product.inStock ? (inCart ? copy.remove : copy.add) : copy.unavailable)}
           onClick={(event) => onAdd(product, 1, event.currentTarget)}
         />
-      </div>
+      </motion.div>
 
-      <div className="shop-product-copy">
+      <motion.div layout layoutDependency={layoutDependency} transition={{ layout: layoutTransition }}
+        className="shop-product-copy">
         <h2 className={"shop-product-name" + (longName ? " is-long" : "")}>
           <button type="button" className={"shop-product-name-button" + (longName ? " is-long" : "")}
             onClick={() => onOpen?.(product)}
@@ -150,7 +159,7 @@ function ShopProductCard({
           </button>
         </h2>
 
-      </div>
+      </motion.div>
     </motion.article>
   );
 }
