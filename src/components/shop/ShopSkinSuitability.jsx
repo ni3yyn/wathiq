@@ -79,7 +79,9 @@ const COPY = {
     openProduct: 'عرض المنتج',
     noResults: 'لم نجد منتجاً متاحاً يمكن ترشيحه حالياً.',
     noCatalog: 'قائمة المنتجات قيد التجهيز. عودي لاحقاً.',
+    catalogNeedsInci: 'تحتاج بعض المنتجات إلى قائمة مكونات كاملة ونوع منتج صحيح قبل تقييمها.',
     noInci: 'لا تتوفر لدينا قائمة مكونات مكتملة لهذا المنتج حتى نقيّمه بثقة.',
+    invalidType: 'نوع هذا المنتج غير مضبوط في قائمة التحليل بعد.',
     insufficient: 'المعلومات المتاحة عن المكونات غير كافية لإعطاء تقييم موثوق.',
     partial: 'بعض المكونات غير معروفة في قاعدة التحليل، لذلك اعتبري النتيجة تقديرية.',
     good: 'يبدو مناسباً لاحتياجاتك',
@@ -129,7 +131,9 @@ const COPY = {
     openProduct: 'View product',
     noResults: 'No available products could be recommended right now.',
     noCatalog: 'The product list is still being prepared. Please check again soon.',
+    catalogNeedsInci: 'Some products need a complete INCI list and a supported product type before they can be evaluated.',
     noInci: 'We do not yet have a complete ingredient list for this product, so we cannot assess it reliably.',
+    invalidType: 'This product has an unsupported type in the analysis catalogue.',
     insufficient: 'There is not enough ingredient information to provide a reliable score.',
     partial: 'Some ingredients are not recognised by the analysis database, so treat this result as an estimate.',
     good: 'Looks like a good match',
@@ -179,7 +183,9 @@ const COPY = {
     openProduct: 'Voir le produit',
     noResults: 'Aucun produit disponible ne peut être recommandé pour le moment.',
     noCatalog: 'La liste des produits est en cours de préparation. Revenez bientôt.',
+    catalogNeedsInci: 'Certains produits nécessitent une liste INCI complète et un type de produit pris en charge avant leur évaluation.',
     noInci: 'Nous ne disposons pas encore d’une liste INCI complète pour évaluer ce produit de manière fiable.',
+    invalidType: 'Le type de ce produit n’est pas reconnu dans le catalogue d’analyse.',
     insufficient: 'Les informations sur les ingrédients sont insuffisantes pour fournir un score fiable.',
     partial: 'Certains ingrédients ne sont pas reconnus par la base d’analyse ; ce résultat reste donc indicatif.',
     good: 'Semble bien vous convenir',
@@ -445,7 +451,9 @@ export default function ShopSkinSuitability({
 
   const getErrorMessage = () => {
     if (errorCode === 'SHOP_PRODUCT_NOT_FOUND') return copy.productMissing;
-    if (errorCode === 'SHOP_PRODUCT_INCI_MISSING_OR_INCOMPLETE' || errorCode === 'SHOP_PRODUCT_TYPE_MISSING') return copy.noInci;
+    if (errorCode === 'SHOP_PRODUCT_INCI_MISSING_OR_INCOMPLETE') return copy.noInci;
+    if (errorCode === 'SHOP_PRODUCT_TYPE_MISSING') return copy.invalidType;
+    if (errorCode === 'SHOP_PRODUCT_TYPE_UNSUPPORTED') return copy.invalidType;
     if (errorCode === 'SKIN_TYPE_REQUIRED') return copy.skinRequired;
     return copy.networkError;
   };
@@ -666,7 +674,7 @@ export default function ShopSkinSuitability({
         ) : (
           <div className="shop-suitability-empty">
             <AlertCircle size={26} strokeWidth={1.5} aria-hidden="true" />
-            <h3>{hasCatalog ? copy.noResults : copy.noCatalog}</h3>
+            <h3>{!hasCatalog ? copy.noCatalog : result?.fallback === 'CATALOG_PRODUCTS_NEED_COMPLETE_INCI' ? copy.catalogNeedsInci : copy.noResults}</h3>
             <p>{copy.recommendationNote}</p>
           </div>
         )}
