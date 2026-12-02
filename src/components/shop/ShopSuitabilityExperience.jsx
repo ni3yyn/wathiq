@@ -928,6 +928,75 @@ export default function ShopSuitabilityExperience({
     return () => window.clearTimeout(timer);
   }, [scene, phase]);
 
+  // Keep profile updates local until the user requests an evaluation.
+  const updateProfile = (field, value) => {
+    setProfile((current) => ({ ...current, [field]: value }));
+  };
+
+  const toggleArrayValue = (field, value) => {
+    setProfile((current) => {
+      const currentValues = Array.isArray(current[field]) ? current[field] : [];
+      return {
+        ...current,
+        [field]: currentValues.includes(value)
+          ? currentValues.filter((item) => item !== value)
+          : [...currentValues, value],
+      };
+    });
+  };
+
+  const resultRecommendations = useMemo(() => {
+    const entries = Array.isArray(result?.recommendations) ? result.recommendations : [];
+    return entries
+      .map((entry) => ({
+        ...entry,
+        shopProduct: liveProductById.get(String(entry.id)) || null,
+      }))
+      .filter((entry) => (
+        entry.shopProduct
+        && entry.shopProduct.inStock
+        && entry.score !== null
+        && entry.score !== undefined
+        && entry.score !== ''
+        && Number.isFinite(Number(entry.score))
+      ))
+      .map((entry) => ({
+        ...entry,
+        score: Math.max(0, Math.min(100, Number(entry.score))),
+      }));
+  }, [result, liveProductById]);
+
+  const getErrorMessage = () => {
+    if (errorCode === 'SHOP_PRODUCT_NOT_FOUND') return copy.productMissing;
+    if (errorCode === 'SHOP_PRODUCT_INCI_MISSING_OR_INCOMPLETE') return copy.noInci;
+    if (errorCode === 'SHOP_PRODUCT_TYPE_MISSING' || errorCode === 'SHOP_PRODUCT_TYPE_UNSUPPORTED') {
+      return copy.invalidType;
+    }
+    if (errorCode === 'SKIN_TYPE_REQUIRED') return copy.skinRequired;
+    return copy.networkError;
+  };
+
+  const renderConditionGroup = (items, title, group) => (
+    <section className="shop-suitability-group">
+      <h3>{title}</h3>
+      <div className="shop-suitability-options">
+        {items.map((item, index) => (
+          <ChoiceButton
+            key={item.id}
+            item={item}
+            group={group}
+            index={index}
+            active={profile.conditions.includes(item.id)}
+            onClick={() => toggleArrayValue('conditions', item.id)}
+            dir={dir}
+          >
+            {localLabel(item, lang)}
+          </ChoiceButton>
+        ))}
+      </div>
+    </section>
+  );
+
   const renderQuiz = () => {
     const questionCount = 6;
     const goNext = () => step === 5 ? submitQuiz() : transitionToStep(step + 1);
