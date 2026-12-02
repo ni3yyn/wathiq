@@ -743,6 +743,8 @@ export default function ShopSuitabilityExperience({
       shadow: computedStyle?.boxShadow && computedStyle.boxShadow !== 'none'
         ? computedStyle.boxShadow
         : '0 12px 32px -17px rgba(12,45,33,.48)',
+      color: computedStyle?.color || '#fff',
+      label: trigger?.textContent?.replace(/\\s+/g, ' ').trim() || '',
     };
     setOrigin(rect && rect.width > 0 && rect.height > 0 ? {
       top: rect.top,
@@ -1256,6 +1258,7 @@ export default function ShopSuitabilityExperience({
     '--anchor-background': origin.background,
     '--anchor-border': origin.border,
     '--anchor-shadow': origin.shadow,
+    '--anchor-color': origin.color,
   } : undefined;
 
   if (!isMounted || typeof document === 'undefined' || !portalTarget) return null;
@@ -1271,6 +1274,10 @@ export default function ShopSuitabilityExperience({
         data-scene={scene}
         data-direction={dir}
       >
+        <span className="shop-suitability-expansion-label" aria-hidden="true">
+          {mode === 'single' ? <ShieldCheck size={18} strokeWidth={1.9} /> : <Sparkles size={18} strokeWidth={1.9} />}
+          <span>{origin?.label || (mode === 'single' ? copy.titleSingle : copy.titleBulk)}</span>
+        </span>
         <div className="shop-suitability-experience-canvas">
           <div className="shop-suitability-experience-topbar">
             <div className="shop-suitability-experience-brand" aria-label="Wathiq">

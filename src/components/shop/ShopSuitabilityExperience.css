@@ -53,6 +53,30 @@
   background:transparent;
   box-shadow:none;
 }
+.shop-suitability-expansion-label {
+  position:absolute;
+  z-index:4;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  overflow:hidden;
+  padding-inline:12px;
+  color:var(--anchor-color,#fff);
+  font-size:clamp(.72rem,2.8vw,.92rem);
+  font-weight:900;
+  line-height:1.2;
+  text-align:center;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  opacity:1;
+  transition:opacity 220ms ease 100ms;
+  pointer-events:none;
+}
+.shop-suitability-expansion-label > svg { flex:0 0 auto; }
+.shop-suitability-expansion-label > span { overflow:hidden; text-overflow:ellipsis; }
+.shop-suitability-experience-shell.is-expanded .shop-suitability-expansion-label { opacity:0; }
 .shop-suitability-experience-canvas {
   position:relative;
   display:flex;
