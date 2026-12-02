@@ -986,7 +986,7 @@ export default function ShopSuitabilityExperience({
       }));
   }, [result, liveProductById]);
 
-    const getErrorMessage = () => {
+  const getErrorMessage = () => {
     if (errorCode === 'SHOP_PRODUCT_NOT_FOUND') return copy.productMissing;
     if (errorCode === 'SHOP_PRODUCT_INCI_MISSING_OR_INCOMPLETE') return copy.noInci;
     if (errorCode === 'SHOP_PRODUCT_TYPE_MISSING') return copy.invalidType;
@@ -1027,6 +1027,8 @@ export default function ShopSuitabilityExperience({
       <div
         key={step}
         className={'shop-suitability-question-scene' + (questionTransition === 'exiting' ? ' is-exiting' : questionTransition === 'entering' ? ' is-entering' : '')}
+        aria-hidden={questionTransition === 'exiting'}
+        inert={questionTransition === 'exiting' ? true : undefined}
         data-direction={dir}
         data-movement={questionMovement}
       >
@@ -1163,7 +1165,7 @@ export default function ShopSuitabilityExperience({
     </div>
   );
 
-    const renderReasons = (reasons, fallbackStatus) => {
+  const renderReasons = (reasons, fallbackStatus) => {
     const visible = (Array.isArray(reasons) ? reasons : []).slice(0, 3);
     if (!visible.length) {
       return (
