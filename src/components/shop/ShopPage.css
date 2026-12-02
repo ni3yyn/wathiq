@@ -4888,19 +4888,21 @@ textarea.shop-text-control {
     rgba(255,254,250,.99) 100%);
   pointer-events:none;
 }
-.shop-drawer--purchase .shop-purchase-flow-panel .shop-cart-footer,
-.shop-drawer--purchase .shop-purchase-flow-panel .shop-checkout-footer {
+.shop-drawer--purchase .shop-purchase-flow-panel .shop-cart-footer {
   position:relative;
   z-index:1;
-  width:100%;
   transform:translateY(3px);
 }
 .shop-drawer--purchase .shop-purchase-flow-panel .shop-checkout-footer {
+  position:relative;
+  z-index:1;
   display:grid;
   box-sizing:border-box;
+  width:100%;
   min-width:0;
   align-items:center;
   margin:0;
+  transform:translateY(3px);
 }
 
 /* Mobile compact headers are short and vertically centered in every drawer. */
