@@ -1313,12 +1313,10 @@ export default function ShopPage() {
       <ShopDrawer
         open={filtersOpen}
         prewarm
-        motionPreset="right-swipe"
         compactHeader
         onClose={closeFiltersDrawer}
         title="تصفية المنتجات"
         dir="rtl"
-        closeLabel={copy.close}
         contentKey="filters"
         footer={(
           <div className="shop-filter-drawer-footer">
