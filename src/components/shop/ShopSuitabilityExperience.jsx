@@ -821,6 +821,7 @@ export default function ShopSuitabilityExperience({
     }, reducedMotion ? 0 : 860);
 
     return () => {
+      requestSequence.current += 1;
       expansionFrameRefs.current.forEach((frame) => window.cancelAnimationFrame(frame));
       expansionFrameRefs.current = [];
       if (expansionTimerRef.current) {
