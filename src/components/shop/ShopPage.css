@@ -1809,28 +1809,14 @@ textarea.shop-text-control {
     line-height:1;
   }
   .shop-results-meta { min-height:27px; padding-top:3px; }
-  .shop-drawer:has(.shop-filter-controls) {
-    width:min(480px,100vw);
-    height:100dvh;
-    max-height:100dvh;
-    padding:clamp(24px,4vw,34px) clamp(20px,4vw,30px) max(18px,env(safe-area-inset-bottom,0px));
-    border-radius:0;
-    border:0;
-    background:rgba(255,254,250,.99);
-  }
+  
   .shop-drawer:has(.shop-filter-controls) .shop-filter-section { padding-block:18px; }
 }
 @media (max-width:640px) {
   .shop-toolbar { gap:9px; padding-block:7px 11px; }
   .shop-search-field { height:47px; }
   .shop-filter-open { flex-basis:47px; width:47px; height:47px; }
-  .shop-drawer:has(.shop-filter-controls) {
-    width:min(100%,560px);
-    height:min(91dvh,850px);
-    max-height:calc(100dvh - 8px);
-    padding:20px 18px max(12px,env(safe-area-inset-bottom,0px));
-    border-radius:28px 28px 0 0;
-  }
+  
   .shop-drawer:has(.shop-filter-controls) .shop-filter-section { padding-block:16px; }
 }
 @media (prefers-reduced-motion:reduce) {

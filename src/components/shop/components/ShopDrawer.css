@@ -307,7 +307,7 @@
   scrollbar-color: var(--shop-drawer-scrollbar-thumb) var(--shop-drawer-scrollbar-track);
   direction: ltr;
 }
-.shop-drawer-content::-webkit-scrollbar { width: var(--shop-drawer-scrollbar-size); height: var(--shop-drawer-scrollbar-size); }
+.shop-drawer-content::-webkit-scrollbar { display: block; width: var(--shop-drawer-scrollbar-size); height: var(--shop-drawer-scrollbar-size); }
 .shop-drawer-content::-webkit-scrollbar-track { background: var(--shop-drawer-scrollbar-track); }
 .shop-drawer-content::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
