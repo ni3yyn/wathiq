@@ -1088,6 +1088,7 @@ export default function ShopPage() {
               inert={Boolean(productId)}
             >
               <div className="shop-container">
+                {/* Keep the masthead outside the animated results column so the title stays centered. */}
                 <div className="shop-masthead">
                   <ShopSectionHeading title={copy.title} />
                 </div>
@@ -1126,7 +1127,9 @@ export default function ShopPage() {
                   <motion.div className="shop-results-column" layout="position" layoutDependency={filterRailActive}
                     transition={{ layout: { duration: motionDuration, ease: [0.22, 1, 0.36, 1] } }}>
                     <div className="shop-toolbar">
-                      <div className="shop-search-combo" role="search">
+                      <motion.div className="shop-search-combo" role="search"
+                        layout="size" layoutDependency={filterRailActive}
+                        transition={{ layout: { duration: motionDuration, ease: [0.22, 1, 0.36, 1] } }}>
                         <div className="shop-search-field">
                           <Search className="shop-search-icon" size={19} strokeWidth={1.9} aria-hidden="true" />
                           <input
@@ -1163,7 +1166,7 @@ export default function ShopPage() {
                           <SlidersHorizontal size={20} strokeWidth={1.9} aria-hidden="true" />
                           {activeFilterCount > 0 ? <span>{activeFilterCount}</span> : null}
                         </button>
-                      </div>
+                      </motion.div>
                     </div>
 
                     <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
