@@ -321,135 +321,171 @@
 .shop-drawer-step[dir="rtl"] { direction: rtl; }
 .shop-drawer-step[dir="ltr"] { direction: ltr; }
 
-/* compactHeader changes only the shared title/step flow, never the outer panel. */
+/* Original compact drawer step sweep, restored from the last-known-good
+   pre-refactor implementation. The viewport clips the single translating track. */
 .shop-drawer--compact {
-  display: flex;
-  min-height: 0;
-  flex-direction: column;
-  contain: layout paint;
+  display:flex;
+  min-height:0;
+  flex-direction:column;
+  contain:layout paint;
 }
 .shop-drawer--compact .shop-drawer-flow {
-  position: relative;
-  display: flex;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  flex: 1 1 auto;
-  overflow: hidden;
-  contain: layout paint style;
-  isolation: isolate;
+  flex:1 1 auto;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  contain:layout paint style;
+  isolation:isolate;
+}
+.shop-drawer--compact .shop-drawer-flow-panel {
+  display:flex;
+  box-sizing:border-box;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  flex:0 0 100%;
+  flex-direction:column;
+  overflow:hidden;
+  contain:layout paint style;
+  backface-visibility:hidden;
+  transform:translate3d(0,0,0);
+}
+.shop-drawer--compact .shop-drawer-flow-track {
+  display:flex;
+  flex-wrap:nowrap;
+  direction:ltr;
+  width:100%;
+  height:100%;
+  min-height:0;
+  transform:translate3d(0,0,0);
+  backface-visibility:hidden;
+  transform-style:preserve-3d;
+}
+.shop-drawer--compact .shop-drawer-flow.is-transitioning .shop-drawer-flow-track {
+  width:200%;
 }
 .shop-drawer--compact .shop-drawer-flow.is-transitioning .shop-drawer-flow-panel {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  flex: 0 0 100%;
+  width:50%;
+  flex-basis:50%;
 }
-.shop-drawer--compact .shop-drawer-flow-panel.is-outgoing { z-index: 0; }
-.shop-drawer--compact .shop-drawer-flow-panel.is-incoming { z-index: 1; }
-.shop-drawer--compact .shop-drawer-flow-panel.is-incoming.is-sliding {
-  animation: shop-drawer-step-sweep-ltr 440ms cubic-bezier(.65, 0, .35, 1) both;
+.shop-drawer--compact .shop-drawer-flow.is-sliding .shop-drawer-flow-track {
+  transition:transform 440ms cubic-bezier(.65,0,.35,1);
+  will-change:transform;
 }
-.shop-drawer--compact .shop-drawer-flow-panel[dir="rtl"].is-incoming.is-sliding {
-  animation-name: shop-drawer-step-sweep-rtl;
-}
-@keyframes shop-drawer-step-sweep-ltr {
-  from { transform: translate3d(100%, 0, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-@keyframes shop-drawer-step-sweep-rtl {
-  from { transform: translate3d(-100%, 0, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-.shop-drawer--compact .shop-drawer-flow-panel {
-  display: flex;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  flex: 0 0 100%;
-  flex-direction: column;
-  overflow: hidden;
-  contain: layout paint style;
-  backface-visibility: hidden;
-  transform: translate3d(0, 0, 0);
-}
-
 .shop-drawer--compact .shop-drawer-flow-panel .shop-drawer-stage {
-  display: flex;
-  width: 100%;
-  height: 0;
-  min-width: 0;
-  min-height: 0;
-  flex: 1 1 0%;
-  flex-direction: column;
-  overflow: hidden;
-  animation: none !important;
-  transform: none !important;
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  animation:none !important;
+  transform:none !important;
 }
+.shop-drawer--compact .shop-drawer-flow-panel .shop-drawer-content {
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  padding-block:10px 12px;
+}
+
+/* Keep the compact title centered and aligned across every step. */
 .shop-drawer--compact .shop-drawer-flow-panel > .shop-drawer-heading {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  box-sizing: border-box;
-  width: 100%;
-  height: 40px;
-  min-height: 40px;
-  flex: 0 0 40px;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  padding-inline: var(--shop-drawer-inline-gutter);
-  padding-block: 0;
-  border: 0;
+  position:relative;
+  z-index:1;
+  display:flex;
+  box-sizing:border-box;
+  width:100%;
+  height:40px;
+  min-height:40px;
+  flex:0 0 40px;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  padding-inline:var(--shop-drawer-inline-gutter);
+  padding-block:0;
+  border:0;
 }
 .shop-drawer--compact .shop-drawer-flow-panel > .shop-drawer-heading h2 {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  line-height: 1.05;
-  text-align: center;
+  position:relative;
+  z-index:1;
+  display:flex;
+  box-sizing:border-box;
+  width:100%;
+  height:100%;
+  min-height:0;
+  align-items:center;
+  justify-content:center;
+  margin:0;
+  line-height:1.05;
+  text-align:center;
 }
 .shop-drawer--compact .shop-drawer-flow-panel > .shop-drawer-heading::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset-inline: 0;
-  inset-block-end: -48px;
-  height: 48px;
-  background: linear-gradient(to bottom,
-    rgba(255, 254, 250, .99) 0%,
-    rgba(255, 254, 250, .88) 20%,
-    rgba(255, 254, 250, .58) 48%,
-    rgba(255, 254, 250, .24) 76%,
-    rgba(255, 254, 250, 0) 100%);
-  pointer-events: none;
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset-inline:0;
+  inset-block-end:-48px;
+  height:48px;
+  background:linear-gradient(to bottom,
+    rgba(255,254,250,.99) 0%,
+    rgba(255,254,250,.88) 20%,
+    rgba(255,254,250,.58) 48%,
+    rgba(255,254,250,.24) 76%,
+    rgba(255,254,250,0) 100%);
+  pointer-events:none;
 }
-@media (max-width: 640px) {
-  .shop-drawer--compact .shop-drawer-flow-panel > .shop-drawer-heading {
-    width: 100%;
-    height: 32px;
-    min-height: 32px;
-    flex-basis: 32px;
+
+/* Restore the original desktop sizing that keeps header and footer outside
+   the independently scrolling content area. */
+@media (min-width:641px) {
+  .shop-drawer--compact .shop-drawer-flow {
+    height:100%;
+    min-height:0;
+  }
+  .shop-drawer--compact .shop-drawer-flow-track {
+    height:100%;
+    min-height:0;
+  }
+  .shop-drawer--compact .shop-drawer-flow-panel {
+    height:100%;
+    min-height:0;
+  }
+  .shop-drawer--compact .shop-drawer-flow-panel .shop-drawer-stage {
+    flex:1 1 0%;
+    height:0;
+    min-height:0;
+  }
+  .shop-drawer--compact .shop-drawer-flow-panel .shop-drawer-content {
+    display:block;
+    flex:1 1 0%;
+    height:0;
+    min-height:0;
+    max-height:none;
+    overflow-x:hidden;
+    overflow-y:auto !important;
+    overscroll-behavior-y:contain;
+    touch-action:pan-y;
+    scrollbar-gutter:stable;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (max-width:640px) {
+  .shop-drawer--compact .shop-drawer-flow-panel > .shop-drawer-heading {
+    width:100%;
+    height:32px;
+    min-height:32px;
+    flex-basis:32px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
   .shop-drawer-layer::before,
   .shop-drawer,
-  .shop-drawer--compact .shop-drawer-flow-panel.is-incoming.is-sliding {
-    transition: none !important;
-    animation: none !important;
-    will-change: auto;
+  .shop-drawer--compact .shop-drawer-flow-track,
+  .shop-drawer--compact .shop-drawer-flow.is-sliding .shop-drawer-flow-track {
+    transition:none !important;
+    will-change:auto;
   }
 }

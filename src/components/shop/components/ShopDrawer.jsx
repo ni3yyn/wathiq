@@ -127,8 +127,6 @@ export default function ShopDrawer({
       transitionFramesRef.current = [];
 
       if (canSweep) {
-        // Keep the outgoing screen underneath the incoming screen. Both occupy
-        // the exact same viewport, so the horizontal sweep never creates a split view.
         setPreviousContent(previous);
         setIsSliding(false);
         const firstFrame = window.requestAnimationFrame(() => {
@@ -240,30 +238,15 @@ export default function ShopDrawer({
           onClick={(event) => event.stopPropagation()}
         >
           {displayedContent.compactHeader ? (() => {
-            const renderDrawerPanel = (content, panelState = 'current') => {
-              const outgoing = panelState === 'outgoing';
-              const incoming = panelState === 'incoming';
+            const renderDrawerPanel = (content, outgoing = false) => {
               const panelTitleId = outgoing ? `${titleId}-previous` : titleId;
-              const panelClass = [
-                'shop-drawer-flow-panel',
-                outgoing ? 'is-outgoing' : '',
-                incoming ? 'is-incoming' : '',
-                incoming && isSliding ? 'is-sliding' : '',
-              ].filter(Boolean).join(' ');
               return (
                 <section
                   key={content.contentKey || 'purchase'}
-                  className={panelClass}
+                  className="shop-drawer-flow-panel"
                   dir={content.dir}
                   aria-hidden={outgoing ? 'true' : undefined}
                   inert={outgoing ? true : undefined}
-                  onAnimationEnd={(event) => {
-                    if (!incoming || event.target !== event.currentTarget || event.animationName.indexOf('shop-drawer-step-sweep-') !== 0) return;
-                    window.clearTimeout(transitionTimerRef.current);
-                    transitionTimerRef.current = 0;
-                    setIsSliding(false);
-                    setPreviousContent(null);
-                  }}
                 >
                   <div className="shop-drawer-heading">
                     <h2 id={panelTitleId}>{content.title}</h2>
@@ -284,14 +267,40 @@ export default function ShopDrawer({
             };
 
             const isTransitioning = Boolean(previousContent);
+            const isRtl = displayedContent.dir === 'rtl';
+            const fromTransform = isRtl ? -50 : 0;
+            const toTransform = isRtl ? 0 : -50;
             return (
-              <div className={'shop-drawer-flow' + (isTransitioning ? ' is-transitioning' : '')}>
-                {isTransitioning ? (
-                  <>
-                    {renderDrawerPanel(previousContent, 'outgoing')}
-                    {renderDrawerPanel(displayedContent, 'incoming')}
-                  </>
-                ) : renderDrawerPanel(displayedContent)}
+              <div className={'shop-drawer-flow' + (isTransitioning ? ' is-transitioning' : '') + (isSliding ? ' is-sliding' : '')}>
+                <div
+                  className="shop-drawer-flow-track"
+                  style={{
+                    transform: isTransitioning
+                      ? `translate3d(${isSliding ? toTransform : fromTransform}%,0,0)`
+                      : 'translate3d(0,0,0)',
+                  }}
+                  onTransitionEnd={(event) => {
+                    if (!isTransitioning || event.target !== event.currentTarget || event.propertyName !== 'transform') return;
+                    window.clearTimeout(transitionTimerRef.current);
+                    transitionTimerRef.current = 0;
+                    setIsSliding(false);
+                    setPreviousContent(null);
+                  }}
+                >
+                  {isTransitioning ? (
+                    isRtl ? (
+                      <>
+                        {renderDrawerPanel(displayedContent)}
+                        {renderDrawerPanel(previousContent, true)}
+                      </>
+                    ) : (
+                      <>
+                        {renderDrawerPanel(previousContent, true)}
+                        {renderDrawerPanel(displayedContent)}
+                      </>
+                    )
+                  ) : renderDrawerPanel(displayedContent)}
+                </div>
               </div>
             );
           })() : (
