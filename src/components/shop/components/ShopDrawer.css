@@ -122,8 +122,8 @@
 }
 .shop-drawer-footer-action--primary > .shop-primary-button:focus-visible,
 .shop-drawer-footer-action--secondary > .shop-drawer-secondary-action:focus-visible {
-  outline:3px solid rgba(8,123,91,.22);
-  outline-offset:3px;
+  outline:3px solid rgba(8,123,91,.22) !important;
+  outline-offset:3px !important;
 }
 @media (prefers-reduced-motion:reduce) {
   .shop-drawer-footer-action--secondary > .shop-drawer-secondary-action {
@@ -143,6 +143,7 @@
 .shop-drawer--compact .shop-drawer-flow-panel .shop-drawer-heading,
 .shop-drawer--compact .shop-drawer-flow-panel .shop-drawer-content {
   padding-inline:var(--shop-drawer-inline-gutter);
+  padding-block:10px 12px;
 }
 .shop-drawer--compact .shop-drawer-flow-panel > .shop-drawer-heading {
   position:relative;
