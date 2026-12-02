@@ -531,7 +531,7 @@ function ChoiceButton({ active, children, onClick, dir, item, group, index = 0 }
   return (
     <LiquidGlass className="shop-suitability-liquid-glass" displacementScale={22}
       blurAmount={0.055} saturation={155} aberrationIntensity={1.1}
-      elasticity={0.16} cornerRadius={18} padding="0" overLight mode="standard">
+      elasticity={0.16} cornerRadius={18} padding="0" style={{ width: "100%", height: "100%" }} mode="standard">
       <button type="button" className={'shop-suitability-choice' + (active ? ' is-selected' : '')}
         aria-pressed={active} onClick={onClick} dir={dir} style={{ '--option-index': index }}>
         <span className="shop-suitability-choice-mark" aria-hidden="true">{active ? <Check size={15} strokeWidth={2.7} /> : null}</span>
