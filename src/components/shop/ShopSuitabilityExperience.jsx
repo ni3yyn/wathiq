@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, ShieldCheck, Sparkles } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import LiquidGlass from 'liquid-glass-react';
+import { ShopSuitabilityGlassDefinitions, SHOP_SUITABILITY_GLASS_FILTER_ID } from './ShopSuitabilityGlass';
 import './ShopSuitabilityExperience.css';
 
 const STORAGE_KEY = 'wathiq-shop-skin-preferences:v1';
@@ -527,30 +527,17 @@ function OptionIllustration({ id, group }) {
   );
 }
 
-function ChoiceButton({ active, children, onClick, dir, item, group, index = 0 }) {
+const MemoizedOptionIllustration = memo(OptionIllustration);
+
+const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, item, group, index = 0 }) {
   return (
     <div className="shop-suitability-glass-slot">
-      <LiquidGlass
-        className="shop-suitability-liquid-glass"
-        displacementScale={14}
-        blurAmount={0.055}
-        saturation={142}
-        aberrationIntensity={0.7}
-        elasticity={0}
-        cornerRadius={18}
-        padding="0"
-        style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          width: '100%',
-          height: '100%',
-          pointerEvents: 'none',
-        }}
-        mode="standard"
-      >
-        <span className="shop-suitability-glass-surface" aria-hidden="true" />
-      </LiquidGlass>
+      <span className="shop-suitability-liquid-glass" aria-hidden="true">
+        <span
+          className="shop-suitability-glass-surface"
+          style={{ filter: 'url(#' + SHOP_SUITABILITY_GLASS_FILTER_ID + ')' }}
+        />
+      </span>
       <button
         type="button"
         className={'shop-suitability-choice' + (active ? ' is-selected' : '')}
@@ -563,14 +550,21 @@ function ChoiceButton({ active, children, onClick, dir, item, group, index = 0 }
           {active ? <Check size={15} strokeWidth={2.7} /> : null}
         </span>
         <span className="shop-suitability-choice-art">
-          <OptionIllustration id={item?.id || 'other'} group={group || 'other'} />
+          <MemoizedOptionIllustration id={item?.id || 'other'} group={group || 'other'} />
         </span>
         <span className="shop-suitability-choice-label">{children}</span>
         <span className="shop-suitability-choice-glint" aria-hidden="true" />
       </button>
     </div>
   );
-}
+}, (previous, next) => (
+  previous.active === next.active
+  && previous.children === next.children
+  && previous.dir === next.dir
+  && previous.group === next.group
+  && previous.index === next.index
+  && previous.item?.id === next.item?.id
+));
 
 export default function ShopSuitabilityExperience({
   open,
@@ -702,8 +696,8 @@ export default function ShopSuitabilityExperience({
         setQuestionTransition('idle');
         transitionLockRef.current = false;
         transitionTimerRef.current = 0;
-      }, 420);
-    }, 180);
+      }, 240);
+    }, 140);
   }, [clearAutoAdvance, step]);
 
   const submitQuiz = useCallback(() => {
@@ -1050,6 +1044,7 @@ export default function ShopSuitabilityExperience({
     const questionCount = 6;
     return (
       <div className="shop-suitability-quiz" dir={dir}>
+        <ShopSuitabilityGlassDefinitions />
         <div className="shop-suitability-progress" style={{ '--question-count': questionCount }} aria-label={copy.progress + ' ' + (step + 1) + ' / ' + questionCount}>
           {Array.from({ length: questionCount }, (_, index) => <span key={index} className={index <= step ? 'is-active' : ''} />)}
         </div>

@@ -1399,3 +1399,176 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   pointer-events:auto !important;
   cursor:pointer !important;
 }
+
+
+/* Shared, single-pass optical glass with a brighter surface and no heavy shadows. */
+.shop-suitability-glass-definitions {
+  position:absolute;
+  width:0;
+  height:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+
+.shop-suitability-glass-slot {
+  contain:layout paint;
+}
+
+.shop-suitability-liquid-glass {
+  position:absolute !important;
+  inset:0 !important;
+  z-index:1 !important;
+  display:block;
+  overflow:hidden;
+  border:0;
+  border-radius:inherit;
+  background:rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.74);
+  pointer-events:none !important;
+}
+
+.shop-suitability-glass-surface {
+  position:absolute;
+  inset:0;
+  display:block;
+  border-radius:inherit;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.035));
+  -webkit-backdrop-filter:blur(2px) saturate(1.34);
+  backdrop-filter:blur(2px) saturate(1.34);
+  transform:translateZ(0);
+  pointer-events:none;
+}
+
+.shop-suitability-choice {
+  border:1px solid rgba(255,255,255,.9) !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.56),rgba(255,255,255,.34)) !important;
+  color:#173f30 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 -1px 0 rgba(42,111,77,.065) !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  filter:none !important;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms cubic-bezier(.2,.75,.25,1) !important;
+  animation:suitability-option-fast-in 220ms cubic-bezier(.2,.75,.25,1) both !important;
+  will-change:transform,opacity;
+}
+
+.shop-suitability-choice:hover {
+  background:linear-gradient(145deg,rgba(255,255,255,.66),rgba(255,255,255,.42)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,1),
+    inset 0 -1px 0 rgba(42,111,77,.07) !important;
+  transform:translate3d(0,-1px,0);
+}
+
+.shop-suitability-choice:active {
+  transform:translate3d(0,1px,0) scale(.99) !important;
+}
+
+.shop-suitability-choice.is-selected {
+  border-color:rgba(48,139,99,.72) !important;
+  background:linear-gradient(145deg,rgba(246,255,249,.78),rgba(220,244,230,.58)) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(45,132,93,.12),
+    inset 0 1px 0 rgba(255,255,255,1),
+    inset 0 -1px 0 rgba(42,111,77,.07) !important;
+  transform:translate3d(0,-1px,0);
+}
+
+.shop-suitability-choice-art {
+  color:#318660 !important;
+}
+
+.shop-suitability-choice-label {
+  color:#174a37 !important;
+  font-weight:600;
+}
+
+.shop-suitability-choice-glint {
+  display:none !important;
+  animation:none !important;
+}
+
+.shop-suitability-art-lines,
+.shop-suitability-art-orbit {
+  animation:none !important;
+  transform:none !important;
+}
+
+.shop-suitability-choice {
+  filter:none !important;
+}
+
+.shop-suitability-question-scene.is-exiting {
+  animation:suitability-question-fast-out 140ms ease-in both !important;
+  filter:none !important;
+}
+
+.shop-suitability-question-scene.is-entering {
+  animation:suitability-question-fast-in 240ms cubic-bezier(.2,.75,.25,1) both !important;
+  filter:none !important;
+}
+
+.shop-suitability-question-panel.is-active {
+  animation:suitability-question-panel-fast-in 260ms cubic-bezier(.2,.75,.25,1) both !important;
+  filter:none !important;
+}
+
+.shop-suitability-welcome.is-active {
+  animation:suitability-welcome-fast-in 340ms cubic-bezier(.2,.75,.25,1) both !important;
+  filter:none !important;
+}
+
+.shop-suitability-welcome.is-leaving {
+  animation:suitability-welcome-fast-out 220ms ease-in both !important;
+  filter:none !important;
+}
+
+.shop-suitability-reveal-word {
+  filter:none !important;
+  animation:suitability-word-fast-in 360ms cubic-bezier(.2,.75,.25,1) forwards !important;
+}
+
+@keyframes suitability-option-fast-in {
+  from { opacity:0; transform:translate3d(0,7px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes suitability-question-fast-out {
+  from { opacity:1; transform:translate3d(0,0,0); }
+  to { opacity:0; transform:translate3d(0,-5px,0); }
+}
+@keyframes suitability-question-fast-in {
+  from { opacity:0; transform:translate3d(0,7px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes suitability-question-panel-fast-in {
+  from { opacity:0; transform:translate3d(0,10px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes suitability-welcome-fast-in {
+  from { opacity:0; transform:translate3d(0,12px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes suitability-welcome-fast-out {
+  from { opacity:1; transform:translate3d(0,0,0); }
+  to { opacity:0; transform:translate3d(0,-20px,0); }
+}
+@keyframes suitability-word-fast-in {
+  from { opacity:0; transform:translate3d(0,8px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+
+@media (max-width:760px) {
+  .shop-suitability-liquid-glass {
+    background:rgba(255,255,255,.2);
+  }
+  .shop-suitability-glass-surface {
+    -webkit-backdrop-filter:blur(1.5px) saturate(1.3);
+    backdrop-filter:blur(1.5px) saturate(1.3);
+  }
+}
