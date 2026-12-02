@@ -63,7 +63,8 @@ const COPY = {
     skinHelp: 'اختاري الأقرب لطبيعة بشرتك.',
     scalpLabel: 'وماذا عن فروة رأسك؟ (اختياري)',
     scalpHelp: 'يفيد عند تقييم منتجات الشعر.',
-    noSelection: 'لا ينطبق / لا أعرف',
+    dontKnow: 'لا أعرف',
+    none: 'لا شيء',
     concernsSkin: 'اهتمامات البشرة',
     concernsScalp: 'اهتمامات فروة الرأس',
     concernsOther: 'اعتبارات إضافية',
@@ -120,7 +121,8 @@ const COPY = {
     skinHelp: 'Choose the description closest to your skin.',
     scalpLabel: 'And what about your scalp? (optional)',
     scalpHelp: 'Useful when checking hair products.',
-    noSelection: 'Not sure / Not applicable',
+    dontKnow: "I don't know",
+    none: 'None',
     concernsSkin: 'Skin concerns',
     concernsScalp: 'Scalp concerns',
     concernsOther: 'Other considerations',
@@ -177,7 +179,8 @@ const COPY = {
     skinHelp: 'Choisissez la description qui correspond le mieux à votre peau.',
     scalpLabel: 'Et votre cuir chevelu ? (facultatif)',
     scalpHelp: 'Utile pour évaluer les produits capillaires.',
-    noSelection: 'Je ne sais pas / Non applicable',
+    dontKnow: 'Je ne sais pas',
+    none: 'Aucun',
     concernsSkin: 'Préoccupations de la peau',
     concernsScalp: 'Préoccupations du cuir chevelu',
     concernsOther: 'Autres considérations',
@@ -1012,7 +1015,7 @@ export default function ShopSuitabilityExperience({
           </ChoiceButton>
         ))}
         <ChoiceButton
-          item={{ id: 'no_concerns_' + group }}
+          item={{ id: 'unknown_concerns_' + group }}
           group="other"
           index={items.length}
           active={false}
@@ -1025,7 +1028,23 @@ export default function ShopSuitabilityExperience({
           }}
           dir={dir}
         >
-          {copy.noSelection}
+          {copy.dontKnow}
+        </ChoiceButton>
+        <ChoiceButton
+          item={{ id: 'no_concerns_' + group }}
+          group="other"
+          index={items.length + 1}
+          active={false}
+          onClick={() => {
+            setProfile((current) => ({
+              ...current,
+              conditions: current.conditions.filter((id) => !items.some((item) => item.id === id)),
+            }));
+            scheduleAutoAdvance(320);
+          }}
+          dir={dir}
+        >
+          {copy.none}
         </ChoiceButton>
       </div>
     </section>
@@ -1057,8 +1076,12 @@ export default function ShopSuitabilityExperience({
             >
               {SCALP_TYPES.map((item,index)=><ChoiceButton key={item.id} item={item} group="scalp" index={index} active={profile.scalpType===item.id}
                 onClick={()=>{updateProfile('scalpType',item.id);transitionToStep(2);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
-              <ChoiceButton item={{id:'no_selection'}} group="other" index={SCALP_TYPES.length} active={profile.scalpType===null}
-                onClick={()=>{updateProfile('scalpType',null);transitionToStep(2);}} dir={dir}>{copy.noSelection}</ChoiceButton>
+              <ChoiceButton item={{id:'unknown_scalp'}} group="other" index={SCALP_TYPES.length}
+                active={false}
+                onClick={()=>{updateProfile('scalpType',null);transitionToStep(2);}} dir={dir}>{copy.dontKnow}</ChoiceButton>
+              <ChoiceButton item={{id:'no_scalp'}} group="other" index={SCALP_TYPES.length+1}
+                active={false}
+                onClick={()=>{updateProfile('scalpType',null);transitionToStep(2);}} dir={dir}>{copy.none}</ChoiceButton>
             </div>
           </div> : null}
           {step === 2 ? <div className="shop-suitability-step">
@@ -1081,12 +1104,18 @@ export default function ShopSuitabilityExperience({
                   toggleArrayValue('allergies', item.id);
                   scheduleAutoAdvance();
                 }} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
-              <ChoiceButton item={{ id: 'no_allergies' }} group="other" index={ALLERGIES.length}
+              <ChoiceButton item={{ id: 'unknown_allergies' }} group="other" index={ALLERGIES.length}
                 active={false}
                 onClick={() => {
                   setProfile((current) => ({ ...current, allergies: [] }));
                   scheduleAutoAdvance(320);
-                }} dir={dir}>{copy.noSelection}</ChoiceButton>
+                }} dir={dir}>{copy.dontKnow}</ChoiceButton>
+              <ChoiceButton item={{ id: 'no_allergies' }} group="other" index={ALLERGIES.length + 1}
+                active={false}
+                onClick={() => {
+                  setProfile((current) => ({ ...current, allergies: [] }));
+                  scheduleAutoAdvance(320);
+                }} dir={dir}>{copy.none}</ChoiceButton>
             </div>
           </div> : null}
         </div>

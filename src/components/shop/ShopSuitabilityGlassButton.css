@@ -517,8 +517,9 @@
    There is no shared dock, rail, or sliding selection container. */
 .shop-suitability-options {
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:repeat(2,156px);
   align-items:stretch;
+  justify-content:center;
   gap:clamp(8px,1.35vw,12px);
   width:min(100%,680px);
   margin-inline:auto;
@@ -539,6 +540,9 @@
 }
 .shop-suitability-choice.glass-btn {
   justify-self:center;
+  width:156px !important;
+  min-width:156px;
+  max-width:156px;
   padding:5px 2px !important;
   min-height:76px !important;
   gap:4px;
@@ -589,10 +593,13 @@
 }
 @media (max-width:760px) {
   .shop-suitability-options {
-    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-columns:repeat(2,156px);
     gap:9px;
   }
   .shop-suitability-choice.glass-btn {
+    width:156px !important;
+    min-width:156px;
+    max-width:156px;
     min-height:72px !important;
     padding:4px 1px !important;
   }
@@ -601,8 +608,14 @@
   }
 }
 @media (max-width:380px) {
-  .shop-suitability-options { gap:7px; }
+  .shop-suitability-options {
+    grid-template-columns:repeat(2,136px);
+    gap:7px;
+  }
   .shop-suitability-choice.glass-btn {
+    width:136px !important;
+    min-width:136px;
+    max-width:136px;
     min-height:68px !important;
     padding:3px 1px !important;
   }
