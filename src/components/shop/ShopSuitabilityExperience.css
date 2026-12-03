@@ -1698,7 +1698,7 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 @media (max-height:640px) { .shop-suitability-question-scene { margin-top:12px; } }
 
 
-/* Circular glass wipe from the bulk quiz CTA: the catalogue stays visible beneath it. */
+/* Keep the shop visible outside the trigger-anchored circular reveal. */
 .search-home-wrapper.wathiq-shop.is-suitability-active.is-suitability-wiping > * {
   visibility:visible !important;
 }
@@ -1706,44 +1706,23 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   visibility:visible !important;
 }
 .shop-suitability-experience-portal.is-entry-wiping {
-  background:transparent !important;
+  -webkit-clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+  clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+  animation:suitability-entry-circle-reveal var(--wipe-duration,860ms) cubic-bezier(.16,1,.3,1) both;
+  will-change:clip-path;
 }
 .shop-suitability-experience-portal.is-entry-wiping .shop-suitability-experience-shell {
-  top:0;
-  left:0;
-  width:100vw;
-  height:100vh;
-  height:100dvh;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  box-shadow:none;
   transition:none;
 }
-.shop-suitability-entry-wipe {
-  position:fixed;
-  z-index:3;
-  top:var(--wipe-origin-y,50vh);
-  left:var(--wipe-origin-x,50vw);
-  width:2px;
-  height:2px;
-  margin:-1px 0 0 -1px;
-  overflow:visible;
-  pointer-events:none;
-  border-radius:50%;
-  background:
-    radial-gradient(circle at 34% 30%,rgba(255,255,255,.96),rgba(255,255,255,.72) 22%,rgba(226,243,231,.78) 58%,rgba(171,216,187,.74) 100%);
-  box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 22px 8px rgba(255,255,255,.66),0 0 54px 18px rgba(116,190,143,.28);
-  opacity:1;
-  transform:scale(.01);
-  transform-origin:50% 50%;
-  will-change:transform;
-  animation:suitability-entry-circle-wipe var(--wipe-duration,1040ms) cubic-bezier(.16,1,.3,1) both;
-}
-@keyframes suitability-entry-circle-wipe {
-  0% { transform:scale(.01); opacity:.92; }
-  12% { opacity:1; }
-  100% { transform:scale(6000); opacity:1; }
+@keyframes suitability-entry-circle-reveal {
+  from {
+    -webkit-clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+    clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+  }
+  to {
+    -webkit-clip-path:circle(160vmax at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+    clip-path:circle(160vmax at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+  }
 }
 .shop-suitability-question-panel.is-active.is-initial-entering {
   animation:none;
@@ -1760,10 +1739,6 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 .shop-suitability-welcome-title-viewport .shop-suitability-question-title.is-rolling-out {
   animation:suitability-sentence-roll-out 440ms cubic-bezier(.4,0,.2,1) both;
 }
-/* Keep the entry wipe visible on devices that request reduced motion.
-   Its duration is shortened by the component; never remove the transition layer. */
-
-
 /* Give the welcome title extra vertical breathing room so the shared edge
    fade stays outside the text on its first, static frame. */
 .shop-suitability-welcome-title-viewport {
@@ -1779,22 +1754,9 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 
 
 
-/* Mobile-safe circular wipe: retain the origin and scale animation on touch devices. */
-.shop-suitability-experience-portal.is-entry-wiping {
-  visibility:visible !important;
-  opacity:1 !important;
-}
-.shop-suitability-experience-portal.is-entry-wiping .shop-suitability-entry-wipe {
-  display:block !important;
-  visibility:visible !important;
-  animation-name:suitability-entry-circle-wipe !important;
-  animation-duration:var(--wipe-duration,1040ms) !important;
-  animation-fill-mode:both !important;
-}
-@media (max-width:760px) {
-  .shop-suitability-experience-portal.is-entry-wiping .shop-suitability-entry-wipe {
-    transform-origin:50% 50%;
-    -webkit-transform-origin:50% 50%;
+@media (prefers-reduced-motion:reduce) {
+  .shop-suitability-experience-portal.is-entry-wiping {
+    animation-duration:1ms;
   }
 }
 
