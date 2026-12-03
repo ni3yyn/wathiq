@@ -330,6 +330,38 @@ function RevealText({ text }) {
   );
 }
 
+function QuestionRoll({ text, description, transition }) {
+  const previousTextRef = useRef(text);
+  const [previousText, setPreviousText] = useState(text);
+
+  useLayoutEffect(() => {
+    if (text !== previousTextRef.current) {
+      setPreviousText(previousTextRef.current);
+      previousTextRef.current = text;
+    }
+  }, [text]);
+
+  const isEntering = transition === 'entering' && previousText !== text;
+  const isExiting = transition === 'exiting';
+
+  return (
+    <header className="shop-suitability-question">
+      <div className="shop-suitability-question-title-viewport" aria-live="polite" aria-atomic="true">
+        {isEntering ? (
+          <h2 className="shop-suitability-question-title is-rolled-out" aria-hidden="true">{previousText}</h2>
+        ) : null}
+        <h2 className={
+          'shop-suitability-question-title' +
+          (isExiting ? ' is-rolling-out' : isEntering ? ' is-rolling-in' : '')
+        }>
+          {text}
+        </h2>
+      </div>
+      {description ? <p>{description}</p> : null}
+    </header>
+  );
+}
+
 const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, index = 0, multiple = false, fullRow = false }) {
   return (
     <button
@@ -482,8 +514,8 @@ export default function ShopSuitabilityExperience({
         setQuestionTransition('idle');
         transitionLockRef.current = false;
         transitionTimerRef.current = 0;
-      }, 240);
-    }, 140);
+      }, 500);
+    }, 300);
   }, [clearAutoAdvance, step]);
 
   const submitQuiz = useCallback((profileToSubmit = profile) => {
@@ -782,9 +814,8 @@ export default function ShopSuitabilityExperience({
     return copy.networkError;
   };
 
-  const renderConditionGroup = (items, title, group) => (
+  const renderConditionGroup = (items) => (
     <section className="shop-suitability-group">
-      <h3>{title}</h3>
       <div className="shop-suitability-options">
         {items.map((item, index) => (
           <ChoiceButton
@@ -821,13 +852,34 @@ export default function ShopSuitabilityExperience({
   );
 
   const renderQuiz = () => {
+    const questionTitles = [
+      copy.stepSkin,
+      copy.stepScalp,
+      copy.stepSkinConcerns,
+      copy.stepScalpConcerns,
+      copy.stepOtherConcerns,
+      copy.stepAllergies,
+    ];
+    const questionDescriptions = [
+      copy.skinHelp,
+      copy.scalpHelp + ' · ' + copy.optional,
+      copy.optional,
+      copy.optional,
+      copy.optional,
+      copy.allergyHelp + ' · ' + copy.optional,
+    ];
+
     return (
       <div className="shop-suitability-quiz" dir={dir}>
+        <QuestionRoll
+          text={questionTitles[step]}
+          description={questionDescriptions[step]}
+          transition={questionTransition}
+        />
         <div key={step} className={'shop-suitability-question-scene' + (questionTransition === 'exiting' ? ' is-exiting' : questionTransition === 'entering' ? ' is-entering' : '')}
           aria-hidden={questionTransition === 'exiting'}
           data-direction={dir} data-movement={questionMovement}>
           {step === 0 ? <div className="shop-suitability-step">
-            <div className="shop-suitability-question"><h2><RevealText text={copy.stepSkin} /></h2><p>{copy.skinHelp}</p></div>
             <div
               className="shop-suitability-options shop-suitability-options--skin"
             >
@@ -840,7 +892,6 @@ export default function ShopSuitabilityExperience({
             </div>
           </div> : null}
           {step === 1 ? <div className="shop-suitability-step">
-            <div className="shop-suitability-question"><h2><RevealText text={copy.stepScalp} /></h2><p>{copy.scalpHelp} · {copy.optional}</p></div>
             <div
               className="shop-suitability-options shop-suitability-options--scalp"
             >
@@ -852,19 +903,15 @@ export default function ShopSuitabilityExperience({
             </div>
           </div> : null}
           {step === 2 ? <div className="shop-suitability-step">
-            <div className="shop-suitability-question"><h2><RevealText text={copy.stepSkinConcerns} /></h2><p>{copy.optional}</p></div>
-            {renderConditionGroup(conditionGroups.skin,copy.concernsSkin,'skin')}
+            {renderConditionGroup(conditionGroups.skin)}
           </div> : null}
           {step === 3 ? <div className="shop-suitability-step">
-            <div className="shop-suitability-question"><h2><RevealText text={copy.stepScalpConcerns} /></h2><p>{copy.optional}</p></div>
-            {renderConditionGroup(conditionGroups.scalp,copy.concernsScalp,'scalp')}
+            {renderConditionGroup(conditionGroups.scalp)}
           </div> : null}
           {step === 4 ? <div className="shop-suitability-step">
-            <div className="shop-suitability-question"><h2><RevealText text={copy.stepOtherConcerns} /></h2><p>{copy.optional}</p></div>
-            {renderConditionGroup(conditionGroups.other,copy.concernsOther,'other')}
+            {renderConditionGroup(conditionGroups.other)}
           </div> : null}
           {step === 5 ? <div className="shop-suitability-step">
-            <div className="shop-suitability-question"><h2><RevealText text={copy.stepAllergies} /></h2><p>{copy.allergyHelp} · {copy.optional}</p></div>
             <div className="shop-suitability-options shop-suitability-options--allergies">
               {ALLERGIES.map((item,index)=><ChoiceButton key={item.id} index={index} multiple active={profile.allergies.includes(item.id)}
                 onClick={() => {
