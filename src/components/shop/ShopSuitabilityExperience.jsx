@@ -812,28 +812,31 @@ export default function ShopSuitabilityExperience({
     if (experienceScrollRef.current) experienceScrollRef.current.scrollTop = 0;
   }, [scene, step]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (scene !== 'welcome' || brandFlight) return undefined;
-    const source = welcomeLogoRef.current;
-    const target = topbarLogoRef.current;
-    if (!source || !target) return undefined;
-    const from = source.getBoundingClientRect();
-    const to = target.getBoundingClientRect();
-    if (!from.width || !to.width) return undefined;
-    setBrandFlight({
-      top: from.top,
-      left: from.left,
-      size: from.width,
-      dx: (to.left + to.width / 2) - (from.left + from.width / 2),
-      dy: (to.top + to.height / 2) - (from.top + from.height / 2),
-      scale: to.width / from.width,
-    });
-    return undefined;
+    // Let the welcome mark settle above the greeting before it begins its handoff.
+    const timer = window.setTimeout(() => {
+      const source = welcomeLogoRef.current;
+      const target = topbarLogoRef.current;
+      if (!source || !target) return;
+      const from = source.getBoundingClientRect();
+      const to = target.getBoundingClientRect();
+      if (!from.width || !to.width) return;
+      setBrandFlight({
+        top: from.top,
+        left: from.left,
+        size: from.width,
+        dx: (to.left + to.width / 2) - (from.left + from.width / 2),
+        dy: (to.top + to.height / 2) - (from.top + from.height / 2),
+        scale: to.width / from.width,
+      });
+    }, 1000);
+    return () => window.clearTimeout(timer);
   }, [scene, brandFlight]);
 
   useEffect(() => {
     if (!brandFlight) return undefined;
-    const timer = window.setTimeout(() => setBrandFlight(null), 3250);
+    const timer = window.setTimeout(() => setBrandFlight(null), 1380);
     return () => window.clearTimeout(timer);
   }, [brandFlight]);
 
