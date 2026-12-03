@@ -1783,14 +1783,16 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 .shop-suitability-experience-brand.is-hidden { visibility:hidden; }
 .shop-suitability-welcome-symbol.is-logo-in-flight img { opacity:0; }
 .shop-suitability-welcome-symbol img { transition:opacity 120ms ease; }
-.shop-suitability-experience-brand img { transition:opacity 120ms ease; }
+.shop-suitability-experience-brand img { transition:none; }
+.shop-suitability-experience-brand.is-hidden img { opacity:0; }
+.shop-suitability-experience-brand:not(.is-hidden) img { opacity:1; }
 .shop-suitability-experience-brand-word {
   display:inline-block;
   overflow:hidden;
   max-width:0;
   opacity:0;
   transform:translate3d(-12px,0,0);
-  font-family:"Thmanyah Sans",sans-serif;
+  font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;
   font-size:1rem;
   font-weight:850;
   letter-spacing:0;
