@@ -1906,3 +1906,28 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     margin-top:28px;
   }
 }
+
+
+/* Move the actual question title down; keep the answer grid's anchor stable. */
+.shop-suitability-question {
+  position:relative;
+  top:34px;
+}
+.shop-suitability-question-scene {
+  margin-top:0;
+}
+@media (max-width:760px) {
+  .shop-suitability-question {
+    top:30px;
+  }
+}
+@media (max-width:420px) {
+  .shop-suitability-question {
+    top:26px;
+  }
+}
+@media (max-height:640px) {
+  .shop-suitability-question {
+    top:20px;
+  }
+}
