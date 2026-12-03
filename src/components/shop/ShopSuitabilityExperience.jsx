@@ -851,7 +851,7 @@ export default function ShopSuitabilityExperience({
               {SCALP_TYPES.map((item,index)=><ChoiceButton key={item.id} index={index} active={profile.scalpType===item.id}
                 onClick={()=>{updateProfile('scalpType',item.id);setScalpTouched(true);transitionToStep(2);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
               <ChoiceButton index={SCALP_TYPES.length}
-                active={false}
+                active={profile.scalpType === null && scalpTouched}
                 onClick={()=>{updateProfile('scalpType',null);setScalpTouched(true);transitionToStep(2);}} dir={dir}>{copy.dontKnow}</ChoiceButton>
             </div>
           </div> : null}
