@@ -93,6 +93,7 @@
 }
 .shop-suitability-experience-shell.is-expanded .shop-suitability-experience-canvas {
   opacity:1;
+  transition:opacity 180ms ease;
 }
 .shop-suitability-experience-topbar {
   position:relative;
@@ -1147,11 +1148,12 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   z-index:2147483000;
   overflow:hidden;
   pointer-events:auto;
-  background:
+  --suitability-canvas-background:
     radial-gradient(ellipse at 14% 18%,rgba(255,255,255,.84),transparent 43%),
     radial-gradient(ellipse at 88% 12%,rgba(172,211,193,.42),transparent 39%),
     radial-gradient(ellipse at 76% 88%,rgba(205,231,217,.72),transparent 45%),
     linear-gradient(135deg,#edf4ee 0%,#e5efe8 48%,#dcebe2 100%);
+  background:var(--suitability-canvas-background);
   isolation:isolate;
 }
 .shop-suitability-experience-shell {
@@ -1698,7 +1700,7 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 @media (max-height:640px) { .shop-suitability-question-scene { margin-top:12px; } }
 
 
-/* Keep the shop visible outside the trigger-anchored circular reveal. */
+/* The catalogue remains visible while a dedicated backdrop expands from the trigger. */
 .search-home-wrapper.wathiq-shop.is-suitability-active.is-suitability-wiping > * {
   visibility:visible !important;
 }
@@ -1706,15 +1708,27 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   visibility:visible !important;
 }
 .shop-suitability-experience-portal.is-entry-wiping {
+  background:transparent;
+}
+.shop-suitability-entry-backdrop {
+  position:absolute;
+  z-index:0;
+  inset:0;
+  pointer-events:none;
+  background:var(--suitability-canvas-background);
   -webkit-clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
   clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
-  animation:suitability-entry-circle-reveal var(--wipe-duration,860ms) cubic-bezier(.16,1,.3,1) both;
+  animation:suitability-entry-backdrop-reveal var(--wipe-duration,860ms) cubic-bezier(.16,1,.3,1) both;
   will-change:clip-path;
+}
+.shop-suitability-experience-portal.is-entry-wiping .shop-suitability-experience-canvas {
+  opacity:0;
+  transition:none;
 }
 .shop-suitability-experience-portal.is-entry-wiping .shop-suitability-experience-shell {
   transition:none;
 }
-@keyframes suitability-entry-circle-reveal {
+@keyframes suitability-entry-backdrop-reveal {
   from {
     -webkit-clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
     clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
@@ -1755,7 +1769,7 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 
 
 @media (prefers-reduced-motion:reduce) {
-  .shop-suitability-experience-portal.is-entry-wiping {
+  .shop-suitability-entry-backdrop {
     animation-duration:1ms;
   }
 }
