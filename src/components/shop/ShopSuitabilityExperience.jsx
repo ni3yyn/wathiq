@@ -692,8 +692,8 @@ export default function ShopSuitabilityExperience({
 
     isMountedRef.current = true;
     setIsMounted(true);
-    setIsEntryWiping(useCircularWipe);
-    setIsExpanded(useCircularWipe);
+    setIsEntryWiping(false);
+    setIsExpanded(false);
     setScene('expanding');
     setQuestionTransition('idle');
     setAdvanceDelay(0);
@@ -722,15 +722,13 @@ export default function ShopSuitabilityExperience({
       transitionTimerRef.current = 0;
     }
 
-    if (!useCircularWipe) {
-      const firstFrame = window.requestAnimationFrame(() => {
-        const secondFrame = window.requestAnimationFrame(() => setIsExpanded(true));
-        expansionFrameRefs.current.push(secondFrame);
-      });
-      expansionFrameRefs.current.push(firstFrame);
-    }
+    const firstFrame = window.requestAnimationFrame(() => {
+      const secondFrame = window.requestAnimationFrame(() => setIsExpanded(true));
+      expansionFrameRefs.current.push(secondFrame);
+    });
+    expansionFrameRefs.current.push(firstFrame);
 
-    const openingDuration = useCircularWipe ? 1040 : 860;
+    const openingDuration = 860;
     expansionTimerRef.current = window.setTimeout(() => {
       setIsEntryWiping(false);
       setScene(landingScene);
