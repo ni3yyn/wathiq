@@ -883,7 +883,7 @@ export default function ShopSuitabilityExperience({
             </div>
           </div> : null}
         </div>
-        <p className="shop-suitability-privacy">{copy.privacy}</p>
+        <footer className="shop-suitability-privacy" role="contentinfo">{copy.privacy}</footer>
       </div>
     );
   };
