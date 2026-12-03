@@ -568,11 +568,10 @@ export default function ShopSuitabilityExperience({
     setScene('completing');
     thankYouEnteredAtRef.current = Date.now();
     if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     transitionTimerRef.current = window.setTimeout(() => {
       setScene('thank-you');
       transitionTimerRef.current = 0;
-    }, reducedMotion ? 0 : 1040);
+    }, 1040);
     void runEvaluation(safeProfile);
   }, [profile, runEvaluation]);
 
@@ -609,7 +608,6 @@ export default function ShopSuitabilityExperience({
     setIsExpanded(false);
     transitionLockRef.current = false;
     setScene('closing');
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     closeTimerRef.current = window.setTimeout(() => {
       isMountedRef.current = false;
@@ -619,7 +617,7 @@ export default function ShopSuitabilityExperience({
       restoreFocusOnCloseRef.current = true;
       if (notifyParent) onCloseRef.current?.();
       closeTimerRef.current = 0;
-    }, reducedMotion ? 0 : 900);
+    }, 900);
   }, [clearAutoAdvance]);
 
   const restartExperience = useCallback(() => {
@@ -689,7 +687,6 @@ export default function ShopSuitabilityExperience({
       height: 58,
       ...anchorStyle,
     });
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const useCircularWipe = mode === 'bulk';
 
     isMountedRef.current = true;
@@ -732,7 +729,7 @@ export default function ShopSuitabilityExperience({
       expansionFrameRefs.current.push(firstFrame);
     }
 
-    const openingDuration = useCircularWipe ? (reducedMotion ? 320 : 1040) : reducedMotion ? 0 : 860;
+    const openingDuration = useCircularWipe ? 1040 : 860;
     expansionTimerRef.current = window.setTimeout(() => {
       setIsEntryWiping(false);
       setScene(landingScene);
@@ -813,19 +810,18 @@ export default function ShopSuitabilityExperience({
 
   useEffect(() => {
     if (scene !== 'welcome') return undefined;
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const timer = window.setTimeout(() => {
       transitionLockRef.current = true;
       setQuestionTransition('initial-entering');
       setScene('quiz');
       if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
-      const firstGridEnterWait = reducedMotion ? 0 : 760 + (getQuizOptionRowCount(0) - 1) * 76 + 56;
+      const firstGridEnterWait = 760 + (getQuizOptionRowCount(0) - 1) * 76 + 56;
       transitionTimerRef.current = window.setTimeout(() => {
         setQuestionTransition('idle');
         transitionLockRef.current = false;
         transitionTimerRef.current = 0;
       }, firstGridEnterWait);
-    }, reducedMotion ? 950 : 2380);
+    }, 2380);
     return () => window.clearTimeout(timer);
   }, [scene]);
 
@@ -1206,7 +1202,7 @@ export default function ShopSuitabilityExperience({
           style={origin ? {
             '--wipe-origin-x': (origin.left + origin.width / 2) + 'px',
             '--wipe-origin-y': (origin.top + origin.height / 2) + 'px',
-            '--wipe-duration': (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 320 : 1040) + 'ms',
+            '--wipe-duration': '1040ms',
           } : undefined}
         />
       ) : null}

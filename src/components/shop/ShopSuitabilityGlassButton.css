@@ -342,22 +342,7 @@
     display:none;
   }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-choice.glass-btn,
-  .shop-suitability-choice.glass-btn::before,
-  .shop-suitability-choice.glass-btn::after,
-  .shop-suitability-choice.glass-btn .shop-suitability-choice-mark,
-  .shop-suitability-choice.glass-btn .shop-suitability-choice-mark svg,
-  .shop-suitability-choice.glass-btn .shop-suitability-choice-art {
-    animation:none !important;
-    transition:none !important;
-  }
-  .shop-suitability-choice.glass-btn:active,
-  .shop-suitability-choice.glass-btn:hover,
-  .shop-suitability-choice.glass-btn.is-selected {
-    transform:none !important;
-  }
-}
+
 @media (forced-colors:active) {
   .shop-suitability-choice.glass-btn,
   .shop-suitability-choice.glass-btn.is-selected {
@@ -776,17 +761,7 @@
   }
 }
 
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-choice.glass-btn,
-  .shop-suitability-choice.glass-btn:active,
-  .shop-suitability-choice.glass-btn:hover:active,
-  .shop-suitability-choice.glass-btn.is-selected,
-  .shop-suitability-choice.glass-btn.is-selected:active,
-  .shop-suitability-choice.glass-btn.is-selected:hover:active {
-    transform:none !important;
-    transition:none !important;
-  }
-}
+
 
 
 /* Let the final "don't know / none" choice complete the row whenever a step has an odd option count. */
@@ -883,16 +858,7 @@
   }
 }
 
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-options > .shop-suitability-option-motion,
-  .shop-suitability-question-panel.is-active .shop-suitability-question-scene:not(.is-exiting) .shop-suitability-option-motion,
-  .shop-suitability-question-panel.is-active .shop-suitability-question-scene.is-exiting .shop-suitability-option-motion {
-    animation:none !important;
-    transform:none !important;
-    opacity:1 !important;
-    will-change:auto;
-  }
-}
+
 
 @media (max-width:420px) {
   .shop-suitability-options {

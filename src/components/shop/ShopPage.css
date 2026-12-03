@@ -357,16 +357,7 @@ textarea.shop-form-input { min-height:84px; }
   .shop-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.1rem .7rem; }
   .shop-product-purchase { flex-direction:row; align-items:center; }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-product-card,
-.shop-product-media img,
-.shop-category-tab::after,
-.shop-primary-button,
-.shop-button { transition:none !important; animation:none !important; }
-  .shop-reveal-ready .shop-product-card:not(.is-visible) { opacity:1; transform:none; }
-  .shop-spinner,
-.shop-skeleton-media { animation:none; }
-}
+
 
 
 /* Algeria wilaya / commune searchable checkout selectors */
@@ -527,11 +518,7 @@ textarea.shop-form-input { min-height:84px; }
   .shop-detail-state:has(.shop-detail-skeleton-media) { display:flex; align-items:stretch; }
   .shop-detail-skeleton-media { width:100%; }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-detail-image img,
-.shop-product-media-button,
-.shop-product-name-button { transition:none !important; }
-}
+
 
 
 
@@ -567,10 +554,7 @@ textarea.shop-form-input { min-height:84px; }
 .shop-view-stage.is-detail-active .shop-detail-pane { z-index:3; }
 .shop-view-stage.is-catalog-active .shop-catalog-pane { z-index:3; }
 
-@media (prefers-reduced-motion: reduce) {
-  .shop-catalog-pane,
-.shop-detail-pane { transition-duration:0s; }
-}
+
 
 /* Reserve room for the small fixed cart and keep the footer clear of it. */
 .wathiq-shop.has-floating-cart .shop-main {
@@ -614,11 +598,7 @@ textarea.shop-form-input { min-height:84px; }
     width:52px; height:52px;
   }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-product-media,
-.shop-detail-image,
-.shop-product-name-motion { transition:none !important; }
-}
+
 
 .shop-product-name-button > span,
 .shop-detail-title > span,
@@ -772,12 +752,7 @@ textarea.shop-form-input { min-height:84px; }
 
   .shop-product-price { font-size:.9rem; }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-category-tabs { scroll-behavior:auto; }
-  .shop-product-name-track { animation:none !important; transform:none !important; }
-  .shop-product-card,
-.shop-catalog { transition:none !important; }
-}
+
 
 
 .shop-product-skeleton { display:flex; min-width:0; height:100%; flex-direction:column; }
@@ -813,22 +788,9 @@ textarea.shop-form-input { min-height:84px; }
 
 }
 
-@media (prefers-reduced-motion:reduce) {
-  .shop-bag-toggle,
-.shop-bag-toggle *,
-.shop-floating-cart-mark { transition:none !important; animation:none !important; }
-}
 
-@media (prefers-reduced-motion:reduce) {
-  .shop-bag-toggle__art,
-.shop-bag-toggle__blob,
-.shop-bag-toggle__sparkle,
-.shop-bag-toggle__bag,
-.shop-bag-toggle__handle,
-.shop-bag-toggle__brand-mark,
-.shop-bag-toggle__check,
-.shop-bag-toggle__sparkle { transition:none !important; animation:none !important; }
-}
+
+
 
 /* ═══════════════════════════════════════════════════════════════════════
    WATHIQ CHECKOUT SYSTEM — rounded, quiet and editorial.
@@ -938,11 +900,7 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 
 .shop-floating-cart { bottom:calc(102px + env(safe-area-inset-bottom,0px)); }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-input-shell,
-.shop-input-shell::after,
-.shop-delivery-option { transition:none !important; }
-}
+
 
 /* Wathiq contour geometry: graduated proportions with one softly offset corner. */
 :root {
@@ -1035,9 +993,7 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 }
 @media (max-width: 640px) {
 }
-@media (prefers-reduced-motion: reduce) {
-  .shop-location-menu--floating { animation: none; }
-}
+
 
 
 /* Framer Motion is reserved for catalog cards/panes; the purchase drawer is CSS-only. */
@@ -1176,13 +1132,7 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
 }
 
 
-@media (prefers-reduced-motion: reduce) {
-  .shop-bag-toggle,
-.shop-floating-cart {
-    transition: none !important;
-    animation: none !important;
-  }
-}
+
 .shop-cart-item {
   grid-template-columns:112px minmax(0,1fr);
   gap:21px;
@@ -1345,14 +1295,7 @@ textarea.shop-text-control { min-height:84px; padding-block:13px 17px; line-heig
   from { opacity:0; transform:translateY(4px); }
   to { opacity:1; transform:translateY(0); }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-input-shell.has-error,
-.shop-field-error,
-.shop-validation-summary {
-    animation:none !important;
-    transform:none !important;
-  }
-}
+
 
 
 /* A floating commerce action follows the same safe-area spacing as a modern mobile FAB. */
@@ -1434,9 +1377,7 @@ textarea.shop-text-control {
 .shop-floating-cart:focus-visible {
   box-shadow:0 0 0 3px rgba(4,120,87,.16);
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-input-shell::after { transition:none !important; }
-}
+
 
 
 /* One consistent asymmetric contour for every storefront button, including
@@ -1819,15 +1760,7 @@ textarea.shop-text-control {
   
   .shop-drawer:has(.shop-filter-controls) .shop-filter-section { padding-block:16px; }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-filter-category,
-.shop-filter-toggle,
-.shop-filter-switch,
-.shop-filter-switch i,
-.shop-filter-open {
-    transition:none !important;
-  }
-}
+
 
 
 /* Product cards: corner-to-corner price and status tabs, no image footer overlay. */
@@ -2170,9 +2103,7 @@ textarea.shop-text-control {
   }
   .shop-product-image-price { font-size:clamp(.79rem,7cqi,.93rem); }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-product-media img { transition:none !important; }
-}
+
 
 /* Product-card bag: persistent post-tap hover and a layered, morphing icon. */
 @keyframes shop-product-cart-shake {
@@ -2259,17 +2190,7 @@ textarea.shop-text-control {
   transform:scale(1) rotate(0deg);
 }
 
-@media (prefers-reduced-motion:reduce) {
-  .shop-product-card .shop-product-image-cart .shop-bag-toggle__art,
-.shop-product-card .shop-product-image-cart .shop-bag-outline,
-.shop-product-card .shop-product-image-cart .shop-bag-sad-face,
-.shop-product-card .shop-product-image-cart .shop-bag-mark {
-    transition:none !important;
-  }
-  .shop-product-card .shop-product-image-cart.is-shaking .shop-bag-press-motion {
-    animation:none !important;
-  }
-}
+
 
 
 /* Desktop filter rail: portal it outside the animated catalog pane so it
@@ -2606,14 +2527,7 @@ textarea.shop-text-control {
     height:38px;
   }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-product-skeleton .shop-skeleton-media::after,
-.shop-product-skeleton .shop-skeleton-badge::after,
-.shop-product-skeleton .shop-skeleton-price,
-.shop-product-skeleton .shop-skeleton-title-line {
-    animation:none !important;
-  }
-}
+
 
 
 .wathiq-shop-filter-portal {
@@ -2643,14 +2557,7 @@ textarea.shop-text-control {
     will-change:auto;
   }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-browser-layout,
-.wathiq-shop-filter-portal,
-.wathiq-shop-filter-portal.is-active {
-    transition:none !important;
-    will-change:auto;
-  }
-}
+
 .wathiq-shop-filter-portal button { font-family:inherit; }
 
 
@@ -2855,14 +2762,7 @@ textarea.shop-text-control {
   .shop-search-field { height:48px; padding-inline:11px 7px; gap:9px; }
   .shop-filter-open { flex-basis:44px; width:44px; height:44px; }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-search-combo,
-.shop-search-icon,
-.shop-filter-open,
-.shop-search-clear { transition:none !important; }
-  .shop-search-clear:hover svg,
-.shop-search-clear:focus-visible svg { animation:none !important; }
-}
+
 /* Purchase transitions are handled by the whole-panel track; no nested stage fade. */
 .shop-submit-button-content {
   display:inline-flex;
@@ -2891,14 +2791,7 @@ textarea.shop-text-control {
   50% { transform:translateX(4px); }
   67% { transform:translateX(-4px); }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-submit-button-content,
-.shop-primary-button.shop-checkout-submit-shake-a,
-.shop-primary-button.shop-checkout-submit-shake-b {
-    transition:none !important;
-    animation:none !important;
-  }
-}
+
 /* The track moves the complete purchase panel; the inner stage is static. */
 
 /* Slot-reel quantity: each digit rolls vertically with a soft mechanical settle. */
@@ -2964,16 +2857,7 @@ textarea.shop-text-control {
   transform:scale(.95);
   background:rgba(161,75,64,.13);
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-drawer--compact .shop-drawer-stage,
-.shop-drawer--compact .shop-quantity-digit-reel,
-.shop-drawer--compact .shop-quantity-control button,
-.shop-drawer--compact .shop-remove-button {
-    animation:none !important;
-    transition:none !important;
-    will-change:auto;
-  }
-}
+
 
 /* Checkout labels line up against the right edge, including searchable locations. */
 .shop-drawer--compact .shop-input-label,
@@ -2984,8 +2868,7 @@ textarea.shop-text-control {
   padding-inline:0;
   text-align:right !important;
 }
-@media (prefers-reduced-motion:reduce) {
-}
+
 
 
 /* Localized casino-style price digits, with independent transform-only reels. */
@@ -3047,11 +2930,8 @@ textarea.shop-text-control {
   text-align:center;
   backface-visibility:hidden;
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-casino-digit-reel { transition:none !important; }
-}
-@media (prefers-reduced-motion:reduce) {
-}
+
+
 
 
 /* Digit wheels animate only changed/mounted slots; no per-price JS animation state. */
@@ -3065,12 +2945,7 @@ textarea.shop-text-control {
   animation-delay:var(--shop-casino-stagger,0ms);
   transition:none;
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-casino-digit-reel {
-    animation:none !important;
-    transform:var(--shop-casino-target,translate3d(0,0,0));
-  }
-}
+
 
 
 /* Checkout validation messages replace field values inside the control. */
@@ -3134,30 +3009,15 @@ textarea.shop-text-control {
 .shop-location-field.has-error .shop-dropdown-trigger {
   box-shadow:inset 0 0 0 1px rgba(161,75,64,.38);
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-field-error-overlay {
-    transition:none !important;
-    transform:none !important;
-  }
-  .shop-input-shell:not(.has-error) .shop-field-error-overlay,
-.shop-location-field:not(.has-error) .shop-field-error-overlay,
-.shop-input-shell:focus-within .shop-field-error-overlay,
-.shop-location-control:has(.shop-dropdown-trigger[aria-expanded="true"]) > .shop-field-error-overlay {
-    display:none;
-  }
-}
+
 @media (max-width:640px) {
 }
 @media (max-width:380px) {
 }
-@media (prefers-reduced-motion:reduce) {
-}
-@media (prefers-reduced-motion:reduce) {
-}
-@media (prefers-reduced-motion:reduce) {
-}
-@media (prefers-reduced-motion:reduce) {
-}
+
+
+
+
 
 
 /* Product detail refinement — isolated from the pane handoff and scroll-position system. */
@@ -3307,15 +3167,7 @@ textarea.shop-text-control {
     padding-block:var(--shop-detail-divider-gap);
   }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-detail-accordion-trigger,
-.shop-detail-accordion-trigger > svg,
-.shop-detail-accordion-panel,
-.shop-detail-accordion.is-open .shop-detail-accordion-panel {
-    transition:none !important;
-    transform:none !important;
-  }
-}
+
 
 
 /* One continuous, full-card shimmer sweep. The highlight travels entirely
@@ -3383,16 +3235,7 @@ textarea.shop-text-control {
   from { transform:translate3d(-100%,0,0); }
   to { transform:translate3d(100%,0,0); }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-product-skeleton .shop-skeleton-media::after,
-.shop-product-skeleton .shop-skeleton-badge::after,
-.shop-product-skeleton .shop-skeleton-price::after,
-.shop-product-skeleton .shop-skeleton-title-line::after {
-    animation:none !important;
-    transform:translate3d(-100%,0,0) !important;
-    will-change:auto;
-  }
-}
+
 
 
 /* Mobile product-detail layout and accordion ergonomics. */
@@ -3589,18 +3432,7 @@ textarea.shop-text-control {
   line-height:1.7;
   white-space:nowrap;
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-detail-action--bag .shop-bag-toggle__art,
-.shop-detail-action--bag .shop-bag-outline,
-.shop-detail-action--bag .shop-bag-sad-face,
-.shop-detail-action--bag .shop-bag-mark,
-.shop-detail-action-label-track {
-    transition:none !important;
-  }
-  .shop-detail-action--bag.is-shaking .shop-bag-press-motion {
-    animation:none !important;
-  }
-}
+
 
 /* Checkout order recap lives after the delivery fields, not above the form. */
 .shop-checkout-form > .shop-checkout-summary {
@@ -3908,11 +3740,7 @@ textarea.shop-text-control {
   .shop-delivery-choice { font-size:.72rem; }
   .shop-delivery-choice-content { gap:4px; }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-delivery-selector-indicator,
-.shop-delivery-choice,
-.shop-delivery-choice-content svg { transition:none !important; }
-}
+
 
 
 /* Desktop purchase drawers: establish a definite height through every flex
@@ -4087,10 +3915,7 @@ textarea.shop-text-control {
   }
   .shop-main:not(.shop-main--detail) { padding-bottom:calc(2rem + 84px); }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-detail-suitability,
-.shop-suitability-floating-cta { transition:none; }
-}
+
 
 
 /* Full-screen mobile shop drawers do not need any glass/backdrop blur.

@@ -1125,51 +1125,7 @@
   .shop-suitability-product { grid-template-columns:20px 58px minmax(0,1fr); gap:9px; }
   .shop-suitability-product>img,.shop-suitability-product-image { width:58px; height:66px; }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-experience-shell,
-  .shop-suitability-experience-canvas,
-  .shop-suitability-back,
-  .shop-suitability-close,
-  .shop-suitability-choice,
-  .shop-suitability-choice-mark,
-  .shop-suitability-advance-row > button,
-  .shop-suitability-score-track span {
-    transition:none !important;
-  }
-  .shop-suitability-welcome.is-active,
-  .shop-suitability-welcome.is-leaving,
-  .shop-suitability-question-panel.is-active,
-  .shop-suitability-question-scene,
-  .shop-suitability-choice,
-  .shop-suitability-reveal-word,
-  .shop-suitability-thank-you,
-  .shop-suitability-processing-title-viewport .shop-suitability-question-title,
-  .shop-suitability-processing-row,
-  .shop-suitability-completion,
-  .shop-suitability-completion-mark,
-  .shop-suitability-completion-mark::before,
-  .shop-suitability-completion-mark svg path,
-  .shop-suitability-completion-spark,
-  .shop-suitability-completion-copy,
-  .shop-suitability-result-screen,
-  .shop-suitability-error-scene,
-  .shop-suitability-loader-logo,
-  .loader-orbit-dot,
-  .loader-arc,
-  .loader-orbit,
-  .shop-suitability-art-lines,
-  .shop-suitability-art-orbit {
-    animation:none !important;
-    opacity:1 !important;
-    filter:none !important;
-    transform:none !important;
-  }
-  .shop-suitability-welcome.is-leaving { opacity:0 !important; }
-  .shop-suitability-question-panel.is-prepared { opacity:0 !important; }
-  .shop-suitability-question-panel.is-active { opacity:1 !important; }
-  .shop-suitability-completion.is-leaving { opacity:0 !important; }
-  .shop-suitability-auto-progress { display:none; }
-}
+
 
 
 /* Full-screen standalone layer: the application behind it is intentionally removed from hit-testing and view. */
@@ -1336,12 +1292,8 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   .shop-suitability-choice-label { font-size:.8rem; }
   .shop-suitability-question h2 { font-size:clamp(1.5rem,6vw,2rem); }
   }
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-experience-portal { scroll-behavior:auto; }
-}
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-experience-portal { scroll-behavior:auto; }
-}
+
+
 
 
 /* Crystal-clear quiz: no filter or backdrop blur anywhere in the fullscreen experience. */
@@ -1691,15 +1643,7 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   }
 }
 
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-question-title,
-  .shop-suitability-question-title.is-rolling-out,
-  .shop-suitability-question-title.is-rolling-in {
-    animation:none !important;
-    transform:none !important;
-    opacity:1 !important;
-  }
-}
+
 
 
 /* Bring back the staggered word reveal inside the rolling question titles.
@@ -1810,21 +1754,7 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     max-height:4.7em;
   }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-welcome-symbol,
-  .shop-suitability-welcome-title-viewport .shop-suitability-question-title,
-  .shop-suitability-question-title.is-rolling-in {
-    animation:none !important;
-    opacity:1 !important;
-    transform:none !important;
-  }
-  .shop-suitability-welcome-title-viewport .shop-suitability-question-title.is-rolling-out {
-    animation:none !important;
-    opacity:0 !important;
-    transform:none !important;
-  }
-  .shop-suitability-welcome.is-leaving { opacity:0 !important; }
-}
+
 
 
 /* Mobile-safe circular wipe: retain the origin and scale animation on touch devices. */
@@ -1845,8 +1775,4 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     -webkit-transform-origin:50% 50%;
   }
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-experience-portal.is-entry-wiping .shop-suitability-entry-wipe {
-    animation-duration:320ms !important;
-  }
-}
+

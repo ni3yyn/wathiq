@@ -1,38 +1,4 @@
-import { useSyncExternalStore } from 'react';
-
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-let reducedMotionMedia;
-
-function getReducedMotionMedia() {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
-  if (!reducedMotionMedia) reducedMotionMedia = window.matchMedia(REDUCED_MOTION_QUERY);
-  return reducedMotionMedia;
-}
-
-function subscribeToReducedMotion(onChange) {
-  const media = getReducedMotionMedia();
-  if (!media) return () => {};
-  if (typeof media.addEventListener === 'function') {
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }
-  media.addListener(onChange);
-  return () => media.removeListener(onChange);
-}
-
-function getReducedMotionSnapshot() {
-  return Boolean(getReducedMotionMedia()?.matches);
-}
-
-function getServerReducedMotionSnapshot() {
+export function useShopReducedMotion() {
+  // The shop experience always runs its designed motion, regardless of OS preference.
   return false;
 }
-
-export function useShopReducedMotion() {
-  return useSyncExternalStore(
-    subscribeToReducedMotion,
-    getReducedMotionSnapshot,
-    getServerReducedMotionSnapshot
-  );
-}
-
