@@ -351,7 +351,80 @@ function RevealText({ text }) {
 }
 
 // Keep the question header isolated from unrelated parent updates (such as the brand flight).
-const QuestionRoll = memo(function QuestionRoll({ text, description, transition }) {
+const QuestionRoll = memo(const BrandIdentity = memo(function BrandIdentity({ scene, welcomeLogoRef, flightStartRef }) {
+  const [flight, setFlight] = useState(null);
+  const topbarLogoRef = useRef(null);
+
+  const startFlight = useCallback(() => {
+    const source = welcomeLogoRef.current;
+    const target = topbarLogoRef.current;
+    if (!source || !target) return;
+
+    const from = source.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    if (!from.width || !to.width) return;
+
+    source.parentElement?.classList.add('is-logo-in-flight');
+    setFlight({
+      top: from.top,
+      left: from.left,
+      size: from.width,
+      dx: (to.left + to.width / 2) - (from.left + from.width / 2),
+      dy: (to.top + to.height / 2) - (from.top + from.height / 2),
+      scale: to.width / from.width,
+    });
+  }, [welcomeLogoRef]);
+
+  const clearFlight = useCallback(() => {
+    setFlight(null);
+    welcomeLogoRef.current?.parentElement?.classList.remove('is-logo-in-flight');
+  }, [welcomeLogoRef]);
+
+  useEffect(() => {
+    flightStartRef.current = startFlight;
+    return () => {
+      if (flightStartRef.current === startFlight) flightStartRef.current = null;
+      welcomeLogoRef.current?.parentElement?.classList.remove('is-logo-in-flight');
+    };
+  }, [flightStartRef, startFlight, welcomeLogoRef]);
+
+  useEffect(() => {
+    if (scene === 'expanding' || scene === 'closing' || scene === 'closed' || scene === 'results' || scene === 'error') {
+      clearFlight();
+    }
+  }, [scene, clearFlight]);
+
+  return (
+    <>
+      <div className={'shop-suitability-experience-brand' + (scene === 'expanding' || scene === 'welcome' || Boolean(flight) ? ' is-hidden' : '')} aria-label="وثيق">
+        <img ref={topbarLogoRef} src="/wathiq-logo.png" alt="" />
+        <span className="shop-suitability-experience-brand-word" dir="rtl">وثيق</span>
+      </div>
+      {flight ? (
+        <div
+          className="shop-suitability-brand-flight"
+          aria-hidden="true"
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) clearFlight();
+          }}
+          style={{
+            top: flight.top + 'px',
+            left: flight.left + 'px',
+            width: flight.size + 'px',
+            height: flight.size + 'px',
+            '--brand-flight-x': flight.dx + 'px',
+            '--brand-flight-y': flight.dy + 'px',
+            '--brand-flight-scale': flight.scale,
+          }}
+        >
+          <img src="/wathiq-logo.png" alt="" />
+        </div>
+      ) : null}
+    </>
+  );
+});
+
+function QuestionRoll({ text, description, transition }) {
   const previousTextRef = useRef(text);
   const [previousText, setPreviousText] = useState(text);
 
@@ -456,8 +529,7 @@ export default function ShopSuitabilityExperience({
   const lenisRef = useRef(lenis);
   const shellRef = useRef(null);
   const welcomeLogoRef = useRef(null);
-  const topbarLogoRef = useRef(null);
-  const [brandFlight, setBrandFlight] = useState(null);
+  const brandFlightStartRef = useRef(null);
   const experienceScrollRef = useRef(null);
   const restoreFocusOnCloseRef = useRef(false);
 
@@ -594,7 +666,6 @@ export default function ShopSuitabilityExperience({
       return;
     }
     closingRef.current = true;
-    setBrandFlight(null);
     requestSequence.current += 1;
     clearAutoAdvance();
     if (expansionTimerRef.current) {
@@ -695,7 +766,6 @@ export default function ShopSuitabilityExperience({
     // The product-details flow is the reference: no separate wipe overlay or delayed scene swap.
 
     isMountedRef.current = true;
-    setBrandFlight(null);
     setIsMounted(true);
     setIsEntryWiping(false);
     setIsExpanded(false);
@@ -813,26 +883,11 @@ export default function ShopSuitabilityExperience({
   }, [scene, step]);
 
   useEffect(() => {
-    if (scene !== 'welcome' || brandFlight) return undefined;
-    // Let the welcome mark settle above the greeting before it begins its handoff.
-    const timer = window.setTimeout(() => {
-      const source = welcomeLogoRef.current;
-      const target = topbarLogoRef.current;
-      if (!source || !target) return;
-      const from = source.getBoundingClientRect();
-      const to = target.getBoundingClientRect();
-      if (!from.width || !to.width) return;
-      setBrandFlight({
-        top: from.top,
-        left: from.left,
-        size: from.width,
-        dx: (to.left + to.width / 2) - (from.left + from.width / 2),
-        dy: (to.top + to.height / 2) - (from.top + from.height / 2),
-        scale: to.width / from.width,
-      });
-    }, 1000);
+    if (scene !== 'welcome') return undefined;
+    // Start the logo handoff inside BrandIdentity, not in the quiz-owning component.
+    const timer = window.setTimeout(() => brandFlightStartRef.current?.(), 1000);
     return () => window.clearTimeout(timer);
-  }, [scene, brandFlight]);
+  }, [scene]);
 
   useEffect(() => {
     if (scene !== 'welcome') return undefined;
@@ -1270,29 +1325,8 @@ export default function ShopSuitabilityExperience({
         </span>
         <div className="shop-suitability-experience-canvas">
           <div className="shop-suitability-experience-topbar">
-            <div className={'shop-suitability-experience-brand' + (scene === 'expanding' || scene === 'welcome' || Boolean(brandFlight) ? ' is-hidden' : '')} aria-label="وثيق">
-              <img ref={topbarLogoRef} src="/wathiq-logo.png" alt="" />
-              <span className="shop-suitability-experience-brand-word" dir="rtl">وثيق</span>
-            </div>
+            <BrandIdentity scene={scene} welcomeLogoRef={welcomeLogoRef} flightStartRef={brandFlightStartRef} />
           </div>
-          {brandFlight ? (
-            <div
-              className="shop-suitability-brand-flight"
-              aria-hidden="true"
-              onAnimationEnd={() => setBrandFlight(null)}
-              style={{
-                top: brandFlight.top + 'px',
-                left: brandFlight.left + 'px',
-                width: brandFlight.size + 'px',
-                height: brandFlight.size + 'px',
-                '--brand-flight-x': brandFlight.dx + 'px',
-                '--brand-flight-y': brandFlight.dy + 'px',
-                '--brand-flight-scale': brandFlight.scale,
-              }}
-            >
-              <img src="/wathiq-logo.png" alt="" />
-            </div>
-          ) : null}
 
           <div ref={experienceScrollRef} className="shop-suitability-experience-scroll" data-lenis-prevent>
             {(scene === 'welcome' || scene === 'quiz' || scene === 'completing' || scene === 'thank-you') ? (
@@ -1301,7 +1335,7 @@ export default function ShopSuitabilityExperience({
                   className={'shop-suitability-welcome' + (scene === 'welcome' ? ' is-active' : ' is-leaving')}
                   aria-hidden={scene !== 'welcome'}
                 >
-                  <div className={'shop-suitability-welcome-symbol' + (brandFlight ? ' is-logo-in-flight' : '')}>
+                  <div className="shop-suitability-welcome-symbol">
                     <img ref={welcomeLogoRef} src="/wathiq-logo.png" alt="" />
                   </div>
                   <div className="shop-suitability-question-title-viewport shop-suitability-welcome-title-viewport">
