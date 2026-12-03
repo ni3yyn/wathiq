@@ -1743,15 +1743,16 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
    Its duration is shortened by the component; never remove the transition layer. */
 
 
-/* Keep the welcome's masked title roomy after the shared question viewport styles load. */
+/* Give the welcome title extra vertical breathing room so the shared edge
+   fade stays outside the text on its first, static frame. */
 .shop-suitability-welcome-title-viewport {
-  min-height:3.1em;
-  max-height:4em;
+  min-height:3.7em;
+  max-height:4.8em;
 }
 @media (max-width:760px) {
   .shop-suitability-welcome-title-viewport {
-    min-height:3.6em;
-    max-height:4.7em;
+    min-height:4.1em;
+    max-height:5.2em;
   }
 }
 
