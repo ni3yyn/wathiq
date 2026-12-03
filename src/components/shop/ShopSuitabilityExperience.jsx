@@ -690,7 +690,7 @@ export default function ShopSuitabilityExperience({
       ...anchorStyle,
     });
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const useCircularWipe = mode === 'bulk' && !reducedMotion;
+    const useCircularWipe = mode === 'bulk';
 
     isMountedRef.current = true;
     setIsMounted(true);
@@ -732,7 +732,7 @@ export default function ShopSuitabilityExperience({
       expansionFrameRefs.current.push(firstFrame);
     }
 
-    const openingDuration = useCircularWipe ? 960 : reducedMotion ? 0 : 860;
+    const openingDuration = useCircularWipe ? (reducedMotion ? 320 : 1040) : reducedMotion ? 0 : 860;
     expansionTimerRef.current = window.setTimeout(() => {
       setIsEntryWiping(false);
       setScene(landingScene);
@@ -1206,6 +1206,7 @@ export default function ShopSuitabilityExperience({
           style={origin ? {
             '--wipe-origin-x': (origin.left + origin.width / 2) + 'px',
             '--wipe-origin-y': (origin.top + origin.height / 2) + 'px',
+            '--wipe-duration': (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 320 : 1040) + 'ms',
           } : undefined}
         />
       ) : null}
