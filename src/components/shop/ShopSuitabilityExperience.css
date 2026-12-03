@@ -1885,3 +1885,24 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     margin-top:18px;
   }
 }
+
+
+/* Lower the question block further while keeping its internal layout unchanged. */
+.shop-suitability-question-scene {
+  margin-top:clamp(48px,6vh,62px);
+}
+@media (max-width:760px) {
+  .shop-suitability-question-scene {
+    margin-top:42px;
+  }
+}
+@media (max-width:420px) {
+  .shop-suitability-question-scene {
+    margin-top:38px;
+  }
+}
+@media (max-height:640px) {
+  .shop-suitability-question-scene {
+    margin-top:28px;
+  }
+}
