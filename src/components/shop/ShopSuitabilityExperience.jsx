@@ -232,12 +232,15 @@ const readSavedProfile = () => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (!stored) return null;
     const value = JSON.parse(stored);
-    if (!value || !['oily', 'dry', 'combo', 'normal'].includes(value.skinType)) return null;
+    const validSkinTypes = new Set(['oily', 'dry', 'combo', 'normal']);
+    const hasKnownSkinType = validSkinTypes.has(value?.skinType);
+    const hasUnknownSkinType = value?.skinType === null || value?.skinType === '';
+    if (!value || (!hasKnownSkinType && !hasUnknownSkinType)) return null;
 
     const validAllergies = new Set(ALLERGIES.map((item) => item.id));
     const validConditions = new Set(CONDITIONS.map((item) => item.id));
     return {
-      skinType: value.skinType,
+      skinType: hasKnownSkinType ? value.skinType : null,
       scalpType: ['oily', 'dry', 'normal'].includes(value.scalpType) ? value.scalpType : null,
       allergies: Array.isArray(value.allergies) ? [...new Set(value.allergies.filter((id) => validAllergies.has(id)))] : [],
       conditions: Array.isArray(value.conditions) ? [...new Set(value.conditions.filter((id) => validConditions.has(id)))] : [],
@@ -486,12 +489,8 @@ export default function ShopSuitabilityExperience({
   }, [clearAutoAdvance, step]);
 
   const submitQuiz = useCallback((profileToSubmit = profile) => {
-    if (!profileToSubmit.skinType) {
-      setErrorCode('SKIN_TYPE_REQUIRED');
-      return;
-    }
     const safeProfile = {
-      skinType: profileToSubmit.skinType,
+      skinType: profileToSubmit.skinType || null,
       scalpType: profileToSubmit.scalpType || null,
       allergies: [...new Set(profileToSubmit.allergies || [])],
       conditions: [...new Set(profileToSubmit.conditions || [])],
@@ -805,25 +804,7 @@ export default function ShopSuitabilityExperience({
           </ChoiceButton>
         ))}
         <ChoiceButton
-          item={{ id: 'unknown_concerns_' + group }}
-          group="other"
           index={items.length}
-          active={false}
-          onClick={() => {
-            setProfile((current) => ({
-              ...current,
-              conditions: current.conditions.filter((id) => !items.some((item) => item.id === id)),
-            }));
-            transitionToStep(step + 1);
-          }}
-          dir={dir}
-        >
-          {copy.dontKnow}
-        </ChoiceButton>
-        <ChoiceButton
-          item={{ id: 'no_concerns_' + group }}
-          group="other"
-          index={items.length + 1}
           active={false}
           onClick={() => {
             setProfile((current) => ({
@@ -857,6 +838,9 @@ export default function ShopSuitabilityExperience({
             >
               {SKIN_TYPES.map((item,index)=><ChoiceButton key={item.id} index={index} active={profile.skinType===item.id}
                 onClick={()=>{updateProfile('skinType',item.id);setErrorCode('');transitionToStep(1);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
+              <ChoiceButton index={SKIN_TYPES.length}
+                active={profile.skinType === null}
+                onClick={()=>{updateProfile('skinType',null);setErrorCode('');transitionToStep(1);}} dir={dir}>{copy.dontKnow}</ChoiceButton>
             </div>
           </div> : null}
           {step === 1 ? <div className="shop-suitability-step">
@@ -865,13 +849,10 @@ export default function ShopSuitabilityExperience({
               className="shop-suitability-options shop-suitability-options--scalp"
             >
               {SCALP_TYPES.map((item,index)=><ChoiceButton key={item.id} index={index} active={profile.scalpType===item.id}
-                onClick={()=>{updateProfile('scalpType',item.id);transitionToStep(2);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
+                onClick={()=>{updateProfile('scalpType',item.id);setScalpTouched(true);transitionToStep(2);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
               <ChoiceButton index={SCALP_TYPES.length}
                 active={false}
-                onClick={()=>{updateProfile('scalpType',null);transitionToStep(2);}} dir={dir}>{copy.dontKnow}</ChoiceButton>
-              <ChoiceButton index={SCALP_TYPES.length+1}
-                active={false}
-                onClick={()=>{updateProfile('scalpType',null);transitionToStep(2);}} dir={dir}>{copy.none}</ChoiceButton>
+                onClick={()=>{updateProfile('scalpType',null);setScalpTouched(true);transitionToStep(2);}} dir={dir}>{copy.dontKnow}</ChoiceButton>
             </div>
           </div> : null}
           {step === 2 ? <div className="shop-suitability-step">
@@ -895,14 +876,6 @@ export default function ShopSuitabilityExperience({
                   scheduleAutoAdvance();
                 }} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
               <ChoiceButton index={ALLERGIES.length}
-                active={false}
-                onClick={() => {
-                  clearAutoAdvance();
-                  const clearedProfile = { ...profile, allergies: [] };
-                  setProfile(clearedProfile);
-                  submitQuiz(clearedProfile);
-                }} dir={dir}>{copy.dontKnow}</ChoiceButton>
-              <ChoiceButton index={ALLERGIES.length + 1}
                 active={false}
                 onClick={() => {
                   clearAutoAdvance();

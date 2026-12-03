@@ -270,7 +270,7 @@
 }
 .shop-suitability-progress {
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(var(--question-count),minmax(0,1fr));
   gap:8px;
   width:min(100%,440px);
   margin:0 auto clamp(6px,1.8vh,16px);
@@ -1142,6 +1142,7 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   min-height:calc(100dvh - 72px - 34px - env(safe-area-inset-bottom,0px));
   align-items:center;
   justify-content:safe center;
+  padding-bottom:clamp(20px,3vh,30px);
 }
 
 .shop-suitability-question-panel.is-active {
