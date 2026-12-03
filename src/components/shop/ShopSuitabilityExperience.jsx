@@ -83,6 +83,7 @@ const COPY = {
     score: 'درجة الملاءمة',
     why: 'لماذا؟',
     edit: 'تعديل اختياراتي',
+    restart: 'إعادة الاختبار',
     close: 'إغلاق',
     openProduct: 'عرض المنتج',
     noResults: 'لم نجد منتجاً متاحاً يمكن ترشيحه حالياً.',
@@ -142,6 +143,7 @@ const COPY = {
     score: 'Suitability score',
     why: 'Why it matches',
     edit: 'Edit my answers',
+    restart: 'Start over',
     close: 'Close',
     openProduct: 'View product',
     noResults: 'No available products could be recommended right now.',
@@ -201,6 +203,7 @@ const COPY = {
     score: 'Score de compatibilité',
     why: 'Pourquoi ce résultat ?',
     edit: 'Modifier mes réponses',
+    restart: 'Recommencer',
     close: 'Fermer',
     openProduct: 'Voir le produit',
     noResults: 'Aucun produit disponible ne peut être recommandé pour le moment.',
@@ -582,24 +585,6 @@ export default function ShopSuitabilityExperience({
     return () => window.clearTimeout(timer);
   }, [advanceToken, advanceDelay, scene, questionTransition, step, submitQuiz, transitionToStep]);
 
-  const editAnswers = useCallback(() => {
-    clearAutoAdvance();
-    if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
-    setStep(0);
-    transitionLockRef.current = false;
-    setScalpTouched(false);
-    setErrorCode('');
-    setPhase('quiz');
-    requestSequence.current += 1;
-    setQuestionMovement('forward');
-    setQuestionTransition('entering');
-    setScene('quiz');
-    transitionTimerRef.current = window.setTimeout(() => {
-      setQuestionTransition('idle');
-      transitionTimerRef.current = 0;
-    }, 760 + (getQuizOptionRowCount(0) - 1) * 76 + 56);
-  }, [clearAutoAdvance]);
-
   const closeExperience = useCallback((notifyParent = true) => {
     if (closingRef.current) return;
     if (!isMountedRef.current) {
@@ -636,6 +621,32 @@ export default function ShopSuitabilityExperience({
       closeTimerRef.current = 0;
     }, reducedMotion ? 0 : 900);
   }, [clearAutoAdvance]);
+
+  const restartExperience = useCallback(() => {
+    clearAutoAdvance();
+    if (transitionTimerRef.current) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = 0;
+    }
+
+    requestSequence.current += 1;
+    transitionLockRef.current = false;
+    setProfile(EMPTY_PROFILE);
+    setStep(0);
+    setScalpTouched(false);
+    setAdvanceDelay(0);
+    setErrorCode('');
+    setResult(null);
+    setPhase('quiz');
+
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch (error) {
+      console.warn('[Wathiq Shop] Saved suitability preferences could not be cleared:', error);
+    }
+
+    closeExperience(true);
+  }, [clearAutoAdvance, closeExperience]);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -1154,7 +1165,7 @@ export default function ShopSuitabilityExperience({
         }}>
           {copy.retry}
         </button>
-        <button type="button" onClick={editAnswers}>{copy.edit}</button>
+        <button type="button" onClick={restartExperience}>{copy.restart}</button>
       </div>
     </div>
   );
@@ -1167,7 +1178,7 @@ export default function ShopSuitabilityExperience({
       </div>
       {mode === 'single' ? renderSingleResult() : renderBulkResults()}
       <div className="shop-suitability-result-actions">
-        <button type="button" onClick={editAnswers}>{copy.edit}</button>
+        <button type="button" onClick={restartExperience}>{copy.restart}</button>
       </div>
     </div>
   );
