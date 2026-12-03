@@ -1807,7 +1807,7 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   place-items:center;
   pointer-events:none;
   transform-origin:50% 50%;
-  animation:suitability-brand-logo-flight 1350ms cubic-bezier(.22,.72,.24,1) both;
+  animation:suitability-brand-logo-flight 900ms cubic-bezier(.22,.72,.24,1) both;
   will-change:transform,opacity;
 }
 .shop-suitability-brand-flight img {
