@@ -707,31 +707,74 @@
   text-wrap:balance;
 }
 .shop-suitability-thank-you {
+  position:absolute;
+  z-index:5;
+  inset:0;
   display:flex;
-  min-height:calc(100dvh - 152px);
+  box-sizing:border-box;
+  width:100%;
+  min-height:0;
   align-items:center;
   justify-content:center;
   flex-direction:column;
-  gap:16px;
-  padding:26px 0 56px;
+  gap:clamp(12px,2vh,20px);
+  padding:22px 12px 34px;
   text-align:center;
-  animation:suitability-thank-you-arrive 780ms cubic-bezier(.16,1,.3,1) both;
+  pointer-events:none;
 }
-.shop-suitability-thank-you h1 {
-  max-width:700px;
+.shop-suitability-processing-title-viewport {
+  position:relative;
+  display:grid;
+  width:100%;
+  min-height:2.55em;
+  max-height:2.7em;
+  overflow:hidden;
+  place-items:center;
+  perspective:900px;
+  transform-style:preserve-3d;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.42) 8%,#000 23%,#000 77%,rgba(0,0,0,.42) 92%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.42) 8%,#000 23%,#000 77%,rgba(0,0,0,.42) 92%,transparent 100%);
+}
+.shop-suitability-processing-title-viewport .shop-suitability-question-title {
+  width:100%;
+  max-width:760px;
   margin:0;
+  align-self:center;
   color:var(--shop-ink,#14352b);
   font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;
   font-size:clamp(2rem,5vw,3.6rem);
+  font-weight:750;
   line-height:1.35;
+  text-align:center;
   text-wrap:balance;
+  backface-visibility:hidden;
+  transform-origin:50% 50%;
+  will-change:transform,opacity;
 }
-.shop-suitability-thank-you>p {
-  max-width:380px;
+.shop-suitability-processing-title-viewport .shop-suitability-question-title.is-rolling-in {
+  animation:suitability-sentence-roll-in 620ms cubic-bezier(.22,1,.36,1) both;
+}
+.shop-suitability-processing-row {
+  display:flex;
+  width:100%;
+  align-items:center;
+  justify-content:center;
+  will-change:transform,opacity;
+  animation:suitability-option-cascade-in 760ms cubic-bezier(.18,.88,.24,1) both;
+}
+.shop-suitability-processing-row--copy {
+  animation-delay:92ms;
+}
+.shop-suitability-processing-row--loader {
+  animation-delay:168ms;
+}
+.shop-suitability-processing-row>p {
+  max-width:420px;
   margin:0;
-  color:rgba(20,53,43,.61);
-  font-size:.9rem;
+  color:rgba(20,53,43,.66);
+  font-size:clamp(.88rem,1.5vw,1rem);
   line-height:1.7;
+  text-wrap:balance;
 }
 .shop-suitability-branded-loader {
   position:relative;
@@ -802,6 +845,11 @@
   opacity:0;
   transform:scale(.72);
   animation:suitability-completion-glow 1050ms cubic-bezier(.16,1,.3,1) both;
+}
+
+.shop-suitability-completion.is-leaving {
+  animation:suitability-sentence-roll-out 440ms cubic-bezier(.4,0,.2,1) both;
+  pointer-events:none;
 }
 .shop-suitability-completion-mark {
   position:relative;
@@ -1006,6 +1054,17 @@
   to { opacity:1; transform:translate3d(0,0,0); filter:none; }
 }
 @media (max-width:760px) {
+  .shop-suitability-thank-you {
+    gap:clamp(10px,1.8vh,16px);
+    padding:18px 8px 24px;
+  }
+  .shop-suitability-processing-title-viewport {
+    min-height:2.45em;
+    max-height:2.6em;
+  }
+  .shop-suitability-processing-title-viewport .shop-suitability-question-title {
+    font-size:clamp(1.8rem,7.2vw,2.8rem);
+  }
   .shop-suitability-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .shop-suitability-choice { min-height:147px; padding:14px 10px 13px; border-radius:23px 23px 23px 11px; }
   .shop-suitability-choice-art { height:82px; }
@@ -1050,6 +1109,8 @@
   .shop-suitability-choice,
   .shop-suitability-reveal-word,
   .shop-suitability-thank-you,
+  .shop-suitability-processing-title-viewport .shop-suitability-question-title,
+  .shop-suitability-processing-row,
   .shop-suitability-completion,
   .shop-suitability-completion-mark,
   .shop-suitability-completion-mark::before,
@@ -1072,6 +1133,7 @@
   .shop-suitability-welcome.is-leaving { opacity:0 !important; }
   .shop-suitability-question-panel.is-prepared { opacity:0 !important; }
   .shop-suitability-question-panel.is-active { opacity:1 !important; }
+  .shop-suitability-completion.is-leaving { opacity:0 !important; }
   .shop-suitability-auto-progress { display:none; }
 }
 

@@ -1203,7 +1203,7 @@ export default function ShopSuitabilityExperience({
           </div>
 
           <div ref={experienceScrollRef} className="shop-suitability-experience-scroll" data-lenis-prevent>
-            {(scene === 'welcome' || scene === 'quiz' || scene === 'completing') ? (
+            {(scene === 'welcome' || scene === 'quiz' || scene === 'completing' || scene === 'thank-you') ? (
               <div className="shop-suitability-scene-stack">
                 <section
                   className={'shop-suitability-welcome' + (scene === 'welcome' ? ' is-active' : ' is-leaving')}
@@ -1224,8 +1224,12 @@ export default function ShopSuitabilityExperience({
                 >
                   {renderQuiz()}
                 </section>
-                {scene === 'completing' ? (
-                  <section className="shop-suitability-completion" dir={dir} role="status" aria-live="polite">
+                {(scene === 'completing' || scene === 'thank-you') ? (
+                  <section
+                    className={'shop-suitability-completion' + (scene === 'thank-you' ? ' is-leaving' : '')}
+                    dir={dir}
+                    aria-hidden={scene === 'thank-you'}
+                  >
                     <div className="shop-suitability-completion-mark" aria-hidden="true">
                       <svg viewBox="0 0 88 88" focusable="false">
                         <path d="M23 45.5 37.5 60 65 30" />
@@ -1241,27 +1245,34 @@ export default function ShopSuitabilityExperience({
                     </div>
                   </section>
                 ) : null}
+                {scene === 'thank-you' ? (
+                  <section className="shop-suitability-thank-you" dir={dir} aria-live="polite">
+                    <div className="shop-suitability-processing-title-viewport">
+                      <h1 className="shop-suitability-question-title is-rolling-in">
+                        <RevealText text={copy.thankYou} />
+                      </h1>
+                    </div>
+                    <div className="shop-suitability-processing-row shop-suitability-processing-row--copy">
+                      <p>{mode === 'single' ? copy.loading : copy.loadingBulk}</p>
+                    </div>
+                    <div className="shop-suitability-processing-row shop-suitability-processing-row--loader">
+                      <div className="shop-suitability-branded-loader" role="status" aria-label={copy.loading}>
+                        <svg viewBox="0 0 120 120" aria-hidden="true">
+                          <circle className="loader-orbit loader-orbit--outer" cx="60" cy="60" r="47" />
+                          <circle className="loader-orbit loader-orbit--inner" cx="60" cy="60" r="35" />
+                          <path className="loader-arc loader-arc--one" d="M60 13a47 47 0 0 1 42 26" />
+                          <path className="loader-arc loader-arc--two" d="M60 107a47 47 0 0 1-42-26" />
+                          <circle className="loader-orbit-dot" cx="60" cy="13" r="3.3" />
+                          <circle className="loader-orbit-dot loader-orbit-dot--two" cx="60" cy="25" r="2.2" />
+                        </svg>
+                        <span className="shop-suitability-loader-logo">
+                          <img src="/wathiq-logo.png" alt="" />
+                        </span>
+                      </div>
+                    </div>
+                  </section>
+                ) : null}
               </div>
-            ) : null}
-
-            {scene === 'thank-you' ? (
-              <section className="shop-suitability-thank-you" dir={dir} aria-live="polite">
-                <h1><RevealText text={copy.thankYou} /></h1>
-                <p>{mode === 'single' ? copy.loading : copy.loadingBulk}</p>
-                <div className="shop-suitability-branded-loader" role="status" aria-label={copy.loading}>
-                  <svg viewBox="0 0 120 120" aria-hidden="true">
-                    <circle className="loader-orbit loader-orbit--outer" cx="60" cy="60" r="47" />
-                    <circle className="loader-orbit loader-orbit--inner" cx="60" cy="60" r="35" />
-                    <path className="loader-arc loader-arc--one" d="M60 13a47 47 0 0 1 42 26" />
-                    <path className="loader-arc loader-arc--two" d="M60 107a47 47 0 0 1-42-26" />
-                    <circle className="loader-orbit-dot" cx="60" cy="13" r="3.3" />
-                    <circle className="loader-orbit-dot loader-orbit-dot--two" cx="60" cy="25" r="2.2" />
-                  </svg>
-                  <span className="shop-suitability-loader-logo">
-                    <img src="/wathiq-logo.png" alt="" />
-                  </span>
-                </div>
-              </section>
             ) : null}
 
             {scene === 'results' ? renderResultScene() : null}
