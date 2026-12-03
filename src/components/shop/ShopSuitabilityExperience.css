@@ -1142,13 +1142,13 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   min-height:calc(100dvh - 72px - 34px - env(safe-area-inset-bottom,0px));
   align-items:center;
   justify-content:safe center;
-  padding-bottom:clamp(20px,3vh,30px);
 }
 
 .shop-suitability-question-panel.is-active {
   flex:0 0 auto;
   align-self:center;
   width:100%;
+  margin-bottom:clamp(20px,3vh,30px);
   padding-block:0;
 }
 
