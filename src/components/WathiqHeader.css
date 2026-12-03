@@ -406,3 +406,10 @@
   border-radius:99px; background:#047857; color:#fff; font-size:10px; font-weight:800; line-height:1;
   font-variant-numeric:tabular-nums;
 }
+
+
+/* The suitability experience takes over the brand mark while its canvas expands. */
+body.wathiq-suitability-active .wh-brand {
+  visibility:hidden;
+  pointer-events:none;
+}
