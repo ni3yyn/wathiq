@@ -1863,52 +1863,12 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   width:clamp(82px,10vw,108px);
 }
 
-/* Keep the question itself, remove its secondary helper copy, and give it more air. */
+/* Keep the helper copy hidden and control the mobile quiz position from one place. */
 .shop-suitability-question p {
   display:none !important;
 }
-.shop-suitability-question-scene {
-  margin-top:clamp(28px,3.5vh,38px);
-}
-@media (max-width:760px) {
-  .shop-suitability-question-scene {
-    margin-top:26px;
-  }
-}
-@media (max-width:420px) {
-  .shop-suitability-question-scene {
-    margin-top:24px;
-  }
-}
-@media (max-height:640px) {
-  .shop-suitability-question-scene {
-    margin-top:18px;
-  }
-}
 
-
-/* Lower the question block further while keeping its internal layout unchanged. */
-.shop-suitability-question-scene {
-  margin-top:clamp(48px,6vh,62px);
-}
-@media (max-width:760px) {
-  .shop-suitability-question-scene {
-    margin-top:42px;
-  }
-}
-@media (max-width:420px) {
-  .shop-suitability-question-scene {
-    margin-top:38px;
-  }
-}
-@media (max-height:640px) {
-  .shop-suitability-question-scene {
-    margin-top:28px;
-  }
-}
-
-
-/* Move the actual question title down; keep the answer grid's anchor stable. */
+/* Desktop keeps the established title placement. */
 .shop-suitability-question {
   position:relative;
   top:34px;
@@ -1916,73 +1876,70 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 .shop-suitability-question-scene {
   margin-top:0;
 }
-@media (max-width:760px) {
-  .shop-suitability-question {
-    top:30px;
-  }
-}
-@media (max-width:420px) {
-  .shop-suitability-question {
-    top:26px;
-  }
-}
-@media (max-height:640px) {
-  .shop-suitability-question {
-    top:20px;
-  }
-}
 
-
-/* Mobile quiz typography and spacing refinement: title and choices move independently. */
 @media (max-width:760px) {
+  /* Start the active quiz lower as a whole, not just its heading. */
+  .shop-suitability-scene-stack {
+    align-items:start;
+  }
+  .shop-suitability-question-panel.is-active {
+    margin-top:clamp(90px,12vh,104px);
+  }
   .shop-suitability-question {
-    top:36px;
+    top:auto;
+  }
+  .shop-suitability-question .shop-suitability-question-title-viewport {
+    position:static;
+    top:auto;
+    min-height:4.15em;
+    max-height:4.35em;
   }
   .shop-suitability-question h2 {
-    font-size:clamp(1.62rem,6.4vw,2.1rem);
+    font-size:clamp(1.68rem,6.8vw,2.1rem);
     line-height:1.24;
   }
-  .shop-suitability-question-title-viewport {
-    min-height:2.55em;
-    max-height:2.7em;
+  .shop-suitability-quiz {
+    gap:clamp(20px,2.8vh,24px);
   }
   .shop-suitability-question-scene {
-    margin-top:12px;
+    margin-top:26px;
   }
 }
 
 @media (max-width:420px) {
-  .shop-suitability-question {
-    top:32px;
+  .shop-suitability-question-panel.is-active {
+    margin-top:clamp(90px,11.8vh,100px);
   }
   .shop-suitability-question h2 {
-    font-size:clamp(1.5rem,6vw,1.85rem);
+    font-size:clamp(1.65rem,6.8vw,1.98rem);
   }
-  .shop-suitability-question-title-viewport {
-    min-height:2.5em;
-    max-height:2.6em;
+  .shop-suitability-question .shop-suitability-question-title-viewport {
+    min-height:4.05em;
+    max-height:4.25em;
   }
   .shop-suitability-question-scene {
-    margin-top:10px;
+    margin-top:22px;
   }
 }
 
 @media (max-width:760px) and (max-height:640px) {
-  .shop-suitability-question {
-    top:24px;
+  .shop-suitability-question-panel.is-active {
+    margin-top:72px;
+  }
+  .shop-suitability-question .shop-suitability-question-title-viewport {
+    min-height:3.65em;
+    max-height:3.85em;
   }
   .shop-suitability-question h2 {
-    font-size:clamp(1.42rem,5.7vw,1.75rem);
+    font-size:clamp(1.48rem,5.9vw,1.72rem);
   }
-  .shop-suitability-question-title-viewport {
-    min-height:2.4em;
-    max-height:2.5em;
+  .shop-suitability-quiz {
+    gap:18px;
   }
   .shop-suitability-question-scene {
-    margin-top:8px;
+    margin-top:15px;
   }
 }
-
 
 /* Welcome headline: widen the fully visible center of the edge fade and give
    multi-line copy a taller viewport so no glyph sits inside the fade. */
