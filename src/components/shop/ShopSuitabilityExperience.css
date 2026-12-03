@@ -583,7 +583,6 @@
   background:rgba(255,255,255,.34);
   box-shadow:0 15px 32px -27px rgba(20,53,43,.35),inset 0 1px 0 rgba(255,255,255,.75);
   backdrop-filter:none;
-  backdrop-filter:none;
 }
 .shop-suitability-result-summary.is-danger { background:rgba(255,241,236,.35); }
 .shop-suitability-result-summary.is-warning { background:rgba(255,248,230,.42); }
@@ -826,7 +825,6 @@
   border-radius:22px 22px 22px 9px;
   background:rgba(255,255,255,.3);
   box-shadow:0 10px 26px -20px rgba(20,53,43,.36),inset 0 1px 0 rgba(255,255,255,.9);
-  backdrop-filter:none;
   backdrop-filter:none;
   animation:suitability-logo-breathe 2.8s ease-in-out infinite;
 }
