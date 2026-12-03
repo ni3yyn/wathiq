@@ -1232,32 +1232,7 @@ export default function ShopSuitabilityExperience({
                   >
                     <div className="shop-suitability-completion-mark" aria-hidden="true">
                       <svg viewBox="0 0 88 88" focusable="false" aria-hidden="true">
-                        <defs>
-                          <linearGradient id="wathiq-completion-shell" x1="18" y1="18" x2="67" y2="76" gradientUnits="userSpaceOnUse">
-                            <stop offset="0" stopColor="#d8ed75" />
-                            <stop offset=".48" stopColor="#85c94f" />
-                            <stop offset="1" stopColor="#36a36a" />
-                          </linearGradient>
-                          <linearGradient id="wathiq-completion-pump" x1="34" y1="5" x2="60" y2="25" gradientUnits="userSpaceOnUse">
-                            <stop offset="0" stopColor="#c9e96c" />
-                            <stop offset="1" stopColor="#55b66b" />
-                          </linearGradient>
-                        </defs>
-                        <path
-                          className="completion-mascot-pump"
-                          d="M36 24v-7.5a4 4 0 0 1 4-4h8.5a4 4 0 0 1 4 4V24M43 12.5V8h15a4.5 4.5 0 0 1 4.5 4.5V15H52"
-                        />
-                        <path
-                          className="completion-mascot-body"
-                          d="M23.5 34.5c0-6.1 4.9-10.5 11-10.5h19c6.1 0 11 4.4 11 10.5l3.2 26.2c1.2 9.1-5.2 15.8-14.2 15.8H34.5c-9 0-15.4-6.7-14.2-15.8l3.2-26.2Z"
-                        />
-                        <path className="completion-mascot-neck-highlight" d="M29 31.5c2.2-3 5.2-4.4 9-4.4h13.5" />
-                        <path className="completion-mascot-body-glint" d="M27 39c1.3-5.4 4.2-8 8.3-8" />
-                        <ellipse className="completion-mascot-eye" cx="35.5" cy="47.5" rx="5.2" ry="6.2" />
-                        <ellipse className="completion-mascot-eye" cx="54.5" cy="47.5" rx="5.2" ry="6.2" />
-                        <circle className="completion-mascot-eye-glint" cx="37" cy="45.3" r="1.8" />
-                        <circle className="completion-mascot-eye-glint" cx="56" cy="45.3" r="1.8" />
-                        <path className="completion-mascot-smile" d="M29.5 56.5c4.6 5.7 9.5 8.4 14 7.2 5.1-1.3 10-7.1 15-14.1" />
+                        <path d="M23 45.5 37.5 60 65 30" />
                       </svg>
                       <span className="shop-suitability-completion-spark shop-suitability-completion-spark--one" />
                       <span className="shop-suitability-completion-spark shop-suitability-completion-spark--two" />
