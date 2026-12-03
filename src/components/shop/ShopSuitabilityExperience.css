@@ -1797,7 +1797,9 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   font-size:1.12rem;
   font-weight:700;
   letter-spacing:-.025em;
-  line-height:1.28;
+  line-height:1.5;
+  padding-bottom:.18em;
+  margin-bottom:-.18em;
   white-space:nowrap;
 }
 .shop-suitability-experience-brand:not(.is-hidden) .shop-suitability-experience-brand-word {
