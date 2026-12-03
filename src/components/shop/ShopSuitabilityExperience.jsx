@@ -604,7 +604,7 @@ export default function ShopSuitabilityExperience({
       transitionTimerRef.current = 0;
     }
     setAdvanceDelay(0);
-    setIsEntryWiping(false);
+    setIsEntryWiping(true);
     setIsExpanded(false);
     transitionLockRef.current = false;
     setScene('closing');
@@ -1188,23 +1188,17 @@ export default function ShopSuitabilityExperience({
     '--anchor-border': origin.border,
     '--anchor-shadow': origin.shadow,
     '--anchor-color': origin.color,
-  } : undefined;
+    '--wipe-origin-x': (origin.left + origin.width / 2) + 'px',
+    '--wipe-origin-y': (origin.top + origin.height / 2) + 'px',
+  } : {
+    '--wipe-origin-x': '50vw',
+    '--wipe-origin-y': '50vh',
+  };
 
   if (!isMounted || typeof document === 'undefined' || !portalTarget || !pageRoot) return null;
 
   const experience = (
     <div className={'shop-suitability-experience-portal' + (isEntryWiping ? ' is-entry-wiping' : '')} dir={dir}>
-      {isEntryWiping ? (
-        <div
-          className="shop-suitability-entry-wipe"
-          aria-hidden="true"
-          style={origin ? {
-            '--wipe-origin-x': (origin.left + origin.width / 2) + 'px',
-            '--wipe-origin-y': (origin.top + origin.height / 2) + 'px',
-            '--wipe-duration': '1040ms',
-          } : undefined}
-        />
-      ) : null}
       <div
         ref={shellRef}
         className={'shop-suitability-experience-shell' + (isExpanded ? ' is-expanded' : '')}
