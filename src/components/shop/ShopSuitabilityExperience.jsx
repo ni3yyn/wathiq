@@ -811,7 +811,7 @@ export default function ShopSuitabilityExperience({
   }, [scene, step]);
 
   useLayoutEffect(() => {
-    if (scene !== 'quiz') return undefined;
+    if (scene !== 'welcome') return undefined;
     const source = welcomeLogoRef.current;
     const target = topbarLogoRef.current;
     if (!source || !target) return undefined;
@@ -831,7 +831,7 @@ export default function ShopSuitabilityExperience({
 
   useEffect(() => {
     if (!brandFlight) return undefined;
-    const timer = window.setTimeout(() => setBrandFlight(null), 940);
+    const timer = window.setTimeout(() => setBrandFlight(null), 3300);
     return () => window.clearTimeout(timer);
   }, [brandFlight]);
 
