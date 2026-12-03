@@ -20,7 +20,7 @@ body {
   -webkit-font-smoothing: antialiased;
   
   /* Interaction Tweaks */
-  overscroll-behavior-y: none;
+  overscroll-behavior-y: auto;
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -70,7 +70,7 @@ h2 {
 
 html, body {
   /* Prevent "Rubber Band" bouncing effect on scroll */
-  overscroll-behavior-y: none;
+  overscroll-behavior-y: auto;
   /* Disable text selection (Native apps don't let you select UI text) */
   -webkit-user-select: none;
   user-select: none;
