@@ -687,7 +687,8 @@ export default function ShopSuitabilityExperience({
       height: 58,
       ...anchorStyle,
     });
-    const useCircularWipe = mode === 'bulk';
+    // Use the same two-frame expansion for bulk and single entry points.
+    // The product-details flow is the reference: no separate wipe overlay or delayed scene swap.
 
     isMountedRef.current = true;
     setIsMounted(true);
