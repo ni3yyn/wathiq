@@ -1872,7 +1872,7 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   top:34px;
 }
 .shop-suitability-question-scene {
-  margin-top:0;
+  margin-top:20px;
 }
 
 @media (max-width:760px) {
@@ -1900,7 +1900,7 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     gap:clamp(20px,2.8vh,24px);
   }
   .shop-suitability-question-scene {
-    margin-top:26px;
+    margin-top:34px;
   }
 }
 
@@ -1916,7 +1916,7 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     max-height:4.25em;
   }
   .shop-suitability-question-scene {
-    margin-top:22px;
+    margin-top:30px;
   }
 }
 
@@ -1935,7 +1935,7 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     gap:18px;
   }
   .shop-suitability-question-scene {
-    margin-top:15px;
+    margin-top:20px;
   }
 }
 
