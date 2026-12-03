@@ -217,8 +217,11 @@
   background:rgba(255,255,255,.18);
   box-shadow:0 17px 42px -34px rgba(20,53,43,.3),inset 0 1px 0 rgba(255,255,255,.7);
   opacity:0;
-  transform:translate3d(0,42px,0) scale(.93);
-  animation:suitability-option-cascade-in 760ms cubic-bezier(.18,.88,.24,1) 80ms both;
+  transform:translate3d(0,115%,0) rotateX(-18deg);
+  transform-origin:50% 100%;
+  animation:suitability-word-roll 600ms cubic-bezier(.16,1,.3,1) 65ms both;
+  backface-visibility:hidden;
+  will-change:transform,opacity;
 }
 .shop-suitability-welcome-symbol img { width:66%; height:66%; object-fit:contain; }
 .shop-suitability-welcome-title-viewport {
