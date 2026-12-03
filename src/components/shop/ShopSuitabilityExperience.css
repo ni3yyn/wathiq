@@ -1359,7 +1359,7 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 }
 
 .shop-suitability-question-title.is-rolling-out {
-  animation:suitability-sentence-roll-out 300ms cubic-bezier(.65,0,.35,1) both;
+  animation:suitability-sentence-roll-out 440ms cubic-bezier(.4,0,.2,1) both;
 }
 
 .shop-suitability-question-title.is-rolled-out {
@@ -1368,18 +1368,20 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 }
 
 .shop-suitability-question-title.is-rolling-in {
-  animation:suitability-sentence-roll-in 500ms cubic-bezier(.16,1,.3,1) both;
+  animation:suitability-sentence-roll-in 620ms cubic-bezier(.22,1,.36,1) both;
 }
 
 @keyframes suitability-sentence-roll-out {
   0% { opacity:1; transform:translate3d(0,0,0) rotateX(0); }
-  72% { opacity:.9; transform:translate3d(0,-78%,0) rotateX(7deg); }
-  100% { opacity:0; transform:translate3d(0,-108%,0) rotateX(9deg); }
+  68% { opacity:1; transform:translate3d(0,-72%,0) rotateX(3deg); }
+  88% { opacity:.72; }
+  100% { opacity:0; transform:translate3d(0,-106%,0) rotateX(5deg); }
 }
 
 @keyframes suitability-sentence-roll-in {
-  0% { opacity:0; transform:translate3d(0,108%,0) rotateX(-9deg); }
-  24% { opacity:.8; }
+  0% { opacity:0; transform:translate3d(0,106%,0) rotateX(-5deg); }
+  22% { opacity:.72; }
+  58% { opacity:1; transform:translate3d(0,16%,0) rotateX(-1deg); }
   100% { opacity:1; transform:translate3d(0,0,0) rotateX(0); }
 }
 
