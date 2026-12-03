@@ -455,6 +455,9 @@ export default function ShopSuitabilityExperience({
   const onCloseRef = useRef(onClose);
   const lenisRef = useRef(lenis);
   const shellRef = useRef(null);
+  const welcomeLogoRef = useRef(null);
+  const topbarLogoRef = useRef(null);
+  const [brandFlight, setBrandFlight] = useState(null);
   const experienceScrollRef = useRef(null);
   const restoreFocusOnCloseRef = useRef(false);
 
@@ -806,6 +809,31 @@ export default function ShopSuitabilityExperience({
   useLayoutEffect(() => {
     if (experienceScrollRef.current) experienceScrollRef.current.scrollTop = 0;
   }, [scene, step]);
+
+  useLayoutEffect(() => {
+    if (scene !== 'quiz') return undefined;
+    const source = welcomeLogoRef.current;
+    const target = topbarLogoRef.current;
+    if (!source || !target) return undefined;
+    const from = source.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    if (!from.width || !to.width) return undefined;
+    setBrandFlight({
+      top: from.top,
+      left: from.left,
+      size: from.width,
+      dx: (to.left + to.width / 2) - (from.left + from.width / 2),
+      dy: (to.top + to.height / 2) - (from.top + from.height / 2),
+      scale: to.width / from.width,
+    });
+    return undefined;
+  }, [scene]);
+
+  useEffect(() => {
+    if (!brandFlight) return undefined;
+    const timer = window.setTimeout(() => setBrandFlight(null), 940);
+    return () => window.clearTimeout(timer);
+  }, [brandFlight]);
 
   useEffect(() => {
     if (scene !== 'welcome') return undefined;
@@ -1243,11 +1271,28 @@ export default function ShopSuitabilityExperience({
         </span>
         <div className="shop-suitability-experience-canvas">
           <div className="shop-suitability-experience-topbar">
-            <div className="shop-suitability-experience-brand" aria-label="Wathiq">
-              <img src="/wathiq-logo.png" alt="" />
-              <span>WATHIQ</span>
+            <div className={'shop-suitability-experience-brand' + (scene === 'welcome' ? ' is-hidden' : '') + (brandFlight ? ' is-logo-in-flight' : '')} aria-label="وثيق">
+              <img ref={topbarLogoRef} src="/wathiq-logo.png" alt="" />
+              <span className="shop-suitability-experience-brand-word" dir="rtl">وثيق</span>
             </div>
           </div>
+          {brandFlight ? (
+            <div
+              className="shop-suitability-brand-flight"
+              aria-hidden="true"
+              style={{
+                top: brandFlight.top + 'px',
+                left: brandFlight.left + 'px',
+                width: brandFlight.size + 'px',
+                height: brandFlight.size + 'px',
+                '--brand-flight-x': brandFlight.dx + 'px',
+                '--brand-flight-y': brandFlight.dy + 'px',
+                '--brand-flight-scale': brandFlight.scale,
+              }}
+            >
+              <img src="/wathiq-logo.png" alt="" />
+            </div>
+          ) : null}
 
           <div ref={experienceScrollRef} className="shop-suitability-experience-scroll" data-lenis-prevent>
             {(scene === 'welcome' || scene === 'quiz' || scene === 'completing' || scene === 'thank-you') ? (
@@ -1257,7 +1302,7 @@ export default function ShopSuitabilityExperience({
                   aria-hidden={scene !== 'welcome'}
                 >
                   <div className="shop-suitability-welcome-symbol">
-                    <img src="/wathiq-logo.png" alt="" />
+                    <img ref={welcomeLogoRef} src="/wathiq-logo.png" alt="" />
                   </div>
                   <div className="shop-suitability-question-title-viewport shop-suitability-welcome-title-viewport">
                     <h1 className={'shop-suitability-question-title' + (scene === 'welcome' ? ' is-rolling-in' : ' is-rolling-out')}>
