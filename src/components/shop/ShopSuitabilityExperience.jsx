@@ -447,7 +447,6 @@ export default function ShopSuitabilityExperience({
   const closingRef = useRef(false);
   const closeTimerRef = useRef(0);
   const expansionTimerRef = useRef(0);
-  const expansionFrameRefs = useRef([]);
   const advanceTimerRef = useRef(0);
   const transitionTimerRef = useRef(0);
   const thankYouEnteredAtRef = useRef(0);
@@ -601,8 +600,6 @@ export default function ShopSuitabilityExperience({
       window.clearTimeout(expansionTimerRef.current);
       expansionTimerRef.current = 0;
     }
-    expansionFrameRefs.current.forEach((frame) => window.cancelAnimationFrame(frame));
-    expansionFrameRefs.current = [];
     if (transitionTimerRef.current) {
       window.clearTimeout(transitionTimerRef.current);
       transitionTimerRef.current = 0;
@@ -691,15 +688,13 @@ export default function ShopSuitabilityExperience({
       height: 58,
       ...anchorStyle,
     });
-    // Use the same two-frame expansion for bulk and single entry points.
-    // The product-details flow is the reference: no separate wipe overlay or delayed scene swap.
-
+    // Mount the fullscreen canvas in its final layout and reveal it from the trigger.
+    // The circular clip is the only entry motion; the shell itself never grows as a square.
     isMountedRef.current = true;
     setBrandFlight(null);
     setIsMounted(true);
-    setIsEntryWiping(false);
-    setIsExpanded(false);
-    setScene('expanding');
+    setIsEntryWiping(true);
+    setIsExpanded(true);
     setQuestionTransition('idle');
     setAdvanceDelay(0);
     setStep(0);
@@ -720,6 +715,7 @@ export default function ShopSuitabilityExperience({
       setErrorCode('');
       setPhase('quiz');
     }
+    setScene(landingScene);
 
     clearAutoAdvance();
     if (transitionTimerRef.current) {
@@ -727,23 +723,14 @@ export default function ShopSuitabilityExperience({
       transitionTimerRef.current = 0;
     }
 
-    const firstFrame = window.requestAnimationFrame(() => {
-      const secondFrame = window.requestAnimationFrame(() => setIsExpanded(true));
-      expansionFrameRefs.current.push(secondFrame);
-    });
-    expansionFrameRefs.current.push(firstFrame);
-
     const openingDuration = 860;
     expansionTimerRef.current = window.setTimeout(() => {
       setIsEntryWiping(false);
-      setScene(landingScene);
       expansionTimerRef.current = 0;
     }, openingDuration);
 
     return () => {
       requestSequence.current += 1;
-      expansionFrameRefs.current.forEach((frame) => window.cancelAnimationFrame(frame));
-      expansionFrameRefs.current = [];
       if (expansionTimerRef.current) {
         window.clearTimeout(expansionTimerRef.current);
         expansionTimerRef.current = 0;
@@ -1217,21 +1204,20 @@ export default function ShopSuitabilityExperience({
     '--anchor-color': origin.color,
   } : undefined;
 
+  const entryWipeStyle = origin ? {
+    '--wipe-origin-x': (origin.left + origin.width / 2) + 'px',
+    '--wipe-origin-y': (origin.top + origin.height / 2) + 'px',
+    '--wipe-duration': '860ms',
+  } : undefined;
+
   if (!isMounted || typeof document === 'undefined' || !portalTarget || !pageRoot) return null;
 
   const experience = (
-    <div className={'shop-suitability-experience-portal' + (isEntryWiping ? ' is-entry-wiping' : '')} dir={dir}>
-      {isEntryWiping ? (
-        <div
-          className="shop-suitability-entry-wipe"
-          aria-hidden="true"
-          style={origin ? {
-            '--wipe-origin-x': (origin.left + origin.width / 2) + 'px',
-            '--wipe-origin-y': (origin.top + origin.height / 2) + 'px',
-            '--wipe-duration': '1040ms',
-          } : undefined}
-        />
-      ) : null}
+    <div
+      className={'shop-suitability-experience-portal' + (isEntryWiping ? ' is-entry-wiping' : '')}
+      dir={dir}
+      style={isEntryWiping ? entryWipeStyle : undefined}
+    >
       <div
         ref={shellRef}
         className={'shop-suitability-experience-shell' + (isExpanded ? ' is-expanded' : '')}
