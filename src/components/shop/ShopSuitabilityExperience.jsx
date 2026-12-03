@@ -2,7 +2,6 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { AlertCircle, ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import './ShopSuitabilityExperience.css';
-import './ShopSuitabilityGlassButton.css';
 
 const STORAGE_KEY = 'wathiq-shop-skin-preferences:v1';
 const API_BASE = String(import.meta.env.VITE_ANALYZE_API_URL || 'https://oilguard-backend.vercel.app').replace(/\/+$/, '');
@@ -392,7 +391,7 @@ const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir
     >
       <button
         type="button"
-        className={'shop-suitability-choice glass-btn' + (active ? ' is-selected' : '') + (multiple ? ' is-multi-select' : '') + (fullRow ? ' is-full-row' : '')}
+        className={'shop-suitability-choice' + (active ? ' is-selected' : '') + (multiple ? ' is-multi-select' : '') + (fullRow ? ' is-full-row' : '')}
         aria-pressed={active}
         onClick={onClick}
         dir={dir}
