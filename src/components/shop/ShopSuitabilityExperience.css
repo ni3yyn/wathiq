@@ -1807,7 +1807,7 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   place-items:center;
   pointer-events:none;
   transform-origin:50% 50%;
-  animation:suitability-brand-logo-flight 3200ms cubic-bezier(.22,.72,.24,1) both;
+  animation:suitability-brand-logo-flight 1350ms cubic-bezier(.22,.72,.24,1) both;
   will-change:transform,opacity;
 }
 .shop-suitability-brand-flight img {
@@ -1818,7 +1818,6 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 }
 @keyframes suitability-brand-logo-flight {
   0% { opacity:1; transform:translate3d(0,0,0) scale(1); }
-  78% { opacity:1; }
   100% { opacity:1; transform:translate3d(var(--brand-flight-x),var(--brand-flight-y),0) scale(var(--brand-flight-scale)); }
 }
 @keyframes suitability-brand-word-arrive {
