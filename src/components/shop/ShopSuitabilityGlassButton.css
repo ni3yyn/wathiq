@@ -831,8 +831,8 @@
 }
 
 .shop-suitability-question-panel.is-active .shop-suitability-question-scene.is-exiting .shop-suitability-option-motion {
-  animation:suitability-option-cascade-out 520ms cubic-bezier(.4,0,.2,1) both;
-  animation-delay:calc((var(--option-row-count,1) - var(--option-row,0) - 1) * 72ms + 8ms);
+  animation:suitability-option-cascade-out 360ms cubic-bezier(.4,0,.2,1) both;
+  animation-delay:calc((var(--option-row-count,1) - var(--option-row,0) - 1) * 36ms + 8ms);
 }
 
 @keyframes suitability-option-cascade-in {
@@ -840,13 +840,13 @@
     opacity:0;
     transform:perspective(900px) translate3d(0,42px,0) rotateX(-12deg) scale(.93,.91);
   }
-  56% {
+  65% {
     opacity:1;
-    transform:perspective(900px) translate3d(0,-4px,0) rotateX(2deg) scale(1.012,1.018);
+    transform:perspective(900px) translate3d(0,-1.5px,0) rotateX(.5deg) scale(1.003,1.006);
   }
-  78% {
+  84% {
     opacity:1;
-    transform:perspective(900px) translate3d(0,1px,0) rotateX(-.7deg) scale(.998,.998);
+    transform:perspective(900px) translate3d(0,.4px,0) rotateX(-.15deg) scale(.999,.999);
   }
   100% {
     opacity:1;

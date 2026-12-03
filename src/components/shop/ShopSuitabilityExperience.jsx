@@ -525,11 +525,11 @@ export default function ShopSuitabilityExperience({
     setQuestionTransition('exiting');
     const outgoingRows = getQuizOptionRowCount(step);
     const incomingRows = getQuizOptionRowCount(nextStep);
-    const exitDuration = 520;
-    const exitRowStagger = 72;
+    const exitDuration = 360;
+    const exitRowStagger = 36;
     const enterDuration = 760;
     const enterRowStagger = 76;
-    const exitWait = exitDuration + (outgoingRows - 1) * exitRowStagger + 32;
+    const exitWait = exitDuration + (outgoingRows - 1) * exitRowStagger + 16;
     const enterWait = enterDuration + (incomingRows - 1) * enterRowStagger + 56;
     transitionTimerRef.current = window.setTimeout(() => {
       setStep(nextStep);
