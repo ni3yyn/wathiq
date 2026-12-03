@@ -1875,10 +1875,6 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   margin-inline:0;
 }
 
-.shop-suitability-choice, .shop-suitability-choice.is-selected {
-  border-radius:24px 24px 24px 12px;
-}
-
 .shop-suitability-choice .shop-suitability-choice-art {
   display:grid;
   place-items:center;
@@ -1984,9 +1980,9 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   height:auto;
   font-family:"Thmanyah Sans",var(--font-main,"Tajawal",sans-serif);
   animation:suitability-choice-enter 230ms var(--glass-easing-smooth) both;
-  border:0;
-  border-radius:999em;
-  background:transparent;
+  border:1px solid rgba(255,255,255,.62);
+  border-radius:24px 24px 24px 12px;
+  background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08));
   color:var(--c-content);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-light) 13%,transparent),
     inset 1.8px 3px 0 -2px color-mix(in srgb,var(--c-light) 78%,transparent),
@@ -2009,9 +2005,8 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 }
 
 .shop-suitability-choice.is-selected {
-  border-color:rgba(42,129,88,.72);
-  border-radius:999em;
-  background:transparent;
+  border-color:rgba(54,157,94,.62);
+  background:linear-gradient(145deg,rgba(248,255,250,.16),rgba(221,244,230,.06));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.92),
     inset 0 0 0 1px rgba(255,255,255,.48),
     inset 0 0 10px rgba(89,190,122,.075),
@@ -2452,9 +2447,9 @@ from { opacity:0; transform:translate3d(0,9px,0); }
 
   .shop-suitability-question {
     padding-inline:2px;
-    height:clamp(112px,16vh,132px);
-    min-height:clamp(112px,16vh,132px);
-    flex-basis:clamp(112px,16vh,132px);
+    height:clamp(124px,17vh,144px);
+    min-height:clamp(124px,17vh,144px);
+    flex-basis:clamp(124px,17vh,144px);
     gap:5px;
     top:auto;
   }
@@ -2462,8 +2457,8 @@ from { opacity:0; transform:translate3d(0,9px,0); }
   .shop-suitability-question .shop-suitability-question-title-viewport {
     position:static;
     top:auto;
-    min-height:4.15em;
-    max-height:4.35em;
+    min-height:4.65em;
+    max-height:4.85em;
   }
 
   .shop-suitability-question h2 {
@@ -2480,7 +2475,7 @@ from { opacity:0; transform:translate3d(0,9px,0); }
   }
 
   .shop-suitability-question-scene {
-    margin-top:26px;
+    margin-top:10px;
   }
 
   .shop-suitability-welcome-title-viewport {
@@ -2509,7 +2504,7 @@ from { opacity:0; transform:translate3d(0,9px,0); }
   }
 
   .shop-suitability-choice {
-    border-radius:21px;
+    border-radius:23px 23px 23px 11px;
     padding-block:8px;
     padding-inline-start:9px;
     padding-inline-end:32px;
@@ -2600,9 +2595,9 @@ from { opacity:0; transform:translate3d(0,9px,0); }
   }
 
   .shop-suitability-question {
-    height:clamp(108px,16vh,124px);
-    min-height:clamp(108px,16vh,124px);
-    flex-basis:clamp(108px,16vh,124px);
+    height:clamp(120px,17vh,136px);
+    min-height:clamp(120px,17vh,136px);
+    flex-basis:clamp(120px,17vh,136px);
   }
 
   .shop-suitability-question-panel.is-active {
@@ -2614,12 +2609,12 @@ from { opacity:0; transform:translate3d(0,9px,0); }
   }
 
   .shop-suitability-question .shop-suitability-question-title-viewport {
-    min-height:4.05em;
-    max-height:4.25em;
+    min-height:4.55em;
+    max-height:4.75em;
   }
 
   .shop-suitability-question-scene {
-    margin-top:22px;
+    margin-top:8px;
   }
 
   .shop-suitability-welcome-title-viewport {
@@ -2678,9 +2673,9 @@ from { opacity:0; transform:translate3d(0,9px,0); }
   }
 
   .shop-suitability-question {
-    height:104px;
-    min-height:104px;
-    flex-basis:104px;
+    height:112px;
+    min-height:112px;
+    flex-basis:112px;
   }
 
   .shop-suitability-question-scene {
@@ -2701,9 +2696,15 @@ from { opacity:0; transform:translate3d(0,9px,0); }
     margin-top:72px;
   }
 
+  .shop-suitability-question {
+    height:112px;
+    min-height:112px;
+    flex-basis:112px;
+  }
+
   .shop-suitability-question .shop-suitability-question-title-viewport {
-    min-height:3.65em;
-    max-height:3.85em;
+    min-height:3.9em;
+    max-height:4.1em;
   }
 
   .shop-suitability-question h2 {
@@ -2715,7 +2716,7 @@ from { opacity:0; transform:translate3d(0,9px,0); }
   }
 
   .shop-suitability-question-scene {
-    margin-top:15px;
+    margin-top:2px;
   }
 
   .shop-suitability-welcome-title-viewport {
