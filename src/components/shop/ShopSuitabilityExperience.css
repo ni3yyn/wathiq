@@ -1846,3 +1846,42 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   .shop-suitability-brand-flight { animation-duration:1ms; }
   .shop-suitability-experience-brand-word { animation-duration:1ms !important; animation-delay:0ms !important; }
 }
+
+/* Slightly larger brand lockup, including the logo's final topbar destination. */
+.shop-suitability-experience-brand img {
+  width:34px;
+  height:34px;
+}
+.shop-suitability-experience-brand {
+  gap:11px;
+}
+.shop-suitability-experience-brand-word {
+  font-size:1.38rem;
+  line-height:1.45;
+}
+.shop-suitability-welcome-symbol {
+  width:clamp(82px,10vw,108px);
+}
+
+/* Keep the question itself, remove its secondary helper copy, and give it more air. */
+.shop-suitability-question p {
+  display:none !important;
+}
+.shop-suitability-question-scene {
+  margin-top:clamp(28px,3.5vh,38px);
+}
+@media (max-width:760px) {
+  .shop-suitability-question-scene {
+    margin-top:26px;
+  }
+}
+@media (max-width:420px) {
+  .shop-suitability-question-scene {
+    margin-top:24px;
+  }
+}
+@media (max-height:640px) {
+  .shop-suitability-question-scene {
+    margin-top:18px;
+  }
+}
