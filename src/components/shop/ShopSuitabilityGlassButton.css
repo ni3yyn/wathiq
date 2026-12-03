@@ -670,24 +670,25 @@
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.92),
     inset 0 0 0 1px rgba(255,255,255,.48),
-    inset 0 0 10px rgba(89,190,122,.075),
-    0 0 8px 1px rgba(65,166,103,.19),
-    0 0 18px 2px rgba(65,166,103,.105) !important;
+    inset 0 0 12px rgba(89,190,122,.12),
+    0 0 13px 2px rgba(65,166,103,.34),
+    0 0 29px 6px rgba(65,166,103,.23),
+    0 0 46px 10px rgba(65,166,103,.14) !important;
   transform:translate3d(0,0,0) scale(1.018) !important;
 }
 
 .shop-suitability-choice.glass-btn.is-selected::after {
   background:radial-gradient(
     ellipse at 50% 50%,
-    rgba(112,205,143,.14) 0%,
-    rgba(112,205,143,.055) 48%,
+    rgba(112,205,143,.22) 0%,
+    rgba(112,205,143,.09) 48%,
     transparent 80%
   ) !important;
-  opacity:.78 !important;
+  opacity:.92 !important;
   transform:scale(1) !important;
   box-shadow:
     inset 0 0 0 1px rgba(255,255,255,.42),
-    inset 0 0 9px rgba(88,182,119,.065);
+    inset 0 0 12px rgba(88,182,119,.1);
 }
 
 .shop-suitability-choice.glass-btn.is-selected .shop-suitability-choice-label {
@@ -702,9 +703,10 @@
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.96),
     inset 0 0 0 1px rgba(255,255,255,.56),
-    inset 0 0 12px rgba(89,190,122,.09),
-    0 0 10px 1px rgba(65,166,103,.22),
-    0 0 20px 3px rgba(65,166,103,.12) !important;
+    inset 0 0 14px rgba(89,190,122,.14),
+    0 0 14px 2px rgba(65,166,103,.36),
+    0 0 31px 6px rgba(65,166,103,.25),
+    0 0 48px 10px rgba(65,166,103,.15) !important;
   transform:translate3d(0,0,0) scale(1.02) !important;
 }
 
@@ -722,9 +724,10 @@
     transform:translate3d(0,0,0) scale(1.025) !important;
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,.96),
-      inset 0 0 12px rgba(89,190,122,.11),
-      0 0 12px 2px rgba(65,166,103,.25),
-      0 0 24px 4px rgba(65,166,103,.14) !important;
+      inset 0 0 14px rgba(89,190,122,.15),
+      0 0 15px 3px rgba(65,166,103,.38),
+      0 0 32px 7px rgba(65,166,103,.27),
+      0 0 50px 11px rgba(65,166,103,.16) !important;
   }
 }
 
@@ -748,7 +751,8 @@
   box-shadow:
     inset 0 3px 12px rgba(31,111,66,.2),
     inset 0 1px 0 rgba(255,255,255,.62),
-    0 0 8px rgba(65,166,103,.18) !important;
+    0 0 10px 2px rgba(65,166,103,.28),
+    0 0 20px 4px rgba(65,166,103,.17) !important;
 }
 
 @media (hover:none) {
