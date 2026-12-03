@@ -1432,3 +1432,27 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
     opacity:1 !important;
   }
 }
+
+
+/* Bring back the staggered word reveal inside the rolling question titles.
+   The title wrapper moves as one sentence; each word reveals independently on top. */
+.shop-suitability-question-title .shop-suitability-reveal {
+  display:inline;
+  width:100%;
+}
+
+.shop-suitability-question-title .shop-suitability-reveal-mask {
+  vertical-align:bottom;
+}
+
+.shop-suitability-question-title .shop-suitability-reveal-word {
+  animation-duration:600ms;
+  animation-delay:calc(var(--reveal-index,0) * 52ms + 65ms);
+}
+
+/* The outgoing sentence remains a single continuous roll without replaying its words. */
+.shop-suitability-question-title.is-rolling-out .shop-suitability-reveal-word {
+  animation:none !important;
+  opacity:1;
+  transform:none;
+}
