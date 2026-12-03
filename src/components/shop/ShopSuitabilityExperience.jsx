@@ -388,7 +388,7 @@ const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir
   return (
     <div
       className={'shop-suitability-option-motion' + (fullRow ? ' is-full-row' : '')}
-      style={{ '--option-row': Math.floor(index / 2) }}
+      style={{ '--option-row': Math.floor(index / 2), '--option-index': index }}
     >
       <button
         type="button"
