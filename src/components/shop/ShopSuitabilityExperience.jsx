@@ -350,8 +350,7 @@ function RevealText({ text }) {
   );
 }
 
-// Keep the question header isolated from unrelated parent updates (such as the brand flight).
-const QuestionRoll = memo(const BrandIdentity = memo(function BrandIdentity({ scene, welcomeLogoRef, flightStartRef }) {
+const BrandIdentity = memo(function BrandIdentity({ scene, welcomeLogoRef, flightStartRef }) {
   const [flight, setFlight] = useState(null);
   const topbarLogoRef = useRef(null);
 
@@ -424,7 +423,8 @@ const QuestionRoll = memo(const BrandIdentity = memo(function BrandIdentity({ sc
   );
 });
 
-function QuestionRoll({ text, description, transition }) {
+// Keep the question header isolated from unrelated parent updates (such as the brand flight).
+const QuestionRoll = memo(function QuestionRoll({ text, description, transition }) {
   const previousTextRef = useRef(text);
   const [previousText, setPreviousText] = useState(text);
 
