@@ -54,6 +54,8 @@ const COPY = {
     titleSingle: 'هل يناسبك هذا المنتج؟',
     intro: 'أجيبي عن أسئلة بسيطة لنقيّم المنتجات وفق احتياجاتك.',
     thankYou: 'شكراً لثقتك بنا',
+    completionTitle: 'أحسنتِ!',
+    completionSubtitle: 'اكتملت اختياراتك، نجهّز لك النتيجة الآن.',
     stepSkin: 'كيف تصفين بشرتك؟',
     stepScalp: 'وماذا عن فروة رأسك؟',
     stepSkinConcerns: 'ما اهتمامات بشرتك؟',
@@ -111,6 +113,8 @@ const COPY = {
     titleSingle: 'Is this product suitable for you?',
     intro: 'Answer a few quick questions so we can compare formulas with your needs.',
     thankYou: 'Thank you for trusting Wathiq',
+    completionTitle: 'You did it!',
+    completionSubtitle: 'Your answers are in. We’re preparing your results now.',
     stepSkin: 'How would you describe your skin?',
     stepScalp: 'And what about your scalp?',
     stepSkinConcerns: 'Do you have any skin concerns?',
@@ -168,6 +172,8 @@ const COPY = {
     titleSingle: 'Ce produit vous convient-il ?',
     intro: 'Répondez à quelques questions pour comparer les formules à vos besoins.',
     thankYou: 'Merci de faire confiance à Wathiq',
+    completionTitle: 'Bravo !',
+    completionSubtitle: 'Vos réponses sont prêtes. Nous préparons votre résultat.',
     stepSkin: 'Comment décririez-vous votre peau ?',
     stepScalp: 'Et votre cuir chevelu ?',
     stepSkinConcerns: 'Avez-vous des préoccupations concernant votre peau ?',
@@ -553,8 +559,15 @@ export default function ShopSuitabilityExperience({
     setProfile(safeProfile);
     setErrorCode('');
     setAdvanceDelay(0);
+    setQuestionTransition('exiting');
+    setScene('completing');
     thankYouEnteredAtRef.current = Date.now();
-    setScene('thank-you');
+    if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    transitionTimerRef.current = window.setTimeout(() => {
+      setScene('thank-you');
+      transitionTimerRef.current = 0;
+    }, reducedMotion ? 0 : 1040);
     void runEvaluation(safeProfile);
   }, [profile, runEvaluation]);
 
@@ -1190,7 +1203,7 @@ export default function ShopSuitabilityExperience({
           </div>
 
           <div ref={experienceScrollRef} className="shop-suitability-experience-scroll" data-lenis-prevent>
-            {(scene === 'welcome' || scene === 'quiz') ? (
+            {(scene === 'welcome' || scene === 'quiz' || scene === 'completing') ? (
               <div className="shop-suitability-scene-stack">
                 <section
                   className={'shop-suitability-welcome' + (scene === 'welcome' ? ' is-active' : ' is-leaving')}
@@ -1202,11 +1215,32 @@ export default function ShopSuitabilityExperience({
                   <h1><RevealText text={introText} /></h1>
                 </section>
                 <section
-                  className={'shop-suitability-question-panel' + (scene === 'quiz' ? ' is-active' : ' is-prepared')}
-                  aria-hidden={scene !== 'quiz'}
+                  className={
+                    'shop-suitability-question-panel' +
+                    (scene === 'quiz' || scene === 'completing' ? ' is-active' : ' is-prepared') +
+                    (scene === 'completing' ? ' is-completing' : '')
+                  }
+                  aria-hidden={scene !== 'quiz' && scene !== 'completing'}
                 >
                   {renderQuiz()}
                 </section>
+                {scene === 'completing' ? (
+                  <section className="shop-suitability-completion" dir={dir} role="status" aria-live="polite">
+                    <div className="shop-suitability-completion-mark" aria-hidden="true">
+                      <svg viewBox="0 0 88 88" focusable="false">
+                        <path d="M23 45.5 37.5 60 65 30" />
+                      </svg>
+                      <span className="shop-suitability-completion-spark shop-suitability-completion-spark--one" />
+                      <span className="shop-suitability-completion-spark shop-suitability-completion-spark--two" />
+                      <span className="shop-suitability-completion-spark shop-suitability-completion-spark--three" />
+                      <span className="shop-suitability-completion-spark shop-suitability-completion-spark--four" />
+                    </div>
+                    <div className="shop-suitability-completion-copy">
+                      <h2>{copy.completionTitle}</h2>
+                      <p>{copy.completionSubtitle}</p>
+                    </div>
+                  </section>
+                ) : null}
               </div>
             ) : null}
 
