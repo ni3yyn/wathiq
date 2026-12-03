@@ -799,26 +799,12 @@
 }
 
 
-/* Option rows own their motion; glass buttons retain their independent selected/press transforms. */
+/* Option-edge fade sits in its own padded breathing space, not over the buttons. */
 .shop-suitability-options {
-  -webkit-mask-image:linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0,0,0,.72) 7%,
-    #000 20%,
-    #000 80%,
-    rgba(0,0,0,.72) 93%,
-    transparent 100%
-  );
-  mask-image:linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0,0,0,.72) 7%,
-    #000 20%,
-    #000 80%,
-    rgba(0,0,0,.72) 93%,
-    transparent 100%
-  );
+  box-sizing:content-box;
+  padding-block:18px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.48) 9px,#000 18px,#000 calc(100% - 18px),rgba(0,0,0,.48) calc(100% - 9px),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.48) 9px,#000 18px,#000 calc(100% - 18px),rgba(0,0,0,.48) calc(100% - 9px),transparent 100%);
 }
 
 .shop-suitability-options > .shop-suitability-option-motion {
@@ -840,38 +826,42 @@
 }
 
 .shop-suitability-question-panel.is-active .shop-suitability-question-scene:not(.is-exiting) .shop-suitability-option-motion {
-  animation:suitability-option-cascade-in 560ms cubic-bezier(.22,1,.36,1) both;
-  animation-delay:calc(var(--option-row,0) * 58ms + 28ms);
+  animation:suitability-option-cascade-in 760ms cubic-bezier(.18,.88,.24,1) both;
+  animation-delay:calc(var(--option-row,0) * 76ms + 28ms);
 }
 
 .shop-suitability-question-panel.is-active .shop-suitability-question-scene.is-exiting .shop-suitability-option-motion {
-  animation:suitability-option-cascade-out 310ms cubic-bezier(.4,0,.2,1) both;
-  animation-delay:calc((var(--option-row-count,1) - var(--option-row,0) - 1) * 55ms + 8ms);
+  animation:suitability-option-cascade-out 520ms cubic-bezier(.4,0,.2,1) both;
+  animation-delay:calc((var(--option-row-count,1) - var(--option-row,0) - 1) * 72ms + 8ms);
 }
 
 @keyframes suitability-option-cascade-in {
   0% {
     opacity:0;
-    transform:translate3d(0,14px,0) scale(.965);
+    transform:perspective(900px) translate3d(0,42px,0) rotateX(-12deg) scale(.93,.91);
   }
-  68% {
+  56% {
     opacity:1;
-    transform:translate3d(0,-1px,0) scale(1.006);
+    transform:perspective(900px) translate3d(0,-4px,0) rotateX(2deg) scale(1.012,1.018);
+  }
+  78% {
+    opacity:1;
+    transform:perspective(900px) translate3d(0,1px,0) rotateX(-.7deg) scale(.998,.998);
   }
   100% {
     opacity:1;
-    transform:translate3d(0,0,0) scale(1);
+    transform:perspective(900px) translate3d(0,0,0) rotateX(0) scale(1,1);
   }
 }
 
 @keyframes suitability-option-cascade-out {
   0% {
     opacity:1;
-    transform:translate3d(0,0,0) scale(1);
+    transform:perspective(900px) translate3d(0,0,0) rotateX(0) scale(1,1);
   }
   100% {
     opacity:0;
-    transform:translate3d(0,-11px,0) scale(.985);
+    transform:perspective(900px) translate3d(0,-34px,0) rotateX(11deg) scale(.95,.94);
   }
 }
 
@@ -886,14 +876,10 @@
     transform-origin:50% 50%;
   }
 
-  .shop-suitability-question-panel.is-active .shop-suitability-question-scene:not(.is-exiting) .shop-suitability-option-motion {
-    animation-duration:540ms;
-    animation-delay:calc(var(--option-row,0) * 54ms + 24ms);
-  }
-
-  .shop-suitability-question-panel.is-active .shop-suitability-question-scene.is-exiting .shop-suitability-option-motion {
-    animation-duration:300ms;
-    animation-delay:calc((var(--option-row-count,1) - var(--option-row,0) - 1) * 50ms + 6ms);
+  .shop-suitability-options {
+    padding-block:14px;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.48) 7px,#000 14px,#000 calc(100% - 14px),rgba(0,0,0,.48) calc(100% - 7px),transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.48) 7px,#000 14px,#000 calc(100% - 14px),rgba(0,0,0,.48) calc(100% - 7px),transparent 100%);
   }
 }
 
@@ -905,5 +891,20 @@
     transform:none !important;
     opacity:1 !important;
     will-change:auto;
+  }
+}
+
+@media (max-width:420px) {
+  .shop-suitability-options {
+    padding-block:12px;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.48) 6px,#000 12px,#000 calc(100% - 12px),rgba(0,0,0,.48) calc(100% - 6px),transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.48) 6px,#000 12px,#000 calc(100% - 12px),rgba(0,0,0,.48) calc(100% - 6px),transparent 100%);
+  }
+}
+@media (max-height:640px) {
+  .shop-suitability-options {
+    padding-block:10px;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.48) 5px,#000 10px,#000 calc(100% - 10px),rgba(0,0,0,.48) calc(100% - 5px),transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.48) 5px,#000 10px,#000 calc(100% - 10px),rgba(0,0,0,.48) calc(100% - 5px),transparent 100%);
   }
 }

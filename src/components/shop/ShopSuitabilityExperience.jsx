@@ -224,6 +224,18 @@ const COPY = {
 
 const localLabel = (entry, lang) => entry[lang] || entry.en;
 
+const getQuizOptionRowCount = (step) => {
+  const optionCounts = [
+    SKIN_TYPES.length + 1,
+    SCALP_TYPES.length + 1,
+    CONDITIONS.filter((item) => item.group === 'skin').length + 1,
+    CONDITIONS.filter((item) => item.group === 'scalp').length + 1,
+    CONDITIONS.filter((item) => item.group === 'other').length + 1,
+    ALLERGIES.length + 1,
+  ];
+  return Math.ceil((optionCounts[step] || 1) / 2);
+};
+
 const readSavedProfile = () => {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -511,6 +523,14 @@ export default function ShopSuitabilityExperience({
     setQuestionMovement(nextStep >= step ? 'forward' : 'backward');
     setAdvanceDelay(0);
     setQuestionTransition('exiting');
+    const outgoingRows = getQuizOptionRowCount(step);
+    const incomingRows = getQuizOptionRowCount(nextStep);
+    const exitDuration = 520;
+    const exitRowStagger = 72;
+    const enterDuration = 760;
+    const enterRowStagger = 76;
+    const exitWait = exitDuration + (outgoingRows - 1) * exitRowStagger + 32;
+    const enterWait = enterDuration + (incomingRows - 1) * enterRowStagger + 56;
     transitionTimerRef.current = window.setTimeout(() => {
       setStep(nextStep);
       setQuestionTransition('entering');
@@ -518,8 +538,8 @@ export default function ShopSuitabilityExperience({
         setQuestionTransition('idle');
         transitionLockRef.current = false;
         transitionTimerRef.current = 0;
-      }, 760);
-    }, 500);
+      }, enterWait);
+    }, exitWait);
   }, [clearAutoAdvance, step]);
 
   const submitQuiz = useCallback((profileToSubmit = profile) => {
@@ -562,7 +582,7 @@ export default function ShopSuitabilityExperience({
     transitionTimerRef.current = window.setTimeout(() => {
       setQuestionTransition('idle');
       transitionTimerRef.current = 0;
-    }, 760);
+    }, 760 + (getQuizOptionRowCount(0) - 1) * 76 + 56);
   }, [clearAutoAdvance]);
 
   const closeExperience = useCallback((notifyParent = true) => {

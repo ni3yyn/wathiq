@@ -1474,3 +1474,10 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   opacity:1;
   transform:none;
 }
+
+
+/* Give the title's lower fade more breathing room before the option grid. */
+.shop-suitability-question-scene { margin-top:clamp(18px,2.4vh,26px); }
+@media (max-width:760px) { .shop-suitability-question-scene { margin-top:18px; } }
+@media (max-width:420px) { .shop-suitability-question-scene { margin-top:16px; } }
+@media (max-height:640px) { .shop-suitability-question-scene { margin-top:12px; } }
