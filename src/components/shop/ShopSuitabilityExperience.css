@@ -1561,8 +1561,8 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   -webkit-mask-image:linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(0,0,0,.42) 8%,
-    #000 23%,
+    rgba(0,0,0,.42) 4%,
+    #000 12%,
     #000 77%,
     rgba(0,0,0,.42) 92%,
     transparent 100%
@@ -1570,8 +1570,8 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   mask-image:linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(0,0,0,.42) 8%,
-    #000 23%,
+    rgba(0,0,0,.42) 4%,
+    #000 12%,
     #000 77%,
     rgba(0,0,0,.42) 92%,
     transparent 100%
