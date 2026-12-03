@@ -835,12 +835,6 @@ export default function ShopSuitabilityExperience({
   }, [scene, brandFlight]);
 
   useEffect(() => {
-    if (!brandFlight) return undefined;
-    const timer = window.setTimeout(() => setBrandFlight(null), 930);
-    return () => window.clearTimeout(timer);
-  }, [brandFlight]);
-
-  useEffect(() => {
     if (scene !== 'welcome') return undefined;
     const timer = window.setTimeout(() => {
       transitionLockRef.current = true;
@@ -1285,6 +1279,7 @@ export default function ShopSuitabilityExperience({
             <div
               className="shop-suitability-brand-flight"
               aria-hidden="true"
+              onAnimationEnd={() => setBrandFlight(null)}
               style={{
                 top: brandFlight.top + 'px',
                 left: brandFlight.left + 'px',
