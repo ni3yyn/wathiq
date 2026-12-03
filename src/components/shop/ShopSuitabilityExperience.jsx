@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { AlertCircle, ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import './ShopSuitabilityExperience.css';
+import './ShopSuitabilityGlassButton.css';
 
 const STORAGE_KEY = 'wathiq-shop-skin-preferences:v1';
 const API_BASE = String(import.meta.env.VITE_ANALYZE_API_URL || 'https://oilguard-backend.vercel.app').replace(/\/+$/, '');
@@ -350,93 +351,7 @@ function RevealText({ text }) {
   );
 }
 
-const BrandIdentity = memo(function BrandIdentity({ scene, welcomeLogoRef, flightStartRef }) {
-  const topbarLogoRef = useRef(null);
-  const brandRef = useRef(null);
-  const flightRef = useRef(null);
-
-  const clearFlight = useCallback(() => {
-    flightRef.current?.classList.remove('is-active');
-    welcomeLogoRef.current?.parentElement?.classList.remove('is-logo-in-flight');
-    brandRef.current?.classList.remove('is-hidden');
-  }, [welcomeLogoRef]);
-
-  const startFlight = useCallback(() => {
-    const source = welcomeLogoRef.current;
-    const target = topbarLogoRef.current;
-    const flight = flightRef.current;
-    if (!source || !target || !flight) {
-      brandRef.current?.classList.remove('is-hidden');
-      return;
-    }
-
-    const from = source.getBoundingClientRect();
-    const to = target.getBoundingClientRect();
-    if (!from.width || !to.width) {
-      brandRef.current?.classList.remove('is-hidden');
-      return;
-    }
-
-    source.parentElement?.classList.add('is-logo-in-flight');
-    brandRef.current?.classList.add('is-hidden');
-
-    flight.style.top = from.top + 'px';
-    flight.style.left = from.left + 'px';
-    flight.style.width = from.width + 'px';
-    flight.style.height = from.height + 'px';
-    flight.style.setProperty('--brand-flight-x', ((to.left + to.width / 2) - (from.left + from.width / 2)) + 'px');
-    flight.style.setProperty('--brand-flight-y', ((to.top + to.height / 2) - (from.top + from.height / 2)) + 'px');
-    flight.style.setProperty('--brand-flight-scale', String(to.width / from.width));
-
-    flight.classList.remove('is-active');
-    void flight.offsetWidth;
-    flight.classList.add('is-active');
-  }, [welcomeLogoRef]);
-
-  useEffect(() => {
-    flightStartRef.current = startFlight;
-    const flight = flightRef.current;
-    const handleAnimationEnd = (event) => {
-      if (event.target !== flight || event.animationName !== 'suitability-brand-logo-flight') return;
-      clearFlight();
-    };
-    flight?.addEventListener('animationend', handleAnimationEnd);
-
-    return () => {
-      flight?.removeEventListener('animationend', handleAnimationEnd);
-      if (flightStartRef.current === startFlight) flightStartRef.current = null;
-      flight?.classList.remove('is-active');
-      welcomeLogoRef.current?.parentElement?.classList.remove('is-logo-in-flight');
-    };
-  }, [clearFlight, flightStartRef, startFlight, welcomeLogoRef]);
-
-  useEffect(() => {
-    if (scene === 'expanding' || scene === 'welcome') {
-      brandRef.current?.classList.add('is-hidden');
-      return;
-    }
-
-    if (scene === 'thank-you' || scene === 'results' || scene === 'error' || scene === 'closing' || scene === 'closed') {
-      clearFlight();
-    }
-    // "quiz" and "completing" leave the flight-controlled visibility untouched.
-  }, [scene, clearFlight]);
-
-  return (
-    <>
-      <div ref={brandRef} className="shop-suitability-experience-brand is-hidden" aria-label="وثيق">
-        <img ref={topbarLogoRef} src="/wathiq-logo.png" alt="" />
-        <span className="shop-suitability-experience-brand-word" dir="rtl">وثيق</span>
-      </div>
-      <div ref={flightRef} className="shop-suitability-brand-flight" aria-hidden="true">
-        <img src="/wathiq-logo.png" alt="" />
-      </div>
-    </>
-  );
-});
-
-// Keep the question header isolated from unrelated parent updates (such as the brand flight).
-const QuestionRoll = memo(function QuestionRoll({ text, description, transition }) {
+function QuestionRoll({ text, description, transition }) {
   const previousTextRef = useRef(text);
   const [previousText, setPreviousText] = useState(text);
 
@@ -467,7 +382,7 @@ const QuestionRoll = memo(function QuestionRoll({ text, description, transition 
       {description ? <p>{description}</p> : null}
     </header>
   );
-});
+}
 
 const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, index = 0, multiple = false, fullRow = false }) {
   return (
@@ -477,7 +392,7 @@ const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir
     >
       <button
         type="button"
-        className={'shop-suitability-choice' + (active ? ' is-selected' : '') + (multiple ? ' is-multi-select' : '') + (fullRow ? ' is-full-row' : '')}
+        className={'shop-suitability-choice glass-btn' + (active ? ' is-selected' : '') + (multiple ? ' is-multi-select' : '') + (fullRow ? ' is-full-row' : '')}
         aria-pressed={active}
         onClick={onClick}
         dir={dir}
@@ -488,217 +403,12 @@ const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir
   );
 }, (previous, next) => (
   previous.active === next.active
-  && previous.onClick === next.onClick
   && previous.children === next.children
   && previous.dir === next.dir
   && previous.index === next.index
   && previous.multiple === next.multiple
   && previous.fullRow === next.fullRow
 ));
-
-const QuizContent = memo(function QuizContent({
-  copy,
-  dir,
-  lang,
-  profile,
-  step,
-  questionTransition,
-  questionMovement,
-  scalpTouched,
-  onUpdateProfile,
-  onToggleArrayValue,
-  onTransitionToStep,
-  onScheduleAutoAdvance,
-  onClearAutoAdvance,
-  onSetScalpTouched,
-  onSetErrorCode,
-  onSetProfile,
-  onSubmitQuiz,
-}) {
-  const conditionGroups = useMemo(() => ({
-    skin: CONDITIONS.filter((item) => item.group === 'skin'),
-    scalp: CONDITIONS.filter((item) => item.group === 'scalp'),
-    other: CONDITIONS.filter((item) => item.group === 'other'),
-  }), []);
-
-  const questionTitles = [
-    copy.stepSkin,
-    copy.stepScalp,
-    copy.stepSkinConcerns,
-    copy.stepScalpConcerns,
-    copy.stepOtherConcerns,
-    copy.stepAllergies,
-  ];
-  const questionDescriptions = [
-    copy.skinHelp,
-    copy.scalpHelp + ' · ' + copy.optional,
-    copy.optional,
-    copy.optional,
-    copy.optional,
-    copy.allergyHelp + ' · ' + copy.optional,
-  ];
-
-  const renderConditionGroup = (items) => (
-    <section className="shop-suitability-group">
-      <div className="shop-suitability-options" style={{ '--option-row-count': Math.ceil((items.length + 1) / 2) }}>
-        {items.map((item, index) => (
-          <ChoiceButton
-            key={item.id}
-            multiple
-            index={index}
-            active={profile.conditions.includes(item.id)}
-            onClick={() => {
-              onToggleArrayValue('conditions', item.id);
-              onScheduleAutoAdvance();
-            }}
-            dir={dir}
-          >
-            {localLabel(item, lang)}
-          </ChoiceButton>
-        ))}
-        <ChoiceButton
-          index={items.length}
-          fullRow={(items.length + 1) % 2 === 1}
-          active={false}
-          onClick={() => {
-            onSetProfile((current) => ({
-              ...current,
-              conditions: current.conditions.filter((id) => !items.some((item) => item.id === id)),
-            }));
-            onTransitionToStep(step + 1);
-          }}
-          dir={dir}
-        >
-          {copy.none}
-        </ChoiceButton>
-      </div>
-    </section>
-  );
-
-  return (
-    <div className="shop-suitability-quiz" dir={dir}>
-      <QuestionRoll
-        text={questionTitles[step]}
-        description={questionDescriptions[step]}
-        transition={questionTransition}
-      />
-      <div
-        key={step}
-        className={'shop-suitability-question-scene' + (questionTransition === 'exiting' ? ' is-exiting' : questionTransition === 'entering' || questionTransition === 'initial-entering' ? ' is-entering' : '')}
-        aria-hidden={questionTransition === 'exiting'}
-        data-direction={dir}
-        data-movement={questionMovement}
-      >
-        {step === 0 ? (
-          <div className="shop-suitability-step">
-            <div className="shop-suitability-options shop-suitability-options--skin" style={{ '--option-row-count': Math.ceil((SKIN_TYPES.length + 1) / 2) }}>
-              {SKIN_TYPES.map((item, index) => (
-                <ChoiceButton
-                  key={item.id}
-                  index={index}
-                  active={profile.skinType === item.id}
-                  onClick={() => {
-                    onUpdateProfile('skinType', item.id);
-                    onSetErrorCode('');
-                    onTransitionToStep(1);
-                  }}
-                  dir={dir}
-                >
-                  {localLabel(item, lang)}
-                </ChoiceButton>
-              ))}
-              <ChoiceButton
-                index={SKIN_TYPES.length}
-                fullRow={(SKIN_TYPES.length + 1) % 2 === 1}
-                active={profile.skinType === null}
-                onClick={() => {
-                  onUpdateProfile('skinType', null);
-                  onSetErrorCode('');
-                  onTransitionToStep(1);
-                }}
-                dir={dir}
-              >
-                {copy.dontKnow}
-              </ChoiceButton>
-            </div>
-          </div>
-        ) : null}
-        {step === 1 ? (
-          <div className="shop-suitability-step">
-            <div className="shop-suitability-options shop-suitability-options--scalp" style={{ '--option-row-count': Math.ceil((SCALP_TYPES.length + 1) / 2) }}>
-              {SCALP_TYPES.map((item, index) => (
-                <ChoiceButton
-                  key={item.id}
-                  index={index}
-                  active={profile.scalpType === item.id}
-                  onClick={() => {
-                    onUpdateProfile('scalpType', item.id);
-                    onSetScalpTouched(true);
-                    onTransitionToStep(2);
-                  }}
-                  dir={dir}
-                >
-                  {localLabel(item, lang)}
-                </ChoiceButton>
-              ))}
-              <ChoiceButton
-                index={SCALP_TYPES.length}
-                active={profile.scalpType === null && scalpTouched}
-                onClick={() => {
-                  onUpdateProfile('scalpType', null);
-                  onSetScalpTouched(true);
-                  onTransitionToStep(2);
-                }}
-                dir={dir}
-              >
-                {copy.dontKnow}
-              </ChoiceButton>
-            </div>
-          </div>
-        ) : null}
-        {step === 2 ? <div className="shop-suitability-step">{renderConditionGroup(conditionGroups.skin)}</div> : null}
-        {step === 3 ? <div className="shop-suitability-step">{renderConditionGroup(conditionGroups.scalp)}</div> : null}
-        {step === 4 ? <div className="shop-suitability-step">{renderConditionGroup(conditionGroups.other)}</div> : null}
-        {step === 5 ? (
-          <div className="shop-suitability-step">
-            <div className="shop-suitability-options shop-suitability-options--allergies" style={{ '--option-row-count': Math.ceil((ALLERGIES.length + 1) / 2) }}>
-              {ALLERGIES.map((item, index) => (
-                <ChoiceButton
-                  key={item.id}
-                  index={index}
-                  multiple
-                  active={profile.allergies.includes(item.id)}
-                  onClick={() => {
-                    onToggleArrayValue('allergies', item.id);
-                    onScheduleAutoAdvance();
-                  }}
-                  dir={dir}
-                >
-                  {localLabel(item, lang)}
-                </ChoiceButton>
-              ))}
-              <ChoiceButton
-                index={ALLERGIES.length}
-                fullRow={(ALLERGIES.length + 1) % 2 === 1}
-                active={false}
-                onClick={() => {
-                  onClearAutoAdvance();
-                  const clearedProfile = { ...profile, allergies: [] };
-                  onSetProfile(clearedProfile);
-                  onSubmitQuiz(clearedProfile);
-                }}
-                dir={dir}
-              >
-                {copy.none}
-              </ChoiceButton>
-            </div>
-          </div>
-        ) : null}
-      </div>
-      <footer className="shop-suitability-privacy" role="contentinfo">{copy.privacy}</footer>
-    </div>
-  );
-});
 
 export default function ShopSuitabilityExperience({
   open,
@@ -746,13 +456,20 @@ export default function ShopSuitabilityExperience({
   const lenisRef = useRef(lenis);
   const shellRef = useRef(null);
   const welcomeLogoRef = useRef(null);
-  const brandFlightStartRef = useRef(null);
+  const topbarLogoRef = useRef(null);
+  const [brandFlight, setBrandFlight] = useState(null);
   const experienceScrollRef = useRef(null);
   const restoreFocusOnCloseRef = useRef(false);
 
   triggerElementRef.current = triggerElement;
   onCloseRef.current = onClose;
   lenisRef.current = lenis;
+
+  const conditionGroups = useMemo(() => ({
+    skin: CONDITIONS.filter((item) => item.group === 'skin'),
+    scalp: CONDITIONS.filter((item) => item.group === 'scalp'),
+    other: CONDITIONS.filter((item) => item.group === 'other'),
+  }), []);
 
   const liveProductById = useMemo(
     () => new Map(products.map((product) => [String(product.id), product])),
@@ -877,6 +594,7 @@ export default function ShopSuitabilityExperience({
       return;
     }
     closingRef.current = true;
+    setBrandFlight(null);
     requestSequence.current += 1;
     clearAutoAdvance();
     if (expansionTimerRef.current) {
@@ -977,6 +695,7 @@ export default function ShopSuitabilityExperience({
     // The product-details flow is the reference: no separate wipe overlay or delayed scene swap.
 
     isMountedRef.current = true;
+    setBrandFlight(null);
     setIsMounted(true);
     setIsEntryWiping(false);
     setIsExpanded(false);
@@ -1094,11 +813,26 @@ export default function ShopSuitabilityExperience({
   }, [scene, step]);
 
   useEffect(() => {
-    if (scene !== 'welcome') return undefined;
-    // Start the logo handoff inside BrandIdentity, not in the quiz-owning component.
-    const timer = window.setTimeout(() => brandFlightStartRef.current?.(), 1000);
+    if (scene !== 'welcome' || brandFlight) return undefined;
+    // Let the welcome mark settle above the greeting before it begins its handoff.
+    const timer = window.setTimeout(() => {
+      const source = welcomeLogoRef.current;
+      const target = topbarLogoRef.current;
+      if (!source || !target) return;
+      const from = source.getBoundingClientRect();
+      const to = target.getBoundingClientRect();
+      if (!from.width || !to.width) return;
+      setBrandFlight({
+        top: from.top,
+        left: from.left,
+        size: from.width,
+        dx: (to.left + to.width / 2) - (from.left + from.width / 2),
+        dy: (to.top + to.height / 2) - (from.top + from.height / 2),
+        scale: to.width / from.width,
+      });
+    }, 1000);
     return () => window.clearTimeout(timer);
-  }, [scene]);
+  }, [scene, brandFlight]);
 
   useEffect(() => {
     if (scene !== 'welcome') return undefined;
@@ -1133,11 +867,11 @@ export default function ShopSuitabilityExperience({
   }, [scene, phase]);
 
   // Keep profile updates local until the user requests an evaluation.
-  const updateProfile = useCallback((field, value) => {
+  const updateProfile = (field, value) => {
     setProfile((current) => ({ ...current, [field]: value }));
-  }, []);
+  };
 
-  const toggleArrayValue = useCallback((field, value) => {
+  const toggleArrayValue = (field, value) => {
     setProfile((current) => {
       const currentValues = Array.isArray(current[field]) ? current[field] : [];
       return {
@@ -1147,7 +881,7 @@ export default function ShopSuitabilityExperience({
           : [...currentValues, value],
       };
     });
-  }, []);
+  };
 
   const resultRecommendations = useMemo(() => {
     const entries = Array.isArray(result?.recommendations) ? result.recommendations : [];
@@ -1178,6 +912,135 @@ export default function ShopSuitabilityExperience({
     }
     if (errorCode === 'SKIN_TYPE_REQUIRED') return copy.skinRequired;
     return copy.networkError;
+  };
+
+  const renderConditionGroup = (items) => (
+    <section className="shop-suitability-group">
+      <div
+        className="shop-suitability-options"
+        style={{ '--option-row-count': Math.ceil((items.length + 1) / 2) }}
+      >
+        {items.map((item, index) => (
+          <ChoiceButton
+            key={item.id}
+            multiple
+            index={index}
+            active={profile.conditions.includes(item.id)}
+            onClick={() => {
+              toggleArrayValue('conditions', item.id);
+              scheduleAutoAdvance();
+            }}
+            dir={dir}
+          >
+            {localLabel(item, lang)}
+          </ChoiceButton>
+        ))}
+        <ChoiceButton
+          index={items.length}
+          fullRow={(items.length + 1) % 2 === 1}
+          active={false}
+          onClick={() => {
+            setProfile((current) => ({
+              ...current,
+              conditions: current.conditions.filter((id) => !items.some((item) => item.id === id)),
+            }));
+            transitionToStep(step + 1);
+          }}
+          dir={dir}
+        >
+          {copy.none}
+        </ChoiceButton>
+      </div>
+    </section>
+  );
+
+  const renderQuiz = () => {
+    const questionTitles = [
+      copy.stepSkin,
+      copy.stepScalp,
+      copy.stepSkinConcerns,
+      copy.stepScalpConcerns,
+      copy.stepOtherConcerns,
+      copy.stepAllergies,
+    ];
+    const questionDescriptions = [
+      copy.skinHelp,
+      copy.scalpHelp + ' · ' + copy.optional,
+      copy.optional,
+      copy.optional,
+      copy.optional,
+      copy.allergyHelp + ' · ' + copy.optional,
+    ];
+
+    return (
+      <div className="shop-suitability-quiz" dir={dir}>
+        <QuestionRoll
+          text={questionTitles[step]}
+          description={questionDescriptions[step]}
+          transition={questionTransition}
+        />
+        <div key={step} className={'shop-suitability-question-scene' + (questionTransition === 'exiting' ? ' is-exiting' : questionTransition === 'entering' || questionTransition === 'initial-entering' ? ' is-entering' : '')}
+          aria-hidden={questionTransition === 'exiting'}
+          data-direction={dir} data-movement={questionMovement}>
+          {step === 0 ? <div className="shop-suitability-step">
+            <div
+              className="shop-suitability-options shop-suitability-options--skin"
+              style={{ '--option-row-count': Math.ceil((SKIN_TYPES.length + 1) / 2) }}
+            >
+              {SKIN_TYPES.map((item,index)=><ChoiceButton key={item.id} index={index} active={profile.skinType===item.id}
+                onClick={()=>{updateProfile('skinType',item.id);setErrorCode('');transitionToStep(1);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
+              <ChoiceButton index={SKIN_TYPES.length}
+                fullRow={(SKIN_TYPES.length + 1) % 2 === 1}
+                active={profile.skinType === null}
+                onClick={()=>{updateProfile('skinType',null);setErrorCode('');transitionToStep(1);}} dir={dir}>{copy.dontKnow}</ChoiceButton>
+            </div>
+          </div> : null}
+          {step === 1 ? <div className="shop-suitability-step">
+            <div
+              className="shop-suitability-options shop-suitability-options--scalp"
+              style={{ '--option-row-count': Math.ceil((SCALP_TYPES.length + 1) / 2) }}
+            >
+              {SCALP_TYPES.map((item,index)=><ChoiceButton key={item.id} index={index} active={profile.scalpType===item.id}
+                onClick={()=>{updateProfile('scalpType',item.id);setScalpTouched(true);transitionToStep(2);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
+              <ChoiceButton index={SCALP_TYPES.length}
+                active={profile.scalpType === null && scalpTouched}
+                onClick={()=>{updateProfile('scalpType',null);setScalpTouched(true);transitionToStep(2);}} dir={dir}>{copy.dontKnow}</ChoiceButton>
+            </div>
+          </div> : null}
+          {step === 2 ? <div className="shop-suitability-step">
+            {renderConditionGroup(conditionGroups.skin)}
+          </div> : null}
+          {step === 3 ? <div className="shop-suitability-step">
+            {renderConditionGroup(conditionGroups.scalp)}
+          </div> : null}
+          {step === 4 ? <div className="shop-suitability-step">
+            {renderConditionGroup(conditionGroups.other)}
+          </div> : null}
+          {step === 5 ? <div className="shop-suitability-step">
+            <div
+              className="shop-suitability-options shop-suitability-options--allergies"
+              style={{ '--option-row-count': Math.ceil((ALLERGIES.length + 1) / 2) }}
+            >
+              {ALLERGIES.map((item,index)=><ChoiceButton key={item.id} index={index} multiple active={profile.allergies.includes(item.id)}
+                onClick={() => {
+                  toggleArrayValue('allergies', item.id);
+                  scheduleAutoAdvance();
+                }} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
+              <ChoiceButton index={ALLERGIES.length}
+                fullRow={(ALLERGIES.length + 1) % 2 === 1}
+                active={false}
+                onClick={() => {
+                  clearAutoAdvance();
+                  const clearedProfile = { ...profile, allergies: [] };
+                  setProfile(clearedProfile);
+                  submitQuiz(clearedProfile);
+                }} dir={dir}>{copy.none}</ChoiceButton>
+            </div>
+          </div> : null}
+        </div>
+        <footer className="shop-suitability-privacy" role="contentinfo">{copy.privacy}</footer>
+      </div>
+    );
   };
 
   const renderReasons = (reasons, fallbackStatus) => {
@@ -1407,8 +1270,29 @@ export default function ShopSuitabilityExperience({
         </span>
         <div className="shop-suitability-experience-canvas">
           <div className="shop-suitability-experience-topbar">
-            <BrandIdentity scene={scene} welcomeLogoRef={welcomeLogoRef} flightStartRef={brandFlightStartRef} />
+            <div className={'shop-suitability-experience-brand' + (scene === 'expanding' || scene === 'welcome' || Boolean(brandFlight) ? ' is-hidden' : '')} aria-label="وثيق">
+              <img ref={topbarLogoRef} src="/wathiq-logo.png" alt="" />
+              <span className="shop-suitability-experience-brand-word" dir="rtl">وثيق</span>
+            </div>
           </div>
+          {brandFlight ? (
+            <div
+              className="shop-suitability-brand-flight"
+              aria-hidden="true"
+              onAnimationEnd={() => setBrandFlight(null)}
+              style={{
+                top: brandFlight.top + 'px',
+                left: brandFlight.left + 'px',
+                width: brandFlight.size + 'px',
+                height: brandFlight.size + 'px',
+                '--brand-flight-x': brandFlight.dx + 'px',
+                '--brand-flight-y': brandFlight.dy + 'px',
+                '--brand-flight-scale': brandFlight.scale,
+              }}
+            >
+              <img src="/wathiq-logo.png" alt="" />
+            </div>
+          ) : null}
 
           <div ref={experienceScrollRef} className="shop-suitability-experience-scroll" data-lenis-prevent>
             {(scene === 'welcome' || scene === 'quiz' || scene === 'completing' || scene === 'thank-you') ? (
@@ -1417,7 +1301,7 @@ export default function ShopSuitabilityExperience({
                   className={'shop-suitability-welcome' + (scene === 'welcome' ? ' is-active' : ' is-leaving')}
                   aria-hidden={scene !== 'welcome'}
                 >
-                  <div className="shop-suitability-welcome-symbol">
+                  <div className={'shop-suitability-welcome-symbol' + (brandFlight ? ' is-logo-in-flight' : '')}>
                     <img ref={welcomeLogoRef} src="/wathiq-logo.png" alt="" />
                   </div>
                   <div className="shop-suitability-question-title-viewport shop-suitability-welcome-title-viewport">
@@ -1435,25 +1319,7 @@ export default function ShopSuitabilityExperience({
                   }
                   aria-hidden={scene !== 'quiz' && scene !== 'completing'}
                 >
-                  <QuizContent
-                    copy={copy}
-                    dir={dir}
-                    lang={lang}
-                    profile={profile}
-                    step={step}
-                    questionTransition={questionTransition}
-                    questionMovement={questionMovement}
-                    scalpTouched={scalpTouched}
-                    onUpdateProfile={updateProfile}
-                    onToggleArrayValue={toggleArrayValue}
-                    onTransitionToStep={transitionToStep}
-                    onScheduleAutoAdvance={scheduleAutoAdvance}
-                    onClearAutoAdvance={clearAutoAdvance}
-                    onSetScalpTouched={setScalpTouched}
-                    onSetErrorCode={setErrorCode}
-                    onSetProfile={setProfile}
-                    onSubmitQuiz={submitQuiz}
-                  />
+                  {renderQuiz()}
                 </section>
                 {(scene === 'completing' || scene === 'thank-you') ? (
                   <section
