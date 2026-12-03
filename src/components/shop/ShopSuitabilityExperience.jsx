@@ -350,7 +350,8 @@ function RevealText({ text }) {
   );
 }
 
-function QuestionRoll({ text, description, transition }) {
+// Keep the question header isolated from unrelated parent updates (such as the brand flight).
+const QuestionRoll = memo(function QuestionRoll({ text, description, transition }) {
   const previousTextRef = useRef(text);
   const [previousText, setPreviousText] = useState(text);
 
@@ -381,7 +382,7 @@ function QuestionRoll({ text, description, transition }) {
       {description ? <p>{description}</p> : null}
     </header>
   );
-}
+});
 
 const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, index = 0, multiple = false, fullRow = false }) {
   return (
