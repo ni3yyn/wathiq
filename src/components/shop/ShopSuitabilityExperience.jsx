@@ -447,6 +447,7 @@ export default function ShopSuitabilityExperience({
   const closingRef = useRef(false);
   const closeTimerRef = useRef(0);
   const expansionTimerRef = useRef(0);
+  const entryLandingSceneRef = useRef('welcome');
   const advanceTimerRef = useRef(0);
   const transitionTimerRef = useRef(0);
   const thankYouEnteredAtRef = useRef(0);
@@ -688,13 +689,15 @@ export default function ShopSuitabilityExperience({
       height: 58,
       ...anchorStyle,
     });
-    // Mount the fullscreen canvas in its final layout and reveal it from the trigger.
-    // The circular clip is the only entry motion; the shell itself never grows as a square.
+    // Reveal the backdrop first. Mount the welcome scene only after the circle fills the viewport.
+    // The shell stays full-screen from its first frame; it never grows out of a square.
+    entryLandingSceneRef.current = landingScene;
     isMountedRef.current = true;
     setBrandFlight(null);
     setIsMounted(true);
     setIsEntryWiping(true);
     setIsExpanded(true);
+    setScene('expanding');
     setQuestionTransition('idle');
     setAdvanceDelay(0);
     setStep(0);
@@ -715,19 +718,18 @@ export default function ShopSuitabilityExperience({
       setErrorCode('');
       setPhase('quiz');
     }
-    setScene(landingScene);
-
     clearAutoAdvance();
     if (transitionTimerRef.current) {
       window.clearTimeout(transitionTimerRef.current);
       transitionTimerRef.current = 0;
     }
 
-    const openingDuration = 860;
+    // Fallback only; animationend normally hands off at the exact final frame.
     expansionTimerRef.current = window.setTimeout(() => {
       setIsEntryWiping(false);
+      setScene(entryLandingSceneRef.current);
       expansionTimerRef.current = 0;
-    }, openingDuration);
+    }, 1500);
 
     return () => {
       requestSequence.current += 1;
@@ -1216,8 +1218,23 @@ export default function ShopSuitabilityExperience({
     <div
       className={'shop-suitability-experience-portal' + (isEntryWiping ? ' is-entry-wiping' : '')}
       dir={dir}
-      style={isEntryWiping ? entryWipeStyle : undefined}
     >
+      {isEntryWiping ? (
+        <div
+          className="shop-suitability-entry-backdrop"
+          style={entryWipeStyle}
+          aria-hidden="true"
+          onAnimationEnd={(event) => {
+            if (event.animationName !== 'suitability-entry-backdrop-reveal') return;
+            if (expansionTimerRef.current) {
+              window.clearTimeout(expansionTimerRef.current);
+              expansionTimerRef.current = 0;
+            }
+            setIsEntryWiping(false);
+            setScene(entryLandingSceneRef.current);
+          }}
+        />
+      ) : null}
       <div
         ref={shellRef}
         className={'shop-suitability-experience-shell' + (isExpanded ? ' is-expanded' : '')}
