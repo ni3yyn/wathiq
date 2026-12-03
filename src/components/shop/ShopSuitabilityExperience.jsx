@@ -515,6 +515,12 @@ const QuizContent = memo(function QuizContent({
   onSetProfile,
   onSubmitQuiz,
 }) {
+  const conditionGroups = useMemo(() => ({
+    skin: CONDITIONS.filter((item) => item.group === 'skin'),
+    scalp: CONDITIONS.filter((item) => item.group === 'scalp'),
+    other: CONDITIONS.filter((item) => item.group === 'other'),
+  }), []);
+
   const questionTitles = [
     copy.stepSkin,
     copy.stepScalp,
@@ -531,6 +537,648 @@ const QuizContent = memo(function QuizContent({
     copy.optional,
     copy.allergyHelp + ' · ' + copy.optional,
   ];
+
+  const renderConditionGroup = (items) => (
+    <section className="shop-suitability-group">
+      <div className="shop-suitability-options" style={{ '--option-row-count': Math.ceil((items.length + 1) / 2) }}>
+        {items.map((item, index) => (
+          <ChoiceButton
+            key={item.id}
+            multiple
+            index={index}
+            active={profile.conditions.includes(item.id)}
+            onClick={() => {
+              onToggleArrayValue('conditions', item.id);
+              onScheduleAutoAdvance();
+            }}
+            dir={dir}
+          >
+            {localLabel(item, lang)}
+          </ChoiceButton>
+        ))}
+        <ChoiceButton
+          index={items.length}
+          fullRow={(items.length + 1) % 2 === 1}
+          active={false}
+          onClick={() => {
+            onSetProfile((current) => ({
+              ...current,
+              conditions: current.conditions.filter((id) => !items.some((item) => item.id === id)),
+            }));
+            onTransitionToStep(step + 1);
+          }}
+          dir={dir}
+        >
+          {copy.none}
+        </ChoiceButton>
+      </div>
+    </section>
+  );
+
+  return (
+    <div className="shop-suitability-quiz" dir={dir}>
+      <QuestionRoll
+        text={questionTitles[step]}
+        description={questionDescriptions[step]}
+        transition={questionTransition}
+      />
+      <div
+        key={step}
+        className={'shop-suitability-question-scene' + (questionTransition === 'exiting' ? ' is-exiting' : questionTransition === 'entering' || questionTransition === 'initial-entering' ? ' is-entering' : '')}
+        aria-hidden={questionTransition === 'exiting'}
+        data-direction={dir}
+        data-movement={questionMovement}
+      >
+        {step === 0 ? (
+          <div className="shop-suitability-step">
+            <div className="shop-suitability-options shop-suitability-options--skin" style={{ '--option-row-count': Math.ceil((SKIN_TYPES.length + 1) / 2) }}>
+              {SKIN_TYPES.map((item, index) => (
+                <ChoiceButton
+                  key={item.id}
+                  index={index}
+                  active={profile.skinType === item.id}
+                  onClick={() => {
+                    onUpdateProfile('skinType', item.id);
+                    onSetErrorCode('');
+                    onTransitionToStep(1);
+                  }}
+                  dir={dir}
+                >
+                  {localLabel(item, lang)}
+                </ChoiceButton>
+              ))}
+              <ChoiceButton
+                index={SKIN_TYPES.length}
+                fullRow={(SKIN_TYPES.length + 1) % 2 === 1}
+                active={profile.skinType === null}
+                onClick={() => {
+                  onUpdateProfile('skinType', null);
+                  onSetErrorCode('');
+                  onTransitionToStep(1);
+                }}
+                dir={dir}
+              >
+                {copy.dontKnow}
+              </ChoiceButton>
+            </div>
+          </div>
+        ) : null}
+        {step === 1 ? (
+          <div className="shop-suitability-step">
+            <div className="shop-suitability-options shop-suitability-options--scalp" style={{ '--option-row-count': Math.ceil((SCALP_TYPES.length + 1) / 2) }}>
+              {SCALP_TYPES.map((item, index) => (
+                <ChoiceButton
+                  key={item.id}
+                  index={index}
+                  active={profile.scalpType === item.id}
+                  onClick={() => {
+                    onUpdateProfile('scalpType', item.id);
+                    onSetScalpTouched(true);
+                    onTransitionToStep(2);
+                  }}
+                  dir={dir}
+                >
+                  {localLabel(item, lang)}
+                </ChoiceButton>
+              ))}
+              <ChoiceButton
+                index={SCALP_TYPES.length}
+                active={profile.scalpType === null && scalpTouched}
+                onClick={() => {
+                  onUpdateProfile('scalpType', null);
+                  onSetScalpTouched(true);
+                  onTransitionToStep(2);
+                }}
+                dir={dir}
+              >
+                {copy.dontKnow}
+              </ChoiceButton>
+            </div>
+          </div>
+        ) : null}
+        {step === 2 ? <div className="shop-suitability-step">{renderConditionGroup(conditionGroups.skin)}</div> : null}
+        {step === 3 ? <div className="shop-suitability-step">{renderConditionGroup(conditionGroups.scalp)}</div> : null}
+        {step === 4 ? <div className="shop-suitability-step">{renderConditionGroup(conditionGroups.other)}</div> : null}
+        {step === 5 ? (
+          <div className="shop-suitability-step">
+            <div className="shop-suitability-options shop-suitability-options--allergies" style={{ '--option-row-count': Math.ceil((ALLERGIES.length + 1) / 2) }}>
+              {ALLERGIES.map((item, index) => (
+                <ChoiceButton
+                  key={item.id}
+                  index={index}
+                  multiple
+                  active={profile.allergies.includes(item.id)}
+                  onClick={() => {
+                    onToggleArrayValue('allergies', item.id);
+                    onScheduleAutoAdvance();
+                  }}
+                  dir={dir}
+                >
+                  {localLabel(item, lang)}
+                </ChoiceButton>
+              ))}
+              <ChoiceButton
+                index={ALLERGIES.length}
+                fullRow={(ALLERGIES.length + 1) % 2 === 1}
+                active={false}
+                onClick={() => {
+                  onClearAutoAdvance();
+                  const clearedProfile = { ...profile, allergies: [] };
+                  onSetProfile(clearedProfile);
+                  onSubmitQuiz(clearedProfile);
+                }}
+                dir={dir}
+              >
+                {copy.none}
+              </ChoiceButton>
+            </div>
+          </div>
+        ) : null}
+      </div>
+      <footer className="shop-suitability-privacy" role="contentinfo">{copy.privacy}</footer>
+    </div>
+  );
+});
+
+export default function ShopSuitabilityExperience({
+  open,
+  onClose,
+  mode = 'bulk',
+  productId = '',
+  productName = '',
+  products = [],
+  lang = 'ar',
+  dir = 'rtl',
+  onOpenProduct,
+  portalTarget,
+  pageRoot,
+  triggerElement,
+  lenis,
+}) {
+  const copy = COPY[lang] || COPY.ar;
+  const [profile, setProfile] = useState(EMPTY_PROFILE);
+  const [step, setStep] = useState(0);
+  const [phase, setPhase] = useState('quiz');
+  const [result, setResult] = useState(null);
+  const [errorCode, setErrorCode] = useState('');
+  const [scene, setScene] = useState('closed');
+  const [isMounted, setIsMounted] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isEntryWiping, setIsEntryWiping] = useState(false);
+  const [origin, setOrigin] = useState(null);
+  const [questionTransition, setQuestionTransition] = useState('idle');
+  const [questionMovement, setQuestionMovement] = useState('forward');
+  const [scalpTouched, setScalpTouched] = useState(false);
+  const [advanceDelay, setAdvanceDelay] = useState(0);
+  const [advanceToken, setAdvanceToken] = useState(0);
+  const transitionLockRef = useRef(false);
+  const requestSequence = useRef(0);
+  const isMountedRef = useRef(false);
+  const closingRef = useRef(false);
+  const closeTimerRef = useRef(0);
+  const expansionTimerRef = useRef(0);
+  const expansionFrameRefs = useRef([]);
+  const advanceTimerRef = useRef(0);
+  const transitionTimerRef = useRef(0);
+  const thankYouEnteredAtRef = useRef(0);
+  const triggerElementRef = useRef(triggerElement);
+  const onCloseRef = useRef(onClose);
+  const lenisRef = useRef(lenis);
+  const shellRef = useRef(null);
+  const welcomeLogoRef = useRef(null);
+  const brandFlightStartRef = useRef(null);
+  const experienceScrollRef = useRef(null);
+  const restoreFocusOnCloseRef = useRef(false);
+
+  triggerElementRef.current = triggerElement;
+  onCloseRef.current = onClose;
+  lenisRef.current = lenis;
+
+  const liveProductById = useMemo(
+    () => new Map(products.map((product) => [String(product.id), product])),
+    [products]
+  );
+
+  const clearAutoAdvance = useCallback(() => {
+    if (advanceTimerRef.current) {
+      window.clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = 0;
+    }
+    setAdvanceDelay(0);
+  }, []);
+
+  const scheduleAutoAdvance = useCallback((delay = 1150) => {
+    setAdvanceDelay(delay);
+    setAdvanceToken((current) => current + 1);
+  }, []);
+
+  const runEvaluation = useCallback(async (selectedProfile) => {
+    const sequence = ++requestSequence.current;
+    setPhase('loading');
+    setErrorCode('');
+    setResult(null);
+
+    const endpoint = mode === 'single'
+      ? API_BASE + '/api/evaluate'
+      : API_BASE + '/api/skin-suitability';
+    const payload = mode === 'single'
+      ? { product_id: productId, user_profile: selectedProfile, selected_claims: [] }
+      : { user_profile: selectedProfile, selected_claims: [] };
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      let data = {};
+      try { data = await response.json(); } catch { data = {}; }
+
+      if (sequence !== requestSequence.current) return;
+      if (!response.ok) {
+        const code = data.code || data.error || 'EVALUATION_FAILED';
+        setErrorCode(code);
+        setPhase('error');
+        return;
+      }
+
+      setResult(data);
+      setPhase('results');
+    } catch (error) {
+      if (sequence !== requestSequence.current) return;
+      console.warn('[Wathiq Shop] Suitability evaluation failed:', error);
+      setErrorCode('NETWORK_ERROR');
+      setPhase('error');
+    }
+  }, [mode, productId]);
+
+  const transitionToStep = useCallback((nextStep) => {
+    if (transitionLockRef.current || nextStep < 0 || nextStep > 5) return;
+    transitionLockRef.current = true;
+    clearAutoAdvance();
+    if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+    setQuestionMovement(nextStep >= step ? 'forward' : 'backward');
+    setAdvanceDelay(0);
+    setQuestionTransition('exiting');
+    const outgoingRows = getQuizOptionRowCount(step);
+    const incomingRows = getQuizOptionRowCount(nextStep);
+    const exitDuration = 360;
+    const exitRowStagger = 36;
+    const enterDuration = 760;
+    const enterRowStagger = 76;
+    const exitWait = exitDuration + (outgoingRows - 1) * exitRowStagger + 16;
+    const enterWait = enterDuration + (incomingRows - 1) * enterRowStagger + 56;
+    transitionTimerRef.current = window.setTimeout(() => {
+      setStep(nextStep);
+      setQuestionTransition('entering');
+      transitionTimerRef.current = window.setTimeout(() => {
+        setQuestionTransition('idle');
+        transitionLockRef.current = false;
+        transitionTimerRef.current = 0;
+      }, enterWait);
+    }, exitWait);
+  }, [clearAutoAdvance, step]);
+
+  const submitQuiz = useCallback((profileToSubmit = profile) => {
+    const safeProfile = {
+      skinType: profileToSubmit.skinType || null,
+      scalpType: profileToSubmit.scalpType || null,
+      allergies: [...new Set(profileToSubmit.allergies || [])],
+      conditions: [...new Set(profileToSubmit.conditions || [])],
+    };
+    writeSavedProfile(safeProfile);
+    setProfile(safeProfile);
+    setErrorCode('');
+    setAdvanceDelay(0);
+    setQuestionTransition('exiting');
+    setScene('completing');
+    thankYouEnteredAtRef.current = Date.now();
+    if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+    transitionTimerRef.current = window.setTimeout(() => {
+      setScene('thank-you');
+      transitionTimerRef.current = 0;
+    }, 1040);
+    void runEvaluation(safeProfile);
+  }, [profile, runEvaluation]);
+
+  useEffect(() => {
+    if (!advanceToken || !advanceDelay || scene !== 'quiz' || questionTransition !== 'idle') return undefined;
+    const timer = window.setTimeout(() => {
+      if (step === 5) submitQuiz();
+      else transitionToStep(step + 1);
+    }, advanceDelay);
+    return () => window.clearTimeout(timer);
+  }, [advanceToken, advanceDelay, scene, questionTransition, step, submitQuiz, transitionToStep]);
+
+  const closeExperience = useCallback((notifyParent = true) => {
+    if (closingRef.current) return;
+    if (!isMountedRef.current) {
+      if (notifyParent) onCloseRef.current?.();
+      return;
+    }
+    closingRef.current = true;
+    requestSequence.current += 1;
+    clearAutoAdvance();
+    if (expansionTimerRef.current) {
+      window.clearTimeout(expansionTimerRef.current);
+      expansionTimerRef.current = 0;
+    }
+    expansionFrameRefs.current.forEach((frame) => window.cancelAnimationFrame(frame));
+    expansionFrameRefs.current = [];
+    if (transitionTimerRef.current) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = 0;
+    }
+    setAdvanceDelay(0);
+    setIsEntryWiping(false);
+    setIsExpanded(false);
+    transitionLockRef.current = false;
+    setScene('closing');
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      isMountedRef.current = false;
+      setIsMounted(false);
+      setScene('closed');
+      closingRef.current = false;
+      restoreFocusOnCloseRef.current = true;
+      if (notifyParent) onCloseRef.current?.();
+      closeTimerRef.current = 0;
+    }, 900);
+  }, [clearAutoAdvance]);
+
+  const restartExperience = useCallback(() => {
+    clearAutoAdvance();
+    if (transitionTimerRef.current) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = 0;
+    }
+
+    requestSequence.current += 1;
+    transitionLockRef.current = false;
+    setProfile(EMPTY_PROFILE);
+    setStep(0);
+    setScalpTouched(false);
+    setAdvanceDelay(0);
+    setErrorCode('');
+    setResult(null);
+    setPhase('quiz');
+
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch (error) {
+      console.warn('[Wathiq Shop] Saved suitability preferences could not be cleared:', error);
+    }
+
+    closeExperience(true);
+  }, [clearAutoAdvance, closeExperience]);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      if (isMountedRef.current && !closingRef.current) closeExperience(false);
+      return undefined;
+    }
+
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = 0;
+    }
+    closingRef.current = false;
+    const trigger = triggerElement?.isConnected
+      ? triggerElement
+      : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    const rect = trigger?.getBoundingClientRect?.();
+    const computedStyle = trigger ? window.getComputedStyle(trigger) : null;
+    const anchorStyle = {
+      radius: computedStyle?.borderRadius || '28px',
+      background: computedStyle?.backgroundColor && computedStyle.backgroundColor !== 'rgba(0, 0, 0, 0)'
+        ? computedStyle.backgroundColor
+        : 'rgba(29,103,79,.96)',
+      border: computedStyle?.borderColor || 'rgba(255,255,255,.25)',
+      shadow: computedStyle?.boxShadow && computedStyle.boxShadow !== 'none'
+        ? computedStyle.boxShadow
+        : '0 12px 32px -17px rgba(12,45,33,.48)',
+      color: computedStyle?.color || '#fff',
+      label: trigger?.textContent?.replace(/\s+/g, ' ').trim() || '',
+    };
+    setOrigin(rect && rect.width > 0 && rect.height > 0 ? {
+      top: rect.top,
+      left: rect.left,
+      width: rect.width,
+      height: rect.height,
+      ...anchorStyle,
+    } : {
+      top: Math.max(12, window.innerHeight - 84),
+      left: Math.max(12, (window.innerWidth - 220) / 2),
+      width: Math.min(220, window.innerWidth - 24),
+      height: 58,
+      ...anchorStyle,
+    });
+    // Use the same two-frame expansion for bulk and single entry points.
+    // The product-details flow is the reference: no separate wipe overlay or delayed scene swap.
+
+    isMountedRef.current = true;
+    setIsMounted(true);
+    setIsEntryWiping(false);
+    setIsExpanded(false);
+    setScene('expanding');
+    setQuestionTransition('idle');
+    setAdvanceDelay(0);
+    setStep(0);
+    setScalpTouched(false);
+
+    const savedProfile = readSavedProfile();
+    let landingScene = 'welcome';
+    if (savedProfile) {
+      setProfile(savedProfile);
+      setPhase('loading');
+      setResult(null);
+      setErrorCode('');
+      landingScene = 'thank-you';
+      void runEvaluation(savedProfile);
+    } else {
+      setProfile(EMPTY_PROFILE);
+      setResult(null);
+      setErrorCode('');
+      setPhase('quiz');
+    }
+
+    clearAutoAdvance();
+    if (transitionTimerRef.current) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = 0;
+    }
+
+    const firstFrame = window.requestAnimationFrame(() => {
+      const secondFrame = window.requestAnimationFrame(() => setIsExpanded(true));
+      expansionFrameRefs.current.push(secondFrame);
+    });
+    expansionFrameRefs.current.push(firstFrame);
+
+    const openingDuration = 860;
+    expansionTimerRef.current = window.setTimeout(() => {
+      setIsEntryWiping(false);
+      setScene(landingScene);
+      expansionTimerRef.current = 0;
+    }, openingDuration);
+
+    return () => {
+      requestSequence.current += 1;
+      expansionFrameRefs.current.forEach((frame) => window.cancelAnimationFrame(frame));
+      expansionFrameRefs.current = [];
+      if (expansionTimerRef.current) {
+        window.clearTimeout(expansionTimerRef.current);
+        expansionTimerRef.current = 0;
+      }
+      clearAutoAdvance();
+      if (transitionTimerRef.current) {
+        window.clearTimeout(transitionTimerRef.current);
+        transitionTimerRef.current = 0;
+      }
+    };
+  }, [open, mode, productId, runEvaluation, triggerElement, portalTarget, closeExperience, clearAutoAdvance]);
+
+  useLayoutEffect(() => {
+    if (!pageRoot) return;
+    if (isMounted) {
+      pageRoot.classList.add('is-suitability-active');
+      document.body.classList.add('wathiq-suitability-active');
+      if (isEntryWiping) {
+        pageRoot.classList.add('is-suitability-wiping');
+        document.body.classList.add('wathiq-suitability-wiping');
+      } else {
+        pageRoot.classList.remove('is-suitability-wiping');
+        document.body.classList.remove('wathiq-suitability-wiping');
+      }
+      return;
+    }
+
+    pageRoot.classList.remove('is-suitability-active', 'is-suitability-wiping');
+    document.body.classList.remove('wathiq-suitability-active', 'wathiq-suitability-wiping');
+  }, [isMounted, isEntryWiping, pageRoot]);
+
+  useLayoutEffect(() => {
+    if (isMounted || !restoreFocusOnCloseRef.current) return;
+    restoreFocusOnCloseRef.current = false;
+    const trigger = triggerElementRef.current;
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+  }, [isMounted, pageRoot]);
+
+  useEffect(() => {
+    if (!isMounted) return undefined;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousDocumentOverflow = document.documentElement.style.overflow;
+    const activeLenis = lenisRef.current;
+    const lenisWasStopped = Boolean(activeLenis?.isStopped);
+
+    if (activeLenis && !lenisWasStopped) activeLenis.stop?.();
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeExperience(true);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousDocumentOverflow;
+      if (activeLenis && !lenisWasStopped) activeLenis.start?.();
+    };
+  }, [isMounted, closeExperience]);
+
+  useLayoutEffect(() => {
+    if (experienceScrollRef.current) experienceScrollRef.current.scrollTop = 0;
+  }, [scene, step]);
+
+  useEffect(() => {
+    if (scene !== 'welcome') return undefined;
+    // Start the logo handoff inside BrandIdentity, not in the quiz-owning component.
+    const timer = window.setTimeout(() => brandFlightStartRef.current?.(), 1000);
+    return () => window.clearTimeout(timer);
+  }, [scene]);
+
+  useEffect(() => {
+    if (scene !== 'welcome') return undefined;
+    const timer = window.setTimeout(() => {
+      transitionLockRef.current = true;
+      setQuestionTransition('initial-entering');
+      setScene('quiz');
+      if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+      const firstGridEnterWait = 760 + (getQuizOptionRowCount(0) - 1) * 76 + 56;
+      transitionTimerRef.current = window.setTimeout(() => {
+        setQuestionTransition('idle');
+        transitionLockRef.current = false;
+        transitionTimerRef.current = 0;
+      }, firstGridEnterWait);
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [scene]);
+
+  useEffect(() => {
+    if (scene === 'thank-you') thankYouEnteredAtRef.current = Date.now();
+  }, [scene]);
+
+  useEffect(() => {
+    if (scene !== 'thank-you' || (phase !== 'results' && phase !== 'error')) return undefined;
+    const minimumSceneDuration = 1260;
+    const elapsed = Date.now() - thankYouEnteredAtRef.current;
+    const timer = window.setTimeout(
+      () => setScene(phase === 'results' ? 'results' : 'error'),
+      Math.max(0, minimumSceneDuration - elapsed)
+    );
+    return () => window.clearTimeout(timer);
+  }, [scene, phase]);
+
+  // Keep profile updates local until the user requests an evaluation.
+  const updateProfile = useCallback((field, value) => {
+    setProfile((current) => ({ ...current, [field]: value }));
+  }, []);
+
+  const toggleArrayValue = useCallback((field, value) => {
+    setProfile((current) => {
+      const currentValues = Array.isArray(current[field]) ? current[field] : [];
+      return {
+        ...current,
+        [field]: currentValues.includes(value)
+          ? currentValues.filter((item) => item !== value)
+          : [...currentValues, value],
+      };
+    });
+  }, []);
+
+  const resultRecommendations = useMemo(() => {
+    const entries = Array.isArray(result?.recommendations) ? result.recommendations : [];
+    return entries
+      .map((entry) => ({
+        ...entry,
+        shopProduct: liveProductById.get(String(entry.id)) || null,
+      }))
+      .filter((entry) => (
+        entry.shopProduct
+        && entry.shopProduct.inStock
+        && entry.score !== null
+        && entry.score !== undefined
+        && entry.score !== ''
+        && Number.isFinite(Number(entry.score))
+      ))
+      .map((entry) => ({
+        ...entry,
+        score: Math.max(0, Math.min(100, Number(entry.score))),
+      }));
+  }, [result, liveProductById]);
+
+  const getErrorMessage = () => {
+    if (errorCode === 'SHOP_PRODUCT_NOT_FOUND') return copy.productMissing;
+    if (errorCode === 'SHOP_PRODUCT_INCI_MISSING_OR_INCOMPLETE') return copy.noInci;
+    if (errorCode === 'SHOP_PRODUCT_TYPE_MISSING' || errorCode === 'SHOP_PRODUCT_TYPE_UNSUPPORTED') {
+      return copy.invalidType;
+    }
+    if (errorCode === 'SKIN_TYPE_REQUIRED') return copy.skinRequired;
+    return copy.networkError;
+  };
 
   const renderReasons = (reasons, fallbackStatus) => {
     const visible = (Array.isArray(reasons) ? reasons : []).slice(0, 3);
