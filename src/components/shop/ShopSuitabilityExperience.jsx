@@ -514,8 +514,8 @@ export default function ShopSuitabilityExperience({
         setQuestionTransition('idle');
         transitionLockRef.current = false;
         transitionTimerRef.current = 0;
-      }, 620);
-    }, 440);
+      }, 650);
+    }, 470);
   }, [clearAutoAdvance, step]);
 
   const submitQuiz = useCallback((profileToSubmit = profile) => {

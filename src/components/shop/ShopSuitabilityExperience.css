@@ -1391,7 +1391,6 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 
 @keyframes suitability-sentence-roll-out {
   0% { opacity:1; transform:translate3d(0,0,0) rotateX(0); }
-  68% { opacity:1; transform:translate3d(0,-72%,0) rotateX(3deg); }
   88% { opacity:.72; }
   100% { opacity:0; transform:translate3d(0,-106%,0) rotateX(5deg); }
 }
@@ -1399,7 +1398,6 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 @keyframes suitability-sentence-roll-in {
   0% { opacity:0; transform:translate3d(0,106%,0) rotateX(-5deg); }
   22% { opacity:.72; }
-  58% { opacity:1; transform:translate3d(0,16%,0) rotateX(-1deg); }
   100% { opacity:1; transform:translate3d(0,0,0) rotateX(0); }
 }
 
