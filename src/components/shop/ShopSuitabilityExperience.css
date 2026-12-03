@@ -1561,8 +1561,8 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   -webkit-mask-image:linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(0,0,0,.42) 4%,
-    #000 12%,
+    rgba(0,0,0,.42) 8%,
+    #000 23%,
     #000 77%,
     rgba(0,0,0,.42) 92%,
     transparent 100%
@@ -1570,8 +1570,8 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   mask-image:linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(0,0,0,.42) 4%,
-    #000 12%,
+    rgba(0,0,0,.42) 8%,
+    #000 23%,
     #000 77%,
     rgba(0,0,0,.42) 92%,
     transparent 100%
@@ -1593,9 +1593,13 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   animation:suitability-sentence-roll-out 440ms cubic-bezier(.4,0,.2,1) both;
 }
 
+.shop-suitability-question .shop-suitability-question-title.is-rolling-out {
+  animation-name:suitability-question-roll-out;
+}
+
 .shop-suitability-question-title.is-rolled-out {
   opacity:0;
-  transform:translate3d(0,-108%,0) rotateX(9deg);
+  transform:translate3d(0,-150%,0) rotateX(9deg);
 }
 
 .shop-suitability-question-title.is-rolling-in {
@@ -1606,6 +1610,12 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   0% { opacity:1; transform:translate3d(0,0,0) rotateX(0); }
   88% { opacity:.72; }
   100% { opacity:0; transform:translate3d(0,-106%,0) rotateX(5deg); }
+}
+
+@keyframes suitability-question-roll-out {
+  0% { opacity:1; transform:translate3d(0,0,0) rotateX(0); }
+  88% { opacity:.72; }
+  100% { opacity:0; transform:translate3d(0,-150%,0) rotateX(5deg); }
 }
 
 @keyframes suitability-sentence-roll-in {
