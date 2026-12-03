@@ -1345,6 +1345,24 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   place-items:center;
   perspective:900px;
   transform-style:preserve-3d;
+  -webkit-mask-image:linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0,0,0,.42) 8%,
+    #000 23%,
+    #000 77%,
+    rgba(0,0,0,.42) 92%,
+    transparent 100%
+  );
+  mask-image:linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0,0,0,.42) 8%,
+    #000 23%,
+    #000 77%,
+    rgba(0,0,0,.42) 92%,
+    transparent 100%
+  );
 }
 
 .shop-suitability-question-title {
