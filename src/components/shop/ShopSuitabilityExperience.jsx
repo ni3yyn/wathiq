@@ -376,7 +376,7 @@ function QuestionRoll({ text, description, transition }) {
           'shop-suitability-question-title' +
           (isExiting ? ' is-rolling-out' : isEntering ? ' is-rolling-in' : '')
         }>
-          <RevealText key={isInitialEntering ? 'initial-' + text : text} text={text} />
+          <RevealText key={text} text={text} />
         </h2>
       </div>
       {description ? <p>{description}</p> : null}
