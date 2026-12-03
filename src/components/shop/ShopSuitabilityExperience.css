@@ -1795,9 +1795,8 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 .shop-suitability-welcome-title-viewport .shop-suitability-question-title.is-rolling-out {
   animation:suitability-sentence-roll-out 440ms cubic-bezier(.4,0,.2,1) both;
 }
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-entry-wipe { display:none !important; animation:none !important; }
-}
+/* Keep the entry wipe visible on devices that request reduced motion.
+   Its duration is shortened by the component; never remove the transition layer. */
 
 
 /* Keep the welcome's masked title roomy after the shared question viewport styles load. */
@@ -1825,4 +1824,29 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     transform:none !important;
   }
   .shop-suitability-welcome.is-leaving { opacity:0 !important; }
+}
+
+
+/* Mobile-safe circular wipe: retain the origin and scale animation on touch devices. */
+.shop-suitability-experience-portal.is-entry-wiping {
+  visibility:visible !important;
+  opacity:1 !important;
+}
+.shop-suitability-experience-portal.is-entry-wiping .shop-suitability-entry-wipe {
+  display:block !important;
+  visibility:visible !important;
+  animation-name:suitability-entry-circle-wipe !important;
+  animation-duration:var(--wipe-duration,1040ms) !important;
+  animation-fill-mode:both !important;
+}
+@media (max-width:760px) {
+  .shop-suitability-experience-portal.is-entry-wiping .shop-suitability-entry-wipe {
+    transform-origin:50% 50%;
+    -webkit-transform-origin:50% 50%;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-suitability-experience-portal.is-entry-wiping .shop-suitability-entry-wipe {
+    animation-duration:320ms !important;
+  }
 }
