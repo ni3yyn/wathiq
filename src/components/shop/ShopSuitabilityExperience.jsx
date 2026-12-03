@@ -836,7 +836,7 @@ export default function ShopSuitabilityExperience({
 
   useEffect(() => {
     if (!brandFlight) return undefined;
-    const timer = window.setTimeout(() => setBrandFlight(null), 1380);
+    const timer = window.setTimeout(() => setBrandFlight(null), 930);
     return () => window.clearTimeout(timer);
   }, [brandFlight]);
 
@@ -853,7 +853,7 @@ export default function ShopSuitabilityExperience({
         transitionLockRef.current = false;
         transitionTimerRef.current = 0;
       }, firstGridEnterWait);
-    }, 2380);
+    }, 1000);
     return () => window.clearTimeout(timer);
   }, [scene]);
 
