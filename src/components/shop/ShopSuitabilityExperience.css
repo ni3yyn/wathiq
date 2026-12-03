@@ -201,11 +201,12 @@
 }
 .shop-suitability-welcome.is-active {
   opacity:1;
-  animation:suitability-welcome-arrive 680ms cubic-bezier(.16,1,.3,1) both;
-  pointer-events:auto;
+  transform:none;
+  animation:none;
+  pointer-events:none;
 }
 .shop-suitability-welcome.is-leaving {
-  animation:suitability-welcome-roll-away 780ms cubic-bezier(.65,0,.35,1) both;
+  animation:suitability-welcome-roll-away 440ms cubic-bezier(.4,0,.2,1) both;
 }
 .shop-suitability-welcome-symbol {
   display:grid;
@@ -215,11 +216,17 @@
   border-radius:30px 30px 30px 12px;
   background:rgba(255,255,255,.18);
   box-shadow:0 17px 42px -34px rgba(20,53,43,.3),inset 0 1px 0 rgba(255,255,255,.7);
+  opacity:0;
+  transform:translate3d(0,42px,0) scale(.93);
+  animation:suitability-option-cascade-in 760ms cubic-bezier(.18,.88,.24,1) 80ms both;
 }
 .shop-suitability-welcome-symbol img { width:66%; height:66%; object-fit:contain; }
-.shop-suitability-welcome h1 {
-  max-width:790px;
-  margin:0;
+.shop-suitability-welcome-title-viewport {
+  width:min(100%,790px);
+  min-height:3.1em;
+  max-height:4em;
+}
+.shop-suitability-welcome-title-viewport .shop-suitability-question-title {
   color:var(--shop-ink,#14352b);
   font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;
   font-size:clamp(2rem,5.2vw,4.1rem);
@@ -995,7 +1002,7 @@
 }
 @keyframes suitability-welcome-roll-away {
   0% { opacity:1; transform:translate3d(0,0,0); filter:none; }
-  100% { opacity:0; transform:translate3d(0,-92%,0); filter:none; }
+  100% { opacity:0; transform:translate3d(0,-24px,0); filter:none; }
 }
 @keyframes suitability-question-panel-arrive {
   from { opacity:0; transform:translate3d(0,36px,0) scale(.99); filter:none; }
@@ -1100,7 +1107,8 @@
   .shop-suitability-experience-scroll { padding-inline:17px; }
   .shop-suitability-scene-stack { min-height:calc(100dvh - 100px - env(safe-area-inset-top,0px)); }
   .shop-suitability-welcome { height:calc(100dvh - 100px - env(safe-area-inset-top,0px)); gap:20px; }
-  .shop-suitability-welcome h1 { font-size:clamp(1.9rem,8vw,2.8rem); }
+  .shop-suitability-welcome-title-viewport { min-height:3.6em; max-height:4.7em; }
+  .shop-suitability-welcome-title-viewport .shop-suitability-question-title { font-size:clamp(1.9rem,8vw,2.8rem); }
   .shop-suitability-question h2 { font-size:clamp(1.55rem,6.4vw,2.1rem); }
   .shop-suitability-question h3 { font-size:1.25rem; }
   .shop-suitability-result-screen { padding-top:12px; }
@@ -1723,3 +1731,76 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 @media (max-width:760px) { .shop-suitability-question-scene { margin-top:18px; } }
 @media (max-width:420px) { .shop-suitability-question-scene { margin-top:16px; } }
 @media (max-height:640px) { .shop-suitability-question-scene { margin-top:12px; } }
+
+
+/* Circular glass wipe from the bulk quiz CTA: the catalogue stays visible beneath it. */
+.search-home-wrapper.wathiq-shop.is-suitability-active.is-suitability-wiping > * {
+  visibility:visible !important;
+}
+body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
+  visibility:visible !important;
+}
+.shop-suitability-experience-portal.is-entry-wiping {
+  background:transparent !important;
+}
+.shop-suitability-experience-portal.is-entry-wiping .shop-suitability-experience-shell {
+  top:0;
+  left:0;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  transition:none;
+}
+.shop-suitability-entry-wipe {
+  position:fixed;
+  z-index:3;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  overflow:hidden;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 16%,rgba(255,255,255,.58),transparent 42%),
+    radial-gradient(ellipse at 84% 78%,rgba(164,211,181,.28),transparent 48%),
+    linear-gradient(135deg,rgba(239,247,239,.56),rgba(220,238,226,.68));
+  -webkit-backdrop-filter:blur(4px) saturate(1.08);
+  backdrop-filter:blur(4px) saturate(1.08);
+  -webkit-clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+  clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+  filter:drop-shadow(0 0 14px rgba(255,255,255,.68)) drop-shadow(0 0 26px rgba(113,190,140,.28));
+  will-change:clip-path;
+  animation:suitability-entry-circle-wipe 920ms cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes suitability-entry-circle-wipe {
+  from {
+    -webkit-clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+    clip-path:circle(0 at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+  }
+  to {
+    -webkit-clip-path:circle(220vmax at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+    clip-path:circle(220vmax at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
+  }
+}
+.shop-suitability-question-panel.is-active.is-initial-entering {
+  animation:none;
+  opacity:1;
+  transform:none;
+  filter:none;
+}
+.shop-suitability-question-scene.is-entering {
+  pointer-events:none;
+}
+.shop-suitability-welcome-title-viewport .shop-suitability-question-title.is-rolling-in {
+  animation:suitability-sentence-roll-in 620ms cubic-bezier(.22,1,.36,1) both;
+}
+.shop-suitability-welcome-title-viewport .shop-suitability-question-title.is-rolling-out {
+  animation:suitability-sentence-roll-out 440ms cubic-bezier(.4,0,.2,1) both;
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-suitability-entry-wipe { display:none !important; animation:none !important; }
+}

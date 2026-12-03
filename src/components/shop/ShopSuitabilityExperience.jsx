@@ -359,7 +359,8 @@ function QuestionRoll({ text, description, transition }) {
     }
   }, [text]);
 
-  const isEntering = transition === 'entering' && previousText !== text;
+  const isInitialEntering = transition === 'initial-entering';
+  const isEntering = (transition === 'entering' && previousText !== text) || isInitialEntering;
   const isExiting = transition === 'exiting';
 
   return (
@@ -372,7 +373,7 @@ function QuestionRoll({ text, description, transition }) {
           'shop-suitability-question-title' +
           (isExiting ? ' is-rolling-out' : isEntering ? ' is-rolling-in' : '')
         }>
-          <RevealText text={text} />
+          <RevealText key={isInitialEntering ? 'initial-' + text : text} text={text} />
         </h2>
       </div>
       {description ? <p>{description}</p> : null}
@@ -430,6 +431,7 @@ export default function ShopSuitabilityExperience({
   const [scene, setScene] = useState('closed');
   const [isMounted, setIsMounted] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isEntryWiping, setIsEntryWiping] = useState(false);
   const [origin, setOrigin] = useState(null);
   const [questionTransition, setQuestionTransition] = useState('idle');
   const [questionMovement, setQuestionMovement] = useState('forward');
@@ -618,6 +620,7 @@ export default function ShopSuitabilityExperience({
       transitionTimerRef.current = 0;
     }
     setAdvanceDelay(0);
+    setIsEntryWiping(false);
     setIsExpanded(false);
     transitionLockRef.current = false;
     setScene('closing');
@@ -675,9 +678,13 @@ export default function ShopSuitabilityExperience({
       height: 58,
       ...anchorStyle,
     });
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const useCircularWipe = mode === 'bulk' && !reducedMotion;
+
     isMountedRef.current = true;
     setIsMounted(true);
-    setIsExpanded(false);
+    setIsEntryWiping(useCircularWipe);
+    setIsExpanded(useCircularWipe);
     setScene('expanding');
     setQuestionTransition('idle');
     setAdvanceDelay(0);
@@ -705,16 +712,21 @@ export default function ShopSuitabilityExperience({
       window.clearTimeout(transitionTimerRef.current);
       transitionTimerRef.current = 0;
     }
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const firstFrame = window.requestAnimationFrame(() => {
-      const secondFrame = window.requestAnimationFrame(() => setIsExpanded(true));
-      expansionFrameRefs.current.push(secondFrame);
-    });
-    expansionFrameRefs.current.push(firstFrame);
+
+    if (!useCircularWipe) {
+      const firstFrame = window.requestAnimationFrame(() => {
+        const secondFrame = window.requestAnimationFrame(() => setIsExpanded(true));
+        expansionFrameRefs.current.push(secondFrame);
+      });
+      expansionFrameRefs.current.push(firstFrame);
+    }
+
+    const openingDuration = useCircularWipe ? 920 : reducedMotion ? 0 : 860;
     expansionTimerRef.current = window.setTimeout(() => {
+      setIsEntryWiping(false);
       setScene(landingScene);
       expansionTimerRef.current = 0;
-    }, reducedMotion ? 0 : 860);
+    }, openingDuration);
 
     return () => {
       requestSequence.current += 1;
@@ -737,12 +749,19 @@ export default function ShopSuitabilityExperience({
     if (isMounted) {
       pageRoot.classList.add('is-suitability-active');
       document.body.classList.add('wathiq-suitability-active');
+      if (isEntryWiping) {
+        pageRoot.classList.add('is-suitability-wiping');
+        document.body.classList.add('wathiq-suitability-wiping');
+      } else {
+        pageRoot.classList.remove('is-suitability-wiping');
+        document.body.classList.remove('wathiq-suitability-wiping');
+      }
       return;
     }
 
-    pageRoot.classList.remove('is-suitability-active');
-    document.body.classList.remove('wathiq-suitability-active');
-  }, [isMounted, pageRoot]);
+    pageRoot.classList.remove('is-suitability-active', 'is-suitability-wiping');
+    document.body.classList.remove('wathiq-suitability-active', 'wathiq-suitability-wiping');
+  }, [isMounted, isEntryWiping, pageRoot]);
 
   useLayoutEffect(() => {
     if (isMounted || !restoreFocusOnCloseRef.current) return;
@@ -784,7 +803,18 @@ export default function ShopSuitabilityExperience({
   useEffect(() => {
     if (scene !== 'welcome') return undefined;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const timer = window.setTimeout(() => setScene('quiz'), reducedMotion ? 950 : 2380);
+    const timer = window.setTimeout(() => {
+      transitionLockRef.current = true;
+      setQuestionTransition('initial-entering');
+      setScene('quiz');
+      if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+      const firstGridEnterWait = reducedMotion ? 0 : 760 + (getQuizOptionRowCount(0) - 1) * 76 + 56;
+      transitionTimerRef.current = window.setTimeout(() => {
+        setQuestionTransition('idle');
+        transitionLockRef.current = false;
+        transitionTimerRef.current = 0;
+      }, firstGridEnterWait);
+    }, reducedMotion ? 950 : 2380);
     return () => window.clearTimeout(timer);
   }, [scene]);
 
@@ -916,7 +946,7 @@ export default function ShopSuitabilityExperience({
           description={questionDescriptions[step]}
           transition={questionTransition}
         />
-        <div key={step} className={'shop-suitability-question-scene' + (questionTransition === 'exiting' ? ' is-exiting' : questionTransition === 'entering' ? ' is-entering' : '')}
+        <div key={step} className={'shop-suitability-question-scene' + (questionTransition === 'exiting' ? ' is-exiting' : questionTransition === 'entering' || questionTransition === 'initial-entering' ? ' is-entering' : '')}
           aria-hidden={questionTransition === 'exiting'}
           data-direction={dir} data-movement={questionMovement}>
           {step === 0 ? <div className="shop-suitability-step">
@@ -1157,7 +1187,17 @@ export default function ShopSuitabilityExperience({
   if (!isMounted || typeof document === 'undefined' || !portalTarget || !pageRoot) return null;
 
   const experience = (
-    <div className="shop-suitability-experience-portal" dir={dir}>
+    <div className={'shop-suitability-experience-portal' + (isEntryWiping ? ' is-entry-wiping' : '')} dir={dir}>
+      {isEntryWiping ? (
+        <div
+          className="shop-suitability-entry-wipe"
+          aria-hidden="true"
+          style={origin ? {
+            '--wipe-origin-x': (origin.left + origin.width / 2) + 'px',
+            '--wipe-origin-y': (origin.top + origin.height / 2) + 'px',
+          } : undefined}
+        />
+      ) : null}
       <div
         ref={shellRef}
         className={'shop-suitability-experience-shell' + (isExpanded ? ' is-expanded' : '')}
@@ -1212,12 +1252,17 @@ export default function ShopSuitabilityExperience({
                   <div className="shop-suitability-welcome-symbol">
                     <img src="/wathiq-logo.png" alt="" />
                   </div>
-                  <h1><RevealText text={introText} /></h1>
+                  <div className="shop-suitability-question-title-viewport shop-suitability-welcome-title-viewport">
+                    <h1 className={'shop-suitability-question-title' + (scene === 'welcome' ? ' is-rolling-in' : ' is-rolling-out')}>
+                      <RevealText key={scene === 'welcome' ? 'welcome-intro' : 'welcome-intro-exit'} text={introText} />
+                    </h1>
+                  </div>
                 </section>
                 <section
                   className={
                     'shop-suitability-question-panel' +
                     (scene === 'quiz' || scene === 'completing' ? ' is-active' : ' is-prepared') +
+                    (questionTransition === 'initial-entering' ? ' is-initial-entering' : '') +
                     (scene === 'completing' ? ' is-completing' : '')
                   }
                   aria-hidden={scene !== 'quiz' && scene !== 'completing'}
