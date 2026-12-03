@@ -787,3 +787,13 @@
     transition:none !important;
   }
 }
+
+
+/* Let the final "don't know / none" choice complete the row whenever a step has an odd option count. */
+.shop-suitability-choice.glass-btn.is-full-row {
+  grid-column:1 / -1 !important;
+  justify-self:stretch !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+}

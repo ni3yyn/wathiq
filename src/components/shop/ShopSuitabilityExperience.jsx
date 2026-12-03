@@ -333,11 +333,11 @@ function RevealText({ text }) {
   );
 }
 
-const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, index = 0, multiple = false }) {
+const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, index = 0, multiple = false, fullRow = false }) {
   return (
     <button
       type="button"
-      className={'shop-suitability-choice glass-btn' + (active ? ' is-selected' : '') + (multiple ? ' is-multi-select' : '')}
+      className={'shop-suitability-choice glass-btn' + (active ? ' is-selected' : '') + (multiple ? ' is-multi-select' : '') + (fullRow ? ' is-full-row' : '')}
       aria-pressed={active}
       onClick={onClick}
       dir={dir}
@@ -352,6 +352,7 @@ const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir
   && previous.dir === next.dir
   && previous.index === next.index
   && previous.multiple === next.multiple
+  && previous.fullRow === next.fullRow
 ));
 
 export default function ShopSuitabilityExperience({
@@ -805,6 +806,7 @@ export default function ShopSuitabilityExperience({
         ))}
         <ChoiceButton
           index={items.length}
+          fullRow={(items.length + 1) % 2 === 1}
           active={false}
           onClick={() => {
             setProfile((current) => ({
@@ -839,6 +841,7 @@ export default function ShopSuitabilityExperience({
               {SKIN_TYPES.map((item,index)=><ChoiceButton key={item.id} index={index} active={profile.skinType===item.id}
                 onClick={()=>{updateProfile('skinType',item.id);setErrorCode('');transitionToStep(1);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
               <ChoiceButton index={SKIN_TYPES.length}
+                fullRow={(SKIN_TYPES.length + 1) % 2 === 1}
                 active={profile.skinType === null}
                 onClick={()=>{updateProfile('skinType',null);setErrorCode('');transitionToStep(1);}} dir={dir}>{copy.dontKnow}</ChoiceButton>
             </div>
@@ -876,6 +879,7 @@ export default function ShopSuitabilityExperience({
                   scheduleAutoAdvance();
                 }} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
               <ChoiceButton index={ALLERGIES.length}
+                fullRow={(ALLERGIES.length + 1) % 2 === 1}
                 active={false}
                 onClick={() => {
                   clearAutoAdvance();
