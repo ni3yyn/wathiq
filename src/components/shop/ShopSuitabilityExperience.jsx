@@ -364,16 +364,20 @@ function QuestionRoll({ text, description, transition }) {
 
 const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, index = 0, multiple = false, fullRow = false }) {
   return (
-    <button
-      type="button"
-      className={'shop-suitability-choice glass-btn' + (active ? ' is-selected' : '') + (multiple ? ' is-multi-select' : '') + (fullRow ? ' is-full-row' : '')}
-      aria-pressed={active}
-      onClick={onClick}
-      dir={dir}
-      style={{ '--option-index': index }}
+    <div
+      className={'shop-suitability-option-motion' + (fullRow ? ' is-full-row' : '')}
+      style={{ '--option-row': Math.floor(index / 2) }}
     >
-      <span className="shop-suitability-choice-label">{children}</span>
-    </button>
+      <button
+        type="button"
+        className={'shop-suitability-choice glass-btn' + (active ? ' is-selected' : '') + (multiple ? ' is-multi-select' : '') + (fullRow ? ' is-full-row' : '')}
+        aria-pressed={active}
+        onClick={onClick}
+        dir={dir}
+      >
+        <span className="shop-suitability-choice-label">{children}</span>
+      </button>
+    </div>
   );
 }, (previous, next) => (
   previous.active === next.active
@@ -514,8 +518,8 @@ export default function ShopSuitabilityExperience({
         setQuestionTransition('idle');
         transitionLockRef.current = false;
         transitionTimerRef.current = 0;
-      }, 650);
-    }, 470);
+      }, 760);
+    }, 500);
   }, [clearAutoAdvance, step]);
 
   const submitQuiz = useCallback((profileToSubmit = profile) => {
@@ -558,7 +562,7 @@ export default function ShopSuitabilityExperience({
     transitionTimerRef.current = window.setTimeout(() => {
       setQuestionTransition('idle');
       transitionTimerRef.current = 0;
-    }, 560);
+    }, 760);
   }, [clearAutoAdvance]);
 
   const closeExperience = useCallback((notifyParent = true) => {
@@ -816,7 +820,10 @@ export default function ShopSuitabilityExperience({
 
   const renderConditionGroup = (items) => (
     <section className="shop-suitability-group">
-      <div className="shop-suitability-options">
+      <div
+        className="shop-suitability-options"
+        style={{ '--option-row-count': Math.ceil((items.length + 1) / 2) }}
+      >
         {items.map((item, index) => (
           <ChoiceButton
             key={item.id}
@@ -882,6 +889,7 @@ export default function ShopSuitabilityExperience({
           {step === 0 ? <div className="shop-suitability-step">
             <div
               className="shop-suitability-options shop-suitability-options--skin"
+              style={{ '--option-row-count': Math.ceil((SKIN_TYPES.length + 1) / 2) }}
             >
               {SKIN_TYPES.map((item,index)=><ChoiceButton key={item.id} index={index} active={profile.skinType===item.id}
                 onClick={()=>{updateProfile('skinType',item.id);setErrorCode('');transitionToStep(1);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
@@ -894,6 +902,7 @@ export default function ShopSuitabilityExperience({
           {step === 1 ? <div className="shop-suitability-step">
             <div
               className="shop-suitability-options shop-suitability-options--scalp"
+              style={{ '--option-row-count': Math.ceil((SCALP_TYPES.length + 1) / 2) }}
             >
               {SCALP_TYPES.map((item,index)=><ChoiceButton key={item.id} index={index} active={profile.scalpType===item.id}
                 onClick={()=>{updateProfile('scalpType',item.id);setScalpTouched(true);transitionToStep(2);}} dir={dir}>{localLabel(item,lang)}</ChoiceButton>)}
@@ -912,7 +921,10 @@ export default function ShopSuitabilityExperience({
             {renderConditionGroup(conditionGroups.other)}
           </div> : null}
           {step === 5 ? <div className="shop-suitability-step">
-            <div className="shop-suitability-options shop-suitability-options--allergies">
+            <div
+              className="shop-suitability-options shop-suitability-options--allergies"
+              style={{ '--option-row-count': Math.ceil((ALLERGIES.length + 1) / 2) }}
+            >
               {ALLERGIES.map((item,index)=><ChoiceButton key={item.id} index={index} multiple active={profile.allergies.includes(item.id)}
                 onClick={() => {
                   toggleArrayValue('allergies', item.id);

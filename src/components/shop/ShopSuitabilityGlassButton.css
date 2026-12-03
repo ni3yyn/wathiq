@@ -797,3 +797,113 @@
   min-width:0 !important;
   max-width:none !important;
 }
+
+
+/* Option rows own their motion; glass buttons retain their independent selected/press transforms. */
+.shop-suitability-options {
+  -webkit-mask-image:linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0,0,0,.72) 7%,
+    #000 20%,
+    #000 80%,
+    rgba(0,0,0,.72) 93%,
+    transparent 100%
+  );
+  mask-image:linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0,0,0,.72) 7%,
+    #000 20%,
+    #000 80%,
+    rgba(0,0,0,.72) 93%,
+    transparent 100%
+  );
+}
+
+.shop-suitability-options > .shop-suitability-option-motion {
+  display:block;
+  width:100%;
+  min-width:0;
+  align-self:stretch;
+  justify-self:stretch;
+  will-change:transform,opacity;
+}
+
+.shop-suitability-options > .shop-suitability-option-motion.is-full-row {
+  grid-column:1 / -1;
+}
+
+.shop-suitability-option-motion > .shop-suitability-choice.glass-btn {
+  animation:none !important;
+  animation-delay:0s !important;
+}
+
+.shop-suitability-question-panel.is-active .shop-suitability-question-scene:not(.is-exiting) .shop-suitability-option-motion {
+  animation:suitability-option-cascade-in 560ms cubic-bezier(.22,1,.36,1) both;
+  animation-delay:calc(var(--option-row,0) * 58ms + 28ms);
+}
+
+.shop-suitability-question-panel.is-active .shop-suitability-question-scene.is-exiting .shop-suitability-option-motion {
+  animation:suitability-option-cascade-out 310ms cubic-bezier(.4,0,.2,1) both;
+  animation-delay:calc((var(--option-row-count,1) - var(--option-row,0) - 1) * 55ms + 8ms);
+}
+
+@keyframes suitability-option-cascade-in {
+  0% {
+    opacity:0;
+    transform:translate3d(0,14px,0) scale(.965);
+  }
+  68% {
+    opacity:1;
+    transform:translate3d(0,-1px,0) scale(1.006);
+  }
+  100% {
+    opacity:1;
+    transform:translate3d(0,0,0) scale(1);
+  }
+}
+
+@keyframes suitability-option-cascade-out {
+  0% {
+    opacity:1;
+    transform:translate3d(0,0,0) scale(1);
+  }
+  100% {
+    opacity:0;
+    transform:translate3d(0,-11px,0) scale(.985);
+  }
+}
+
+/* Keep the question title as the only moving headline; option rows handle their own cascade. */
+.shop-suitability-question-panel.is-active .shop-suitability-question-scene.is-exiting,
+.shop-suitability-question-panel.is-active .shop-suitability-question-scene.is-entering {
+  animation:none !important;
+}
+
+@media (max-width:760px) {
+  .shop-suitability-option-motion {
+    transform-origin:50% 50%;
+  }
+
+  .shop-suitability-question-panel.is-active .shop-suitability-question-scene:not(.is-exiting) .shop-suitability-option-motion {
+    animation-duration:540ms;
+    animation-delay:calc(var(--option-row,0) * 54ms + 24ms);
+  }
+
+  .shop-suitability-question-panel.is-active .shop-suitability-question-scene.is-exiting .shop-suitability-option-motion {
+    animation-duration:300ms;
+    animation-delay:calc((var(--option-row-count,1) - var(--option-row,0) - 1) * 50ms + 6ms);
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .shop-suitability-options > .shop-suitability-option-motion,
+  .shop-suitability-question-panel.is-active .shop-suitability-question-scene:not(.is-exiting) .shop-suitability-option-motion,
+  .shop-suitability-question-panel.is-active .shop-suitability-question-scene.is-exiting .shop-suitability-option-motion {
+    animation:none !important;
+    transform:none !important;
+    opacity:1 !important;
+    will-change:auto;
+  }
+}
