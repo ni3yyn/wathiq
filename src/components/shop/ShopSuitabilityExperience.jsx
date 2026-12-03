@@ -604,7 +604,7 @@ export default function ShopSuitabilityExperience({
       transitionTimerRef.current = 0;
     }
     setAdvanceDelay(0);
-    setIsEntryWiping(true);
+    setIsEntryWiping(false);
     setIsExpanded(false);
     transitionLockRef.current = false;
     setScene('closing');
@@ -692,7 +692,7 @@ export default function ShopSuitabilityExperience({
 
     isMountedRef.current = true;
     setIsMounted(true);
-    setIsEntryWiping(false);
+    setIsEntryWiping(true);
     setIsExpanded(false);
     setScene('expanding');
     setQuestionTransition('idle');
