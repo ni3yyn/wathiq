@@ -594,6 +594,7 @@ export default function ShopSuitabilityExperience({
       return;
     }
     closingRef.current = true;
+    setBrandFlight(null);
     requestSequence.current += 1;
     clearAutoAdvance();
     if (expansionTimerRef.current) {
@@ -694,6 +695,7 @@ export default function ShopSuitabilityExperience({
     // The product-details flow is the reference: no separate wipe overlay or delayed scene swap.
 
     isMountedRef.current = true;
+    setBrandFlight(null);
     setIsMounted(true);
     setIsEntryWiping(false);
     setIsExpanded(false);
@@ -811,7 +813,7 @@ export default function ShopSuitabilityExperience({
   }, [scene, step]);
 
   useLayoutEffect(() => {
-    if (scene !== 'welcome') return undefined;
+    if (scene !== 'welcome' || brandFlight) return undefined;
     const source = welcomeLogoRef.current;
     const target = topbarLogoRef.current;
     if (!source || !target) return undefined;
@@ -827,11 +829,11 @@ export default function ShopSuitabilityExperience({
       scale: to.width / from.width,
     });
     return undefined;
-  }, [scene]);
+  }, [scene, brandFlight]);
 
   useEffect(() => {
     if (!brandFlight) return undefined;
-    const timer = window.setTimeout(() => setBrandFlight(null), 3300);
+    const timer = window.setTimeout(() => setBrandFlight(null), 3250);
     return () => window.clearTimeout(timer);
   }, [brandFlight]);
 
@@ -1271,7 +1273,7 @@ export default function ShopSuitabilityExperience({
         </span>
         <div className="shop-suitability-experience-canvas">
           <div className="shop-suitability-experience-topbar">
-            <div className={'shop-suitability-experience-brand' + (scene === 'welcome' ? ' is-hidden' : '') + (brandFlight ? ' is-logo-in-flight' : '')} aria-label="وثيق">
+            <div className={'shop-suitability-experience-brand' + (scene === 'expanding' || scene === 'welcome' || Boolean(brandFlight) ? ' is-hidden' : '')} aria-label="وثيق">
               <img ref={topbarLogoRef} src="/wathiq-logo.png" alt="" />
               <span className="shop-suitability-experience-brand-word" dir="rtl">وثيق</span>
             </div>
@@ -1301,7 +1303,7 @@ export default function ShopSuitabilityExperience({
                   className={'shop-suitability-welcome' + (scene === 'welcome' ? ' is-active' : ' is-leaving')}
                   aria-hidden={scene !== 'welcome'}
                 >
-                  <div className="shop-suitability-welcome-symbol">
+                  <div className={'shop-suitability-welcome-symbol' + (brandFlight ? ' is-logo-in-flight' : '')}>
                     <img ref={welcomeLogoRef} src="/wathiq-logo.png" alt="" />
                   </div>
                   <div className="shop-suitability-question-title-viewport shop-suitability-welcome-title-viewport">
