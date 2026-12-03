@@ -447,7 +447,6 @@ export default function ShopSuitabilityExperience({
   const closingRef = useRef(false);
   const closeTimerRef = useRef(0);
   const expansionTimerRef = useRef(0);
-  const entryLandingSceneRef = useRef('welcome');
   const advanceTimerRef = useRef(0);
   const transitionTimerRef = useRef(0);
   const thankYouEnteredAtRef = useRef(0);
@@ -689,14 +688,12 @@ export default function ShopSuitabilityExperience({
       height: 58,
       ...anchorStyle,
     });
-    // Reveal the backdrop first. Mount the welcome scene only after the circle fills the viewport.
-    // The shell stays full-screen from its first frame; it never grows out of a square.
+    // Reveal the full-screen experience from the trigger without resizing the shell.
     isMountedRef.current = true;
     setBrandFlight(null);
     setIsMounted(true);
     setIsEntryWiping(true);
     setIsExpanded(true);
-    setScene('expanding');
     setQuestionTransition('idle');
     setAdvanceDelay(0);
     setStep(0);
@@ -717,7 +714,7 @@ export default function ShopSuitabilityExperience({
       setErrorCode('');
       setPhase('quiz');
     }
-    entryLandingSceneRef.current = landingScene;
+    setScene(landingScene);
     clearAutoAdvance();
     if (transitionTimerRef.current) {
       window.clearTimeout(transitionTimerRef.current);
@@ -727,9 +724,8 @@ export default function ShopSuitabilityExperience({
     // Fallback only; animationend normally hands off at the exact final frame.
     expansionTimerRef.current = window.setTimeout(() => {
       setIsEntryWiping(false);
-      setScene(entryLandingSceneRef.current);
       expansionTimerRef.current = 0;
-    }, 1500);
+    }, 2100);
 
     return () => {
       requestSequence.current += 1;
@@ -1209,7 +1205,7 @@ export default function ShopSuitabilityExperience({
   const entryWipeStyle = origin ? {
     '--wipe-origin-x': (origin.left + origin.width / 2) + 'px',
     '--wipe-origin-y': (origin.top + origin.height / 2) + 'px',
-    '--wipe-duration': '860ms',
+    '--wipe-duration': '1500ms',
   } : undefined;
 
   if (!isMounted || typeof document === 'undefined' || !portalTarget || !pageRoot) return null;
@@ -1218,11 +1214,11 @@ export default function ShopSuitabilityExperience({
     <div
       className={'shop-suitability-experience-portal' + (isEntryWiping ? ' is-entry-wiping' : '')}
       dir={dir}
+      style={isEntryWiping ? entryWipeStyle : undefined}
     >
       {isEntryWiping ? (
         <div
           className="shop-suitability-entry-backdrop"
-          style={entryWipeStyle}
           aria-hidden="true"
           onAnimationEnd={(event) => {
             if (event.animationName !== 'suitability-entry-backdrop-reveal') return;
@@ -1231,7 +1227,6 @@ export default function ShopSuitabilityExperience({
               expansionTimerRef.current = 0;
             }
             setIsEntryWiping(false);
-            setScene(entryLandingSceneRef.current);
           }}
         />
       ) : null}
