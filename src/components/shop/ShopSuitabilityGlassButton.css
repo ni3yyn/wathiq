@@ -664,14 +664,13 @@
 
 /* Selection is a soft light around the glass, never a filled surface. */
 .shop-suitability-choice.glass-btn.is-selected {
-  border:1px solid rgba(54,157,94,.62) !important;
+  border-color:rgba(255,255,255,.94) !important;
   background:transparent !important;
   color:#174b33 !important;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.92),
     inset 0 0 0 1px rgba(255,255,255,.48),
     inset 0 0 10px rgba(89,190,122,.075),
-    0 0 0 1px rgba(65,166,103,.19),
     0 0 8px 1px rgba(65,166,103,.19),
     0 0 18px 2px rgba(65,166,103,.105) !important;
   transform:translate3d(0,0,0) scale(1.018) !important;
@@ -698,13 +697,12 @@
 
 /* Multi-select buttons receive a slightly clearer halo without changing size or fill. */
 .shop-suitability-choice.glass-btn.is-multi-select.is-selected {
-  border-color:rgba(47,151,88,.78) !important;
+  border-color:rgba(255,255,255,.94) !important;
   background:transparent !important;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.96),
     inset 0 0 0 1px rgba(255,255,255,.56),
     inset 0 0 12px rgba(89,190,122,.09),
-    0 0 0 1px rgba(65,166,103,.23),
     0 0 10px 1px rgba(65,166,103,.22),
     0 0 20px 3px rgba(65,166,103,.12) !important;
   transform:translate3d(0,0,0) scale(1.02) !important;
@@ -725,7 +723,6 @@
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,.96),
       inset 0 0 12px rgba(89,190,122,.11),
-      0 0 0 1px rgba(65,166,103,.25),
       0 0 12px 2px rgba(65,166,103,.25),
       0 0 24px 4px rgba(65,166,103,.14) !important;
   }
@@ -745,7 +742,7 @@
 .shop-suitability-choice.glass-btn.is-selected:active,
 .shop-suitability-choice.glass-btn.is-selected:hover:active,
 .shop-suitability-choice.glass-btn.is-multi-select.is-selected:active {
-  border-color:rgba(43,142,83,.82) !important;
+  border-color:rgba(255,255,255,.94) !important;
   background:transparent !important;
   transform:translate3d(0,0,0) scale(.945) !important;
   box-shadow:
