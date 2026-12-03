@@ -691,7 +691,6 @@ export default function ShopSuitabilityExperience({
     });
     // Reveal the backdrop first. Mount the welcome scene only after the circle fills the viewport.
     // The shell stays full-screen from its first frame; it never grows out of a square.
-    entryLandingSceneRef.current = landingScene;
     isMountedRef.current = true;
     setBrandFlight(null);
     setIsMounted(true);
@@ -718,6 +717,7 @@ export default function ShopSuitabilityExperience({
       setErrorCode('');
       setPhase('quiz');
     }
+    entryLandingSceneRef.current = landingScene;
     clearAutoAdvance();
     if (transitionTimerRef.current) {
       window.clearTimeout(transitionTimerRef.current);
