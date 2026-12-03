@@ -105,7 +105,6 @@ const COPY = {
     recommendationNote: 'هذه مقارنة أولية لقائمة المكونات وليست تشخيصاً طبياً.',
     scoreNotAvailable: 'غير متاح',
     skinRequired: 'اختاري نوع بشرتك للمتابعة.',
-    progress: 'الخطوة',
   },
   en: {
     titleBulk: 'Find what suits your skin',
@@ -163,7 +162,6 @@ const COPY = {
     recommendationNote: 'This is an initial ingredient-list comparison, not a medical diagnosis.',
     scoreNotAvailable: 'Not available',
     skinRequired: 'Choose your skin type to continue.',
-    progress: 'Step',
   },
   fr: {
     titleBulk: 'Des soins adaptés à votre peau',
@@ -221,7 +219,6 @@ const COPY = {
     recommendationNote: 'Il s’agit d’une comparaison initiale de la liste INCI, pas d’un diagnostic médical.',
     scoreNotAvailable: 'Indisponible',
     skinRequired: 'Choisissez votre type de peau pour continuer.',
-    progress: 'Étape',
   },
 };
 
@@ -824,12 +821,8 @@ export default function ShopSuitabilityExperience({
   );
 
   const renderQuiz = () => {
-    const questionCount = 6;
     return (
       <div className="shop-suitability-quiz" dir={dir}>
-        <div className="shop-suitability-progress" style={{ '--question-count': questionCount }} aria-label={copy.progress + ' ' + (step + 1) + ' / ' + questionCount}>
-          {Array.from({ length: questionCount }, (_, index) => <span key={index} className={index <= step ? 'is-active' : ''} />)}
-        </div>
         <div key={step} className={'shop-suitability-question-scene' + (questionTransition === 'exiting' ? ' is-exiting' : questionTransition === 'entering' ? ' is-entering' : '')}
           aria-hidden={questionTransition === 'exiting'}
           data-direction={dir} data-movement={questionMovement}>
