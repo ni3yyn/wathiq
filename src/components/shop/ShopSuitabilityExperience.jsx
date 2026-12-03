@@ -721,7 +721,7 @@ export default function ShopSuitabilityExperience({
       expansionFrameRefs.current.push(firstFrame);
     }
 
-    const openingDuration = useCircularWipe ? 920 : reducedMotion ? 0 : 860;
+    const openingDuration = useCircularWipe ? 960 : reducedMotion ? 0 : 860;
     expansionTimerRef.current = window.setTimeout(() => {
       setIsEntryWiping(false);
       setScene(landingScene);

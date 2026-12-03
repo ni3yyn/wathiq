@@ -1804,3 +1804,31 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 @media (prefers-reduced-motion:reduce) {
   .shop-suitability-entry-wipe { display:none !important; animation:none !important; }
 }
+
+
+/* Keep the welcome's masked title roomy after the shared question viewport styles load. */
+.shop-suitability-welcome-title-viewport {
+  min-height:3.1em;
+  max-height:4em;
+}
+@media (max-width:760px) {
+  .shop-suitability-welcome-title-viewport {
+    min-height:3.6em;
+    max-height:4.7em;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-suitability-welcome-symbol,
+  .shop-suitability-welcome-title-viewport .shop-suitability-question-title,
+  .shop-suitability-question-title.is-rolling-in {
+    animation:none !important;
+    opacity:1 !important;
+    transform:none !important;
+  }
+  .shop-suitability-welcome-title-viewport .shop-suitability-question-title.is-rolling-out {
+    animation:none !important;
+    opacity:0 !important;
+    transform:none !important;
+  }
+  .shop-suitability-welcome.is-leaving { opacity:0 !important; }
+}
