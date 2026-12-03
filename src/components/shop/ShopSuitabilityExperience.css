@@ -858,15 +858,15 @@
   aspect-ratio:1;
   flex:0 0 auto;
   place-items:center;
-  border:1px solid rgba(255,255,255,.9);
-  border-radius:32px 32px 32px 12px;
-  background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(239,250,241,.42));
+  border:1px solid rgba(255,255,255,.92);
+  border-radius:34px 34px 34px 13px;
+  background:linear-gradient(145deg,rgba(248,255,222,.82),rgba(225,247,226,.62));
   box-shadow:
     inset 0 1.5px 0 rgba(255,255,255,.98),
-    inset 0 0 0 1px rgba(255,255,255,.45),
-    inset 0 -10px 24px rgba(113,184,135,.08),
+    inset 0 0 0 1px rgba(255,255,255,.52),
+    inset 0 -10px 24px rgba(113,184,135,.13),
     0 15px 42px -25px rgba(34,104,65,.32),
-    0 0 34px rgba(117,194,143,.15);
+    0 0 34px rgba(117,194,143,.19);
   opacity:0;
   transform:scale(.72) rotate(-7deg);
   animation:suitability-completion-mark-pop 760ms cubic-bezier(.16,1,.3,1) 90ms both;
@@ -883,19 +883,41 @@
 }
 .shop-suitability-completion-mark svg {
   display:block;
-  width:58%;
-  height:58%;
+  width:76%;
+  height:76%;
   overflow:visible;
 }
-.shop-suitability-completion-mark svg path {
+.shop-suitability-completion-mark .completion-mascot-pump {
+  fill:url(#wathiq-completion-pump);
+  stroke:#348653;
+  stroke-width:1.6;
+  stroke-linejoin:round;
+}
+.shop-suitability-completion-mark .completion-mascot-body {
+  fill:url(#wathiq-completion-shell);
+  stroke:#348653;
+  stroke-width:1.7;
+  stroke-linejoin:round;
+}
+.shop-suitability-completion-mark .completion-mascot-neck-highlight,
+.shop-suitability-completion-mark .completion-mascot-body-glint {
   fill:none;
-  stroke:#32875a;
-  stroke-width:6;
+  stroke:rgba(255,255,231,.9);
+  stroke-linecap:round;
+}
+.shop-suitability-completion-mark .completion-mascot-neck-highlight { stroke-width:2.2; }
+.shop-suitability-completion-mark .completion-mascot-body-glint { stroke-width:3.2; opacity:.8; }
+.shop-suitability-completion-mark .completion-mascot-eye { fill:#123d2d; }
+.shop-suitability-completion-mark .completion-mascot-eye-glint { fill:#fffde8; }
+.shop-suitability-completion-mark .completion-mascot-smile {
+  fill:none;
+  stroke:#123d2d;
+  stroke-width:4.1;
   stroke-linecap:round;
   stroke-linejoin:round;
-  stroke-dasharray:66;
-  stroke-dashoffset:66;
-  animation:suitability-completion-check 440ms cubic-bezier(.2,.8,.2,1) 330ms both;
+  stroke-dasharray:48;
+  stroke-dashoffset:48;
+  animation:suitability-completion-smile 520ms cubic-bezier(.2,.8,.2,1) 330ms both;
 }
 .shop-suitability-completion-spark {
   position:absolute;
@@ -1033,7 +1055,7 @@
   40% { opacity:.68; }
   100% { opacity:0; transform:scale(1.24); }
 }
-@keyframes suitability-completion-check {
+@keyframes suitability-completion-smile {
   to { stroke-dashoffset:0; }
 }
 @keyframes suitability-completion-spark {
