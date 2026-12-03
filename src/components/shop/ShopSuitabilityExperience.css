@@ -1931,3 +1931,54 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     top:20px;
   }
 }
+
+
+/* Mobile quiz typography and spacing refinement: title and choices move independently. */
+@media (max-width:760px) {
+  .shop-suitability-question {
+    top:36px;
+  }
+  .shop-suitability-question h2 {
+    font-size:clamp(1.62rem,6.4vw,2.1rem);
+    line-height:1.24;
+  }
+  .shop-suitability-question-title-viewport {
+    min-height:2.55em;
+    max-height:2.7em;
+  }
+  .shop-suitability-question-scene {
+    margin-top:12px;
+  }
+}
+
+@media (max-width:420px) {
+  .shop-suitability-question {
+    top:32px;
+  }
+  .shop-suitability-question h2 {
+    font-size:clamp(1.5rem,6vw,1.85rem);
+  }
+  .shop-suitability-question-title-viewport {
+    min-height:2.5em;
+    max-height:2.6em;
+  }
+  .shop-suitability-question-scene {
+    margin-top:10px;
+  }
+}
+
+@media (max-width:760px) and (max-height:640px) {
+  .shop-suitability-question {
+    top:24px;
+  }
+  .shop-suitability-question h2 {
+    font-size:clamp(1.42rem,5.7vw,1.75rem);
+  }
+  .shop-suitability-question-title-viewport {
+    min-height:2.4em;
+    max-height:2.5em;
+  }
+  .shop-suitability-question-scene {
+    margin-top:8px;
+  }
+}
