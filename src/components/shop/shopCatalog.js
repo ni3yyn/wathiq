@@ -17,7 +17,7 @@ export const SHOP_PRODUCT_TYPES = [
 ];
 
 export const resolveShopProductType = (value) => {
-  const candidate = String(value || '').trim().toLowerCase().replace(/\\s+/g, '_');
+  const candidate = String(value || '').trim().toLowerCase().replace(/\s+/g, '_');
   return /^[a-z][a-z0-9_-]{0,63}$/.test(candidate) ? candidate : 'lotion_cream';
 };
 
@@ -26,7 +26,7 @@ export const getShopProductType = (value) => {
   const matched = SHOP_PRODUCT_TYPES.find((type) => type.id === id);
   if (matched) return matched;
 
-  const fallback = id.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+  const fallback = id.replace(/[_-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
   return { id, label: { ar: fallback, fr: fallback, en: fallback } };
 };
 
