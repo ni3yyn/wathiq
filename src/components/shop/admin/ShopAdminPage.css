@@ -3866,3 +3866,30 @@
     transition: none !important;
   }
 }
+
+
+.shop-admin-products-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 0 0 auto;
+}
+.shop-admin-image-queue-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgba(8, 123, 91, .25);
+  color: var(--sa-accent-dark);
+  font-size: .75rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.shop-admin-image-queue-link:hover { border-color: var(--sa-accent); color: var(--sa-ink); }
+@media (max-width: 620px) {
+  .shop-admin-products-heading-actions { gap: 7px; }
+  .shop-admin-image-queue-link { min-height: 35px; padding: 0 5px; font-size: .68rem; }
+}
