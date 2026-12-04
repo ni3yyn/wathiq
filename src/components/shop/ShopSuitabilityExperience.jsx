@@ -443,7 +443,6 @@ export default function ShopSuitabilityExperience({
   const [advanceDelay, setAdvanceDelay] = useState(0);
   const [advanceToken, setAdvanceToken] = useState(0);
   const stepRef = useRef(step);
-  stepRef.current = step;
   const transitionLockRef = useRef(false);
   const requestSequence = useRef(0);
   const isMountedRef = useRef(false);
