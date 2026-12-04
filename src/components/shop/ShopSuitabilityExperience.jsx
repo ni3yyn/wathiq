@@ -442,6 +442,8 @@ export default function ShopSuitabilityExperience({
   const [scalpTouched, setScalpTouched] = useState(false);
   const [advanceDelay, setAdvanceDelay] = useState(0);
   const [advanceToken, setAdvanceToken] = useState(0);
+  const stepRef = useRef(step);
+  stepRef.current = step;
   const transitionLockRef = useRef(false);
   const requestSequence = useRef(0);
   const isMountedRef = useRef(false);
@@ -531,7 +533,8 @@ export default function ShopSuitabilityExperience({
   }, [mode, productId]);
 
   const transitionToStep = useCallback((nextStep, { fromHistory = false } = {}) => {
-    if (transitionLockRef.current || nextStep < 0 || nextStep > 5 || nextStep === step) return;
+    const currentStep = stepRef.current;
+    if (transitionLockRef.current || nextStep < 0 || nextStep > 5 || nextStep === currentStep) return;
     transitionLockRef.current = true;
     clearAutoAdvance();
     if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
@@ -549,10 +552,11 @@ export default function ShopSuitabilityExperience({
       historyDepthRef.current += 1;
     }
 
-    setQuestionMovement(nextStep >= step ? 'forward' : 'backward');
+    setQuestionMovement(nextStep >= currentStep ? 'forward' : 'backward');
+    stepRef.current = nextStep;
     setAdvanceDelay(0);
     setQuestionTransition('exiting');
-    const outgoingRows = getQuizOptionRowCount(step);
+    const outgoingRows = getQuizOptionRowCount(currentStep);
     const incomingRows = getQuizOptionRowCount(nextStep);
     const exitDuration = 360;
     const exitRowStagger = 36;
@@ -561,6 +565,7 @@ export default function ShopSuitabilityExperience({
     const exitWait = exitDuration + (outgoingRows - 1) * exitRowStagger + 16;
     const enterWait = enterDuration + (incomingRows - 1) * enterRowStagger + 56;
     transitionTimerRef.current = window.setTimeout(() => {
+      stepRef.current = nextStep;
       setStep(nextStep);
       setQuestionTransition('entering');
       transitionTimerRef.current = window.setTimeout(() => {
@@ -569,7 +574,7 @@ export default function ShopSuitabilityExperience({
         transitionTimerRef.current = 0;
       }, enterWait);
     }, exitWait);
-  }, [clearAutoAdvance, step]);
+  }, [clearAutoAdvance]);
 
   const submitQuiz = useCallback((profileToSubmit = profile) => {
     const safeProfile = {
@@ -660,6 +665,7 @@ export default function ShopSuitabilityExperience({
     requestSequence.current += 1;
     transitionLockRef.current = false;
     setProfile(EMPTY_PROFILE);
+    stepRef.current = 0;
     setStep(0);
     setScalpTouched(false);
     setAdvanceDelay(0);
@@ -740,6 +746,7 @@ export default function ShopSuitabilityExperience({
     setIsExpanded(true);
     setQuestionTransition('idle');
     setAdvanceDelay(0);
+    stepRef.current = 0;
     setStep(0);
     setScalpTouched(false);
 
@@ -819,20 +826,34 @@ export default function ShopSuitabilityExperience({
       }
 
       const nextStep = Number(match[1]);
-      if (nextStep > step) historyDepthRef.current += 1;
-      else if (nextStep < step) historyDepthRef.current = Math.max(1, historyDepthRef.current - 1);
+      const currentStep = stepRef.current;
+      if (nextStep > currentStep) historyDepthRef.current += 1;
+      else if (nextStep < currentStep) historyDepthRef.current = Math.max(1, historyDepthRef.current - 1);
 
       if (scene !== 'quiz') {
         requestSequence.current += 1;
         setPhase('quiz');
         setScene('quiz');
       }
-      if (nextStep !== step) transitionToStep(nextStep, { fromHistory: true });
+
+      if (transitionLockRef.current) {
+        // A Back press during the staggered question handoff cancels that handoff
+        // cleanly instead of allowing its old timer to jump forward afterward.
+        if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+        transitionTimerRef.current = 0;
+        clearAutoAdvance();
+        transitionLockRef.current = false;
+        stepRef.current = nextStep;
+        setStep(nextStep);
+        setQuestionTransition('idle');
+      } else if (nextStep !== currentStep) {
+        transitionToStep(nextStep, { fromHistory: true });
+      }
     };
 
     window.addEventListener('hashchange', handleQuizHistoryBack);
     return () => window.removeEventListener('hashchange', handleQuizHistoryBack);
-  }, [isMounted, step, scene, closeExperience, transitionToStep]);
+  }, [isMounted, scene, closeExperience, transitionToStep, clearAutoAdvance]);
 
   useLayoutEffect(() => {
     if (isMounted || !restoreFocusOnCloseRef.current) return;
