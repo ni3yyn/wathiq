@@ -795,14 +795,22 @@ export default function ShopSuitabilityExperience({
   useLayoutEffect(() => {
     if (!pageRoot) return;
     if (isMounted) {
-      pageRoot.classList.add('is-suitability-active');
-      document.body.classList.add('wathiq-suitability-active');
-      if (isEntryWiping || isExitWiping) {
+      if (isExitWiping) {
+        // Restore the shop immediately while the quiz remains visually clipped above it.
+        pageRoot.classList.remove('is-suitability-active');
+        document.body.classList.remove('wathiq-suitability-active');
         pageRoot.classList.add('is-suitability-wiping');
         document.body.classList.add('wathiq-suitability-wiping');
       } else {
-        pageRoot.classList.remove('is-suitability-wiping');
-        document.body.classList.remove('wathiq-suitability-wiping');
+        pageRoot.classList.add('is-suitability-active');
+        document.body.classList.add('wathiq-suitability-active');
+        if (isEntryWiping) {
+          pageRoot.classList.add('is-suitability-wiping');
+          document.body.classList.add('wathiq-suitability-wiping');
+        } else {
+          pageRoot.classList.remove('is-suitability-wiping');
+          document.body.classList.remove('wathiq-suitability-wiping');
+        }
       }
       return;
     }
@@ -863,7 +871,7 @@ export default function ShopSuitabilityExperience({
   }, [isMounted, pageRoot]);
 
   useEffect(() => {
-    if (!isMounted) return undefined;
+    if (!isMounted || isExitWiping) return undefined;
     const previousBodyOverflow = document.body.style.overflow;
     const previousDocumentOverflow = document.documentElement.style.overflow;
     const activeLenis = lenisRef.current;
@@ -886,7 +894,7 @@ export default function ShopSuitabilityExperience({
       document.documentElement.style.overflow = previousDocumentOverflow;
       if (activeLenis && !lenisWasStopped) activeLenis.start?.();
     };
-  }, [isMounted, closeExperience]);
+  }, [isMounted, isExitWiping, closeExperience]);
 
   useLayoutEffect(() => {
     if (experienceScrollRef.current) experienceScrollRef.current.scrollTop = 0;
