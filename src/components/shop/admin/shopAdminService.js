@@ -96,17 +96,27 @@ const uploadCloudinaryImage = async (file) => {
 
 export const listShopProductsMissingImages = async () => {
   await requireShopAdmin();
-  const { data, error } = await supabase
-    .from('shop_products')
-    .select('id, name, image_url, image_search_note, created_at')
-    .order('created_at', { ascending: true });
-  if (error) throw error;
-  return (data || [])
+  const [productsResult, notesResult] = await Promise.all([
+    supabase
+      .from('shop_products')
+      .select('id, name, image_url, created_at')
+      .order('created_at', { ascending: true }),
+    supabase
+      .from('shop_product_image_notes')
+      .select('product_id, note'),
+  ]);
+  if (productsResult.error) throw productsResult.error;
+  if (notesResult.error) throw notesResult.error;
+
+  const notesByProduct = new Map(
+    (notesResult.data || []).map((item) => [item.product_id, item.note || ''])
+  );
+  return (productsResult.data || [])
     .filter((product) => !String(product.image_url || '').trim())
     .map((product) => ({
       id: product.id,
       name: product.name || {},
-      imageSearchNote: product.image_search_note || '',
+      imageSearchNote: notesByProduct.get(product.id) || '',
       createdAt: product.created_at,
     }));
 };
@@ -115,17 +125,28 @@ export const saveShopProductImageNote = async (productId, note) => {
   const user = await requireShopAdmin();
   if (!productId) throw new Error('SHOP_PRODUCT_NOT_FOUND');
   const normalizedNote = String(note || '').slice(0, 500);
+
+  if (!normalizedNote.trim()) {
+    const { error } = await supabase
+      .from('shop_product_image_notes')
+      .delete()
+      .eq('product_id', productId);
+    if (error) throw error;
+    return;
+  }
+
   const { data, error } = await supabase
-    .from('shop_products')
-    .update({
-      image_search_note: normalizedNote.trim() ? normalizedNote : null,
+    .from('shop_product_image_notes')
+    .upsert({
+      product_id: productId,
+      note: normalizedNote,
       updated_by: user.id,
-    })
-    .eq('id', productId)
-    .select('id')
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'product_id' })
+    .select('product_id')
     .maybeSingle();
   if (error) throw error;
-  if (!data?.id) throw new Error('SHOP_PRODUCT_NOT_FOUND');
+  if (!data?.product_id) throw new Error('SHOP_PRODUCT_NOTE_SAVE_FAILED');
 };
 
 export const uploadShopProductImage = async (productId, imageFile) => {
