@@ -901,43 +901,40 @@ export default function ShopSuitabilityExperience({
   }, [scene, step]);
 
   useEffect(() => {
-    if (scene !== 'welcome' || brandFlight) return undefined;
-    // Let the welcome mark settle above the greeting before it begins its handoff.
-    const timer = window.setTimeout(() => {
-      const source = welcomeLogoRef.current;
-      const target = topbarLogoRef.current;
-      if (!source || !target) return;
+    // The welcome scene is revealed by the circular wipe. Begin the logo
+    // handoff and question transition together on the wipe's final frame.
+    if (scene !== 'welcome' || isEntryWiping || brandFlight || closingRef.current) return undefined;
+
+    const source = welcomeLogoRef.current;
+    const target = topbarLogoRef.current;
+    if (source && target) {
       const from = source.getBoundingClientRect();
       const to = target.getBoundingClientRect();
-      if (!from.width || !to.width) return;
-      setBrandFlight({
-        top: from.top,
-        left: from.left,
-        size: from.width,
-        dx: (to.left + to.width / 2) - (from.left + from.width / 2),
-        dy: (to.top + to.height / 2) - (from.top + from.height / 2),
-        scale: to.width / from.width,
-      });
-    }, 1000);
-    return () => window.clearTimeout(timer);
-  }, [scene, brandFlight]);
+      if (from.width && to.width) {
+        setBrandFlight({
+          top: from.top,
+          left: from.left,
+          size: from.width,
+          dx: (to.left + to.width / 2) - (from.left + from.width / 2),
+          dy: (to.top + to.height / 2) - (from.top + from.height / 2),
+          scale: to.width / from.width,
+        });
+      }
+    }
 
-  useEffect(() => {
-    if (scene !== 'welcome') return undefined;
-    const timer = window.setTimeout(() => {
-      transitionLockRef.current = true;
-      setQuestionTransition('initial-entering');
-      setScene('quiz');
-      if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
-      const firstGridEnterWait = 760 + (getQuizOptionRowCount(0) - 1) * 76 + 56;
-      transitionTimerRef.current = window.setTimeout(() => {
-        setQuestionTransition('idle');
-        transitionLockRef.current = false;
-        transitionTimerRef.current = 0;
-      }, firstGridEnterWait);
-    }, 1000);
-    return () => window.clearTimeout(timer);
-  }, [scene]);
+    transitionLockRef.current = true;
+    setQuestionTransition('initial-entering');
+    setScene('quiz');
+    if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+    const firstGridEnterWait = 760 + (getQuizOptionRowCount(0) - 1) * 76 + 56;
+    transitionTimerRef.current = window.setTimeout(() => {
+      setQuestionTransition('idle');
+      transitionLockRef.current = false;
+      transitionTimerRef.current = 0;
+    }, firstGridEnterWait);
+
+    return undefined;
+  }, [scene, isEntryWiping, brandFlight]);
 
   useEffect(() => {
     if (scene === 'thank-you') thankYouEnteredAtRef.current = Date.now();
@@ -1407,7 +1404,7 @@ export default function ShopSuitabilityExperience({
                   className={'shop-suitability-welcome' + (scene === 'welcome' ? ' is-active' : ' is-leaving')}
                   aria-hidden={scene !== 'welcome'}
                 >
-                  <div className={'shop-suitability-welcome-symbol' + (brandFlight ? ' is-logo-in-flight' : '')}>
+                  <div className={'shop-suitability-welcome-symbol ' + (scene === 'welcome' ? 'is-rolling-in' : 'is-rolling-out') + (brandFlight ? ' is-logo-in-flight' : '')}>
                     <img ref={welcomeLogoRef} src="/wathiq-logo.png" alt="" />
                   </div>
                   <div className="shop-suitability-question-title-viewport shop-suitability-welcome-title-viewport">
