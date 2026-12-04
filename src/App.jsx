@@ -368,6 +368,7 @@ const WathiqRoutes = () => {
                   </AdminRoute>
               } />
 
+              <Route path="/admin/shop/images" element={<ShopAdminPage />} />
               <Route path="/admin/shop" element={<ShopAdminPage />} />
 
               <Route path="/contributions" element={
