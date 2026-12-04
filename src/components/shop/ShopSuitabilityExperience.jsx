@@ -435,6 +435,7 @@ export default function ShopSuitabilityExperience({
   const [isMounted, setIsMounted] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isEntryWiping, setIsEntryWiping] = useState(false);
+  const [isExitWiping, setIsExitWiping] = useState(false);
   const [origin, setOrigin] = useState(null);
   const [questionTransition, setQuestionTransition] = useState('idle');
   const [questionMovement, setQuestionMovement] = useState('forward');
@@ -449,6 +450,7 @@ export default function ShopSuitabilityExperience({
   const expansionTimerRef = useRef(0);
   const advanceTimerRef = useRef(0);
   const transitionTimerRef = useRef(0);
+  const historyDepthRef = useRef(0);
   const thankYouEnteredAtRef = useRef(0);
   const triggerElementRef = useRef(triggerElement);
   const onCloseRef = useRef(onClose);
@@ -528,11 +530,25 @@ export default function ShopSuitabilityExperience({
     }
   }, [mode, productId]);
 
-  const transitionToStep = useCallback((nextStep) => {
-    if (transitionLockRef.current || nextStep < 0 || nextStep > 5) return;
+  const transitionToStep = useCallback((nextStep, { fromHistory = false } = {}) => {
+    if (transitionLockRef.current || nextStep < 0 || nextStep > 5 || nextStep === step) return;
     transitionLockRef.current = true;
     clearAutoAdvance();
     if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+
+    // Every forward answer is a browser-history entry, so device/browser Back
+    // naturally walks through the quiz without adding any visible controls.
+    if (!fromHistory && isMountedRef.current && window.location.hash.startsWith('#wathiq-suitability-')) {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.hash = 'wathiq-suitability-' + nextStep;
+      window.history.pushState({
+        ...(window.history.state || {}),
+        wathiqSuitability: true,
+        wathiqSuitabilityStep: nextStep,
+      }, '', nextUrl.href);
+      historyDepthRef.current += 1;
+    }
+
     setQuestionMovement(nextStep >= step ? 'forward' : 'backward');
     setAdvanceDelay(0);
     setQuestionTransition('exiting');
@@ -605,20 +621,33 @@ export default function ShopSuitabilityExperience({
       transitionTimerRef.current = 0;
     }
     setAdvanceDelay(0);
+
+    // If the experience is closed by anything other than a history Back event,
+    // discard its step entries so they cannot re-open a stale quiz on Forward.
+    if (historyDepthRef.current > 0) {
+      const entriesToDiscard = historyDepthRef.current;
+      historyDepthRef.current = 0;
+      window.history.go(-entriesToDiscard);
+    }
+
     setIsEntryWiping(false);
-    setIsExpanded(false);
+    setIsExitWiping(true);
+    setIsExpanded(true);
     transitionLockRef.current = false;
     setScene('closing');
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    const exitDuration = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 24 : 940;
     closeTimerRef.current = window.setTimeout(() => {
       isMountedRef.current = false;
       setIsMounted(false);
+      setIsEntryWiping(false);
+      setIsExitWiping(false);
       setScene('closed');
       closingRef.current = false;
       restoreFocusOnCloseRef.current = true;
       if (notifyParent) onCloseRef.current?.();
       closeTimerRef.current = 0;
-    }, 900);
+    }, exitDuration);
   }, [clearAutoAdvance]);
 
   const restartExperience = useCallback(() => {
@@ -688,11 +717,26 @@ export default function ShopSuitabilityExperience({
       height: 58,
       ...anchorStyle,
     });
+    // Put a non-visual history marker above the shop entry. Each quiz step adds
+    // another marker, allowing Android and browser Back to move through answers.
+    if (!isMountedRef.current) {
+      historyDepthRef.current = 0;
+      const quizUrl = new URL(window.location.href);
+      quizUrl.hash = 'wathiq-suitability-0';
+      window.history.pushState({
+        ...(window.history.state || {}),
+        wathiqSuitability: true,
+        wathiqSuitabilityStep: 0,
+      }, '', quizUrl.href);
+      historyDepthRef.current = 1;
+    }
+
     // Reveal the full-screen experience from the trigger without resizing the shell.
     isMountedRef.current = true;
     setBrandFlight(null);
     setIsMounted(true);
     setIsEntryWiping(true);
+    setIsExitWiping(false);
     setIsExpanded(true);
     setQuestionTransition('idle');
     setAdvanceDelay(0);
@@ -746,7 +790,7 @@ export default function ShopSuitabilityExperience({
     if (isMounted) {
       pageRoot.classList.add('is-suitability-active');
       document.body.classList.add('wathiq-suitability-active');
-      if (isEntryWiping) {
+      if (isEntryWiping || isExitWiping) {
         pageRoot.classList.add('is-suitability-wiping');
         document.body.classList.add('wathiq-suitability-wiping');
       } else {
@@ -758,7 +802,37 @@ export default function ShopSuitabilityExperience({
 
     pageRoot.classList.remove('is-suitability-active', 'is-suitability-wiping');
     document.body.classList.remove('wathiq-suitability-active', 'wathiq-suitability-wiping');
-  }, [isMounted, isEntryWiping, pageRoot]);
+  }, [isMounted, isEntryWiping, isExitWiping, pageRoot]);
+
+  useEffect(() => {
+    if (!isMounted) return undefined;
+
+    const handleQuizHistoryBack = (event) => {
+      if (closingRef.current) return;
+      const nextUrl = new URL(event.newURL || window.location.href);
+      const match = nextUrl.hash.match(/^#wathiq-suitability-(\\d+)$/);
+
+      if (!match) {
+        historyDepthRef.current = 0;
+        closeExperience(true);
+        return;
+      }
+
+      const nextStep = Number(match[1]);
+      if (nextStep > step) historyDepthRef.current += 1;
+      else if (nextStep < step) historyDepthRef.current = Math.max(1, historyDepthRef.current - 1);
+
+      if (scene !== 'quiz') {
+        requestSequence.current += 1;
+        setPhase('quiz');
+        setScene('quiz');
+      }
+      if (nextStep !== step) transitionToStep(nextStep, { fromHistory: true });
+    };
+
+    window.addEventListener('hashchange', handleQuizHistoryBack);
+    return () => window.removeEventListener('hashchange', handleQuizHistoryBack);
+  }, [isMounted, step, scene, closeExperience, transitionToStep]);
 
   useLayoutEffect(() => {
     if (isMounted || !restoreFocusOnCloseRef.current) return;
@@ -1206,15 +1280,20 @@ export default function ShopSuitabilityExperience({
     '--wipe-origin-x': (origin.left + origin.width / 2) + 'px',
     '--wipe-origin-y': (origin.top + origin.height / 2) + 'px',
     '--wipe-duration': '1500ms',
+    '--wipe-exit-duration': window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? '1ms' : '900ms',
   } : undefined;
 
   if (!isMounted || typeof document === 'undefined' || !portalTarget || !pageRoot) return null;
 
   const experience = (
     <div
-      className={'shop-suitability-experience-portal' + (isEntryWiping ? ' is-entry-wiping' : '')}
+      className={
+        'shop-suitability-experience-portal' +
+        (isEntryWiping ? ' is-entry-wiping' : '') +
+        (isExitWiping ? ' is-exit-wiping' : '')
+      }
       dir={dir}
-      style={isEntryWiping ? entryWipeStyle : undefined}
+      style={isEntryWiping || isExitWiping ? entryWipeStyle : undefined}
     >
       {isEntryWiping ? (
         <div
