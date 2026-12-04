@@ -1759,8 +1759,9 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 
 /* The welcome mark becomes the persistent topbar identity. */
 .shop-suitability-experience-brand.is-hidden { visibility:hidden; }
-.shop-suitability-welcome-symbol.is-logo-in-flight img { opacity:0; }
-.shop-suitability-welcome-symbol img { transition:opacity 120ms ease; }
+/* App.css applies content-visibility:auto to every image. Keep the welcome mark
+   and its travelling copy paintable throughout the clipped entrance/flight. */
+.shop-suitability-welcome-symbol img { content-visibility:visible; transition:opacity 120ms ease; }
 .shop-suitability-experience-brand img { transition:none; }
 .shop-suitability-experience-brand.is-hidden img { opacity:0; }
 .shop-suitability-experience-brand:not(.is-hidden) img { opacity:1; }
@@ -1787,7 +1788,11 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   position:fixed;
   z-index:20;
   display:grid;
+  box-sizing:border-box;
   place-items:center;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
   pointer-events:none;
   transform-origin:50% 50%;
   animation:suitability-brand-logo-flight 900ms cubic-bezier(.22,.72,.24,1) both;
@@ -1795,9 +1800,10 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 }
 .shop-suitability-brand-flight img {
   display:block;
-  width:100%;
-  height:100%;
+  width:66%;
+  height:66%;
   object-fit:contain;
+  content-visibility:visible;
 }
 @keyframes suitability-brand-logo-flight {
   0% { opacity:1; transform:translate3d(0,0,0) scale(1); }
