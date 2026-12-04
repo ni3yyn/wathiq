@@ -1394,7 +1394,9 @@ export default function ShopSuitabilityExperience({
                     >
                       <img src="/wathiq-logo.png" alt="" />
                     </div>
-                  ) : null}
+                  ) : (
+                    <div className="shop-suitability-welcome-symbol is-flight-placeholder" aria-hidden="true" />
+                  )}
                   <div className="shop-suitability-question-title-viewport shop-suitability-welcome-title-viewport">
                     <h1 className={'shop-suitability-question-title' + (scene === 'welcome' ? ' is-rolling-in' : ' is-rolling-out')}>
                       <RevealText key={scene === 'welcome' ? 'welcome-intro' : 'welcome-intro-exit'} text={introText} />
