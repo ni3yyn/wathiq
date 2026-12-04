@@ -910,14 +910,16 @@ export default function ShopSuitabilityExperience({
     if (source && target) {
       const from = source.getBoundingClientRect();
       const to = target.getBoundingClientRect();
-      if (from.width && to.width) {
+      const sourceImage = source.querySelector('img');
+      const sourceImageWidth = sourceImage?.getBoundingClientRect().width || from.width * 0.66;
+      if (from.width && to.width && sourceImageWidth) {
         setBrandFlight({
           top: from.top,
           left: from.left,
           size: from.width,
           dx: (to.left + to.width / 2) - (from.left + from.width / 2),
           dy: (to.top + to.height / 2) - (from.top + from.height / 2),
-          scale: to.width / from.width,
+          scale: to.width / sourceImageWidth,
         });
       }
     }
@@ -1378,25 +1380,6 @@ export default function ShopSuitabilityExperience({
               <span className="shop-suitability-experience-brand-word" dir="rtl">وثيق</span>
             </div>
           </div>
-          {brandFlight ? (
-            <div
-              className="shop-suitability-brand-flight"
-              aria-hidden="true"
-              onAnimationEnd={() => setBrandFlight(null)}
-              style={{
-                top: brandFlight.top + 'px',
-                left: brandFlight.left + 'px',
-                width: brandFlight.size + 'px',
-                height: brandFlight.size + 'px',
-                '--brand-flight-x': brandFlight.dx + 'px',
-                '--brand-flight-y': brandFlight.dy + 'px',
-                '--brand-flight-scale': brandFlight.scale,
-              }}
-            >
-              <img src="/wathiq-logo.png" alt="" />
-            </div>
-          ) : null}
-
           <div ref={experienceScrollRef} className="shop-suitability-experience-scroll" data-lenis-prevent>
             {(scene === 'welcome' || scene === 'quiz' || scene === 'completing' || scene === 'thank-you') ? (
               <div className="shop-suitability-scene-stack">
@@ -1404,9 +1387,14 @@ export default function ShopSuitabilityExperience({
                   className={'shop-suitability-welcome' + (scene === 'welcome' ? ' is-active' : ' is-leaving')}
                   aria-hidden={scene !== 'welcome'}
                 >
-                  <div className={'shop-suitability-welcome-symbol ' + (scene === 'welcome' ? 'is-rolling-in' : 'is-rolling-out') + (brandFlight ? ' is-logo-in-flight' : '')}>
-                    <img ref={welcomeLogoRef} src="/wathiq-logo.png" alt="" />
-                  </div>
+                  {!brandFlight ? (
+                    <div
+                      ref={welcomeLogoRef}
+                      className={'shop-suitability-welcome-symbol ' + (scene === 'welcome' ? 'is-rolling-in' : 'is-rolling-out')}
+                    >
+                      <img src="/wathiq-logo.png" alt="" />
+                    </div>
+                  ) : null}
                   <div className="shop-suitability-question-title-viewport shop-suitability-welcome-title-viewport">
                     <h1 className={'shop-suitability-question-title' + (scene === 'welcome' ? ' is-rolling-in' : ' is-rolling-out')}>
                       <RevealText key={scene === 'welcome' ? 'welcome-intro' : 'welcome-intro-exit'} text={introText} />
@@ -1480,6 +1468,24 @@ export default function ShopSuitabilityExperience({
           </div>
         </div>
       </div>
+      {brandFlight ? (
+        <div
+          className="shop-suitability-welcome-symbol shop-suitability-brand-flight"
+          aria-hidden="true"
+          onAnimationEnd={() => setBrandFlight(null)}
+          style={{
+            top: brandFlight.top + 'px',
+            left: brandFlight.left + 'px',
+            width: brandFlight.size + 'px',
+            height: brandFlight.size + 'px',
+            '--brand-flight-x': brandFlight.dx + 'px',
+            '--brand-flight-y': brandFlight.dy + 'px',
+            '--brand-flight-scale': brandFlight.scale,
+          }}
+        >
+          <img src="/wathiq-logo.png" alt="" />
+        </div>
+      ) : null}
     </div>
   );
 
