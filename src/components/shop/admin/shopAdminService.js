@@ -96,22 +96,29 @@ const uploadCloudinaryImage = async (file) => {
 
 export const listShopProductsMissingImages = async () => {
   await requireShopAdmin();
-  const [productsResult, notesResult] = await Promise.all([
-    supabase
-      .from('shop_products')
-      .select('id, name, image_url, created_at')
-      .order('created_at', { ascending: true }),
-    supabase
-      .from('shop_product_image_notes')
-      .select('product_id, note'),
-  ]);
-  if (productsResult.error) throw productsResult.error;
-  if (notesResult.error) throw notesResult.error;
 
-  const notesByProduct = new Map(
-    (notesResult.data || []).map((item) => [item.product_id, item.note || ''])
-  );
-  return (productsResult.data || [])
+  const { data: products, error: productsError } = await supabase
+    .from('shop_products')
+    .select('id, name, image_url, created_at')
+    .order('created_at', { ascending: true });
+  if (productsError) throw productsError;
+
+  let notesByProduct = new Map();
+  const { data: notes, error: notesError } = await supabase
+    .from('shop_product_image_notes')
+    .select('product_id, note');
+
+  // Product rows are the core queue. A notes-table/API issue must never
+  // prevent the image list from rendering; note saving will report its own error.
+  if (notesError) {
+    console.warn('[Wathiq Shop Admin] Image notes could not be loaded:', notesError);
+  } else {
+    notesByProduct = new Map(
+      (notes || []).map((item) => [item.product_id, item.note || ''])
+    );
+  }
+
+  return (products || [])
     .filter((product) => !String(product.image_url || '').trim())
     .map((product) => ({
       id: product.id,
