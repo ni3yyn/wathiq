@@ -6,6 +6,7 @@ import { useLang } from '../../../context/LangContext';
 import SEO from '../../SEO';
 import {
   listShopProductsMissingImages,
+  saveShopProductImageNote,
   uploadShopProductImage,
 } from './shopAdminService';
 import './ProductImageQueue.css';
@@ -27,6 +28,11 @@ const COPY = {
     pngError: 'ارفع صورة PNG فقط.',
     sizeError: 'يجب ألا يتجاوز حجم الصورة 5 ميغابايت.',
     uploadError: 'تعذّر رفع الصورة. حاول مجدداً.',
+    noteLabel: 'ملاحظة المنتج',
+    notePlaceholder: 'أضف ملاحظة...',
+    noteSaved: 'حُفظت',
+    noteSaving: 'جارٍ الحفظ…',
+    noteSaveError: 'تعذّر حفظ الملاحظة.',
   },
   en: {
     title: 'Complete product images',
@@ -44,6 +50,11 @@ const COPY = {
     pngError: 'Please upload a PNG image.',
     sizeError: 'The image must be 5 MB or smaller.',
     uploadError: 'Image upload failed. Please try again.',
+    noteLabel: 'Product note',
+    notePlaceholder: 'Add a note…',
+    noteSaved: 'Saved',
+    noteSaving: 'Saving…',
+    noteSaveError: 'Could not save the note.',
   },
   fr: {
     title: 'Ajouter les images produits',
@@ -61,6 +72,11 @@ const COPY = {
     pngError: 'Veuillez importer une image PNG.',
     sizeError: 'L’image ne doit pas dépasser 5 Mo.',
     uploadError: 'Échec de l’importation. Réessayez.',
+    noteLabel: 'Note du produit',
+    notePlaceholder: 'Ajouter une note…',
+    noteSaved: 'Enregistrée',
+    noteSaving: 'Enregistrement…',
+    noteSaveError: 'Impossible d’enregistrer la note.',
   },
 };
 
@@ -72,9 +88,26 @@ const getProductName = (product, lang) => {
   return String(name[lang] || name.en || name.fr || name.ar || '').trim();
 };
 
-function ProductImageQueueRow({ product, lang, copy, busy, copied, onCopy, onUpload }) {
+function ProductImageQueueRow({ product, lang, copy, busy, copied, onCopy, onUpload, onSaveNote }) {
   const inputRef = useRef(null);
   const name = getProductName(product, lang);
+  const [note, setNote] = useState(product.imageSearchNote || '');
+  const [noteSaving, setNoteSaving] = useState(false);
+  const [noteSaved, setNoteSaved] = useState(false);
+
+  const handleNoteBlur = async () => {
+    if (note === (product.imageSearchNote || '') || noteSaving) return;
+    setNoteSaving(true);
+    setNoteSaved(false);
+    try {
+      await onSaveNote(product.id, note);
+      setNoteSaved(true);
+    } catch {
+      setNoteSaved(false);
+    } finally {
+      setNoteSaving(false);
+    }
+  };
 
   const handleFile = (event) => {
     const file = event.target.files?.[0];
@@ -85,6 +118,18 @@ function ProductImageQueueRow({ product, lang, copy, busy, copied, onCopy, onUpl
   return (
     <article className="shop-image-queue-row">
       <strong className="shop-image-queue-name" dir="auto">{name || '—'}</strong>
+      <label className="shop-image-queue-note">
+        <input
+          type="text"
+          value={note}
+          onChange={(event) => { setNote(event.target.value.slice(0, 500)); setNoteSaved(false); }}
+          onBlur={handleNoteBlur}
+          maxLength={500}
+          placeholder={copy.notePlaceholder}
+          aria-label={copy.noteLabel + ': ' + name}
+        />
+        <span aria-live="polite">{noteSaving ? copy.noteSaving : noteSaved ? copy.noteSaved : ''}</span>
+      </label>
       <div className="shop-image-queue-actions">
         <button
           type="button"
@@ -145,6 +190,19 @@ export default function ProductImageQueue() {
   useEffect(() => {
     void loadProducts();
   }, [loadProducts]);
+
+  const handleSaveNote = async (productId, note) => {
+    try {
+      await saveShopProductImageNote(productId, note);
+      setProducts((current) => current.map((product) => product.id === productId
+        ? { ...product, imageSearchNote: note } : product));
+      setNotice(null);
+    } catch (error) {
+      console.error('[Wathiq Shop Admin] Product image note save failed:', error);
+      setNotice({ tone: 'error', message: copy.noteSaveError });
+      throw error;
+    }
+  };
 
   const handleCopy = async (product, name) => {
     try {
@@ -225,6 +283,7 @@ export default function ProductImageQueue() {
                 copied={copiedId === product.id}
                 onCopy={handleCopy}
                 onUpload={handleUpload}
+                onSaveNote={handleSaveNote}
               />
             ))}
           </section>
