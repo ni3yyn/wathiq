@@ -192,7 +192,13 @@
   box-shadow:0 17px 42px -34px rgba(20,53,43,.3),inset 0 1px 0 rgba(255,255,255,.7);
 }
 .shop-suitability-welcome-symbol.is-rolling-in {
-  animation:suitability-sentence-roll-in 620ms cubic-bezier(.22,1,.36,1) both;
+  animation:
+    suitability-sentence-roll-in 620ms cubic-bezier(.22,1,.36,1) both,
+    suitability-welcome-mark-float 4200ms cubic-bezier(.45,0,.55,1) 620ms infinite;
+}
+@keyframes suitability-welcome-mark-float {
+  0%,100% { transform:translate3d(0,0,0); }
+  50% { transform:translate3d(0,-3px,0); }
 }
 .shop-suitability-welcome-symbol.is-rolling-out {
   animation:suitability-sentence-roll-out 440ms cubic-bezier(.4,0,.2,1) both;
@@ -1795,7 +1801,7 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   box-shadow:none;
   pointer-events:none;
   transform-origin:50% 50%;
-  animation:suitability-brand-logo-flight 900ms cubic-bezier(.22,.72,.24,1) both;
+  animation:suitability-brand-logo-flight 980ms cubic-bezier(.42,0,.58,1) both;
   will-change:transform,opacity;
 }
 .shop-suitability-brand-flight img {
