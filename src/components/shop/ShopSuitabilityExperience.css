@@ -1102,8 +1102,6 @@
   .shop-suitability-experience-topbar { gap:9px; min-height:60px; flex-basis:60px; }
   .shop-suitability-experience-brand { gap:6px; font-size:.59rem; }
   .shop-suitability-experience-brand img { width:22px; height:22px; }
-  .shop-suitability-back,.shop-suitability-close { min-width:39px; min-height:39px; }
-  .shop-suitability-close { width:39px; }
   .shop-suitability-choice { min-height:136px; padding:12px 8px; }
   .shop-suitability-choice-art,.shop-suitability-option-illustration { height:74px; }
   .shop-suitability-choice-label { font-size:.8rem; }
