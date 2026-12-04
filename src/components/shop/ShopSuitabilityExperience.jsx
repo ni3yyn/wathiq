@@ -1387,10 +1387,10 @@ export default function ShopSuitabilityExperience({
                   className={'shop-suitability-welcome' + (scene === 'welcome' ? ' is-active' : ' is-leaving')}
                   aria-hidden={scene !== 'welcome'}
                 >
-                  {!brandFlight ? (
+                  {scene === 'welcome' && !brandFlight ? (
                     <div
                       ref={welcomeLogoRef}
-                      className={'shop-suitability-welcome-symbol ' + (scene === 'welcome' ? 'is-rolling-in' : 'is-rolling-out')}
+                      className="shop-suitability-welcome-symbol is-rolling-in"
                     >
                       <img src="/wathiq-logo.png" alt="" />
                     </div>
