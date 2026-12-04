@@ -268,6 +268,9 @@ const readSavedProfile = () => {
   }
 };
 
+export const hasSavedSuitabilityProfile = () => Boolean(readSavedProfile());
+
+
 const writeSavedProfile = (profile) => {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -277,8 +280,10 @@ const writeSavedProfile = (profile) => {
       allergies: profile.allergies || [],
       conditions: profile.conditions || [],
     }));
+    return true;
   } catch (error) {
     console.warn('[Wathiq Shop] Suitability preferences could not be saved:', error);
+    return false;
   }
 };
 
@@ -424,6 +429,7 @@ export default function ShopSuitabilityExperience({
   pageRoot,
   triggerElement,
   lenis,
+  onProfileStatusChange,
 }) {
   const copy = COPY[lang] || COPY.ar;
   const [profile, setProfile] = useState(EMPTY_PROFILE);
@@ -582,7 +588,8 @@ export default function ShopSuitabilityExperience({
       allergies: [...new Set(profileToSubmit.allergies || [])],
       conditions: [...new Set(profileToSubmit.conditions || [])],
     };
-    writeSavedProfile(safeProfile);
+    const profileSaved = writeSavedProfile(safeProfile);
+    if (profileSaved) onProfileStatusChange?.(true);
     setProfile(safeProfile);
     setErrorCode('');
     setAdvanceDelay(0);
@@ -595,7 +602,7 @@ export default function ShopSuitabilityExperience({
       transitionTimerRef.current = 0;
     }, 1040);
     void runEvaluation(safeProfile);
-  }, [profile, runEvaluation]);
+  }, [profile, runEvaluation, onProfileStatusChange]);
 
   useEffect(() => {
     if (!advanceToken || !advanceDelay || scene !== 'quiz' || questionTransition !== 'idle') return undefined;
@@ -673,14 +680,17 @@ export default function ShopSuitabilityExperience({
     setResult(null);
     setPhase('quiz');
 
+    let profileCleared = false;
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      profileCleared = true;
     } catch (error) {
       console.warn('[Wathiq Shop] Saved suitability preferences could not be cleared:', error);
     }
+    if (profileCleared) onProfileStatusChange?.(false);
 
     closeExperience(true);
-  }, [clearAutoAdvance, closeExperience]);
+  }, [clearAutoAdvance, closeExperience, onProfileStatusChange]);
 
   useLayoutEffect(() => {
     if (!open) {
