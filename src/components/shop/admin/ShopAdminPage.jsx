@@ -15,6 +15,7 @@ import {
 import { getShopAdminCopy, timestampToDate } from './shopAdminUtils';
 import { supabase } from '../../../supabaseClient';
 import './ShopAdminPage.css';
+import ProductImageQueue from './ProductImageQueue';
 
 const getMillis = (value) => timestampToDate(value)?.getTime() || 0;
 
@@ -59,6 +60,7 @@ const SHOP_AUTH_COPY = {
 
 export default function ShopAdminPage() {
   const { lang = 'ar' } = useLang();
+  const location = useLocation();
   const copy = SHOP_AUTH_COPY[lang] || SHOP_AUTH_COPY.ar;
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const [authState, setAuthState] = useState({
@@ -201,6 +203,8 @@ export default function ShopAdminPage() {
       </div>
     );
   }
+
+  if (location.pathname === '/admin/shop/images') return <ProductImageQueue />;
 
   return <ShopAdminDashboard lang={lang} shopAdminUser={authState.user} />;
 }
