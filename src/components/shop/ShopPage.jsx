@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import { useShopReducedMotion } from './shopMotion';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, ShoppingBag, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Search, ShoppingBag, RotateCcw, SlidersHorizontal, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
 import WathiqFooter from '../WathiqFooter';
@@ -1327,7 +1327,9 @@ export default function ShopPage() {
           }
           onClick={(event) => openBulkSuitability(event.currentTarget)}
         >
-          <Sparkles size={19} strokeWidth={1.9} aria-hidden="true" />
+          {suitabilityProfileSaved
+            ? <CheckCircle2 size={19} strokeWidth={1.9} aria-hidden="true" />
+            : <Sparkles size={19} strokeWidth={1.9} aria-hidden="true" />}
           <span>
             {suitabilityProfileSaved
               ? (lang === 'ar' ? 'نتيجتي' : lang === 'fr' ? 'Mes résultats' : 'My results')
