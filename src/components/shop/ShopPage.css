@@ -3889,9 +3889,80 @@ textarea.shop-text-control {
   font-size:.93rem;
   font-weight:900;
   cursor:pointer;
+  position:fixed;
+  z-index:1080;
+  left:50%;
+  bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  min-width:210px;
+  min-height:54px;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:10px 22px;
+  overflow:hidden;
+  isolation:isolate;
+  border:1px solid rgba(29,103,79,.13);
+  border-radius:60px 60px 60px 25px;
+  background:rgba(29,103,79,.96);
+  color:#fff;
+  box-shadow:0 12px 32px -17px rgba(12,45,33,.48),0 2px 7px rgba(20,53,43,.1);
+  -webkit-backdrop-filter:blur(16px) saturate(1.12);
+  backdrop-filter:blur(16px) saturate(1.12);
+  font-size:.93rem;
+  font-weight:900;
+  cursor:pointer;
   transform:translateX(-50%);
   transition:background 180ms ease,box-shadow 180ms ease,transform 180ms ease;
   -webkit-tap-highlight-color:transparent;
+}
+.shop-suitability-floating-cta > * {
+  position:relative;
+  z-index:1;
+}
+.shop-suitability-floating-cta.is-introducing {
+  animation:shop-suitability-cta-intro 820ms cubic-bezier(.16,1,.3,1) both;
+}
+.shop-suitability-floating-cta.is-introducing::after {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(
+    108deg,
+    transparent 14%,
+    rgba(203,255,222,.1) 30%,
+    rgba(255,255,255,.36) 47%,
+    rgba(190,255,215,.13) 59%,
+    transparent 78%
+  );
+  transform:translate3d(-135%,0,0);
+  animation:shop-suitability-cta-sheen 980ms ease-out 100ms both;
+  pointer-events:none;
+}
+@keyframes shop-suitability-cta-intro {
+  from {
+    opacity:0;
+    filter:blur(2px);
+    transform:translate3d(-50%,13px,0) scale(.975);
+  }
+  to {
+    opacity:1;
+    filter:blur(0);
+    transform:translate3d(-50%,0,0) scale(1);
+  }
+}
+@keyframes shop-suitability-cta-sheen {
+  from { transform:translate3d(-135%,0,0); }
+  to { transform:translate3d(135%,0,0); }
+}
+:dir(rtl) .shop-suitability-floating-cta.is-introducing::after {
+  animation-name:shop-suitability-cta-sheen-rtl;
+}
+@keyframes shop-suitability-cta-sheen-rtl {
+  from { transform:translate3d(135%,0,0); }
+  to { transform:translate3d(-135%,0,0); }
 }
 .shop-suitability-floating-cta:hover {
   background:#175b45;
@@ -3902,6 +3973,14 @@ textarea.shop-text-control {
 .shop-detail-suitability:focus-visible {
   outline:2px solid #267b5f;
   outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .shop-suitability-floating-cta.is-introducing {
+    animation:none;
+    opacity:1;
+    filter:none;
+  }
+  .shop-suitability-floating-cta.is-introducing::after { animation:none; }
 }
 @media (max-width:640px) {
   .shop-suitability-floating-cta {
