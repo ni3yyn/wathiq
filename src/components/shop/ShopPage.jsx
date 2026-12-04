@@ -12,7 +12,7 @@ import {
   ShopPurchaseDrawer, ShopProductCard, ShopSectionHeading, ShopProductDetails, ShopPrimaryButton,
 } from './components';
 import ShopDrawer from './components/ShopDrawer';
-import ShopSuitabilityExperience from './ShopSuitabilityExperience';
+import ShopSuitabilityExperience, { hasSavedSuitabilityProfile } from './ShopSuitabilityExperience';
 import ShopFilterControls from './components/ShopFilterControls';
 import ShopBagArt from './components/ShopBagArt';
 import { getShopCopy, formatShopPrice, getProductSearchText, normalizeShopProduct } from './shopUtils';
@@ -30,6 +30,7 @@ const readShopSessionValue = (key, fallback = null) => {
 };
 
 const shopScrollKey = (locationKey, suffix) => `wathiq-shop-scroll:${locationKey || 'default'}:${suffix}`;
+const SUITABILITY_CTA_INTRO_KEY = 'wathiq-shop-suitability-cta-introduced:v1';
 const readSavedShopFilters = () => {
   try {
     const saved = JSON.parse(readShopSessionValue('wathiq-shop-filters', '{}') || '{}');
@@ -197,6 +198,9 @@ export default function ShopPage() {
   const [completedOrder, setCompletedOrder] = useState(null);
   const [suitabilityOpen, setSuitabilityOpen] = useState(false);
   const [suitabilityMode, setSuitabilityMode] = useState('bulk');
+  const [suitabilityProfileSaved, setSuitabilityProfileSaved] = useState(() => hasSavedSuitabilityProfile());
+  const [showSuitabilityIntro, setShowSuitabilityIntro] = useState(false);
+  const suitabilityIntroPlayedRef = useRef(false);
   const [suitabilityProduct, setSuitabilityProduct] = useState(null);
   const shopRootRef = useRef(null);
   const suitabilityTriggerRef = useRef(null);
@@ -221,6 +225,28 @@ export default function ShopPage() {
       }
     );
   }, [retryToken]);
+  // Give the suitability action one branded introduction, only after the
+  // catalogue is ready. Persist the marker so it never keeps interrupting.
+  useLayoutEffect(() => {
+    if (productId || catalogState !== 'ready' || products.length === 0
+      || suitabilityIntroPlayedRef.current) return;
+
+    suitabilityIntroPlayedRef.current = true;
+    try {
+      if (window.localStorage.getItem(SUITABILITY_CTA_INTRO_KEY) === '1') return;
+      window.localStorage.setItem(SUITABILITY_CTA_INTRO_KEY, '1');
+    } catch (error) {
+      console.warn('[Wathiq Shop] Suitability introduction could not be persisted:', error);
+    }
+    setShowSuitabilityIntro(true);
+  }, [productId, catalogState, products.length]);
+
+  useEffect(() => {
+    if (!showSuitabilityIntro) return undefined;
+    const timer = window.setTimeout(() => setShowSuitabilityIntro(false), 1180);
+    return () => window.clearTimeout(timer);
+  }, [showSuitabilityIntro]);
+
 
   useEffect(() => () => {
     if (addedTimerRef.current) window.clearTimeout(addedTimerRef.current);
@@ -1294,11 +1320,19 @@ export default function ShopPage() {
       {!productId ? (
         <button
           type="button"
-          className="shop-suitability-floating-cta"
+          className={
+            'shop-suitability-floating-cta'
+            + (showSuitabilityIntro ? ' is-introducing' : '')
+            + (suitabilityProfileSaved ? ' has-saved-profile' : '')
+          }
           onClick={(event) => openBulkSuitability(event.currentTarget)}
         >
           <Sparkles size={19} strokeWidth={1.9} aria-hidden="true" />
-          <span>{lang === 'ar' ? 'اختاري ما يناسبك' : lang === 'fr' ? 'Choisir pour moi' : 'Choose for me'}</span>
+          <span>
+            {suitabilityProfileSaved
+              ? (lang === 'ar' ? 'نتيجتي' : lang === 'fr' ? 'Mes résultats' : 'My results')
+              : (lang === 'ar' ? 'اكتشفي ما يناسب بشرتك' : lang === 'fr' ? 'Trouver les soins adaptés' : 'Find what suits your skin')}
+          </span>
         </button>
       ) : null}
 
@@ -1316,6 +1350,7 @@ export default function ShopPage() {
         pageRoot={shopRootRef.current}
         triggerElement={suitabilityTriggerRef.current}
         lenis={lenis}
+        onProfileStatusChange={setSuitabilityProfileSaved}
       />
 
       <ShopDrawer
