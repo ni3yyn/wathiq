@@ -95,7 +95,7 @@ export default function ProductEditor({ product, lang, copy, onSave, formId, onS
     inciList: localizedValue(product?.inciList, lang),
     tips: localizedTipsValue(product?.tips, lang),
     brand: product?.brand || '',
-    category: resolveShopProductType(product?.category || 'skincare'),
+    category: resolveShopProductType(product?.category || 'lotion_cream'),
     price: product?.price ?? '',
     compareAtPrice: product?.compareAtPrice ?? '',
     sku: product?.sku || '',

@@ -1,43 +1,44 @@
 export const SHOP_PRODUCT_TYPES = [
-  { id: 'skincare', label: { ar: 'العناية بالبشرة', fr: 'Soin du visage', en: 'Skincare' } },
-  { id: 'haircare', label: { ar: 'العناية بالشعر', fr: 'Soins capillaires', en: 'Hair care' } },
-  { id: 'bodycare', label: { ar: 'العناية بالجسم', fr: 'Soins du corps', en: 'Body care' } },
-  { id: 'makeup', label: { ar: 'المكياج', fr: 'Maquillage', en: 'Makeup' } },
-  { id: 'fragrance', label: { ar: 'العطور', fr: 'Parfums', en: 'Fragrance' } },
-  { id: 'personal-care', label: { ar: 'العناية الشخصية', fr: 'Hygiène et soins personnels', en: 'Personal care' } },
-  { id: 'sun-care', label: { ar: 'الحماية من الشمس', fr: 'Protection solaire', en: 'Sun protection' } },
-  { id: 'baby-care', label: { ar: 'العناية بالأطفال', fr: 'Soins pour bébé', en: 'Baby care' } },
-  { id: 'oral-care', label: { ar: 'العناية بالفم والأسنان', fr: 'Hygiène bucco-dentaire', en: 'Oral care' } },
-  { id: 'tools', label: { ar: 'أدوات وإكسسوارات', fr: 'Accessoires et outils', en: 'Tools & accessories' } },
-  { id: 'other', label: { ar: 'منتجات أخرى', fr: 'Autres produits', en: 'Other products' } },
+  { id: 'mask', label: { ar: 'قناع', fr: 'Masque', en: 'Mask' } },
+  { id: 'hair_mask', label: { ar: 'قناع الشعر', fr: 'Masque capillaire', en: 'Hair mask' } },
+  { id: 'lotion_cream', label: { ar: 'كريم أو لوشن', fr: 'Crème ou lotion', en: 'Cream or lotion' } },
+  { id: 'scrub', label: { ar: 'مقشّر', fr: 'Gommage', en: 'Scrub' } },
+  { id: 'skin_serum', label: { ar: 'سيروم البشرة', fr: 'Sérum visage', en: 'Face serum' } },
+  { id: 'shampoo', label: { ar: 'شامبو', fr: 'Shampooing', en: 'Shampoo' } },
+  { id: 'hair_serum', label: { ar: 'سيروم الشعر', fr: 'Sérum capillaire', en: 'Hair serum' } },
+  { id: 'cleanser', label: { ar: 'منظّف البشرة', fr: 'Nettoyant', en: 'Cleanser' } },
+  { id: 'soap', label: { ar: 'صابون', fr: 'Savon', en: 'Soap' } },
+  { id: 'eye_cream', label: { ar: 'كريم العين', fr: 'Crème contour des yeux', en: 'Eye cream' } },
+  { id: 'sunscreen', label: { ar: 'واقي الشمس', fr: 'Protection solaire', en: 'Sunscreen' } },
+  { id: 'oil_replacement', label: { ar: 'بديل الزيت للشعر', fr: 'Soin capillaire sans rinçage', en: 'Oil replacement' } },
+  { id: 'conditioner', label: { ar: 'بلسم الشعر', fr: 'Après-shampoing', en: 'Conditioner' } },
+  { id: 'toner', label: { ar: 'تونر', fr: 'Lotion tonique', en: 'Toner' } },
+  { id: 'facial_oil', label: { ar: 'زيت الوجه', fr: 'Huile visage', en: 'Facial oil' } },
 ];
 
-const LEGACY_PRODUCT_TYPES = {
-  skin: 'skincare', face: 'skincare', hair: 'haircare', body: 'bodycare',
-  care: 'personal-care', hygiene: 'personal-care', perfume: 'fragrance',
-  perfumes: 'fragrance', accessories: 'tools',
-};
-
 export const resolveShopProductType = (value) => {
-  const candidate = String(value || '').trim().toLowerCase();
-  if (SHOP_PRODUCT_TYPES.some((type) => type.id === candidate)) return candidate;
-  return LEGACY_PRODUCT_TYPES[candidate] || 'other';
+  const candidate = String(value || '').trim().toLowerCase().replace(/\\s+/g, '_');
+  return /^[a-z][a-z0-9_-]{0,63}$/.test(candidate) ? candidate : 'lotion_cream';
 };
 
-export const getShopProductType = (value) => (
-  SHOP_PRODUCT_TYPES.find((type) => type.id === resolveShopProductType(value))
-  || SHOP_PRODUCT_TYPES[SHOP_PRODUCT_TYPES.length - 1]
-);
+export const getShopProductType = (value) => {
+  const id = resolveShopProductType(value);
+  const matched = SHOP_PRODUCT_TYPES.find((type) => type.id === id);
+  if (matched) return matched;
+
+  const fallback = id.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+  return { id, label: { ar: fallback, fr: fallback, en: fallback } };
+};
 
 export const SHOP_BRANDS = [
-  'ACM', 'Adidas', 'Afnan', 'Ajmal', 'Anua', 'Armaf', 'Avène', 'Axis-Y',
-  'Beauty of Joseon', 'Bioderma', 'Bourjois', 'Catrice', 'CeraVe', 'Cetaphil',
-  'Chanel', 'COSRX', 'Dior', 'Dove', 'Ducray', 'Essence', 'Eucerin',
-  'Garnier', 'Garnier Fructis', 'Head & Shoulders', 'Huda Beauty',
+  'ACM', 'Adidas', 'Afnan', 'Ajmal', 'Albi', 'Alvira', 'Anua', 'Armaf', 'Avène', 'Axis-Y',
+  'Beauty of Joseon', 'Bee Beauty', 'Benri', 'Bioderma', 'Biolila', 'Bioxcin', 'Buhar Terapist', 'Bourjois', 'Catrice', 'CeraVe', 'Cetaphil',
+  'Caliderm', 'Calliderm', 'Chanel', 'Claderm', 'COSRX', 'Cosrx', 'Dior', 'Diadermine', 'Dermactive', 'Dexeryl', 'Dove', 'Ducray', 'Essence', 'Eucerin',
+  'Garnier', 'Garnier Fructis', 'Glysolid', 'Head & Shoulders', 'Huda Beauty',
   "Isispharma", "Johnson's", 'Kérastase', 'Klorane', 'La Roche-Posay',
   "L'Oréal Paris", "L'Oréal Professionnel", 'Lattafa', 'MAC', 'Maybelline New York',
-  'Mixa', 'Mustela', 'Neutrogena', 'Nivea', 'NYX Professional Makeup',
+  'Maneva', 'Mary & May', 'Medicube', 'Mixa', 'Novobac', 'ORYAGE', 'PanOxyl', 'Polasmar', 'Mustela', 'Neutrogena', 'Nivea', 'NYX Professional Makeup',
   'OGX', "Palmer's", 'Pantene', 'Rasasi', 'Rimmel London', 'Schwarzkopf',
-  'Sebamed', 'Some By Mi', 'SVR', 'The Ordinary', 'Topicrem', 'Uriage',
-  'Vaseline', 'Vichy', 'Yves Rocher', 'Zara',
+  'SADOER', 'Sebamed', 'SheaMoisture', 'Some By Mi', 'Stridex', 'SVR', 'The Ordinary', 'Topicrem', 'Uriage',
+  'Vaseline', 'Vichy', 'Zorah', 'Yves Rocher', 'Zara',
 ].sort((a, b) => a.localeCompare(b, 'en'));
