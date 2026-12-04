@@ -105,8 +105,7 @@ export const listShopProductsMissingImages = async () => {
 
   let notesByProduct = new Map();
   const { data: notes, error: notesError } = await supabase
-    .from('shop_product_image_notes')
-    .select('product_id, note');
+    .rpc('list_shop_product_image_notes');
 
   // Product rows are the core queue. A notes-table/API issue must never
   // prevent the image list from rendering; note saving will report its own error.
@@ -129,31 +128,15 @@ export const listShopProductsMissingImages = async () => {
 };
 
 export const saveShopProductImageNote = async (productId, note) => {
-  const user = await requireShopAdmin();
+  await requireShopAdmin();
   if (!productId) throw new Error('SHOP_PRODUCT_NOT_FOUND');
   const normalizedNote = String(note || '').slice(0, 500);
 
-  if (!normalizedNote.trim()) {
-    const { error } = await supabase
-      .from('shop_product_image_notes')
-      .delete()
-      .eq('product_id', productId);
-    if (error) throw error;
-    return;
-  }
-
-  const { data, error } = await supabase
-    .from('shop_product_image_notes')
-    .upsert({
-      product_id: productId,
-      note: normalizedNote,
-      updated_by: user.id,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: 'product_id' })
-    .select('product_id')
-    .maybeSingle();
+  const { error } = await supabase.rpc('save_shop_product_image_note', {
+    p_product_id: productId,
+    p_note: normalizedNote,
+  });
   if (error) throw error;
-  if (!data?.product_id) throw new Error('SHOP_PRODUCT_NOTE_SAVE_FAILED');
 };
 
 export const uploadShopProductImage = async (productId, imageFile) => {
