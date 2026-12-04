@@ -94,6 +94,56 @@ const uploadCloudinaryImage = async (file) => {
   };
 };
 
+export const listShopProductsMissingImages = async () => {
+  await requireShopAdmin();
+  const { data, error } = await supabase
+    .from('shop_products')
+    .select('id, name, image_url, created_at')
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return (data || [])
+    .filter((product) => !String(product.image_url || '').trim())
+    .map((product) => ({
+      id: product.id,
+      name: product.name || {},
+      createdAt: product.created_at,
+    }));
+};
+
+export const uploadShopProductImage = async (productId, imageFile) => {
+  const user = await requireShopAdmin();
+  if (!productId) throw new Error('SHOP_PRODUCT_NOT_FOUND');
+  if (!imageFile || imageFile.type !== 'image/png') {
+    throw new Error('SHOP_ADMIN_PNG_REQUIRED');
+  }
+  if (imageFile.size > MAX_IMAGE_BYTES) throw new Error('SHOP_ADMIN_IMAGE_TOO_LARGE');
+
+  const uploadedImage = await uploadCloudinaryImage(imageFile);
+  try {
+    const { data, error } = await supabase
+      .from('shop_products')
+      .update({
+        image_url: uploadedImage.imageUrl,
+        image_provider: uploadedImage.imageProvider,
+        image_public_id: uploadedImage.imagePublicId,
+        updated_by: user.id,
+      })
+      .eq('id', productId)
+      .select('id')
+      .maybeSingle();
+    if (error) throw error;
+    if (!data?.id) throw new Error('SHOP_PRODUCT_NOT_FOUND');
+    return data.id;
+  } catch (error) {
+    try {
+      await callCloudinarySigner('delete', { publicId: uploadedImage.imagePublicId });
+    } catch (cleanupError) {
+      console.warn('[Wathiq Shop Admin] Failed image-queue upload cleanup skipped:', cleanupError);
+    }
+    throw error;
+  }
+};
+
 const normalizeTipLocale = (value) => {
   let remaining = 4000;
   return normalizeShopTipsSteps(value).slice(0, 20).map((step) => {
