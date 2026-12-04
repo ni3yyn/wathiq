@@ -638,7 +638,8 @@ export default function ShopSuitabilityExperience({
     setIsExitWiping(true);
     setIsExpanded(true);
     transitionLockRef.current = false;
-    setScene('closing');
+    // Keep the current scene mounted underneath the shrinking circular clip.
+    // The wipe itself reveals the shop; content is cleared only when it completes.
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     const exitDuration = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 24 : 940;
     closeTimerRef.current = window.setTimeout(() => {
