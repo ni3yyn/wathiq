@@ -1695,10 +1695,17 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   }
 }
 .shop-suitability-experience-portal.is-exit-wiping {
+  /* The portal is visual-only during exit: let all shop input pass through. */
+  pointer-events:none !important;
   -webkit-clip-path:circle(160vmax at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
   clip-path:circle(160vmax at var(--wipe-origin-x,50vw) var(--wipe-origin-y,50vh));
   animation:suitability-exit-backdrop-conceal var(--wipe-exit-duration,900ms) cubic-bezier(.4,0,.2,1) both;
   will-change:clip-path;
+}
+.shop-suitability-experience-portal.is-exit-wiping *,
+.shop-suitability-experience-portal.is-exit-wiping *::before,
+.shop-suitability-experience-portal.is-exit-wiping *::after {
+  pointer-events:none !important;
 }
 @keyframes suitability-exit-backdrop-conceal {
   from {
