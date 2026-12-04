@@ -1326,7 +1326,7 @@ export default function ShopSuitabilityExperience({
       '--wipe-origin-y': y + 'px',
       '--wipe-cover-radius': coverRadius + 'px',
       '--wipe-duration': '1500ms',
-      '--wipe-exit-duration': window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? '1ms' : '900ms',
+      '--wipe-exit-duration': window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? '1ms' : '700ms',
     };
   })() : undefined;
 
