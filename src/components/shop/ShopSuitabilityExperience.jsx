@@ -810,7 +810,7 @@ export default function ShopSuitabilityExperience({
     const handleQuizHistoryBack = (event) => {
       if (closingRef.current) return;
       const nextUrl = new URL(event.newURL || window.location.href);
-      const match = nextUrl.hash.match(/^#wathiq-suitability-(\\d+)$/);
+      const match = nextUrl.hash.match(/^#wathiq-suitability-(\d+)$/);
 
       if (!match) {
         historyDepthRef.current = 0;
