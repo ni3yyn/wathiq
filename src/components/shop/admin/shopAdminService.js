@@ -98,7 +98,7 @@ export const listShopProductsMissingImages = async () => {
   await requireShopAdmin();
   const { data, error } = await supabase
     .from('shop_products')
-    .select('id, name, image_url, created_at')
+    .select('id, name, image_url, image_search_note, created_at')
     .order('created_at', { ascending: true });
   if (error) throw error;
   return (data || [])
@@ -106,8 +106,26 @@ export const listShopProductsMissingImages = async () => {
     .map((product) => ({
       id: product.id,
       name: product.name || {},
+      imageSearchNote: product.image_search_note || '',
       createdAt: product.created_at,
     }));
+};
+
+export const saveShopProductImageNote = async (productId, note) => {
+  const user = await requireShopAdmin();
+  if (!productId) throw new Error('SHOP_PRODUCT_NOT_FOUND');
+  const normalizedNote = String(note || '').slice(0, 500);
+  const { data, error } = await supabase
+    .from('shop_products')
+    .update({
+      image_search_note: normalizedNote.trim() ? normalizedNote : null,
+      updated_by: user.id,
+    })
+    .eq('id', productId)
+    .select('id')
+    .maybeSingle();
+  if (error) throw error;
+  if (!data?.id) throw new Error('SHOP_PRODUCT_NOT_FOUND');
 };
 
 export const uploadShopProductImage = async (productId, imageFile) => {
