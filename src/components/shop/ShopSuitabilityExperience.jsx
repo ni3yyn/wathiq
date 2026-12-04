@@ -1308,12 +1308,27 @@ export default function ShopSuitabilityExperience({
     '--anchor-color': origin.color,
   } : undefined;
 
-  const entryWipeStyle = origin ? {
-    '--wipe-origin-x': (origin.left + origin.width / 2) + 'px',
-    '--wipe-origin-y': (origin.top + origin.height / 2) + 'px',
-    '--wipe-duration': '1500ms',
-    '--wipe-exit-duration': window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? '1ms' : '900ms',
-  } : undefined;
+  const entryWipeStyle = origin ? (() => {
+    const x = origin.left + origin.width / 2;
+    const y = origin.top + origin.height / 2;
+    const width = document.documentElement.clientWidth || window.innerWidth;
+    const height = document.documentElement.clientHeight || window.innerHeight;
+    // Start the reverse wipe just beyond the farthest viewport corner.
+    // A 160vmax circle spends a large part of its animation shrinking offscreen.
+    const coverRadius = Math.ceil(Math.max(
+      Math.hypot(x, y),
+      Math.hypot(width - x, y),
+      Math.hypot(x, height - y),
+      Math.hypot(width - x, height - y)
+    )) + 2;
+    return {
+      '--wipe-origin-x': x + 'px',
+      '--wipe-origin-y': y + 'px',
+      '--wipe-cover-radius': coverRadius + 'px',
+      '--wipe-duration': '1500ms',
+      '--wipe-exit-duration': window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? '1ms' : '900ms',
+    };
+  })() : undefined;
 
   if (!isMounted || typeof document === 'undefined' || !portalTarget || !pageRoot) return null;
 
