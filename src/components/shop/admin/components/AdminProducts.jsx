@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  CheckSquare, Eye, EyeOff, ImageOff, Package, Pencil, Plus, Search, Trash2, X,
+  CheckSquare, Eye, EyeOff, ImageOff, ImagePlus, Package, Pencil, Plus, Search, Trash2, X,
 } from 'lucide-react';
 import { formatAdminMoney, productName, timestampToDate } from '../shopAdminUtils';
 import ShopPrimaryButton from '../../components/ShopPrimaryButton';
@@ -116,9 +117,15 @@ export default function AdminProducts({
         <p className="shop-admin-results-summary">
           <strong>{filtered.length}</strong> {copy.searchResults} · {products.length} {copy.products.toLocaleLowerCase()}
         </p>
-        <ShopPrimaryButton type="button"  onClick={onCreate}>
-          <Plus size={17} aria-hidden="true" /><span>{copy.newProduct}</span>
-        </ShopPrimaryButton>
+        <div className="shop-admin-products-heading-actions">
+          <Link to="/admin/shop/images" className="shop-admin-image-queue-link">
+            <ImagePlus size={16} aria-hidden="true" />
+            <span>{lang === 'ar' ? 'إضافة الصور بسرعة' : lang === 'fr' ? 'Ajout rapide des images' : 'Quick image upload'}</span>
+          </Link>
+          <ShopPrimaryButton type="button" onClick={onCreate}>
+            <Plus size={17} aria-hidden="true" /><span>{copy.newProduct}</span>
+          </ShopPrimaryButton>
+        </div>
       </div>
 
       <div className="shop-admin-toolbar">
