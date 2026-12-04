@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import './ShopSuitabilityExperience.css';
 import './ShopSuitabilityGlassButton.css';
 
@@ -819,7 +819,7 @@ export default function ShopSuitabilityExperience({
     document.body.classList.remove('wathiq-suitability-active', 'wathiq-suitability-wiping');
   }, [isMounted, isEntryWiping, isExitWiping, pageRoot]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isMounted) return undefined;
 
     const handleQuizHistoryBack = (event) => {
@@ -829,7 +829,9 @@ export default function ShopSuitabilityExperience({
 
       if (!match) {
         historyDepthRef.current = 0;
-        closeExperience(true);
+        // Commit the reverse-wipe state inside the Back event so the clip
+        // starts on its very next paint, without waiting for deferred batching.
+        flushSync(() => closeExperience(true));
         return;
       }
 
@@ -859,8 +861,8 @@ export default function ShopSuitabilityExperience({
       }
     };
 
-    // Quiz navigation uses pushState entries, so Back/edge-swipe is surfaced
-    // through popstate. Listen to the history traversal itself, not hashchange.
+    // Register before paint and handle pushState traversal synchronously so
+    // Android/browser Back starts the reverse wipe without an extra React frame.
     window.addEventListener('popstate', handleQuizHistoryBack);
     return () => window.removeEventListener('popstate', handleQuizHistoryBack);
   }, [isMounted, scene, closeExperience, transitionToStep, clearAutoAdvance]);
