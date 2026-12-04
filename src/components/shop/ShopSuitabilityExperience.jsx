@@ -859,8 +859,10 @@ export default function ShopSuitabilityExperience({
       }
     };
 
-    window.addEventListener('hashchange', handleQuizHistoryBack);
-    return () => window.removeEventListener('hashchange', handleQuizHistoryBack);
+    // Quiz navigation uses pushState entries, so Back/edge-swipe is surfaced
+    // through popstate. Listen to the history traversal itself, not hashchange.
+    window.addEventListener('popstate', handleQuizHistoryBack);
+    return () => window.removeEventListener('popstate', handleQuizHistoryBack);
   }, [isMounted, scene, closeExperience, transitionToStep, clearAutoAdvance]);
 
   useLayoutEffect(() => {
