@@ -6,7 +6,7 @@ export const SHOP_PRODUCT_TYPES = [
   { id: 'skin_serum', label: { ar: 'سيروم البشرة', fr: 'Sérum visage', en: 'Face serum' } },
   { id: 'shampoo', label: { ar: 'شامبو', fr: 'Shampooing', en: 'Shampoo' } },
   { id: 'hair_serum', label: { ar: 'سيروم الشعر', fr: 'Sérum capillaire', en: 'Hair serum' } },
-  { id: 'cleanser', label: { ar: 'منظّف البشرة', fr: 'Nettoyant', en: 'Cleanser' } },
+  { id: 'cleanser', label: { ar: 'غسول وجه', fr: 'Nettoyant', en: 'Cleanser' } },
   { id: 'soap', label: { ar: 'صابون', fr: 'Savon', en: 'Soap' } },
   { id: 'eye_cream', label: { ar: 'كريم العين', fr: 'Crème contour des yeux', en: 'Eye cream' } },
   { id: 'sunscreen', label: { ar: 'واقي الشمس', fr: 'Protection solaire', en: 'Sunscreen' } },
