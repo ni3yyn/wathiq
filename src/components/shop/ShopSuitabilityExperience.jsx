@@ -1569,6 +1569,7 @@ export default function ShopSuitabilityExperience({
               <ShopPrimaryButton
                 type="button"
                 className="shop-primary-button--wide shop-suitability-submit-button"
+                disabled={productTypesSubmitExiting}
                 onClick={() => submitQuiz(profile)}
               >
                 <Sparkles size={18} strokeWidth={1.9} aria-hidden="true" />

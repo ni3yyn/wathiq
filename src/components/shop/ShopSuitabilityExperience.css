@@ -2009,6 +2009,10 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   pointer-events:none;
 }
 
+.shop-suitability-product-types-fixed-submit.is-exiting .shop-suitability-submit-button {
+  pointer-events:none;
+}
+
 @keyframes suitability-product-submit-rise {
   from {
     opacity:.08;
