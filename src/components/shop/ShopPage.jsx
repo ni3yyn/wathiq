@@ -1294,9 +1294,6 @@ export default function ShopPage() {
                           <button type="button" onClick={(event) => openBulkSuitability(event.currentTarget, true)}>
                             {lang === 'ar' ? 'تعديل الإجابات' : lang === 'fr' ? 'Modifier mes réponses' : 'Edit answers'}
                           </button>
-                          <button type="button" onClick={clearSuitabilityResults}>
-                            {lang === 'ar' ? 'كل المنتجات' : lang === 'fr' ? 'Tous les produits' : 'All products'}
-                          </button>
                         </div>
                       </section>
                     ) : null}
@@ -1356,7 +1353,7 @@ export default function ShopPage() {
                             suitabilityScore={suitabilityResults?.scoreById.get(product.id) ?? null}
                             inCart={cart.some((item) => item.product.id === product.id)} onAdd={addToCart}
                             onOpen={openProduct} motionDuration={motionDuration}
-                            revealIndex={index} revealKey={suitabilityResults ? 'suitability-results' : activeCategory}
+                            revealIndex={index} revealKey={activeCategory}
                             revealEnabled={!skipCatalogReveal}
                             layoutDependency={filterRailActive} />
                         ))}
@@ -1434,18 +1431,29 @@ export default function ShopPage() {
           type="button"
           className={
             'shop-suitability-floating-cta'
-            + (showSuitabilityIntro ? ' is-introducing' : '')
-            + (suitabilityProfileSaved ? ' has-saved-profile' : '')
+            + (showSuitabilityIntro && !suitabilityResults ? ' is-introducing' : '')
+            + (suitabilityProfileSaved && !suitabilityResults ? ' has-saved-profile' : '')
+            + (suitabilityResults ? ' is-show-all' : '')
           }
-          onClick={(event) => openBulkSuitability(event.currentTarget)}
+          onClick={(event) => {
+            if (suitabilityResults) {
+              clearSuitabilityResults();
+              return;
+            }
+            openBulkSuitability(event.currentTarget);
+          }}
         >
-          {suitabilityProfileSaved
-            ? <CheckCircle2 size={19} strokeWidth={1.9} aria-hidden="true" />
-            : <Sparkles size={19} strokeWidth={1.9} aria-hidden="true" />}
+          {suitabilityResults
+            ? <ShoppingBag size={19} strokeWidth={1.9} aria-hidden="true" />
+            : suitabilityProfileSaved
+              ? <CheckCircle2 size={19} strokeWidth={1.9} aria-hidden="true" />
+              : <Sparkles size={19} strokeWidth={1.9} aria-hidden="true" />}
           <span>
-            {suitabilityProfileSaved
-              ? (lang === 'ar' ? 'نتيجتي' : lang === 'fr' ? 'Mes résultats' : 'My results')
-              : (lang === 'ar' ? 'اكتشفي ما يناسب بشرتك' : lang === 'fr' ? 'Trouver les soins adaptés' : 'Find what suits your skin')}
+            {suitabilityResults
+              ? (lang === 'ar' ? 'عرض كل المنتجات' : lang === 'fr' ? 'Voir tous les produits' : 'Show all products')
+              : suitabilityProfileSaved
+                ? (lang === 'ar' ? 'نتيجتي' : lang === 'fr' ? 'Mes résultats' : 'My results')
+                : (lang === 'ar' ? 'اكتشفي ما يناسب بشرتك' : lang === 'fr' ? 'Trouver les soins adaptés' : 'Find what suits your skin')}
           </span>
         </button>
       ) : null}
