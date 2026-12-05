@@ -1204,7 +1204,7 @@ export default function ShopPage() {
                 <div className={"shop-browser-layout" + (filterRailActive ? " has-filter-rail" : "")} ref={browserLayoutRef}>
                   {!productId && typeof document !== 'undefined' ? createPortal(
                     <div ref={filterPortalRef} className={"wathiq-shop-filter-portal" + (filterRailActive ? " is-active" : "")} dir={dir}>
-                      <aside className="shop-filter-sidebar" aria-label={copy.filters}>
+                      <aside className="shop-filter-sidebar" aria-label={copy.filters} data-lenis-prevent>
                           <div className="shop-filter-sidebar-heading">
                             <h2>{copy.filters}</h2>
                             <button type="button" onClick={clearBrowseFilters} disabled={activeFilterCount === 0}>

@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { useShopReducedMotion } from '../shopMotion';
 import { ImageOff } from 'lucide-react';
 import ShopBagToggle from './ShopBagToggle';
-import ShopImageViewer from './ShopImageViewer';
 import { formatShopPrice } from '../shopUtils';
 
 function ShopProductCard({
@@ -106,18 +105,25 @@ function ShopProductCard({
         className="shop-product-media-shell shop-product-media-shell--satin">
         <button type="button" className="shop-product-media-button" data-shop-product-open={product.id}
           onClick={() => onOpen?.(product)}
+          onPointerMove={(event) => {
+            if (event.pointerType !== 'mouse') return;
+            const bounds = event.currentTarget.getBoundingClientRect();
+            const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
+            const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
+            event.currentTarget.style.setProperty('--shop-image-origin-x', x + '%');
+            event.currentTarget.style.setProperty('--shop-image-origin-y', y + '%');
+          }}
           aria-label={(copy.details || 'Details') + ': ' + product.name}>
-          {product.imageUrl && !imageFailed ? (
-            <ShopImageViewer src={product.imageUrl} alt={product.name}
-              buttonClassName="shop-product-media-button" mediaClassName="shop-product-media"
-              onError={() => setImageFailed(true)} />
-          ) : (
-            <div className="shop-product-media">
+          <div className="shop-product-media">
+            {product.imageUrl && !imageFailed ? (
+              <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async"
+                onError={() => setImageFailed(true)} />
+            ) : (
               <div className="shop-product-image-fallback" aria-hidden="true">
                 <ImageOff size={28} strokeWidth={1.4} />
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </button>
         {suitabilityScore !== null && suitabilityScore !== undefined && Number.isFinite(Number(suitabilityScore)) ? (
           <span className="shop-product-suitability-score" dir="ltr" aria-label={lang === 'ar' ? 'درجة الملاءمة ' + Math.round(Number(suitabilityScore)) + '%' : lang === 'fr' ? 'Score de compatibilité ' + Math.round(Number(suitabilityScore)) + '%' : 'Suitability score ' + Math.round(Number(suitabilityScore)) + '%'}>

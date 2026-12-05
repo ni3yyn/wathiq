@@ -4178,3 +4178,23 @@ textarea.shop-text-control {
   .shop-image-viewer { animation:none; }
   .shop-image-viewer-stage img { transition:none; }
 }
+
+
+/* Keep wheel and trackpad gestures inside the fixed filter rail (Lenis otherwise
+   forwards them to the page-level scroller). */
+.wathiq-shop-filter-portal .shop-filter-sidebar {
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-gutter:stable;
+}
+@media (hover:hover) and (pointer:fine) {
+  .shop-product-card .shop-product-media-button:hover .shop-product-media img {
+    transform:scale(2.05);
+    transform-origin:var(--shop-image-origin-x,50%) var(--shop-image-origin-y,50%);
+    transition:transform 180ms ease-out;
+  }
+  .shop-product-card .shop-product-media-button:not(:hover) .shop-product-media img {
+    transition:transform 520ms cubic-bezier(.16,1,.3,1);
+  }
+}

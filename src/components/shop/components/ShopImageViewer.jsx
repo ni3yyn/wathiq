@@ -25,9 +25,9 @@ export default function ShopImageViewer({
     if (!open) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const onKeyDown = (event) => { if (event.key === 'Escape') close(); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => { document.body.style.overflow = previousOverflow;window.removeEventListener('keydown', onKeyDown); };
+    const onKeyDown = (event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); } };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => { document.body.style.overflow = previousOverflow;window.removeEventListener('keydown', onKeyDown, true); };
   }, [open, close]);
 
   const updateHoverOrigin = (event) => {
