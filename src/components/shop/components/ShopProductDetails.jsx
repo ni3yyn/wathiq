@@ -5,6 +5,7 @@ import {
 import { formatShopPrice } from '../shopUtils';
 import ShopPrimaryButton from './ShopPrimaryButton';
 import ShopBagToggle from './ShopBagToggle';
+import ShopImageViewer from './ShopImageViewer';
 
 const formatTipStepNumber = (value, lang = 'ar') => {
   const locale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
@@ -122,7 +123,9 @@ function ShopProductDetails({
         <div className="shop-detail-gallery">
           <div className="shop-detail-image shop-product-media-shell--satin">
             {product.imageUrl && !imageFailed
-              ? <img src={product.imageUrl} alt={product.name} decoding="async" fetchPriority="high" onError={() => setImageFailed(true)} />
+              ? <ShopImageViewer src={product.imageUrl} alt={product.name}
+                  buttonClassName="shop-detail-image-trigger" loading="eager"
+                  fetchPriority="high" onError={() => setImageFailed(true)} />
               : <div className="shop-product-image-fallback" aria-hidden="true"><ImageOff size={40} strokeWidth={1.3} /></div>}
             {product.featured ? <span className="shop-detail-featured">{copy.featured}</span> : null}
           </div>

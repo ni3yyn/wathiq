@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useShopReducedMotion } from '../shopMotion';
 import { ImageOff } from 'lucide-react';
 import ShopBagToggle from './ShopBagToggle';
+import ShopImageViewer from './ShopImageViewer';
 import { formatShopPrice } from '../shopUtils';
 
 function ShopProductCard({
@@ -106,16 +107,17 @@ function ShopProductCard({
         <button type="button" className="shop-product-media-button" data-shop-product-open={product.id}
           onClick={() => onOpen?.(product)}
           aria-label={(copy.details || 'Details') + ': ' + product.name}>
-          <div className="shop-product-media">
-            {product.imageUrl && !imageFailed ? (
-              <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async"
-                onError={() => setImageFailed(true)} />
-            ) : (
+          {product.imageUrl && !imageFailed ? (
+            <ShopImageViewer src={product.imageUrl} alt={product.name}
+              buttonClassName="shop-product-media-button" mediaClassName="shop-product-media"
+              onError={() => setImageFailed(true)} />
+          ) : (
+            <div className="shop-product-media">
               <div className="shop-product-image-fallback" aria-hidden="true">
                 <ImageOff size={28} strokeWidth={1.4} />
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </button>
         {suitabilityScore !== null && suitabilityScore !== undefined && Number.isFinite(Number(suitabilityScore)) ? (
           <span className="shop-product-suitability-score" dir="ltr" aria-label={lang === 'ar' ? 'درجة الملاءمة ' + Math.round(Number(suitabilityScore)) + '%' : lang === 'fr' ? 'Score de compatibilité ' + Math.round(Number(suitabilityScore)) + '%' : 'Suitability score ' + Math.round(Number(suitabilityScore)) + '%'}>
