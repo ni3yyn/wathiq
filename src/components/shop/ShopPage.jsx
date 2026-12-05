@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import { useShopReducedMotion } from './shopMotion';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { Search, ShoppingBag, RotateCcw, SlidersHorizontal, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useLang } from '../../context/LangContext';
 import SEO from '../SEO';
@@ -1234,6 +1234,7 @@ export default function ShopPage() {
 
                   <motion.div className="shop-results-column" layout="position" layoutDependency={filterRailActive}
                     transition={{ layout: { duration: motionDuration, ease: [0.22, 1, 0.36, 1] } }}>
+                    <LayoutGroup id="wathiq-shop-results-layout">
                     <div className="shop-toolbar">
                       <motion.div className="shop-search-combo" role="search"
                         layout layoutDependency={filterRailActive}
@@ -1386,6 +1387,7 @@ export default function ShopPage() {
                     </div>
                   )}
                     </section>
+                    </LayoutGroup>
                   </motion.div>
                 </div>
               </div>
