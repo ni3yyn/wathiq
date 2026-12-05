@@ -1336,16 +1336,16 @@ export default function ShopSuitabilityExperience({
   );
 
   const renderSingleResultScene = () => (
-      <div className="shop-suitability-single-result-screen" dir={dir}>
-        <div className="shop-suitability-single-result-intro">
-          <span className="shop-suitability-single-result-kicker">WATHIQ · PERSONAL MATCH</span>
-          <h1><RevealText text={copy.resultSingle} /></h1>
-        </div>
-        {renderSingleResult()}
-        <div className="shop-suitability-single-result-actions">
-          <button type="button" onClick={restartExperience}>{copy.restart}</button>
-        </div>
-  </div>
+    <div className="shop-suitability-single-result-screen" dir={dir}>
+      <div className="shop-suitability-single-result-intro">
+        <span className="shop-suitability-single-result-kicker">WATHIQ · PERSONAL MATCH</span>
+        <h1><RevealText text={copy.resultSingle} /></h1>
+      </div>
+      {renderSingleResult()}
+      <div className="shop-suitability-single-result-actions">
+        <button type="button" onClick={restartExperience}>{copy.restart}</button>
+      </div>
+    </div>
   );
 
   const shellStyle = origin ? {
