@@ -3,6 +3,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from 'lucid
 import { createPortal, flushSync } from 'react-dom';
 import './ShopSuitabilityExperience.css';
 import './ShopSuitabilityGlassButton.css';
+import { SHOP_PRODUCT_TYPES } from './shopCatalog';
 
 const STORAGE_KEY = 'wathiq-shop-skin-preferences:v1';
 const API_BASE = String(import.meta.env.VITE_ANALYZE_API_URL || 'https://oilguard-backend.vercel.app').replace(/\/+$/, '');
@@ -12,6 +13,7 @@ const EMPTY_PROFILE = {
   scalpType: null,
   conditions: [],
   allergies: [],
+  productTypes: [],
 };
 
 const SKIN_TYPES = [
@@ -62,6 +64,13 @@ const COPY = {
     stepScalpConcerns: 'هل لديكِ اهتمامات بفروة الرأس؟',
     stepOtherConcerns: 'هل توجد اعتبارات صحية إضافية؟',
     stepAllergies: 'هل توجد مكوّنات تفضّلين تجنّبها؟',
+    stepProductTypes: 'ما أنواع المنتجات التي تبحثين عنها؟',
+    productTypesHelp: 'يمكنك اختيار أكثر من نوع، أو عرض كل الأنواع.',
+    allProductTypes: 'كل الأنواع',
+    showMatches: 'اعرضي المنتجات المناسبة',
+    matchesReady: 'وجدنا منتجات تناسب اختياراتك',
+    matchesReadyDescription: 'نرتّبها لك الآن من الأعلى ملاءمة إلى الأقل.',
+    noMatchesTitle: 'لم نعثر على تطابق مناسب',
     skinHelp: 'اختاري الأقرب لطبيعة بشرتك.',
     scalpLabel: 'وماذا عن فروة رأسك؟ (اختياري)',
     scalpHelp: 'يفيد عند تقييم منتجات الشعر.',
@@ -122,6 +131,13 @@ const COPY = {
     stepScalpConcerns: 'Do you have any scalp concerns?',
     stepOtherConcerns: 'Are there any additional health considerations?',
     stepAllergies: 'Are there ingredients you avoid?',
+    stepProductTypes: 'Which product types are you looking for?',
+    productTypesHelp: 'Choose as many as you like, or include every type.',
+    allProductTypes: 'All product types',
+    showMatches: 'Show my matches',
+    matchesReady: 'We found products that fit your choices',
+    matchesReadyDescription: 'We’re sorting them from the closest match down.',
+    noMatchesTitle: 'No suitable matches found',
     skinHelp: 'Choose the description closest to your skin.',
     scalpLabel: 'And what about your scalp? (optional)',
     scalpHelp: 'Useful when checking hair products.',
@@ -182,6 +198,13 @@ const COPY = {
     stepScalpConcerns: 'Avez-vous des préoccupations concernant votre cuir chevelu ?',
     stepOtherConcerns: 'Y a-t-il d’autres considérations de santé ?',
     stepAllergies: 'Y a-t-il des ingrédients à éviter ?',
+    stepProductTypes: 'Quels types de produits recherchez-vous ?',
+    productTypesHelp: 'Choisissez plusieurs types ou affichez toute la sélection.',
+    allProductTypes: 'Tous les types',
+    showMatches: 'Voir mes résultats',
+    matchesReady: 'Nous avons trouvé des produits adaptés à vos choix',
+    matchesReadyDescription: 'Nous les classons du meilleur score au plus faible.',
+    noMatchesTitle: 'Aucun produit adapté trouvé',
     skinHelp: 'Choisissez la description qui correspond le mieux à votre peau.',
     scalpLabel: 'Et votre cuir chevelu ? (facultatif)',
     scalpHelp: 'Utile pour évaluer les produits capillaires.',
@@ -241,6 +264,7 @@ const getQuizOptionRowCount = (step) => {
     CONDITIONS.filter((item) => item.group === 'scalp').length + 1,
     CONDITIONS.filter((item) => item.group === 'other').length + 1,
     ALLERGIES.length + 1,
+    SHOP_PRODUCT_TYPES.length + 1,
   ];
   return Math.ceil((optionCounts[step] || 1) / 2);
 };
@@ -262,6 +286,9 @@ const readSavedProfile = () => {
       scalpType: ['oily', 'dry', 'normal'].includes(value.scalpType) ? value.scalpType : null,
       allergies: Array.isArray(value.allergies) ? [...new Set(value.allergies.filter((id) => validAllergies.has(id)))] : [],
       conditions: Array.isArray(value.conditions) ? [...new Set(value.conditions.filter((id) => validConditions.has(id)))] : [],
+      productTypes: Array.isArray(value.productTypes)
+        ? [...new Set(value.productTypes.filter((id) => SHOP_PRODUCT_TYPES.some((type) => type.id === id)))]
+        : [],
     };
   } catch {
     return null;
@@ -279,6 +306,7 @@ const writeSavedProfile = (profile) => {
       scalpType: profile.scalpType || null,
       allergies: profile.allergies || [],
       conditions: profile.conditions || [],
+      productTypes: profile.productTypes || [],
     }));
     return true;
   } catch (error) {
@@ -430,6 +458,8 @@ export default function ShopSuitabilityExperience({
   triggerElement,
   lenis,
   onProfileStatusChange,
+  onResultsReady,
+  startFresh = false,
 }) {
   const copy = COPY[lang] || COPY.ar;
   const [profile, setProfile] = useState(EMPTY_PROFILE);
@@ -473,6 +503,11 @@ export default function ShopSuitabilityExperience({
   onCloseRef.current = onClose;
   lenisRef.current = lenis;
 
+  const availableProductTypes = useMemo(() => {
+    const available = new Set(products.map((product) => product.categoryId).filter(Boolean));
+    return SHOP_PRODUCT_TYPES.filter((type) => available.has(type.id));
+  }, [products]);
+
   const conditionGroups = useMemo(() => ({
     skin: CONDITIONS.filter((item) => item.group === 'skin'),
     scalp: CONDITIONS.filter((item) => item.group === 'scalp'),
@@ -508,7 +543,11 @@ export default function ShopSuitabilityExperience({
       : API_BASE + '/api/skin-suitability';
     const payload = mode === 'single'
       ? { product_id: productId, user_profile: selectedProfile, selected_claims: [] }
-      : { user_profile: selectedProfile, selected_claims: [] };
+      : {
+        user_profile: selectedProfile,
+        selected_claims: [],
+        product_types: Array.isArray(selectedProfile.productTypes) ? selectedProfile.productTypes : [],
+      };
 
     try {
       const response = await fetch(endpoint, {
@@ -539,7 +578,7 @@ export default function ShopSuitabilityExperience({
 
   const transitionToStep = useCallback((nextStep, { fromHistory = false } = {}) => {
     const currentStep = stepRef.current;
-    if (transitionLockRef.current || nextStep < 0 || nextStep > 5 || nextStep === currentStep) return;
+    if (transitionLockRef.current || nextStep < 0 || nextStep > 6 || nextStep === currentStep) return;
     transitionLockRef.current = true;
     clearAutoAdvance();
     if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
@@ -587,6 +626,7 @@ export default function ShopSuitabilityExperience({
       scalpType: profileToSubmit.scalpType || null,
       allergies: [...new Set(profileToSubmit.allergies || [])],
       conditions: [...new Set(profileToSubmit.conditions || [])],
+      productTypes: [...new Set(profileToSubmit.productTypes || [])],
     };
     const profileSaved = writeSavedProfile(safeProfile);
     if (profileSaved) onProfileStatusChange?.(true);
@@ -607,7 +647,8 @@ export default function ShopSuitabilityExperience({
   useEffect(() => {
     if (!advanceToken || !advanceDelay || scene !== 'quiz' || questionTransition !== 'idle') return undefined;
     const timer = window.setTimeout(() => {
-      if (step === 5) submitQuiz();
+      if (step === 5) transitionToStep(6);
+      else if (step === 6) submitQuiz();
       else transitionToStep(step + 1);
     }, advanceDelay);
     return () => window.clearTimeout(timer);
@@ -762,7 +803,7 @@ export default function ShopSuitabilityExperience({
 
     const savedProfile = readSavedProfile();
     let landingScene = 'welcome';
-    if (savedProfile) {
+    if (savedProfile && !startFresh) {
       setProfile(savedProfile);
       setPhase('loading');
       setResult(null);
@@ -800,7 +841,7 @@ export default function ShopSuitabilityExperience({
         transitionTimerRef.current = 0;
       }
     };
-  }, [open, mode, productId, runEvaluation, triggerElement, portalTarget, closeExperience, clearAutoAdvance]);
+  }, [open, mode, productId, runEvaluation, triggerElement, portalTarget, closeExperience, clearAutoAdvance, startFresh]);
 
   useLayoutEffect(() => {
     if (!pageRoot) return;
@@ -1005,6 +1046,25 @@ export default function ShopSuitabilityExperience({
       }));
   }, [result, liveProductById]);
 
+  useEffect(() => {
+    if (!isMounted || mode !== 'bulk' || phase !== 'results' || scene !== 'results') return undefined;
+    onResultsReady?.({
+      recommendations: resultRecommendations.map((entry) => ({
+        id: entry.id,
+        score: entry.score,
+        status: entry.status,
+        analysisQuality: entry.analysisQuality,
+      })),
+      selectedProductTypes: Array.isArray(profile.productTypes) ? profile.productTypes : [],
+      totalCatalogProducts: Number(result?.totalCatalogProducts) || 0,
+      activeCatalogProducts: Number(result?.activeCatalogProducts) || 0,
+      evaluatedCount: Number(result?.evaluatedCount) || 0,
+      fallback: result?.fallback || null,
+    });
+    const timer = window.setTimeout(() => closeExperience(true), 720);
+    return () => window.clearTimeout(timer);
+  }, [isMounted, mode, phase, scene, onResultsReady, resultRecommendations, profile.productTypes, result, closeExperience]);
+
   const getErrorMessage = () => {
     if (errorCode === 'SHOP_PRODUCT_NOT_FOUND') return copy.productMissing;
     if (errorCode === 'SHOP_PRODUCT_INCI_MISSING_OR_INCOMPLETE') return copy.noInci;
@@ -1063,6 +1123,7 @@ export default function ShopSuitabilityExperience({
       copy.stepScalpConcerns,
       copy.stepOtherConcerns,
       copy.stepAllergies,
+      copy.stepProductTypes,
     ];
     const questionDescriptions = [
       copy.skinHelp,
@@ -1071,6 +1132,7 @@ export default function ShopSuitabilityExperience({
       copy.optional,
       copy.optional,
       copy.allergyHelp + ' · ' + copy.optional,
+      copy.productTypesHelp,
     ];
 
     return (
@@ -1134,8 +1196,43 @@ export default function ShopSuitabilityExperience({
                   clearAutoAdvance();
                   const clearedProfile = { ...profile, allergies: [] };
                   setProfile(clearedProfile);
-                  submitQuiz(clearedProfile);
+                  transitionToStep(6);
                 }} dir={dir}>{copy.none}</ChoiceButton>
+            </div>
+          </div> : null}
+          {step === 6 ? <div className="shop-suitability-step">
+            <div
+              className="shop-suitability-options shop-suitability-options--product-types"
+              style={{ '--option-row-count': Math.ceil((availableProductTypes.length + 1) / 2) }}
+            >
+              {availableProductTypes.map((item, index) => (
+                <ChoiceButton
+                  key={item.id}
+                  index={index}
+                  multiple
+                  active={profile.productTypes.includes(item.id)}
+                  onClick={() => toggleArrayValue('productTypes', item.id)}
+                  dir={dir}
+                >
+                  {localLabel(item.label, lang)}
+                </ChoiceButton>
+              ))}
+              <ChoiceButton
+                index={availableProductTypes.length}
+                fullRow={(availableProductTypes.length + 1) % 2 === 1}
+                multiple
+                active={profile.productTypes.length === 0}
+                onClick={() => setProfile((current) => ({ ...current, productTypes: [] }))}
+                dir={dir}
+              >
+                {copy.allProductTypes}
+              </ChoiceButton>
+            </div>
+            <div className="shop-suitability-advance-row">
+              <button type="button" onClick={() => submitQuiz(profile)}>
+                <Sparkles size={18} strokeWidth={1.9} aria-hidden="true" />
+                {copy.showMatches}
+              </button>
             </div>
           </div> : null}
         </div>
@@ -1210,63 +1307,26 @@ export default function ShopSuitabilityExperience({
     );
   };
 
-  const renderBulkResults = () => {
-    const hasCatalog = Number(result?.totalCatalogProducts || 0) > 0;
-    return (
-      <div className="shop-suitability-result" dir={dir}>
-        {resultRecommendations.length ? (
-          <>
-            <div className="shop-suitability-result-heading">
-              <Sparkles size={20} aria-hidden="true" />
-              <div>
-                <h3>{copy.resultBulk}</h3>
-                <p>{resultRecommendations.length} {copy.count}</p>
-              </div>
-            </div>
-            <div className="shop-suitability-ranking">
-              {resultRecommendations.map((entry, index) => (
-                <article className="shop-suitability-product" key={entry.id}>
-                  <span className="shop-suitability-rank">{index + 1}</span>
-                  {entry.shopProduct.imageUrl ? (
-                    <img src={entry.shopProduct.imageUrl} alt="" loading="lazy" />
-                  ) : (
-                    <span className="shop-suitability-product-image" aria-hidden="true"><ShieldCheck size={22} /></span>
-                  )}
-                  <div className="shop-suitability-product-copy">
-                    <h4>{entry.shopProduct.name}</h4>
-                    {entry.shopProduct.brand ? <span>{entry.shopProduct.brand}</span> : null}
-                    <div className="shop-suitability-product-score">
-                      <strong>{entry.score}<small>/100</small></strong>
-                      <span>{getStatusText(entry.status, copy)}</span>
-                    </div>
-                    {entry.reasons?.length ? renderReasons(entry.reasons.slice(0, 1), entry.status) : null}
-                    {entry.analysisQuality === 'partial' ? <small className="shop-suitability-partial">{copy.partial}</small> : null}
-                    <button type="button" onClick={() => onOpenProduct?.(entry.shopProduct)}>
-                      {copy.openProduct}
-                      {dir === 'rtl' ? <ArrowLeft size={15} /> : <ArrowRight size={15} />}
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className="shop-suitability-empty">
-            <AlertCircle size={26} strokeWidth={1.5} aria-hidden="true" />
-            <h3>{!hasCatalog
-              ? copy.noCatalog
-              : result?.fallback === 'CATALOG_PRODUCTS_NEED_COMPLETE_INCI'
-                ? copy.catalogNeedsInci
-                : result?.fallback === 'NO_SAFE_MATCHES'
-                  ? copy.noSafeMatches
-                  : copy.noResults}</h3>
-            <p>{copy.recommendationNote}</p>
+  const renderBulkResults = () => (
+    <div className="shop-suitability-result" dir={dir}>
+      {resultRecommendations.length ? (
+        <div className="shop-suitability-result-summary is-good">
+          <Sparkles size={24} strokeWidth={1.7} aria-hidden="true" />
+          <div>
+            <h3>{copy.matchesReady}</h3>
+            <p>{resultRecommendations.length} {copy.count} · {copy.matchesReadyDescription}</p>
           </div>
-        )}
-        <p className="shop-suitability-disclaimer">{copy.recommendationNote}</p>
-      </div>
-    );
-  };
+        </div>
+      ) : (
+        <div className="shop-suitability-empty">
+          <AlertCircle size={26} strokeWidth={1.5} aria-hidden="true" />
+          <h3>{result?.fallback === 'NO_SAFE_MATCHES' ? copy.noSafeMatches : copy.noMatchesTitle}</h3>
+          <p>{copy.recommendationNote}</p>
+        </div>
+      )}
+      <p className="shop-suitability-disclaimer">{copy.recommendationNote}</p>
+    </div>
+  );
 
   const introText = mode === 'single' && productName
     ? (lang === 'ar'
@@ -1300,9 +1360,11 @@ export default function ShopSuitabilityExperience({
         <h1><RevealText text={mode === 'single' ? copy.resultSingle : copy.resultBulk} /></h1>
       </div>
       {mode === 'single' ? renderSingleResult() : renderBulkResults()}
-      <div className="shop-suitability-result-actions">
-        <button type="button" onClick={restartExperience}>{copy.restart}</button>
-      </div>
+      {mode === 'single' ? (
+        <div className="shop-suitability-result-actions">
+          <button type="button" onClick={restartExperience}>{copy.restart}</button>
+        </div>
+      ) : null}
     </div>
   );
 

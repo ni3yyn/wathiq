@@ -1969,3 +1969,9 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     max-height:5.3em;
   }
 }
+
+
+.shop-suitability-options--product-types { width:min(100%,760px); }
+.shop-suitability-options--product-types .shop-suitability-choice { min-height:92px; }
+.shop-suitability-options--product-types .shop-suitability-choice-label { font-size:.83rem; }
+@media (max-width:760px) { .shop-suitability-options--product-types .shop-suitability-choice { min-height:74px; } }

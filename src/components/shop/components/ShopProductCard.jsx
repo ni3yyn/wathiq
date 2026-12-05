@@ -6,7 +6,7 @@ import ShopBagToggle from './ShopBagToggle';
 import { formatShopPrice } from '../shopUtils';
 
 function ShopProductCard({
-  product, lang, copy, onAdd, onOpen, inCart, motionDuration = 0.62,
+  product, lang, copy, onAdd, onOpen, inCart, suitabilityScore = null, motionDuration = 0.62,
   revealIndex = 0, revealKey = '', revealEnabled = true, layoutDependency = false,
 }, forwardedRef) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -81,7 +81,7 @@ function ShopProductCard({
   return (
     <motion.article
       ref={forwardedRef}
-      className="shop-product-card"
+      className={"shop-product-card" + (suitabilityScore !== null && suitabilityScore !== undefined ? " has-suitability-score" : "")}
       data-shop-product-card={product.id}
       layout
       layoutDependency={layoutDependency}
@@ -117,6 +117,11 @@ function ShopProductCard({
             )}
           </div>
         </button>
+        {suitabilityScore !== null && suitabilityScore !== undefined && Number.isFinite(Number(suitabilityScore)) ? (
+          <span className="shop-product-suitability-score" dir="ltr" aria-label={lang === 'ar' ? 'درجة الملاءمة ' + Math.round(Number(suitabilityScore)) + ' من 100' : lang === 'fr' ? 'Score de compatibilité ' + Math.round(Number(suitabilityScore)) + ' sur 100' : 'Suitability score ' + Math.round(Number(suitabilityScore)) + ' out of 100'}>
+            <strong>{Math.round(Number(suitabilityScore))}</strong><small>/100</small>
+          </span>
+        ) : null}
         {productBadge ? (
           <span className={`shop-product-image-badge shop-product-image-badge--${productBadge.type}`} dir="auto">
             {productBadge.type === 'discount' ? <bdi dir="ltr">{productBadge.label}</bdi> : productBadge.label}

@@ -198,6 +198,8 @@ export default function ShopPage() {
   const [completedOrder, setCompletedOrder] = useState(null);
   const [suitabilityOpen, setSuitabilityOpen] = useState(false);
   const [suitabilityMode, setSuitabilityMode] = useState('bulk');
+  const [suitabilityStartFresh, setSuitabilityStartFresh] = useState(false);
+  const [suitabilityResults, setSuitabilityResults] = useState(null);
   const [suitabilityProfileSaved, setSuitabilityProfileSaved] = useState(() => hasSavedSuitabilityProfile());
   const [showSuitabilityIntro, setShowSuitabilityIntro] = useState(false);
   const suitabilityIntroPlayedRef = useRef(false);
@@ -656,9 +658,10 @@ export default function ShopPage() {
 
   const visibleProducts = useMemo(() => {
     const queryText = search.trim().toLocaleLowerCase();
-    return products.filter((product) => {
+    const filtered = products.filter((product) => {
       const discounted = product.compareAtPrice !== null && product.compareAtPrice > product.price;
       return (
+        (!suitabilityResults || suitabilityResults.scoreById.has(product.id)) &&
         (activeCategory === 'all' || product.categoryId === activeCategory) &&
         (!queryText || getProductSearchText(product).includes(queryText)) &&
         product.price >= minPrice &&
@@ -668,7 +671,11 @@ export default function ShopPage() {
         (!filters.inStock || product.inStock)
       );
     });
-  }, [products, search, activeCategory, minPrice, maxPrice, filters]);
+    if (!suitabilityResults) return filtered;
+    return filtered.sort((a, b) => (
+      (suitabilityResults.scoreById.get(b.id) || 0) - (suitabilityResults.scoreById.get(a.id) || 0)
+    ));
+  }, [products, search, activeCategory, minPrice, maxPrice, filters, suitabilityResults]);
 
   // Only the active pane contributes height; keep the footer directly after its content.
   useLayoutEffect(() => {
@@ -727,10 +734,11 @@ export default function ShopPage() {
     });
   }, [location.key, navigate]);
 
-  const openBulkSuitability = useCallback((triggerElement) => {
+  const openBulkSuitability = useCallback((triggerElement, forceFresh = false) => {
     if (triggerElement) suitabilityTriggerRef.current = triggerElement;
     setSuitabilityMode('bulk');
     setSuitabilityProduct(null);
+    setSuitabilityStartFresh(forceFresh);
     setSuitabilityOpen(true);
   }, []);
 
@@ -743,12 +751,41 @@ export default function ShopPage() {
 
   const closeSuitability = useCallback(() => {
     setSuitabilityOpen(false);
+    setSuitabilityStartFresh(false);
   }, []);
 
   const openRecommendedProduct = useCallback((product) => {
     setSuitabilityOpen(false);
     openProduct(product);
   }, [openProduct]);
+
+  const handleSuitabilityResultsReady = useCallback((payload) => {
+    const scoreById = new Map();
+    (Array.isArray(payload?.recommendations) ? payload.recommendations : []).forEach((entry) => {
+      const id = String(entry?.id || '').trim();
+      const score = Number(entry?.score);
+      if (id && Number.isFinite(score)) scoreById.set(id, Math.max(0, Math.min(100, score)));
+    });
+    setSuitabilityResults({
+      scoreById,
+      selectedProductTypes: Array.isArray(payload?.selectedProductTypes) ? payload.selectedProductTypes : [],
+      totalCatalogProducts: Number(payload?.totalCatalogProducts) || 0,
+      activeCatalogProducts: Number(payload?.activeCatalogProducts) || 0,
+      evaluatedCount: Number(payload?.evaluatedCount) || 0,
+      fallback: payload?.fallback || null,
+      recommendationCount: scoreById.size,
+    });
+    setSearch('');
+    setActiveCategory('all');
+    setFilters({ featured: false, discounted: false, inStock: false, minPrice: null, maxPrice: null });
+  }, []);
+
+  const clearSuitabilityResults = useCallback(() => {
+    setSuitabilityResults(null);
+    setSearch('');
+    setActiveCategory('all');
+    setFilters({ featured: false, discounted: false, inStock: false, minPrice: null, maxPrice: null });
+  }, []);
 
   const backToCatalog = useCallback(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -1199,6 +1236,46 @@ export default function ShopPage() {
                       </motion.div>
                     </div>
 
+                    {suitabilityResults ? (
+                      <section className="shop-suitability-results-summary" dir={dir} aria-live="polite">
+                        <div className="shop-suitability-results-summary-copy">
+                          <span className="shop-suitability-results-eyebrow">WATHIQ · PERSONAL MATCH</span>
+                          <h2>{lang === 'ar' ? 'هذه المنتجات الأقرب لاحتياجاتك' : lang === 'fr' ? 'Les soins les plus adaptés à vos besoins' : 'Your closest matches'}</h2>
+                          <p>
+                            {suitabilityResults.recommendationCount > 0
+                              ? (lang === 'ar'
+                                ? 'وجدنا ' + suitabilityResults.recommendationCount.toLocaleString('ar-DZ') + ' منتج مناسب، مرتّبة حسب درجة الملاءمة.'
+                                : lang === 'fr'
+                                  ? suitabilityResults.recommendationCount.toLocaleString('fr-DZ') + ' produits classés selon leur score de compatibilité.'
+                                  : suitabilityResults.recommendationCount.toLocaleString('en-DZ') + ' products, ranked by suitability score.')
+                              : (lang === 'ar'
+                                ? 'لم يجتز أي منتج جميع فحوصات التحليل. يمكنك تعديل إجاباتك أو استعراض المجموعة كاملة.'
+                                : lang === 'fr'
+                                  ? 'Aucun produit n’a passé tous les contrôles. Modifiez vos réponses ou parcourez toute la sélection.'
+                                  : 'No product passed every analysis check. Edit your answers or browse the full collection.')}
+                          </p>
+                          <div className="shop-suitability-results-types">
+                            {(suitabilityResults.selectedProductTypes.length
+                              ? SHOP_PRODUCT_TYPES.filter((type) => suitabilityResults.selectedProductTypes.includes(type.id))
+                              : []).map((type) => (
+                              <span key={type.id}>{type.label[lang] || type.label.ar}</span>
+                            ))}
+                            {!suitabilityResults.selectedProductTypes.length ? (
+                              <span>{lang === 'ar' ? 'كل الأنواع' : lang === 'fr' ? 'Tous les types' : 'All product types'}</span>
+                            ) : null}
+                          </div>
+                        </div>
+                        <div className="shop-suitability-results-actions">
+                          <button type="button" onClick={() => openBulkSuitability(null, true)}>
+                            {lang === 'ar' ? 'تعديل الإجابات' : lang === 'fr' ? 'Modifier mes réponses' : 'Edit answers'}
+                          </button>
+                          <button type="button" onClick={clearSuitabilityResults}>
+                            {lang === 'ar' ? 'كل المنتجات' : lang === 'fr' ? 'Tous les produits' : 'All products'}
+                          </button>
+                        </div>
+                      </section>
+                    ) : null}
+
                     <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
                   {catalogState === 'loading' && (
                     <div className="shop-product-grid shop-product-grid--skeleton" aria-label={copy.loading}>
@@ -1251,9 +1328,10 @@ export default function ShopPage() {
                       <AnimatePresence mode="popLayout">
                         {visibleProducts.map((product, index) => (
                           <ShopProductCard key={product.id} product={product} lang={lang} copy={copy}
+                            suitabilityScore={suitabilityResults?.scoreById.get(product.id) ?? null}
                             inCart={cart.some((item) => item.product.id === product.id)} onAdd={addToCart}
                             onOpen={openProduct} motionDuration={motionDuration}
-                            revealIndex={index} revealKey={activeCategory}
+                            revealIndex={index} revealKey={suitabilityResults ? 'suitability-results' : activeCategory}
                             revealEnabled={!skipCatalogReveal}
                             layoutDependency={filterRailActive} />
                         ))}
@@ -1263,9 +1341,18 @@ export default function ShopPage() {
                   {filteredEmpty && (
                     <div className="shop-empty-state shop-empty-state--compact">
                       <Search size={26} strokeWidth={1.3} aria-hidden="true" />
-                      <h2>{copy.noResults}</h2><p>{copy.noResultsDescription}</p>
+                      <h2>{suitabilityResults
+                        ? (lang === 'ar' ? 'لا توجد منتجات مطابقة لهذه التصفية' : lang === 'fr' ? 'Aucun résultat avec ces filtres' : 'No matches for these filters')
+                        : copy.noResults}</h2>
+                      <p>{suitabilityResults
+                        ? (lang === 'ar' ? 'جرّبي تعديل الفلاتر أو إجابات التحليل.' : lang === 'fr' ? 'Modifiez les filtres ou vos réponses.' : 'Adjust the filters or update your answers.')
+                        : copy.noResultsDescription}</p>
                       <button type="button" className="shop-button shop-button--quiet"
-                        onClick={() => { setSearch(''); setActiveCategory('all'); }}>{copy.all}</button>
+                        onClick={suitabilityResults ? clearSuitabilityResults : () => { setSearch(''); setActiveCategory('all'); }}>
+                        {suitabilityResults
+                          ? (lang === 'ar' ? 'عرض كل المنتجات' : lang === 'fr' ? 'Voir tous les produits' : 'Show all products')
+                          : copy.all}
+                      </button>
                     </div>
                   )}
                     </section>
@@ -1353,6 +1440,8 @@ export default function ShopPage() {
         triggerElement={suitabilityTriggerRef.current}
         lenis={lenis}
         onProfileStatusChange={setSuitabilityProfileSaved}
+        onResultsReady={handleSuitabilityResultsReady}
+        startFresh={suitabilityStartFresh}
       />
 
       <ShopDrawer
