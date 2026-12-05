@@ -4080,3 +4080,12 @@ textarea.shop-text-control {
     max-width:calc(100% - 64px);
   }
 }
+
+/* Keep the catalogue footer close to the product grid. The floating controls
+   stay viewport-fixed, so this page does not need a large spacer below the cards. */
+.wathiq-shop:not(.is-product-detail).has-floating-cart .shop-main {
+  padding-bottom:12px;
+}
+.wathiq-shop:not(.is-product-detail) + .wathiq-global-footer-wrapper {
+  margin-top:12px;
+}
