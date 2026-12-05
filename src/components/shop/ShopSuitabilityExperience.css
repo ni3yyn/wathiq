@@ -2082,3 +2082,80 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     margin-top:22px;
   }
 }
+
+
+/* All quiz titles: shared breathing room for the full rolling headline,
+   with a matching question viewport so extra line-height never gets clipped. */
+.shop-suitability-question-title-viewport {
+  box-sizing:border-box;
+  min-height:3.05em;
+  max-height:3.35em;
+  padding-block:9px;
+}
+
+.shop-suitability-question {
+  height:clamp(158px,18vh,174px);
+  min-height:clamp(158px,18vh,174px);
+  flex-basis:clamp(158px,18vh,174px);
+  gap:10px;
+}
+
+.shop-suitability-question .shop-suitability-question-title {
+  line-height:1.42;
+}
+
+@media (min-width:761px) {
+  .shop-suitability-question {
+    height:clamp(166px,19vh,182px);
+    min-height:clamp(166px,19vh,182px);
+    flex-basis:clamp(166px,19vh,182px);
+  }
+}
+
+@media (max-width:760px) {
+  .shop-suitability-question {
+    height:clamp(150px,20vh,166px);
+    min-height:clamp(150px,20vh,166px);
+    flex-basis:clamp(150px,20vh,166px);
+    gap:8px;
+  }
+
+  .shop-suitability-question-title-viewport {
+    min-height:4.35em;
+    max-height:4.65em;
+    padding-block:8px;
+  }
+}
+
+@media (max-width:420px) {
+  .shop-suitability-question {
+    height:clamp(146px,19vh,158px);
+    min-height:clamp(146px,19vh,158px);
+    flex-basis:clamp(146px,19vh,158px);
+  }
+
+  .shop-suitability-question-title-viewport {
+    min-height:4.25em;
+    max-height:4.55em;
+  }
+}
+
+@media (max-width:760px) and (max-height:640px) {
+  .shop-suitability-question {
+    height:clamp(132px,22vh,146px);
+    min-height:clamp(132px,22vh,146px);
+    flex-basis:clamp(132px,22vh,146px);
+  }
+
+  .shop-suitability-question-title-viewport {
+    min-height:3.8em;
+    max-height:4.05em;
+    padding-block:6px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .shop-suitability-question-title-viewport {
+    scroll-behavior:auto;
+  }
+}
