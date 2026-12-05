@@ -91,7 +91,12 @@ export default function ShopImageViewer({
       {open && typeof document !== 'undefined' ? createPortal(
         <div className="shop-image-viewer" role="dialog" aria-modal="true"
           aria-label={alt ? 'Full image: ' + alt : 'Full image'}
-          onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+          onClick={(event) => {
+            const target = event.target;
+            const clickedImage = target?.closest?.('.shop-image-viewer-stage img');
+            const clickedControl = target?.closest?.('.shop-image-viewer-close, .shop-image-viewer-controls');
+            if (!clickedImage && !clickedControl) close();
+          }}>
           <button type="button" className="shop-image-viewer-close" onClick={close} aria-label="Close image"><X size={22} strokeWidth={1.8} /></button>
           <div className="shop-image-viewer-stage">
             <img src={src} alt={alt} draggable="false"
