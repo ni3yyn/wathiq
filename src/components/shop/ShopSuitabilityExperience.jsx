@@ -266,7 +266,7 @@ const getQuizOptionRowCount = (step) => {
     ALLERGIES.length + 1,
     SHOP_PRODUCT_TYPES.length + 1,
   ];
-  return Math.ceil((optionCounts[step] || 1) / 2);
+  return Math.ceil((optionCounts[step] || 1) / (step === 6 ? 3 : 2));
 };
 
 const readSavedProfile = () => {
@@ -417,11 +417,11 @@ function QuestionRoll({ text, description, transition }) {
   );
 }
 
-const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, index = 0, multiple = false, fullRow = false }) {
+const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir, index = 0, multiple = false, fullRow = false, columns = 2 }) {
   return (
     <div
       className={'shop-suitability-option-motion' + (fullRow ? ' is-full-row' : '')}
-      style={{ '--option-row': Math.floor(index / 2), '--option-index': index }}
+      style={{ '--option-row': Math.floor(index / columns), '--option-index': index }}
     >
       <button
         type="button"
@@ -441,6 +441,7 @@ const ChoiceButton = memo(function ChoiceButton({ active, children, onClick, dir
   && previous.index === next.index
   && previous.multiple === next.multiple
   && previous.fullRow === next.fullRow
+  && previous.columns === next.columns
 ));
 
 export default function ShopSuitabilityExperience({
@@ -1213,12 +1214,13 @@ export default function ShopSuitabilityExperience({
           {step === 6 ? <div className="shop-suitability-step">
             <div
               className="shop-suitability-options shop-suitability-options--product-types"
-              style={{ '--option-row-count': Math.ceil((availableProductTypes.length + 1) / 2) }}
+              style={{ '--option-row-count': Math.ceil((availableProductTypes.length + 1) / 3) }}
             >
               {availableProductTypes.map((item, index) => (
                 <ChoiceButton
                   key={item.id}
                   index={index}
+                  columns={3}
                   multiple
                   active={profile.productTypes.includes(item.id)}
                   onClick={() => toggleArrayValue('productTypes', item.id)}
@@ -1229,7 +1231,7 @@ export default function ShopSuitabilityExperience({
               ))}
               <ChoiceButton
                 index={availableProductTypes.length}
-                fullRow={(availableProductTypes.length + 1) % 2 === 1}
+                columns={3}
                 multiple
                 active={profile.productTypes.length === 0}
                 onClick={() => setProfile((current) => ({ ...current, productTypes: [] }))}
@@ -1237,12 +1239,6 @@ export default function ShopSuitabilityExperience({
               >
                 {copy.allProductTypes}
               </ChoiceButton>
-            </div>
-            <div className="shop-suitability-advance-row">
-              <button type="button" onClick={() => submitQuiz(profile)}>
-                <Sparkles size={18} strokeWidth={1.9} aria-hidden="true" />
-                {copy.showMatches}
-              </button>
             </div>
           </div> : null}
         </div>
@@ -1481,7 +1477,7 @@ export default function ShopSuitabilityExperience({
               <span className="shop-suitability-experience-brand-word" dir="rtl">وثيق</span>
             </div>
           </div>
-          <div ref={experienceScrollRef} className="shop-suitability-experience-scroll" data-lenis-prevent>
+          <div ref={experienceScrollRef} className={"shop-suitability-experience-scroll" + (scene === "quiz" && step === 6 ? " has-product-types-submit" : "")} data-lenis-prevent>
             {(scene === 'welcome' || scene === 'quiz' || scene === 'completing' || scene === 'thank-you') ? (
               <div className="shop-suitability-scene-stack">
                 <section
@@ -1570,6 +1566,16 @@ export default function ShopSuitabilityExperience({
             {scene === 'error' ? renderError() : null}
           </div>
         </div>
+        {scene === 'quiz' && step === 6 ? (
+          <div className="shop-suitability-product-types-fixed-submit" dir={dir}>
+            <div className="shop-suitability-advance-row">
+              <button type="button" onClick={() => submitQuiz(profile)}>
+                <Sparkles size={18} strokeWidth={1.9} aria-hidden="true" />
+                {copy.showMatches}
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
       {brandFlight ? (
         <div

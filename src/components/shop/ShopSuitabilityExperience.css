@@ -1975,3 +1975,90 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 .shop-suitability-options--product-types .shop-suitability-choice { min-height:92px; }
 .shop-suitability-options--product-types .shop-suitability-choice-label { font-size:.83rem; }
 @media (max-width:760px) { .shop-suitability-options--product-types .shop-suitability-choice { min-height:74px; } }
+
+
+/* The product-type step alone uses three columns and a viewport-pinned submit action. */
+.shop-suitability-options--product-types {
+  box-sizing:border-box;
+  width:min(100%,820px);
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(8px,1.2vw,14px);
+}
+
+.shop-suitability-options--product-types > .shop-suitability-option-motion > .shop-suitability-choice.glass-btn {
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+  min-height:72px !important;
+  padding:8px 6px !important;
+}
+
+.shop-suitability-options--product-types .shop-suitability-choice-label {
+  width:100%;
+  font-size:clamp(.78rem,1vw,.94rem);
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+
+.shop-suitability-experience-scroll.has-product-types-submit {
+  padding-bottom:calc(124px + env(safe-area-inset-bottom,0px));
+}
+
+.shop-suitability-product-types-fixed-submit {
+  position:absolute;
+  z-index:8;
+  inset-inline:0;
+  bottom:0;
+  display:flex;
+  box-sizing:border-box;
+  justify-content:center;
+  padding:0 clamp(20px,5vw,62px) calc(14px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(
+    to bottom,
+    rgba(240,245,240,0) 0%,
+    rgba(240,245,240,.88) 34%,
+    rgba(240,245,240,.98) 100%
+  );
+  pointer-events:none;
+}
+
+.shop-suitability-product-types-fixed-submit .shop-suitability-advance-row {
+  position:static;
+  margin:0;
+  padding:16px 0 0;
+  background:none;
+}
+
+@media (max-width:760px) {
+  .shop-suitability-options--product-types {
+    gap:8px;
+  }
+
+  .shop-suitability-options--product-types > .shop-suitability-option-motion > .shop-suitability-choice.glass-btn {
+    min-height:66px !important;
+    padding:7px 4px !important;
+  }
+
+  .shop-suitability-options--product-types .shop-suitability-choice-label {
+    font-size:clamp(.76rem,3.35vw,.9rem);
+  }
+
+  .shop-suitability-product-types-fixed-submit {
+    padding-inline:clamp(16px,5vw,28px);
+    padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  }
+}
+
+@media (max-width:360px) {
+  .shop-suitability-options--product-types {
+    gap:6px;
+  }
+
+  .shop-suitability-options--product-types > .shop-suitability-option-motion > .shop-suitability-choice.glass-btn {
+    min-height:62px !important;
+  }
+
+  .shop-suitability-options--product-types .shop-suitability-choice-label {
+    font-size:.74rem;
+  }
+}
