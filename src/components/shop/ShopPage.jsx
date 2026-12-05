@@ -16,6 +16,7 @@ import ShopSuitabilityExperience, { hasSavedSuitabilityProfile } from './ShopSui
 import ShopFilterControls from './components/ShopFilterControls';
 import ShopBagArt from './components/ShopBagArt';
 import { getShopCopy, formatShopPrice, getProductSearchText, normalizeShopProduct } from './shopUtils';
+import { SHOP_PRODUCT_TYPES } from './shopCatalog';
 import { createShopOrder, subscribeToShopProducts } from './shopService';
 import './ShopPage.css';
 
