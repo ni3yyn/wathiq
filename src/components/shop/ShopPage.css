@@ -4089,3 +4089,19 @@ textarea.shop-text-control {
 .wathiq-shop:not(.is-product-detail) + .wathiq-global-footer-wrapper {
   margin-top:12px;
 }
+
+/* Let product cutouts occupy more of the satin media frame without changing
+   the card or wrapper dimensions. The wrapper clips the enlarged image. */
+.shop-product-card .shop-product-media {
+  overflow:hidden;
+}
+.shop-product-card .shop-product-media img {
+  padding:0;
+  transform:scale(1.22);
+  transform-origin:center;
+}
+@media (hover:hover) and (pointer:fine) {
+  .shop-product-card:hover .shop-product-media img {
+    transform:scale(1.27);
+  }
+}
