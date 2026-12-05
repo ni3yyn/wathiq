@@ -1978,7 +1978,7 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 
 
 /* The product-type step alone uses three columns and a viewport-pinned submit action. */
-.shop-suitability-options--product-types {
+.shop-suitability-options.shop-suitability-options--product-types {
   box-sizing:border-box;
   width:min(100%,820px);
   grid-template-columns:repeat(3,minmax(0,1fr));
