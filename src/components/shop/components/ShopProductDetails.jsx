@@ -2,7 +2,6 @@ import { memo, useId, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, ChevronDown, ImageOff, ShieldCheck, ShoppingBag, Truck,
 } from 'lucide-react';
-import { formatShopPrice } from '../shopUtils';
 import ShopPrimaryButton from './ShopPrimaryButton';
 
 const formatTipStepNumber = (value, lang = 'ar') => {
