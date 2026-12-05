@@ -16,7 +16,6 @@ import ShopSuitabilityExperience, { hasSavedSuitabilityProfile } from './ShopSui
 import ShopFilterControls from './components/ShopFilterControls';
 import ShopBagArt from './components/ShopBagArt';
 import { getShopCopy, formatShopPrice, getProductSearchText, normalizeShopProduct } from './shopUtils';
-import { SHOP_PRODUCT_TYPES } from './shopCatalog';
 import { createShopOrder, subscribeToShopProducts } from './shopService';
 import './ShopPage.css';
 
@@ -293,11 +292,19 @@ export default function ShopPage() {
   }, []);
 
   // Scroll ownership is explicit: use Lenis when present, otherwise the native window.
-  const scrollToY = useCallback((top) => {
+  const scrollToY = useCallback((top, { smooth = false } = {}) => {
     const safeTop = Math.max(0, Number(top) || 0);
     const activeLenis = lenisRef.current;
     if (activeLenis?.scrollTo) {
-      activeLenis.scrollTo(safeTop, { immediate: true, force: true });
+      activeLenis.scrollTo(safeTop, smooth
+        ? {
+          duration: 1.15,
+          easing: (time) => Math.min(1, 1.001 - Math.pow(2, -10 * time)),
+          force: true,
+        }
+        : { immediate: true, force: true });
+    } else if (smooth) {
+      window.scrollTo({ top: safeTop, behavior: 'smooth' });
     } else {
       const root = document.documentElement;
       const previousBehavior = root.style.scrollBehavior;
@@ -770,7 +777,6 @@ export default function ShopPage() {
     });
     setSuitabilityResults({
       scoreById,
-      selectedProductTypes: Array.isArray(payload?.selectedProductTypes) ? payload.selectedProductTypes : [],
       totalCatalogProducts: Number(payload?.totalCatalogProducts) || 0,
       activeCatalogProducts: Number(payload?.activeCatalogProducts) || 0,
       evaluatedCount: Number(payload?.evaluatedCount) || 0,
@@ -800,7 +806,7 @@ export default function ShopPage() {
         if (target) {
           const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
           const targetTop = Math.max(0, window.scrollY + target.getBoundingClientRect().top - headerBottom - 12);
-          scrollToY(targetTop);
+          scrollToY(targetTop, { smooth: !prefersReducedMotion });
         }
         pendingSuitabilityScrollRef.current = false;
       });
@@ -809,7 +815,7 @@ export default function ShopPage() {
       window.cancelAnimationFrame(firstFrame);
       window.cancelAnimationFrame(secondFrame);
     };
-  }, [suitabilityOpen, suitabilityResults, productId, scrollToY]);
+  }, [suitabilityOpen, suitabilityResults, productId, scrollToY, prefersReducedMotion]);
   const backToCatalog = useCallback(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     setCatalogHasMounted(true);
@@ -1264,31 +1270,7 @@ export default function ShopPage() {
                     {suitabilityResults ? (
                       <section className="shop-suitability-results-summary" dir={dir} aria-live="polite">
                         <div className="shop-suitability-results-summary-copy">
-                          <span className="shop-suitability-results-eyebrow">WATHIQ · PERSONAL MATCH</span>
                           <h2>{lang === 'ar' ? 'هذه المنتجات الأقرب لاحتياجاتك' : lang === 'fr' ? 'Les soins les plus adaptés à vos besoins' : 'Your closest matches'}</h2>
-                          <p>
-                            {suitabilityResults.recommendationCount > 0
-                              ? (lang === 'ar'
-                                ? 'وجدنا ' + suitabilityResults.recommendationCount.toLocaleString('ar-DZ') + ' منتج مناسب، مرتّبة حسب درجة الملاءمة.'
-                                : lang === 'fr'
-                                  ? suitabilityResults.recommendationCount.toLocaleString('fr-DZ') + ' produits classés selon leur score de compatibilité.'
-                                  : suitabilityResults.recommendationCount.toLocaleString('en-DZ') + ' products, ranked by suitability score.')
-                              : (lang === 'ar'
-                                ? 'لم يجتز أي منتج جميع فحوصات التحليل. يمكنك تعديل إجاباتك أو استعراض المجموعة كاملة.'
-                                : lang === 'fr'
-                                  ? 'Aucun produit n’a passé tous les contrôles. Modifiez vos réponses ou parcourez toute la sélection.'
-                                  : 'No product passed every analysis check. Edit your answers or browse the full collection.')}
-                          </p>
-                          <div className="shop-suitability-results-types">
-                            {(suitabilityResults.selectedProductTypes.length
-                              ? SHOP_PRODUCT_TYPES.filter((type) => suitabilityResults.selectedProductTypes.includes(type.id))
-                              : []).map((type) => (
-                              <span key={type.id}>{type.label[lang] || type.label.ar}</span>
-                            ))}
-                            {!suitabilityResults.selectedProductTypes.length ? (
-                              <span>{lang === 'ar' ? 'كل الأنواع' : lang === 'fr' ? 'Tous les types' : 'All product types'}</span>
-                            ) : null}
-                          </div>
                         </div>
                         <div className="shop-suitability-results-actions">
                           <button type="button" onClick={(event) => openBulkSuitability(event.currentTarget, true)}>
