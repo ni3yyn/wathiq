@@ -32,6 +32,7 @@ export default function ShopFilterControls({
     '--shop-price-end': rangeEnd + '%',
   };
   const canAdjustPrice = priceBounds.max > priceBounds.min;
+  const hasPricedProducts = products.some((product) => Number(product.price) > 0);
   const numberStep = Math.max(1, priceStep || 1);
   const changeFilter = (key, value) => {
     onFiltersChange((current) => ({ ...current, [key]: value }));
@@ -63,40 +64,42 @@ export default function ShopFilterControls({
         </div>
       </section>
 
-      <section className="shop-filter-section">
-        <h3 className="shop-filter-section-title">{copy.priceRange}</h3>
-        <div className="shop-price-range" dir="ltr" style={rangeStyle}>
-          <span className="shop-price-range-track" aria-hidden="true" />
-          <input
-            className="shop-price-range-input shop-price-range-input--minimum"
-            type="range"
-            min={priceBounds.min}
-            max={priceBounds.max}
-            step={numberStep}
-            value={minPrice}
-            disabled={!canAdjustPrice}
-            aria-label={copy.minimumPrice}
-            aria-valuetext={formatShopPrice(minPrice, lang)}
-            onChange={(event) => changeFilter('minPrice', Math.min(Number(event.target.value), maxPrice - numberStep))}
-          />
-          <input
-            className="shop-price-range-input shop-price-range-input--maximum"
-            type="range"
-            min={priceBounds.min}
-            max={priceBounds.max}
-            step={numberStep}
-            value={maxPrice}
-            disabled={!canAdjustPrice}
-            aria-label={copy.maximumPrice}
-            aria-valuetext={formatShopPrice(maxPrice, lang)}
-            onChange={(event) => changeFilter('maxPrice', Math.max(Number(event.target.value), minPrice + numberStep))}
-          />
-        </div>
-        <div className="shop-price-range-values" dir="ltr">
-          <div><small>{copy.minimumPrice}</small><strong>{formatShopPrice(minPrice, lang)}</strong></div>
-          <div><small>{copy.maximumPrice}</small><strong>{formatShopPrice(maxPrice, lang)}</strong></div>
-        </div>
-      </section>
+      {hasPricedProducts ? (
+        <section className="shop-filter-section">
+          <h3 className="shop-filter-section-title">{copy.priceRange}</h3>
+          <div className="shop-price-range" dir="ltr" style={rangeStyle}>
+            <span className="shop-price-range-track" aria-hidden="true" />
+            <input
+              className="shop-price-range-input shop-price-range-input--minimum"
+              type="range"
+              min={priceBounds.min}
+              max={priceBounds.max}
+              step={numberStep}
+              value={minPrice}
+              disabled={!canAdjustPrice}
+              aria-label={copy.minimumPrice}
+              aria-valuetext={formatShopPrice(minPrice, lang)}
+              onChange={(event) => changeFilter('minPrice', Math.min(Number(event.target.value), maxPrice - numberStep))}
+            />
+            <input
+              className="shop-price-range-input shop-price-range-input--maximum"
+              type="range"
+              min={priceBounds.min}
+              max={priceBounds.max}
+              step={numberStep}
+              value={maxPrice}
+              disabled={!canAdjustPrice}
+              aria-label={copy.maximumPrice}
+              aria-valuetext={formatShopPrice(maxPrice, lang)}
+              onChange={(event) => changeFilter('maxPrice', Math.max(Number(event.target.value), minPrice + numberStep))}
+            />
+          </div>
+          <div className="shop-price-range-values" dir="ltr">
+            <div><small>{copy.minimumPrice}</small><strong>{formatShopPrice(minPrice, lang)}</strong></div>
+            <div><small>{copy.maximumPrice}</small><strong>{formatShopPrice(maxPrice, lang)}</strong></div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="shop-filter-section">
         <h3 className="shop-filter-section-title">{copy.specialPicks}</h3>

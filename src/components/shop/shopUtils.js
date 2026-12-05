@@ -3,7 +3,7 @@ import { getShopProductType, resolveShopProductType } from './shopCatalog';
 export const SHOP_COPY = {
   ar: {
     eyebrow: "اختيارات وثيق", title: "منتجات تستحق عنايتك",
-    description: "تصفّحي مجموعة العناية واختاري ما يناسبك. تفاصيل كل منتج وسعره موضّحة قبل الطلب.",
+    description: "تصفّحي مجموعة العناية واكتشفي تفاصيل كل منتج ومكوّناته قبل الاختيار.",
     cart: "سلتك", search: "ابحثي عن منتج أو علامة تجارية", all: "الكل",
     filters: "تصفية المنتجات", filtersEyebrow: "اختاري ما يناسبك", filtersDescription: "رتّبي المجموعة حسب التصنيف والسعر والتوفر.",
     categories: "التصنيفات", priceRange: "نطاق السعر", minimumPrice: "أقل سعر", maximumPrice: "أعلى سعر",
@@ -48,7 +48,7 @@ export const SHOP_COPY = {
   },
   en: {
     eyebrow: "WATHIQ SELECTION", title: "Care worth choosing",
-    description: "Explore the care collection and choose what suits you. Product details and prices are shown before you place an order.",
+    description: "Explore the care collection and discover each product’s details and ingredients before choosing.",
     cart: "Your bag", search: "Search products or brands", all: "All",
     filters: "Filter products", filtersEyebrow: "REFINE YOUR SELECTION", filtersDescription: "Narrow the collection by category, price and availability.",
     categories: "Categories", priceRange: "Price range", minimumPrice: "Minimum", maximumPrice: "Maximum",
@@ -93,7 +93,7 @@ export const SHOP_COPY = {
   },
   fr: {
     eyebrow: "SÉLECTION WATHIQ", title: "Des soins qui méritent votre attention",
-    description: "Découvrez notre sélection de soins. Les détails et les prix de chaque produit sont affichés avant la commande.",
+    description: "Découvrez notre sélection de soins et les détails de chaque produit avant de faire votre choix.",
     cart: "Mon panier", search: "Rechercher un produit ou une marque", all: "Tout",
     filters: "Filtrer les produits", filtersEyebrow: "AFFINER VOTRE SÉLECTION", filtersDescription: "Affinez la sélection par catégorie, prix et disponibilité.",
     categories: "Catégories", priceRange: "Fourchette de prix", minimumPrice: "Minimum", maximumPrice: "Maximum",
