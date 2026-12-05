@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { useShopReducedMotion } from '../shopMotion';
 import { ImageOff } from 'lucide-react';
 import ShopBagToggle from './ShopBagToggle';
-import { formatShopPrice } from '../shopUtils';
 
 function ShopProductCard({
   product, lang, copy, onAdd, onOpen, inCart, suitabilityScore = null, motionDuration = 0.62,
@@ -69,7 +68,6 @@ function ShopProductCard({
     ? Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100)
     : 0;
   const discountLocale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
-  const priceLabel = formatShopPrice(product.price, lang);
   const productBadge = !product.inStock
     ? { type: 'unavailable', label: copy.unavailable }
     : isDiscounted
@@ -127,17 +125,7 @@ function ShopProductCard({
             {productBadge.type === 'discount' ? <bdi dir="ltr">{productBadge.label}</bdi> : productBadge.label}
           </span>
         ) : null}
-        <span className="shop-product-image-price-badge">
-          <span className="shop-product-image-price" dir="auto">{priceLabel}</span>
-        </span>
-        <ShopBagToggle
-          className="shop-add-button shop-product-image-cart"
-          active={inCart}
-          bare
-          disabled={!product.inStock}
-          label={product.name + ' — ' + (product.inStock ? (inCart ? copy.remove : copy.add) : copy.unavailable)}
-          onClick={(event) => onAdd(product, 1, event.currentTarget)}
-        />
+
       </motion.div>
 
       <motion.div layout layoutDependency={layoutDependency} transition={{ layout: layoutTransition }}

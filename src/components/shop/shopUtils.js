@@ -236,9 +236,10 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
   const description = localizedText(raw.description || raw.shortDescription, lang,
     textValue(raw.descriptionAr || raw.descriptionEn || raw.descriptionFr));
 
-  // Only publish products with a real HTTPS image and a positive, usable price.
-  // Supabase maps missing prices to 0, so zero must be treated as missing here.
-  if (!id || !name || !/^https:\/\//i.test(imageUrl) || price === null || price <= 0) return null;
+  // Showcase only products with a usable image and no listed selling price.
+  // Supabase maps an unset price to 0, so null, zero and negative values are treated as unpriced.
+  const hasPrice = price !== null && price > 0;
+  if (!id || !name || !/^https:\/\//i.test(imageUrl) || hasPrice) return null;
 
   return {
     id,
@@ -250,8 +251,8 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
     categoryId,
     categoryLabel: categoryLabel || 'Care',
     imageUrl,
-    price,
-    compareAtPrice: numericValue(raw.compareAtPrice ?? raw.originalPrice),
+    price: 0,
+    compareAtPrice: null,
     currency: textValue(raw.currency) || 'DZD',
     sku: textValue(raw.sku),
     inStock: raw.inStock !== false && (stock === null || stock > 0),

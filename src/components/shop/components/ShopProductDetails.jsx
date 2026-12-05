@@ -138,12 +138,7 @@ function ShopProductDetails({
             <bdi dir="auto">{product.name}</bdi>
           </h1>
 
-          <div className="shop-detail-price-row">
-            <strong>{formatShopPrice(product.price, lang)}</strong>
-            {product.compareAtPrice > product.price
-              ? <del>{formatShopPrice(product.compareAtPrice, lang)}</del>
-              : <del className="shop-detail-price-placeholder" aria-hidden="true">&nbsp;</del>}
-          </div>
+
 
           <div className={'shop-detail-availability' + (product.inStock ? ' is-available' : ' is-unavailable')}>
             <span className="shop-detail-availability-dot" />
@@ -179,38 +174,6 @@ function ShopProductDetails({
           {product.sku ? (
             <div className="shop-detail-code"><span>{copy.productCode}</span><strong dir="ltr">{product.sku}</strong></div>
           ) : null}
-
-          <div className="shop-detail-actions">
-            <ShopBagToggle
-              className="shop-detail-action shop-detail-action--bag"
-              active={isInCart}
-              bare
-              monochrome
-              solid
-              disabled={!product.inStock}
-              label={product.name + ' — ' + (product.inStock ? (isInCart ? copy.remove : copy.add) : copy.unavailable)}
-              text={
-                <span className="shop-detail-action-label" aria-hidden="true">
-                  {product.inStock ? (
-                    <span className="shop-detail-action-label-track">
-                      <span>{copy.add}</span>
-                      <span>{copy.remove}</span>
-                    </span>
-                  ) : copy.unavailable}
-                </span>
-              }
-              onClick={(event) => onAddToCart(product, 1, event.currentTarget)}
-            />
-            <ShopPrimaryButton
-              type="button"
-              className="shop-detail-action"
-              disabled={!product.inStock}
-              onClick={() => onBuyNow(product)}
-            >
-              <Zap size={17} strokeWidth={2} aria-hidden="true" />
-              <span>{copy.buyNow}</span>
-            </ShopPrimaryButton>
-          </div>
 
           <button
             type="button"
