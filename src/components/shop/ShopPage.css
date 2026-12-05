@@ -4198,3 +4198,21 @@ textarea.shop-text-control {
     transition:transform 520ms cubic-bezier(.16,1,.3,1);
   }
 }
+
+
+/* Smooth cursor-following image movement without adding JS work per frame. */
+@media (hover:hover) and (pointer:fine) {
+  .shop-product-card .shop-product-media-button:hover .shop-product-media img,
+  .shop-product-card .shop-image-viewer-trigger:hover img,
+  .shop-detail-image .shop-image-viewer-trigger:hover img {
+    transition:
+      transform 160ms cubic-bezier(.22,.75,.25,1),
+      transform-origin 110ms cubic-bezier(.22,.75,.25,1);
+  }
+  .shop-product-card .shop-product-media-button:not(:hover) .shop-product-media img,
+  .shop-image-viewer-trigger:not(:hover) img {
+    transition:
+      transform 520ms cubic-bezier(.16,1,.3,1),
+      transform-origin 150ms cubic-bezier(.22,.75,.25,1);
+  }
+}
