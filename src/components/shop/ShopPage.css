@@ -4096,22 +4096,7 @@ textarea.shop-text-control {
   }
 }
 @keyframes shop-suitability-results-arrive { from { opacity:0; transform:translate3d(0,10px,0); } to { opacity:1; transform:translate3d(0,0,0); } }
-@media (max-width:640px) {
-  .shop-suitability-results-summary {
-    min-height:clamp(460px,78svh,700px); gap:clamp(24px,4vh,42px);
-    align-items:center; margin-top:0; padding:28px 12px 34px;
-  }
-  .shop-suitability-results-summary-copy { gap:clamp(20px,3.5vh,32px); }
-  .shop-suitability-results-counts { gap:10px 15px; font-size:clamp(1.16rem,4.2vw,1.65rem); line-height:1.5; }
-  .shop-suitability-results-count { gap:4px 7px; }
-  .shop-suitability-results-count strong { font-size:clamp(1.85rem,7vw,2.55rem); }
-  .shop-suitability-results-count-divider { font-size:1.2em; }
-  .shop-suitability-results-actions { width:100%; justify-content:center; gap:20px; }
-  .shop-product-suitability-score { min-width:49px; height:39px; border-radius:0 0 19px 0; padding-inline:11px; }
-  .shop-product-card.has-suitability-score .shop-product-image-badge {
-    max-width:calc(100% - 64px);
-  }
-}
+
 
 /* Keep the catalogue footer close to the product grid. The floating controls
    stay viewport-fixed, so this page does not need a large spacer below the cards. */
