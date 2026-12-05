@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { createPortal, flushSync } from 'react-dom';
+import ShopPrimaryButton from './components/ShopPrimaryButton';
 import './ShopSuitabilityExperience.css';
 import './ShopSuitabilityGlassButton.css';
 import { SHOP_PRODUCT_TYPES } from './shopCatalog';
@@ -1569,10 +1570,14 @@ export default function ShopSuitabilityExperience({
         {scene === 'quiz' && step === 6 ? (
           <div className="shop-suitability-product-types-fixed-submit" dir={dir}>
             <div className="shop-suitability-advance-row">
-              <button type="button" onClick={() => submitQuiz(profile)}>
+              <ShopPrimaryButton
+                type="button"
+                className="shop-primary-button--wide shop-suitability-submit-button"
+                onClick={() => submitQuiz(profile)}
+              >
                 <Sparkles size={18} strokeWidth={1.9} aria-hidden="true" />
                 {copy.showMatches}
-              </button>
+              </ShopPrimaryButton>
             </div>
           </div>
         ) : null}
