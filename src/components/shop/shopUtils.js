@@ -224,6 +224,10 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
   const name = localizedText(raw.name || raw.title, lang,
     textValue(raw.nameAr || raw.titleAr || raw.nameEn || raw.titleEn));
   const price = numericValue(raw.price ?? raw.priceDzd ?? raw.price_da);
+  const imageUrl = optimizeShopImageUrl(
+    textValue(raw.imageUrl || raw.image || raw.thumbnailUrl || raw.photoUrl),
+    800
+  );
   const stock = numericValue(raw.stock ?? raw.quantityAvailable);
   // Product category labels always come from the fixed taxonomy.
   // Ignore legacy free-text labels so old products cannot create inconsistent storefront categories.
@@ -232,7 +236,9 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
   const description = localizedText(raw.description || raw.shortDescription, lang,
     textValue(raw.descriptionAr || raw.descriptionEn || raw.descriptionFr));
 
-  if (!id || !name || price === null || price < 0) return null;
+  // Only publish products with a real HTTPS image and a positive, usable price.
+  // Supabase maps missing prices to 0, so zero must be treated as missing here.
+  if (!id || !name || !/^https:\/\//i.test(imageUrl) || price === null || price <= 0) return null;
 
   return {
     id,
@@ -243,7 +249,7 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
     brand: textValue(raw.brand || raw.brandName),
     categoryId,
     categoryLabel: categoryLabel || 'Care',
-    imageUrl: optimizeShopImageUrl(textValue(raw.imageUrl || raw.image || raw.thumbnailUrl || raw.photoUrl), 800),
+    imageUrl,
     price,
     compareAtPrice: numericValue(raw.compareAtPrice ?? raw.originalPrice),
     currency: textValue(raw.currency) || 'DZD',
