@@ -3,7 +3,7 @@ import { getShopProductType, resolveShopProductType } from './shopCatalog';
 export const SHOP_COPY = {
   ar: {
     eyebrow: "اختيارات وثيق", title: "منتجات تستحق عنايتك",
-    description: "تصفّحي مجموعة العناية واكتشفي تفاصيل كل منتج ومكوّناته قبل الاختيار.",
+    description: "تصفّحي مجموعة العناية واختاري ما يناسبك. تفاصيل كل منتج وسعره موضّحة قبل الطلب.",
     cart: "سلتك", search: "ابحثي عن منتج أو علامة تجارية", all: "الكل",
     filters: "تصفية المنتجات", filtersEyebrow: "اختاري ما يناسبك", filtersDescription: "رتّبي المجموعة حسب التصنيف والسعر والتوفر.",
     categories: "التصنيفات", priceRange: "نطاق السعر", minimumPrice: "أقل سعر", maximumPrice: "أعلى سعر",
@@ -48,7 +48,7 @@ export const SHOP_COPY = {
   },
   en: {
     eyebrow: "WATHIQ SELECTION", title: "Care worth choosing",
-    description: "Explore the care collection and discover each product’s details and ingredients before choosing.",
+    description: "Explore the care collection and choose what suits you. Product details and prices are shown before you place an order.",
     cart: "Your bag", search: "Search products or brands", all: "All",
     filters: "Filter products", filtersEyebrow: "REFINE YOUR SELECTION", filtersDescription: "Narrow the collection by category, price and availability.",
     categories: "Categories", priceRange: "Price range", minimumPrice: "Minimum", maximumPrice: "Maximum",
@@ -93,7 +93,7 @@ export const SHOP_COPY = {
   },
   fr: {
     eyebrow: "SÉLECTION WATHIQ", title: "Des soins qui méritent votre attention",
-    description: "Découvrez notre sélection de soins et les détails de chaque produit avant de faire votre choix.",
+    description: "Découvrez notre sélection de soins. Les détails et les prix de chaque produit sont affichés avant la commande.",
     cart: "Mon panier", search: "Rechercher un produit ou une marque", all: "Tout",
     filters: "Filtrer les produits", filtersEyebrow: "AFFINER VOTRE SÉLECTION", filtersDescription: "Affinez la sélection par catégorie, prix et disponibilité.",
     categories: "Catégories", priceRange: "Fourchette de prix", minimumPrice: "Minimum", maximumPrice: "Maximum",
@@ -224,10 +224,6 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
   const name = localizedText(raw.name || raw.title, lang,
     textValue(raw.nameAr || raw.titleAr || raw.nameEn || raw.titleEn));
   const price = numericValue(raw.price ?? raw.priceDzd ?? raw.price_da);
-  const imageUrl = optimizeShopImageUrl(
-    textValue(raw.imageUrl || raw.image || raw.thumbnailUrl || raw.photoUrl),
-    800
-  );
   const stock = numericValue(raw.stock ?? raw.quantityAvailable);
   // Product category labels always come from the fixed taxonomy.
   // Ignore legacy free-text labels so old products cannot create inconsistent storefront categories.
@@ -236,10 +232,7 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
   const description = localizedText(raw.description || raw.shortDescription, lang,
     textValue(raw.descriptionAr || raw.descriptionEn || raw.descriptionFr));
 
-  // Showcase only products with a usable image and no listed selling price.
-  // Supabase maps an unset price to 0, so null, zero and negative values are treated as unpriced.
-  const hasPrice = price !== null && price > 0;
-  if (!id || !name || !/^https:\/\//i.test(imageUrl) || hasPrice) return null;
+  if (!id || !name || price === null || price < 0) return null;
 
   return {
     id,
@@ -250,9 +243,9 @@ export const normalizeShopProduct = (id, raw = {}, lang = 'ar') => {
     brand: textValue(raw.brand || raw.brandName),
     categoryId,
     categoryLabel: categoryLabel || 'Care',
-    imageUrl,
-    price: 0,
-    compareAtPrice: null,
+    imageUrl: optimizeShopImageUrl(textValue(raw.imageUrl || raw.image || raw.thumbnailUrl || raw.photoUrl), 800),
+    price,
+    compareAtPrice: numericValue(raw.compareAtPrice ?? raw.originalPrice),
     currency: textValue(raw.currency) || 'DZD',
     sku: textValue(raw.sku),
     inStock: raw.inStock !== false && (stock === null || stock > 0),
