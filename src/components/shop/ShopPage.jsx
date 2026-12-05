@@ -636,9 +636,12 @@ export default function ShopPage() {
         const footer = document.querySelector('.wathiq-global-footer-wrapper');
         const footerTop = footer?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
         const portalBottom = portal?.getBoundingClientRect().bottom ?? window.innerHeight - 18;
-        const fadeRange = Math.max(1, portalBottom - fixedTop);
+        // Start fading just before the footer reaches the bottom edge of the
+        // fixed rail, and finish before it can overlap the filter controls.
+        const fadeDistance = 72;
+        const fadeStart = portalBottom - fadeDistance;
         const footerOpacity = Number.isFinite(footerTop)
-          ? clamp01((footerTop - fixedTop) / fadeRange)
+          ? clamp01((footerTop - fadeStart) / fadeDistance)
           : 1;
 
         portal?.style.setProperty('--shop-filter-footer-opacity', footerOpacity.toFixed(3));
