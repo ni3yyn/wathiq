@@ -2062,3 +2062,50 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     font-size:.74rem;
   }
 }
+
+
+/* Give the processing headline enough vertical room for full Arabic glyphs and
+   its rolling word reveal, instead of squeezing it into a 2.5em viewport. */
+.shop-suitability-processing-title-viewport {
+  box-sizing:border-box;
+  min-height:clamp(104px,16vh,136px);
+  max-height:none;
+  padding-block:12px;
+  -webkit-mask-image:linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0,0,0,.42) 6%,
+    #000 17%,
+    #000 83%,
+    rgba(0,0,0,.42) 94%,
+    transparent 100%
+  );
+  mask-image:linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0,0,0,.42) 6%,
+    #000 17%,
+    #000 83%,
+    rgba(0,0,0,.42) 94%,
+    transparent 100%
+  );
+}
+
+.shop-suitability-processing-title-viewport .shop-suitability-question-title {
+  line-height:1.5;
+}
+
+@media (max-width:760px) {
+  .shop-suitability-processing-title-viewport {
+    min-height:108px;
+    max-height:none;
+    padding-block:12px;
+  }
+}
+
+@media (max-width:420px) {
+  .shop-suitability-processing-title-viewport {
+    min-height:104px;
+    padding-block:10px;
+  }
+}
