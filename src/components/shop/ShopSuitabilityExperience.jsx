@@ -459,6 +459,7 @@ export default function ShopSuitabilityExperience({
   const [origin, setOrigin] = useState(null);
   const [questionTransition, setQuestionTransition] = useState('idle');
   const [questionMovement, setQuestionMovement] = useState('forward');
+  const [productTypesSubmitExiting, setProductTypesSubmitExiting] = useState(false);
   const [scalpTouched, setScalpTouched] = useState(false);
   const [advanceDelay, setAdvanceDelay] = useState(0);
   const [advanceToken, setAdvanceToken] = useState(0);
@@ -592,6 +593,8 @@ export default function ShopSuitabilityExperience({
     const enterRowStagger = 76;
     const exitWait = exitDuration + (outgoingRows - 1) * exitRowStagger + 16;
     const enterWait = enterDuration + (incomingRows - 1) * enterRowStagger + 56;
+    if (currentStep === 6 && nextStep < 6) setProductTypesSubmitExiting(true);
+    else if (nextStep === 6) setProductTypesSubmitExiting(false);
     transitionTimerRef.current = window.setTimeout(() => {
       stepRef.current = nextStep;
       setStep(nextStep);
@@ -618,15 +621,30 @@ export default function ShopSuitabilityExperience({
     setErrorCode('');
     setAdvanceDelay(0);
     setQuestionTransition('exiting');
-    setScene('completing');
-    thankYouEnteredAtRef.current = Date.now();
-    if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
-    transitionTimerRef.current = window.setTimeout(() => {
-      setScene('thank-you');
-      transitionTimerRef.current = 0;
-    }, 1040);
+
+    const finishSubmitting = () => {
+      setScene('completing');
+      thankYouEnteredAtRef.current = Date.now();
+      transitionTimerRef.current = window.setTimeout(() => {
+        setScene('thank-you');
+        transitionTimerRef.current = 0;
+      }, 1040);
+    };
+
+    if (scene === 'quiz' && stepRef.current === 6) {
+      setProductTypesSubmitExiting(true);
+      if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+      const submitExitDuration = 360 + (getQuizOptionRowCount(6) - 1) * 36 + 16;
+      transitionTimerRef.current = window.setTimeout(() => {
+        finishSubmitting();
+      }, submitExitDuration);
+    } else {
+      if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+      finishSubmitting();
+    }
+
     void runEvaluation(safeProfile);
-  }, [profile, runEvaluation, onProfileStatusChange]);
+  }, [profile, runEvaluation, onProfileStatusChange, scene]);
 
   useEffect(() => {
     if (!advanceToken || !advanceDelay || scene !== 'quiz' || questionTransition !== 'idle') return undefined;
@@ -640,6 +658,7 @@ export default function ShopSuitabilityExperience({
 
   const closeExperience = useCallback((notifyParent = true) => {
     if (closingRef.current) return;
+    if (stepRef.current === 6) setProductTypesSubmitExiting(true);
     if (!isMountedRef.current) {
       if (notifyParent) onCloseRef.current?.();
       return;
@@ -1213,10 +1232,20 @@ export default function ShopSuitabilityExperience({
               className="shop-suitability-options shop-suitability-options--product-types"
               style={{ '--option-row-count': Math.ceil((availableProductTypes.length + 1) / 3) }}
             >
+              <ChoiceButton
+                index={0}
+                columns={3}
+                multiple
+                active={profile.productTypes.length === 0}
+                onClick={() => setProfile((current) => ({ ...current, productTypes: [] }))}
+                dir={dir}
+              >
+                {copy.allProductTypes}
+              </ChoiceButton>
               {availableProductTypes.map((item, index) => (
                 <ChoiceButton
                   key={item.id}
-                  index={index}
+                  index={index + 1}
                   columns={3}
                   multiple
                   active={profile.productTypes.includes(item.id)}
@@ -1226,16 +1255,6 @@ export default function ShopSuitabilityExperience({
                   {localLabel(item.label, lang)}
                 </ChoiceButton>
               ))}
-              <ChoiceButton
-                index={availableProductTypes.length}
-                columns={3}
-                multiple
-                active={profile.productTypes.length === 0}
-                onClick={() => setProfile((current) => ({ ...current, productTypes: [] }))}
-                dir={dir}
-              >
-                {copy.allProductTypes}
-              </ChoiceButton>
             </div>
           </div> : null}
         </div>
@@ -1541,7 +1560,11 @@ export default function ShopSuitabilityExperience({
           </div>
         </div>
         {scene === 'quiz' && step === 6 ? (
-          <div className="shop-suitability-product-types-fixed-submit" dir={dir}>
+          <div
+            className={'shop-suitability-product-types-fixed-submit' + (productTypesSubmitExiting ? ' is-exiting' : '')}
+            style={{ '--submit-exit-duration': (360 + (getQuizOptionRowCount(6) - 1) * 36 + 16) + 'ms' }}
+            dir={dir}
+          >
             <div className="shop-suitability-advance-row">
               <ShopPrimaryButton
                 type="button"

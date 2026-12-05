@@ -1865,6 +1865,7 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 .shop-suitability-options.shop-suitability-options--product-types {
   box-sizing:border-box;
   width:min(100%,820px);
+  padding-inline:clamp(14px,2.2vw,22px);
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:clamp(8px,1.2vw,14px);
 }
@@ -2003,6 +2004,11 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   will-change:transform,opacity;
 }
 
+.shop-suitability-product-types-fixed-submit.is-exiting {
+  animation:suitability-product-submit-hide var(--submit-exit-duration,556ms) cubic-bezier(.7,0,.84,0) both;
+  pointer-events:none;
+}
+
 @keyframes suitability-product-submit-rise {
   from {
     opacity:.08;
@@ -2018,10 +2024,33 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   }
 }
 
+@keyframes suitability-product-submit-hide {
+  from {
+    opacity:1;
+    transform:translate3d(0,0,0);
+  }
+  28% {
+    opacity:1;
+    transform:translate3d(0,-1px,0);
+  }
+  to {
+    opacity:.08;
+    transform:translate3d(0,46px,0);
+  }
+}
+
 .shop-suitability-product-types-fixed-submit .shop-suitability-submit-button {
   min-height:54px;
   font-size:.9rem !important;
   pointer-events:auto;
+  transform:translate3d(0,0,0) scale(1);
+  transition:transform 150ms cubic-bezier(.2,.8,.2,1);
+  transform-origin:center;
+}
+
+.shop-suitability-product-types-fixed-submit .shop-suitability-submit-button:active {
+  transform:translate3d(0,1px,0) scale(.975);
+  transition-duration:90ms;
 }
 
 @media (max-width:760px) {
@@ -2035,6 +2064,15 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     animation:none;
     opacity:1;
     transform:none;
+  }
+
+  .shop-suitability-product-types-fixed-submit.is-exiting {
+    opacity:0;
+    transform:translate3d(0,46px,0);
+  }
+
+  .shop-suitability-product-types-fixed-submit .shop-suitability-submit-button {
+    transition:none;
   }
 }
 
