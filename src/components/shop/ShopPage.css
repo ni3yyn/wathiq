@@ -4015,7 +4015,6 @@ textarea.shop-text-control {
   margin:8px 0 18px; padding:14px 10px;
   border-bottom:1px solid rgba(20,53,43,.11);
   text-align:center;
-  animation:shop-suitability-results-arrive 420ms cubic-bezier(.16,1,.3,1) both;
 }
 .shop-suitability-results-summary-copy {
   display:flex; width:auto; max-width:100%; min-width:0;
@@ -4095,7 +4094,6 @@ textarea.shop-text-control {
     max-width:calc(100% - 64px);
   }
 }
-@keyframes shop-suitability-results-arrive { from { opacity:0; transform:translate3d(0,10px,0); } to { opacity:1; transform:translate3d(0,0,0); } }
 
 
 /* Keep the catalogue footer close to the product grid. The floating controls
