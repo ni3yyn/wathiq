@@ -1142,7 +1142,9 @@ export default function ShopPage() {
     setRetryToken((value) => value + 1);
   }, []);
 
-  const filteredEmpty = catalogState === 'ready' && visibleProducts.length === 0;
+  const filteredEmpty = catalogState === 'ready'
+    && visibleProducts.length === 0
+    && !(suitabilityResults && suitabilityResults.recommendationCount === 0);
 
   // Do not replay card entrance motion when Back restores the catalog.
   useEffect(() => {
@@ -1289,7 +1291,7 @@ export default function ShopPage() {
                           </div>
                         </div>
                         <div className="shop-suitability-results-actions">
-                          <button type="button" onClick={() => openBulkSuitability(null, true)}>
+                          <button type="button" onClick={(event) => openBulkSuitability(event.currentTarget, true)}>
                             {lang === 'ar' ? 'تعديل الإجابات' : lang === 'fr' ? 'Modifier mes réponses' : 'Edit answers'}
                           </button>
                           <button type="button" onClick={clearSuitabilityResults}>
