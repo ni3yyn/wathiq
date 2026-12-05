@@ -4105,3 +4105,18 @@ textarea.shop-text-control {
     transform:scale(1.27);
   }
 }
+
+/* Match the catalogue image scale inside the unchanged product-detail frame. */
+.shop-detail-image {
+  overflow:hidden;
+}
+.shop-detail-image img {
+  padding:0;
+  transform:scale(1.22);
+  transform-origin:center;
+}
+@media (hover:hover) and (pointer:fine) {
+  .shop-detail-image:hover img {
+    transform:scale(1.27);
+  }
+}
