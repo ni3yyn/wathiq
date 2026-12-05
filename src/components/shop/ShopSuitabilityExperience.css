@@ -282,7 +282,7 @@
   max-width:820px;
   align-items:flex-start;
   flex-direction:column;
-  gap:7px;
+
   margin:0 auto;
   text-align:center;
 }
@@ -291,13 +291,13 @@
   margin:0;
   color:var(--shop-ink,#14352b);
   font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;
-  font-size:clamp(1.65rem,4.2vw,2.75rem);
+
   font-weight:700;
-  line-height:1.38;
+
   letter-spacing:-.025em;
   text-wrap:balance;
 }
-.shop-suitability-question h3 { font-size:clamp(1.25rem,3vw,1.8rem); }
+.shop-suitability-question h3 { }
 .shop-suitability-question p {
   margin:0;
   color:rgba(20,53,43,.61);
@@ -1013,8 +1013,8 @@
   .shop-suitability-welcome { height:calc(100dvh - 100px - env(safe-area-inset-top,0px)); gap:20px; }
   .shop-suitability-welcome-title-viewport { min-height:3.6em; max-height:4.7em; }
   .shop-suitability-welcome-title-viewport .shop-suitability-question-title { font-size:clamp(1.9rem,8vw,2.8rem); }
-  .shop-suitability-question h2 { font-size:clamp(1.55rem,6.4vw,2.1rem); }
-  .shop-suitability-question h3 { font-size:1.25rem; }
+  .shop-suitability-question h2 { }
+  .shop-suitability-question h3 { }
   .shop-suitability-single-result-screen { padding-top:12px; }
 }
 @media (max-width:420px) {
@@ -1130,10 +1130,8 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   gap:clamp(16px,2.2vh,22px);
 }
 .shop-suitability-question {
-  gap:4px;
 }
 .shop-suitability-question h2 {
-  font-size:clamp(1.7rem,3.4vw,2.65rem);
 }
 .shop-suitability-question p {
   font-size:.82rem;
@@ -1162,7 +1160,7 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   .shop-suitability-choice { min-height:88px; }
   .shop-suitability-choice-art { height:46px; }
   .shop-suitability-option-illustration { height:46px; }
-  .shop-suitability-question h2 { font-size:clamp(1.55rem,3vw,2.2rem); }
+  .shop-suitability-question h2 { }
 }
 @media (max-width:760px) {
   .shop-suitability-quiz { min-height:calc(100dvh - 96px); gap:16px; padding-block:10px 18px; }
@@ -1170,7 +1168,7 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   .shop-suitability-choice-art { height:48px; }
   .shop-suitability-option-illustration { height:48px; width:min(100%,66px); }
   .shop-suitability-choice-label { font-size:.8rem; }
-  .shop-suitability-question h2 { font-size:clamp(1.5rem,6vw,2rem); }
+  .shop-suitability-question h2 { }
   }
 
 
@@ -1271,12 +1269,12 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 .shop-suitability-question {
   box-sizing:border-box;
   width:min(100%,820px);
-  height:clamp(116px,15vh,142px);
-  min-height:clamp(116px,15vh,142px);
-  flex:0 0 clamp(116px,15vh,142px);
+
+
+
   align-items:center;
   justify-content:flex-start;
-  gap:6px;
+
   margin:0 auto;
   padding:0 8px;
 }
@@ -1284,7 +1282,7 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 .shop-suitability-question h2 {
   width:100%;
   max-width:100%;
-  line-height:1.28;
+
 }
 
 .shop-suitability-question p {
@@ -1300,16 +1298,14 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   }
 
   .shop-suitability-question {
-    height:clamp(112px,16vh,132px);
-    min-height:clamp(112px,16vh,132px);
-    flex-basis:clamp(112px,16vh,132px);
-    gap:5px;
+
+
+
     padding-inline:2px;
   }
 
   .shop-suitability-question h2 {
-    font-size:clamp(1.4rem,5.8vw,1.9rem);
-    line-height:1.25;
+
   }
 
   .shop-suitability-question p {
@@ -1328,13 +1324,11 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   }
 
   .shop-suitability-question {
-    height:clamp(108px,16vh,124px);
-    min-height:clamp(108px,16vh,124px);
-    flex-basis:clamp(108px,16vh,124px);
+
+
   }
 
   .shop-suitability-question h2 {
-    font-size:clamp(1.32rem,5.5vw,1.65rem);
   }
 }
 
@@ -1346,9 +1340,8 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   }
 
   .shop-suitability-question {
-    height:104px;
-    min-height:104px;
-    flex-basis:104px;
+
+
   }
 
   .shop-suitability-question-scene,
@@ -1408,12 +1401,12 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 /* The prompt is a persistent viewport: the whole sentence rolls vertically as one piece. */
 .shop-suitability-question {
   width:min(100%,820px);
-  height:clamp(116px,15vh,142px);
-  min-height:clamp(116px,15vh,142px);
-  flex:0 0 clamp(116px,15vh,142px);
+
+
+
   align-items:center;
   justify-content:flex-start;
-  gap:6px;
+
   overflow:visible;
 }
 
@@ -1421,8 +1414,8 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
   position:relative;
   display:grid;
   width:100%;
-  min-height:2.55em;
-  max-height:2.65em;
+
+
   overflow:hidden;
   place-items:center;
   perspective:900px;
@@ -1505,31 +1498,27 @@ body.wathiq-suitability-active > :not(.shop-suitability-experience-portal) {
 
 @media (max-width:760px) {
   .shop-suitability-question {
-    height:clamp(112px,16vh,132px);
-    min-height:clamp(112px,16vh,132px);
-    flex-basis:clamp(112px,16vh,132px);
-    gap:5px;
+
+
+
   }
 
   .shop-suitability-question-title-viewport {
-    min-height:2.45em;
-    max-height:2.55em;
+
   }
 }
 
 @media (max-width:420px) {
   .shop-suitability-question {
-    height:clamp(108px,16vh,124px);
-    min-height:clamp(108px,16vh,124px);
-    flex-basis:clamp(108px,16vh,124px);
+
+
   }
 }
 
 @media (max-height:640px) {
   .shop-suitability-question {
-    height:104px;
-    min-height:104px;
-    flex-basis:104px;
+
+
   }
 }
 
@@ -1772,12 +1761,11 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
   .shop-suitability-question .shop-suitability-question-title-viewport {
     position:static;
     top:auto;
-    min-height:4.15em;
-    max-height:4.35em;
+
+
   }
   .shop-suitability-question h2 {
-    font-size:clamp(1.68rem,6.8vw,2.1rem);
-    line-height:1.24;
+
   }
   .shop-suitability-quiz {
     gap:clamp(20px,2.8vh,24px);
@@ -1792,11 +1780,9 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     margin-top:clamp(90px,11.8vh,100px);
   }
   .shop-suitability-question h2 {
-    font-size:clamp(1.65rem,6.8vw,1.98rem);
   }
   .shop-suitability-question .shop-suitability-question-title-viewport {
-    min-height:4.05em;
-    max-height:4.25em;
+
   }
   .shop-suitability-question-scene {
     margin-top:30px;
@@ -1808,11 +1794,9 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
     margin-top:72px;
   }
   .shop-suitability-question .shop-suitability-question-title-viewport {
-    min-height:3.65em;
-    max-height:3.85em;
+
   }
   .shop-suitability-question h2 {
-    font-size:clamp(1.48rem,5.9vw,1.72rem);
   }
   .shop-suitability-quiz {
     gap:18px;
@@ -2058,10 +2042,9 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 /* Desktop quiz questions: give the title more room before the answer grid. */
 @media (min-width:761px) {
   .shop-suitability-question {
-    height:clamp(142px,17vh,160px);
-    min-height:clamp(142px,17vh,160px);
-    flex-basis:clamp(142px,17vh,160px);
-    gap:10px;
+
+
+
   }
 
   .shop-suitability-question-scene {
@@ -2072,10 +2055,9 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 /* Keep the added desktop breathing room proportionate on shorter laptops. */
 @media (min-width:761px) and (max-height:760px) {
   .shop-suitability-question {
-    height:128px;
-    min-height:128px;
-    flex-basis:128px;
-    gap:8px;
+
+
+
   }
 
   .shop-suitability-question-scene {
@@ -2084,123 +2066,39 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 }
 
 
-/* All quiz titles: shared breathing room for the full rolling headline,
-   with a matching question viewport so extra line-height never gets clipped. */
-.shop-suitability-question-title-viewport {
+/* Quiz question title — single source of truth.
+   Natural height prevents Arabic descenders and multi-line prompts from clipping. */
+.shop-suitability-question {
   box-sizing:border-box;
-  min-height:3.05em;
-  max-height:3.35em;
-  padding-block:9px;
-}
-
-.shop-suitability-question {
-  height:clamp(158px,18vh,174px);
-  min-height:clamp(158px,18vh,174px);
-  flex-basis:clamp(158px,18vh,174px);
-  gap:10px;
-}
-
-.shop-suitability-question .shop-suitability-question-title {
-  line-height:1.42;
-}
-
-@media (min-width:761px) {
-  .shop-suitability-question {
-    height:clamp(166px,19vh,182px);
-    min-height:clamp(166px,19vh,182px);
-    flex-basis:clamp(166px,19vh,182px);
-  }
-}
-
-@media (max-width:760px) {
-  .shop-suitability-question {
-    height:clamp(150px,20vh,166px);
-    min-height:clamp(150px,20vh,166px);
-    flex-basis:clamp(150px,20vh,166px);
-    gap:8px;
-  }
-
-  .shop-suitability-question-title-viewport {
-    min-height:4.35em;
-    max-height:4.65em;
-    padding-block:8px;
-  }
-}
-
-@media (max-width:420px) {
-  .shop-suitability-question {
-    height:clamp(146px,19vh,158px);
-    min-height:clamp(146px,19vh,158px);
-    flex-basis:clamp(146px,19vh,158px);
-  }
-
-  .shop-suitability-question-title-viewport {
-    min-height:4.25em;
-    max-height:4.55em;
-  }
-}
-
-@media (max-width:760px) and (max-height:640px) {
-  .shop-suitability-question {
-    height:clamp(132px,22vh,146px);
-    min-height:clamp(132px,22vh,146px);
-    flex-basis:clamp(132px,22vh,146px);
-  }
-
-  .shop-suitability-question-title-viewport {
-    min-height:3.8em;
-    max-height:4.05em;
-    padding-block:6px;
-  }
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .shop-suitability-question-title-viewport {
-    scroll-behavior:auto;
-  }
-}
-
-
-/* Fix quiz title clipping at its source. The viewport now uses the same font
-   scale as the heading, so its em-based height tracks the actual Arabic text.
-   It can grow naturally for longer prompts instead of cropping their last line. */
-.shop-suitability-question {
+  width:min(100%,820px);
   height:auto;
-  min-height:clamp(158px,18vh,174px);
+  min-height:0;
+  max-height:none;
   flex:0 0 auto;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  margin:0 auto;
+  padding:0 8px;
+  overflow:visible;
 }
 
 .shop-suitability-question .shop-suitability-question-title-viewport {
   box-sizing:border-box;
+  width:100%;
   height:auto;
   min-height:calc(2.84em + 22px);
   max-height:none;
-  padding-block:11px;
+  padding:11px 8px;
   font-size:clamp(1.65rem,4.2vw,2.75rem);
-  line-height:1.42;
 }
 
 .shop-suitability-question .shop-suitability-question-title {
+  font-size:inherit;
   line-height:1.42;
 }
 
-@media (min-width:761px) {
-  .shop-suitability-question {
-    min-height:clamp(166px,19vh,182px);
-  }
-}
-
-@media (min-width:761px) and (max-height:760px) {
-  .shop-suitability-question {
-    min-height:128px;
-  }
-}
-
 @media (max-width:760px) {
-  .shop-suitability-question {
-    min-height:clamp(150px,20vh,166px);
-  }
-
   .shop-suitability-question .shop-suitability-question-title-viewport {
     min-height:calc(2.84em + 22px);
     font-size:clamp(1.68rem,6.8vw,2.1rem);
@@ -2208,20 +2106,12 @@ body.wathiq-suitability-wiping > :not(.shop-suitability-experience-portal) {
 }
 
 @media (max-width:420px) {
-  .shop-suitability-question {
-    min-height:clamp(146px,19vh,158px);
-  }
-
   .shop-suitability-question .shop-suitability-question-title-viewport {
     font-size:clamp(1.65rem,6.8vw,1.98rem);
   }
 }
 
 @media (max-width:760px) and (max-height:640px) {
-  .shop-suitability-question {
-    min-height:clamp(132px,22vh,146px);
-  }
-
   .shop-suitability-question .shop-suitability-question-title-viewport {
     min-height:calc(2.84em + 18px);
     padding-block:9px;
