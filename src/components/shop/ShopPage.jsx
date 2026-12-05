@@ -1278,7 +1278,9 @@ export default function ShopPage() {
                     </div>
 
                     {suitabilityResults ? (
-                      <section className="shop-suitability-results-summary" dir={dir} aria-live="polite">
+                      <motion.section className="shop-suitability-results-summary" dir={dir} aria-live="polite"
+                        layout layoutDependency={filterRailActive}
+                        transition={{ layout: { duration: motionDuration, ease: [0.22, 1, 0.36, 1] } }}>
                         <div className="shop-suitability-results-summary-copy">
                           <h2>{lang === 'ar'
                             ? (suitabilityResults.approvedCount > 0 ? 'هذه المنتجات الأقرب لاحتياجاتك' : 'لم نجد منتجات مناسبة لك')
@@ -1302,8 +1304,7 @@ export default function ShopPage() {
                             {lang === 'ar' ? 'تعديل الإجابات' : lang === 'fr' ? 'Modifier mes réponses' : 'Edit answers'}
                           </button>
                         </div>
-                      </section>
-                    ) : null}
+                      </motion.section>) : null}
 
                     <section className="shop-catalog" ref={catalogRef} aria-busy={catalogState === 'loading'}>
                   {catalogState === 'loading' && (
