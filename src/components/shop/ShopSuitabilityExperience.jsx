@@ -991,7 +991,7 @@ export default function ShopSuitabilityExperience({
     const minimumSceneDuration = 1260;
     const elapsed = Date.now() - thankYouEnteredAtRef.current;
     const timer = window.setTimeout(
-      () => setScene(phase === 'results' ? 'results' : 'error'),
+      () => setScene(phase === 'results' ? 'single-results' : 'error'),
       Math.max(0, minimumSceneDuration - elapsed)
     );
     return () => window.clearTimeout(timer);
@@ -1278,8 +1278,8 @@ export default function ShopSuitabilityExperience({
     const reasons = result.personalMatch?.reasons || [];
 
     return (
-      <div className="shop-suitability-result" dir={dir}>
-        <div className={'shop-suitability-result-summary is-' + status}>
+      <div className="shop-suitability-single-result" dir={dir}>
+        <div className={'shop-suitability-single-result-summary is-' + status}>
           <ShieldCheck size={24} strokeWidth={1.7} aria-hidden="true" />
           <div>
             <h3>{getStatusText(status, copy)}</h3>
@@ -1297,7 +1297,7 @@ export default function ShopSuitabilityExperience({
         ) : (
           <p className="shop-suitability-caveat">{copy.insufficient}</p>
         )}
-        <div className="shop-suitability-result-reasons">
+        <div className="shop-suitability-single-result-reasons">
           <h4>{copy.why}</h4>
           {renderReasons(reasons, status)}
         </div>
@@ -1335,21 +1335,18 @@ export default function ShopSuitabilityExperience({
     </div>
   );
 
-  const renderResultScene = () => {
-    if (mode !== 'single') return null;
-    return (
-      <div className="shop-suitability-result-screen" dir={dir}>
-        <div className="shop-suitability-result-intro">
-          <span className="shop-suitability-result-kicker">WATHIQ · PERSONAL MATCH</span>
+  const renderSingleResultScene = () => (
+      <div className="shop-suitability-single-result-screen" dir={dir}>
+        <div className="shop-suitability-single-result-intro">
+          <span className="shop-suitability-single-result-kicker">WATHIQ · PERSONAL MATCH</span>
           <h1><RevealText text={copy.resultSingle} /></h1>
         </div>
         {renderSingleResult()}
-        <div className="shop-suitability-result-actions">
+        <div className="shop-suitability-single-result-actions">
           <button type="button" onClick={restartExperience}>{copy.restart}</button>
         </div>
-      </div>
-    );
-  };
+  </div>
+  );
 
   const shellStyle = origin ? {
     '--anchor-top': origin.top + 'px',
@@ -1539,7 +1536,7 @@ export default function ShopSuitabilityExperience({
               </div>
             ) : null}
 
-            {scene === 'results' ? renderResultScene() : null}
+            {scene === 'single-results' ? renderSingleResultScene() : null}
             {scene === 'error' ? renderError() : null}
           </div>
         </div>
