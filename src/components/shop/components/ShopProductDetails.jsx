@@ -1,10 +1,9 @@
 import { memo, useId, useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, ChevronDown, ImageOff, ShieldCheck, ShoppingBag, Truck, Zap,
+  ArrowLeft, ArrowRight, ChevronDown, ImageOff, ShieldCheck, ShoppingBag, Truck,
 } from 'lucide-react';
 import { formatShopPrice } from '../shopUtils';
 import ShopPrimaryButton from './ShopPrimaryButton';
-import ShopBagToggle from './ShopBagToggle';
 
 const formatTipStepNumber = (value, lang = 'ar') => {
   const locale = lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ';
@@ -70,14 +69,13 @@ function ShopProductTips({ steps, lang, copy }) {
 }
 
 function ShopProductDetails({
-  product, state, lang, copy, dir, cartQuantity = 0,
-  onBack, onAddToCart, onBuyNow, onRetry, onCheckSuitability,
+  product, state, lang, copy, dir,
+  onBack, onRetry, onCheckSuitability,
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   const isRtl = dir === 'rtl';
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
 
-  const isInCart = cartQuantity > 0;
   if (state === 'loading') {
     return (
       <section className="shop-detail-state" aria-busy="true">

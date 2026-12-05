@@ -2,10 +2,9 @@ import { forwardRef, memo, useEffect, useLayoutEffect, useRef, useState } from '
 import { motion } from 'framer-motion';
 import { useShopReducedMotion } from '../shopMotion';
 import { ImageOff } from 'lucide-react';
-import ShopBagToggle from './ShopBagToggle';
 
 function ShopProductCard({
-  product, lang, copy, onAdd, onOpen, inCart, suitabilityScore = null, motionDuration = 0.62,
+  product, lang, copy, onOpen, suitabilityScore = null, motionDuration = 0.62,
   revealIndex = 0, revealKey = '', revealEnabled = true, layoutDependency = false,
 }, forwardedRef) {
   const [imageFailed, setImageFailed] = useState(false);
