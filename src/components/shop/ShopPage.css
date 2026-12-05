@@ -4166,7 +4166,7 @@ textarea.shop-text-control {
   position:absolute;z-index:2;bottom:max(18px,env(safe-area-inset-bottom));left:50%;
   display:flex;align-items:center;gap:12px;min-height:46px;padding:5px 9px;
   border:1px solid rgba(255,255,255,.16);border-radius:28px;
-  background:rgba(255,255,255,.1);color:#fff;transform:translateX(-50%);backdrop-filter:blur(12px);
+  background:rgba(255,255,255,.1);color:#fff;transform:translateX(-50%);
 }
 .shop-image-viewer-controls button {
   display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;
