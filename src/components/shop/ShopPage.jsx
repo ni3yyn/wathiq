@@ -206,6 +206,7 @@ export default function ShopPage() {
   const [suitabilityProduct, setSuitabilityProduct] = useState(null);
   const shopRootRef = useRef(null);
   const suitabilityTriggerRef = useRef(null);
+  const pendingSuitabilityScrollRef = useRef(false);
 
   const products = useMemo(() => rawProducts
     .map((product) => normalizeShopProduct(product.id, product, lang))
@@ -760,6 +761,7 @@ export default function ShopPage() {
   }, [openProduct]);
 
   const handleSuitabilityResultsReady = useCallback((payload) => {
+    pendingSuitabilityScrollRef.current = true;
     const scoreById = new Map();
     (Array.isArray(payload?.recommendations) ? payload.recommendations : []).forEach((entry) => {
       const id = String(entry?.id || '').trim();
@@ -781,12 +783,33 @@ export default function ShopPage() {
   }, []);
 
   const clearSuitabilityResults = useCallback(() => {
+    pendingSuitabilityScrollRef.current = false;
     setSuitabilityResults(null);
     setSearch('');
     setActiveCategory('all');
     setFilters({ featured: false, discounted: false, inStock: false, minPrice: null, maxPrice: null });
   }, []);
 
+  useEffect(() => {
+    if (suitabilityOpen || productId || !suitabilityResults || !pendingSuitabilityScrollRef.current) return undefined;
+    let firstFrame = 0;
+    let secondFrame = 0;
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        const target = document.querySelector('.shop-suitability-results-summary') || catalogRef.current;
+        if (target) {
+          const headerBottom = document.querySelector('.wathiq-header-nav')?.getBoundingClientRect().bottom || 0;
+          const targetTop = Math.max(0, window.scrollY + target.getBoundingClientRect().top - headerBottom - 12);
+          scrollToY(targetTop);
+        }
+        pendingSuitabilityScrollRef.current = false;
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [suitabilityOpen, suitabilityResults, productId, scrollToY]);
   const backToCatalog = useCallback(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     setCatalogHasMounted(true);

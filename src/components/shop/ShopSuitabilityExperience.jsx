@@ -803,13 +803,17 @@ export default function ShopSuitabilityExperience({
 
     const savedProfile = readSavedProfile();
     let landingScene = 'welcome';
-    if (savedProfile && !startFresh) {
+    if (savedProfile) {
       setProfile(savedProfile);
-      setPhase('loading');
       setResult(null);
       setErrorCode('');
-      landingScene = 'thank-you';
-      void runEvaluation(savedProfile);
+      if (startFresh) {
+        setPhase('quiz');
+      } else {
+        setPhase('loading');
+        landingScene = 'thank-you';
+        void runEvaluation(savedProfile);
+      }
     } else {
       setProfile(EMPTY_PROFILE);
       setResult(null);
