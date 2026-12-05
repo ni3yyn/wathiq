@@ -4036,19 +4036,23 @@ textarea.shop-text-control {
 }
 .shop-suitability-results-actions button:last-child { color:rgba(20,53,43,.58); }
 .shop-product-suitability-score {
-  position:absolute; z-index:4; top:11px; left:11px; display:flex; min-width:48px; height:42px;
-  align-items:baseline; justify-content:center; gap:1px; padding:0 7px;
-  border:1px solid rgba(255,255,255,.8); border-radius:15px 15px 15px 6px;
-  background:rgba(235,247,238,.94); color:#174f3a;
-  box-shadow:0 7px 18px -12px rgba(13,62,42,.56),inset 0 1px 0 rgba(255,255,255,.96);
-  backdrop-filter:blur(10px); pointer-events:none; font-variant-numeric:tabular-nums;
+  position:absolute; z-index:6; top:0; right:0; display:flex; min-width:58px; height:43px;
+  align-items:center; justify-content:center; gap:2px; padding:0 13px 2px;
+  border:0; border-radius:0 0 0 23px; background:#086747; color:#fffefa;
+  box-shadow:none; pointer-events:none; font-variant-numeric:tabular-nums;
 }
-.shop-product-suitability-score strong { font-size:1.03rem; font-weight:950; line-height:1; }
-.shop-product-suitability-score small { align-self:center; color:rgba(23,79,58,.65); font-size:.57rem; font-weight:850; }
-.shop-product-card.has-suitability-score .shop-product-image-badge { inset-inline-start:auto; inset-inline-end:11px; }
+.shop-product-suitability-score strong { font-size:1.08rem; font-weight:950; line-height:1; }
+.shop-product-suitability-score small { align-self:center; color:rgba(255,254,250,.88); font-size:.72rem; font-weight:850; }
+.shop-product-card.has-suitability-score .shop-product-image-badge {
+  top:10px; right:auto; left:10px; max-width:calc(100% - 82px); min-height:30px;
+  padding:5px 10px; border-radius:999px;
+}
 @keyframes shop-suitability-results-arrive { from { opacity:0; transform:translate3d(0,10px,0); } to { opacity:1; transform:translate3d(0,0,0); } }
 @media (max-width:640px) {
   .shop-suitability-results-summary { align-items:flex-start; flex-direction:column; gap:9px; margin-top:0; padding:14px 2px 12px; }
   .shop-suitability-results-actions { width:100%; justify-content:flex-start; gap:20px; }
-  .shop-product-suitability-score { top:8px; left:8px; min-width:43px; height:38px; border-radius:13px 13px 13px 5px; }
+  .shop-product-suitability-score { min-width:49px; height:39px; border-radius:0 0 0 19px; padding-inline:11px; }
+  .shop-product-card.has-suitability-score .shop-product-image-badge {
+    top:8px; left:8px; max-width:calc(100% - 72px); min-height:28px; padding:4px 9px;
+  }
 }

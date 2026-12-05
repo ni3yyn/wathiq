@@ -118,8 +118,8 @@ function ShopProductCard({
           </div>
         </button>
         {suitabilityScore !== null && suitabilityScore !== undefined && Number.isFinite(Number(suitabilityScore)) ? (
-          <span className="shop-product-suitability-score" dir="ltr" aria-label={lang === 'ar' ? 'درجة الملاءمة ' + Math.round(Number(suitabilityScore)) + ' من 100' : lang === 'fr' ? 'Score de compatibilité ' + Math.round(Number(suitabilityScore)) + ' sur 100' : 'Suitability score ' + Math.round(Number(suitabilityScore)) + ' out of 100'}>
-            <strong>{Math.round(Number(suitabilityScore))}</strong><small>/100</small>
+          <span className="shop-product-suitability-score" dir="ltr" aria-label={lang === 'ar' ? 'درجة الملاءمة ' + Math.round(Number(suitabilityScore)) + '%' : lang === 'fr' ? 'Score de compatibilité ' + Math.round(Number(suitabilityScore)) + '%' : 'Suitability score ' + Math.round(Number(suitabilityScore)) + '%'}>
+            <strong>{Math.round(Number(suitabilityScore))}</strong><small>%</small>
           </span>
         ) : null}
         {productBadge ? (
