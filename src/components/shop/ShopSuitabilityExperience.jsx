@@ -69,9 +69,6 @@ const COPY = {
     productTypesHelp: 'يمكنك اختيار أكثر من نوع، أو عرض كل الأنواع.',
     allProductTypes: 'كل الأنواع',
     showMatches: 'اعرضي المنتجات المناسبة',
-    matchesReady: 'وجدنا منتجات تناسب اختياراتك',
-    matchesReadyDescription: 'نرتّبها لك الآن من الأعلى ملاءمة إلى الأقل.',
-    noMatchesTitle: 'لم نعثر على تطابق مناسب',
     skinHelp: 'اختاري الأقرب لطبيعة بشرتك.',
     scalpLabel: 'وماذا عن فروة رأسك؟ (اختياري)',
     scalpHelp: 'يفيد عند تقييم منتجات الشعر.',
@@ -88,7 +85,6 @@ const COPY = {
     evaluate: 'اعرضي النتيجة',
     loading: 'نراجع تركيبة المنتج ونقارنها باختياراتك…',
     loadingBulk: 'نراجع المنتجات ونرتب الأنسب لك…',
-    resultBulk: 'المنتجات الأقرب لاحتياجاتك',
     resultSingle: 'نتيجة ملاءمة المنتج',
     score: 'درجة الملاءمة',
     why: 'لماذا؟',
@@ -97,7 +93,6 @@ const COPY = {
     close: 'إغلاق',
     openProduct: 'عرض المنتج',
     noResults: 'لم نجد منتجاً متاحاً يمكن ترشيحه حالياً.',
-    noSafeMatches: 'لم يجتز أي منتج فحوصات الملاءمة والتنبيهات التي اخترتِها.',
     noCatalog: 'قائمة المنتجات قيد التجهيز. عودي لاحقاً.',
     catalogNeedsInci: 'تحتاج بعض المنتجات إلى قائمة مكونات كاملة ونوع منتج صحيح قبل تقييمها.',
     noInci: 'لا تتوفر لدينا قائمة مكونات مكتملة لهذا المنتج حتى نقيّمه بثقة.',
@@ -114,7 +109,6 @@ const COPY = {
     retry: 'إعادة المحاولة',
     networkError: 'تعذر الوصول إلى خدمة التقييم. تحققي من اتصالك ثم حاولي مجدداً.',
     productMissing: 'لم نجد هذا المنتج في قائمة التحليل بعد.',
-    count: 'منتج',
     recommendationNote: 'هذه مقارنة أولية لقائمة المكونات وليست تشخيصاً طبياً.',
     scoreNotAvailable: 'غير متاح',
     skinRequired: 'اختاري نوع بشرتك للمتابعة.',
@@ -136,9 +130,6 @@ const COPY = {
     productTypesHelp: 'Choose as many as you like, or include every type.',
     allProductTypes: 'All product types',
     showMatches: 'Show my matches',
-    matchesReady: 'We found products that fit your choices',
-    matchesReadyDescription: 'We’re sorting them from the closest match down.',
-    noMatchesTitle: 'No suitable matches found',
     skinHelp: 'Choose the description closest to your skin.',
     scalpLabel: 'And what about your scalp? (optional)',
     scalpHelp: 'Useful when checking hair products.',
@@ -155,7 +146,6 @@ const COPY = {
     evaluate: 'Show my result',
     loading: 'Checking the formula against your selections…',
     loadingBulk: 'Reviewing products and ranking the closest matches…',
-    resultBulk: 'Closest matches for your needs',
     resultSingle: 'Product suitability result',
     score: 'Suitability score',
     why: 'Why it matches',
@@ -164,7 +154,6 @@ const COPY = {
     close: 'Close',
     openProduct: 'View product',
     noResults: 'No available products could be recommended right now.',
-    noSafeMatches: 'No product passed the safety checks for the preferences you selected.',
     noCatalog: 'The product list is still being prepared. Please check again soon.',
     catalogNeedsInci: 'Some products need a complete INCI list and a supported product type before they can be evaluated.',
     noInci: 'We do not yet have a complete ingredient list for this product, so we cannot assess it reliably.',
@@ -181,7 +170,6 @@ const COPY = {
     retry: 'Try again',
     networkError: 'We could not reach the suitability service. Check your connection and try again.',
     productMissing: 'This product has not been added to the analysis catalogue yet.',
-    count: 'products',
     recommendationNote: 'This is an initial ingredient-list comparison, not a medical diagnosis.',
     scoreNotAvailable: 'Not available',
     skinRequired: 'Choose your skin type to continue.',
@@ -203,9 +191,6 @@ const COPY = {
     productTypesHelp: 'Choisissez plusieurs types ou affichez toute la sélection.',
     allProductTypes: 'Tous les types',
     showMatches: 'Voir mes résultats',
-    matchesReady: 'Nous avons trouvé des produits adaptés à vos choix',
-    matchesReadyDescription: 'Nous les classons du meilleur score au plus faible.',
-    noMatchesTitle: 'Aucun produit adapté trouvé',
     skinHelp: 'Choisissez la description qui correspond le mieux à votre peau.',
     scalpLabel: 'Et votre cuir chevelu ? (facultatif)',
     scalpHelp: 'Utile pour évaluer les produits capillaires.',
@@ -222,7 +207,6 @@ const COPY = {
     evaluate: 'Voir mon résultat',
     loading: 'Nous comparons la formule à vos réponses…',
     loadingBulk: 'Nous évaluons les produits et classons les meilleurs résultats…',
-    resultBulk: 'Les produits les plus adaptés',
     resultSingle: 'Résultat de compatibilité',
     score: 'Score de compatibilité',
     why: 'Pourquoi ce résultat ?',
@@ -231,7 +215,6 @@ const COPY = {
     close: 'Fermer',
     openProduct: 'Voir le produit',
     noResults: 'Aucun produit disponible ne peut être recommandé pour le moment.',
-    noSafeMatches: 'Aucun produit ne passe les contrôles de sécurité liés à vos choix.',
     noCatalog: 'La liste des produits est en cours de préparation. Revenez bientôt.',
     catalogNeedsInci: 'Certains produits nécessitent une liste INCI complète et un type de produit pris en charge avant leur évaluation.',
     noInci: 'Nous ne disposons pas encore d’une liste INCI complète pour évaluer ce produit de manière fiable.',
@@ -248,7 +231,6 @@ const COPY = {
     retry: 'Réessayer',
     networkError: 'Impossible de joindre le service d’évaluation. Vérifiez votre connexion puis réessayez.',
     productMissing: 'Ce produit ne figure pas encore dans le catalogue d’analyse.',
-    count: 'produits',
     recommendationNote: 'Il s’agit d’une comparaison initiale de la liste INCI, pas d’un diagnostic médical.',
     scoreNotAvailable: 'Indisponible',
     skinRequired: 'Choisissez votre type de peau pour continuer.',
@@ -1004,7 +986,8 @@ export default function ShopSuitabilityExperience({
   }, [scene]);
 
   useEffect(() => {
-    if (scene !== 'thank-you' || (phase !== 'results' && phase !== 'error')) return undefined;
+    if (scene !== 'thank-you'
+      || (phase !== 'error' && !(phase === 'results' && mode === 'single'))) return undefined;
     const minimumSceneDuration = 1260;
     const elapsed = Date.now() - thankYouEnteredAtRef.current;
     const timer = window.setTimeout(
@@ -1012,7 +995,7 @@ export default function ShopSuitabilityExperience({
       Math.max(0, minimumSceneDuration - elapsed)
     );
     return () => window.clearTimeout(timer);
-  }, [scene, phase]);
+  }, [scene, phase, mode]);
 
   // Keep profile updates local until the user requests an evaluation.
   const updateProfile = (field, value) => {
@@ -1054,27 +1037,40 @@ export default function ShopSuitabilityExperience({
   }, [result, liveProductById]);
 
   useEffect(() => {
-    if (!isMounted || mode !== 'bulk' || phase !== 'results' || scene !== 'results') return undefined;
-    onResultsReady?.({
-      recommendations: resultRecommendations.map((entry) => ({
-        id: entry.id,
-        score: entry.score,
-        status: entry.status,
-        analysisQuality: entry.analysisQuality,
-      })),
-      selectedProductTypes: Array.isArray(profile.productTypes) ? profile.productTypes : [],
-      totalCatalogProducts: Number(result?.totalCatalogProducts) || 0,
-      approvedCount: resultRecommendations.length,
-      excludedCount: Math.max(
-        0,
-        (Number(result?.totalCatalogProducts) || 0) - resultRecommendations.length
-      ),
-      activeCatalogProducts: Number(result?.activeCatalogProducts) || 0,
-      evaluatedCount: Number(result?.evaluatedCount) || 0,
-      fallback: result?.fallback || null,
-    });
-    const timer = window.setTimeout(() => closeExperience(true), 720);
-    return () => window.clearTimeout(timer);
+    if (!isMounted || mode !== 'bulk' || phase !== 'results' || scene !== 'thank-you') return undefined;
+
+    // Keep the thank-you scene centered for its minimum dwell, then publish the
+    // recommendations behind it and reveal the updated shop with the normal wipe.
+    const minimumSceneDuration = 1260;
+    const elapsed = Date.now() - thankYouEnteredAtRef.current;
+    let closeTimer = 0;
+    const timer = window.setTimeout(() => {
+      onResultsReady?.({
+        recommendations: resultRecommendations.map((entry) => ({
+          id: entry.id,
+          score: entry.score,
+          status: entry.status,
+          analysisQuality: entry.analysisQuality,
+        })),
+        selectedProductTypes: Array.isArray(profile.productTypes) ? profile.productTypes : [],
+        totalCatalogProducts: Number(result?.totalCatalogProducts) || 0,
+        approvedCount: resultRecommendations.length,
+        excludedCount: Math.max(
+          0,
+          (Number(result?.totalCatalogProducts) || 0) - resultRecommendations.length
+        ),
+        activeCatalogProducts: Number(result?.activeCatalogProducts) || 0,
+        evaluatedCount: Number(result?.evaluatedCount) || 0,
+        fallback: result?.fallback || null,
+      });
+      // Allow the shop grid state to commit beneath the overlay before it shrinks.
+      closeTimer = window.setTimeout(() => closeExperience(true), 220);
+    }, Math.max(0, minimumSceneDuration - elapsed));
+
+    return () => {
+      window.clearTimeout(timer);
+      if (closeTimer) window.clearTimeout(closeTimer);
+    };
   }, [isMounted, mode, phase, scene, onResultsReady, resultRecommendations, profile.productTypes, result, closeExperience]);
 
   const getErrorMessage = () => {
@@ -1314,27 +1310,6 @@ export default function ShopSuitabilityExperience({
     );
   };
 
-  const renderBulkResults = () => (
-    <div className="shop-suitability-result" dir={dir}>
-      {resultRecommendations.length ? (
-        <div className="shop-suitability-result-summary is-good">
-          <Sparkles size={24} strokeWidth={1.7} aria-hidden="true" />
-          <div>
-            <h3>{copy.matchesReady}</h3>
-            <p>{resultRecommendations.length} {copy.count} · {copy.matchesReadyDescription}</p>
-          </div>
-        </div>
-      ) : (
-        <div className="shop-suitability-empty">
-          <AlertCircle size={26} strokeWidth={1.5} aria-hidden="true" />
-          <h3>{result?.fallback === 'NO_SAFE_MATCHES' ? copy.noSafeMatches : copy.noMatchesTitle}</h3>
-          <p>{copy.recommendationNote}</p>
-        </div>
-      )}
-      <p className="shop-suitability-disclaimer">{copy.recommendationNote}</p>
-    </div>
-  );
-
   const introText = mode === 'single' && productName
     ? (lang === 'ar'
       ? 'خلّينا نرى كيف يتوافق ' + productName + ' مع احتياجاتك.'
@@ -1360,20 +1335,21 @@ export default function ShopSuitabilityExperience({
     </div>
   );
 
-  const renderResultScene = () => (
-    <div className="shop-suitability-result-screen" dir={dir}>
-      <div className="shop-suitability-result-intro">
-        <span className="shop-suitability-result-kicker">WATHIQ · {mode === 'single' ? 'PERSONAL MATCH' : 'YOUR SELECTION'}</span>
-        <h1><RevealText text={mode === 'single' ? copy.resultSingle : copy.resultBulk} /></h1>
-      </div>
-      {mode === 'single' ? renderSingleResult() : renderBulkResults()}
-      {mode === 'single' ? (
+  const renderResultScene = () => {
+    if (mode !== 'single') return null;
+    return (
+      <div className="shop-suitability-result-screen" dir={dir}>
+        <div className="shop-suitability-result-intro">
+          <span className="shop-suitability-result-kicker">WATHIQ · PERSONAL MATCH</span>
+          <h1><RevealText text={copy.resultSingle} /></h1>
+        </div>
+        {renderSingleResult()}
         <div className="shop-suitability-result-actions">
           <button type="button" onClick={restartExperience}>{copy.restart}</button>
         </div>
-      ) : null}
-    </div>
-  );
+      </div>
+    );
+  };
 
   const shellStyle = origin ? {
     '--anchor-top': origin.top + 'px',
