@@ -774,11 +774,17 @@ export default function ShopPage() {
     (Array.isArray(payload?.recommendations) ? payload.recommendations : []).forEach((entry) => {
       const id = String(entry?.id || '').trim();
       const score = Number(entry?.score);
-      if (id && Number.isFinite(score)) scoreById.set(id, Math.max(0, Math.min(100, score)));
+      if (id && Number.isFinite(score) && String(entry?.status || '').trim().toLowerCase() === 'good') {
+        scoreById.set(id, Math.max(0, Math.min(100, score)));
+      }
     });
+    const totalCatalogProducts = Math.max(0, Number(payload?.totalCatalogProducts) || 0);
+    const approvedCount = scoreById.size;
     setSuitabilityResults({
       scoreById,
-      totalCatalogProducts: Number(payload?.totalCatalogProducts) || 0,
+      totalCatalogProducts,
+      approvedCount,
+      excludedCount: Math.max(0, totalCatalogProducts - approvedCount),
       activeCatalogProducts: Number(payload?.activeCatalogProducts) || 0,
       evaluatedCount: Number(payload?.evaluatedCount) || 0,
       fallback: payload?.fallback || null,
@@ -1271,7 +1277,22 @@ export default function ShopPage() {
                     {suitabilityResults ? (
                       <section className="shop-suitability-results-summary" dir={dir} aria-live="polite">
                         <div className="shop-suitability-results-summary-copy">
-                          <h2>{lang === 'ar' ? 'هذه المنتجات الأقرب لاحتياجاتك' : lang === 'fr' ? 'Les soins les plus adaptés à vos besoins' : 'Your closest matches'}</h2>
+                          <h2>{lang === 'ar'
+                            ? (suitabilityResults.approvedCount > 0 ? 'هذه المنتجات الأقرب لاحتياجاتك' : 'لم نجد منتجات مناسبة لك')
+                            : lang === 'fr'
+                              ? (suitabilityResults.approvedCount > 0 ? 'Les soins les plus adaptés à vos besoins' : 'Aucun produit adapté trouvé')
+                              : (suitabilityResults.approvedCount > 0 ? 'Your closest matches' : 'No suitable products found')}</h2>
+                          <p className="shop-suitability-results-counts">
+                            <span className="shop-suitability-results-count">
+                              <strong>{suitabilityResults.approvedCount.toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ')}</strong>
+                              <span>{lang === 'ar' ? 'منتج مقبول' : lang === 'fr' ? 'produits approuvés' : 'products approved'}</span>
+                            </span>
+                            <span className="shop-suitability-results-count-divider" aria-hidden="true">·</span>
+                            <span className="shop-suitability-results-count">
+                              <strong>{suitabilityResults.excludedCount.toLocaleString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-DZ' : 'en-DZ')}</strong>
+                              <span>{lang === 'ar' ? 'منتج مستبعد' : lang === 'fr' ? 'produits exclus' : 'products excluded'}</span>
+                            </span>
+                          </p>
                         </div>
                         <div className="shop-suitability-results-actions">
                           <button type="button" onClick={(event) => openBulkSuitability(event.currentTarget, true)}>

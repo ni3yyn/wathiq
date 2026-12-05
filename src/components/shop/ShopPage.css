@@ -4010,17 +4010,42 @@ textarea.shop-text-control {
 
 /* Recommendation results continue inside the actual shop catalogue. */
 .shop-suitability-results-summary {
-  display:flex; align-items:flex-end; justify-content:space-between; gap:18px 28px;
-  margin:4px 0 8px; padding:18px 0 15px; border-bottom:1px solid rgba(20,53,43,.11);
+  display:flex; min-height:clamp(480px,82svh,860px); flex-direction:column;
+  align-items:center; justify-content:center; gap:clamp(26px,4.5vh,54px);
+  margin:4px 0 8px; padding:clamp(28px,5vh,64px) 12px;
+  border-bottom:1px solid rgba(20,53,43,.11);
+  text-align:center;
   animation:shop-suitability-results-arrive 620ms cubic-bezier(.16,1,.3,1) both;
 }
-.shop-suitability-results-summary-copy { min-width:0; }
-.shop-suitability-results-summary h2 {
-  margin:0; color:var(--shop-ink);
-  font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;
-  font-size:clamp(1.25rem,2.5vw,1.8rem); line-height:1.35;
+.shop-suitability-results-summary-copy {
+  display:flex; width:min(100%,920px); min-width:0; flex-direction:column;
+  align-items:center; gap:clamp(22px,3.5vh,38px);
 }
-.shop-suitability-results-actions { display:flex; flex:0 0 auto; align-items:center; gap:12px; }
+.shop-suitability-results-summary h2 {
+  max-width:100%; margin:0; color:var(--shop-ink);
+  font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;
+  font-size:clamp(1.9rem,4.8vw,3.2rem); font-weight:700; line-height:1.3;
+  letter-spacing:-.035em; text-align:center; text-wrap:balance;
+}
+.shop-suitability-results-counts {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:clamp(12px,2.4vw,24px); max-width:100%; margin:0;
+  color:var(--shop-ink); font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;
+  font-size:clamp(1.25rem,3vw,2.15rem); font-weight:700; line-height:1.6;
+  text-align:center; text-wrap:balance;
+}
+.shop-suitability-results-count {
+  display:inline-flex; align-items:baseline; justify-content:center;
+  flex-wrap:wrap; gap:5px 9px;
+}
+.shop-suitability-results-count strong {
+  color:var(--shop-accent); font-size:clamp(2rem,4.8vw,3.35rem);
+  font-weight:800; line-height:1; font-variant-numeric:tabular-nums;
+}
+.shop-suitability-results-count-divider {
+  color:rgba(20,53,43,.3); font-size:1.5em; font-weight:400;
+}
+.shop-suitability-results-actions { display:flex; flex:0 0 auto; align-items:center; justify-content:center; gap:12px; }
 .shop-suitability-results-actions button {
   min-height:36px; padding:7px 0; border:0; border-bottom:1px solid rgba(20,53,43,.2);
   background:transparent; color:var(--shop-accent); font:inherit; font-size:.76rem; font-weight:850;
@@ -4040,8 +4065,16 @@ textarea.shop-text-control {
 }
 @keyframes shop-suitability-results-arrive { from { opacity:0; transform:translate3d(0,10px,0); } to { opacity:1; transform:translate3d(0,0,0); } }
 @media (max-width:640px) {
-  .shop-suitability-results-summary { align-items:flex-start; flex-direction:column; gap:9px; margin-top:0; padding:14px 2px 12px; }
-  .shop-suitability-results-actions { width:100%; justify-content:flex-start; gap:20px; }
+  .shop-suitability-results-summary {
+    min-height:clamp(460px,78svh,700px); gap:clamp(24px,4vh,42px);
+    align-items:center; margin-top:0; padding:28px 12px 34px;
+  }
+  .shop-suitability-results-summary-copy { gap:clamp(20px,3.5vh,32px); }
+  .shop-suitability-results-counts { gap:10px 15px; font-size:clamp(1.16rem,4.2vw,1.65rem); line-height:1.5; }
+  .shop-suitability-results-count { gap:4px 7px; }
+  .shop-suitability-results-count strong { font-size:clamp(1.85rem,7vw,2.55rem); }
+  .shop-suitability-results-count-divider { font-size:1.2em; }
+  .shop-suitability-results-actions { width:100%; justify-content:center; gap:20px; }
   .shop-product-suitability-score { min-width:49px; height:39px; border-radius:0 0 19px 0; padding-inline:11px; }
   .shop-product-card.has-suitability-score .shop-product-image-badge {
     max-width:calc(100% - 64px);

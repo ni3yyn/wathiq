@@ -1039,6 +1039,7 @@ export default function ShopSuitabilityExperience({
       .filter((entry) => (
         entry.shopProduct
         && entry.shopProduct.inStock
+        && String(entry.status || '').trim().toLowerCase() === 'good'
         && entry.score !== null
         && entry.score !== undefined
         && entry.score !== ''
@@ -1061,6 +1062,11 @@ export default function ShopSuitabilityExperience({
       })),
       selectedProductTypes: Array.isArray(profile.productTypes) ? profile.productTypes : [],
       totalCatalogProducts: Number(result?.totalCatalogProducts) || 0,
+      approvedCount: resultRecommendations.length,
+      excludedCount: Math.max(
+        0,
+        (Number(result?.totalCatalogProducts) || 0) - resultRecommendations.length
+      ),
       activeCatalogProducts: Number(result?.activeCatalogProducts) || 0,
       evaluatedCount: Number(result?.evaluatedCount) || 0,
       fallback: result?.fallback || null,
